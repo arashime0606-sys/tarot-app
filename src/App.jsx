@@ -101063,9 +101063,11 @@ function haGlove(p, k = 1) { return `<g transform="translate(${HA_n(p[0])},${HA_
 /* 飛ぶ物の絵（原点＝中心、右向き） */
 function heroShotSvg(t, c = "#FFFFFF", k = 1) {
   const body = t === "arrow" ? `<path d="M-26,0 L18,0" stroke="#7A5A30" stroke-width="2.4" stroke-linecap="round"/><path d="M14,-5 L28,0 L14,5 Z" fill="#E8ECF4" stroke="#3A3A4A" stroke-width="1"/><path d="M-26,0 l-8,-5 l5,5 l-5,5 Z" fill="${c}" stroke="#3A2A5A" stroke-width="0.8"/><path d="M-30,0 L-60,0" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity="0.5"/>`
+    : t === "larrow" ? `<path d="M-68,0 L30,0" stroke="${c}" stroke-width="22" stroke-linecap="round" opacity="0.22"/><path d="M-66,0 L34,0" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity="0.45"/><path d="M-44,0 Q-56,-12 -64,-14 Q-56,-4 -52,0 Q-56,4 -64,14 Q-56,12 -44,0 Z" fill="${c}" opacity="0.7"/><path d="M-60,0 L36,0" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><circle cx="40" cy="0" r="16" fill="${c}" opacity="0.28"/><path d="M24,-12 L62,0 L24,12 L32,0 Z" fill="#F2FDFF" stroke="${c}" stroke-width="1.6" opacity="0.95"/><path d="M32,0 L62,0" stroke="${c}" stroke-width="1.2" opacity="0.7"/><path d="M24,-12 L32,0 L24,12" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.8"/><circle cx="-20" cy="-8" r="2.2" fill="#FFFFFF"/><circle cx="-38" cy="7" r="1.8" fill="#FFFFFF" opacity="0.8"/><circle cx="6" cy="9" r="1.6" fill="#FFFFFF" opacity="0.8"/>` /* 2026-12-12 ガラスのような光の矢 */
     : t === "bullet" ? `<path d="M-40,0 L-4,0" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity="0.45"/><ellipse cx="2" cy="0" rx="10" ry="4.6" fill="${c}" stroke="#FFFFFF" stroke-width="1.4"/><ellipse cx="5" cy="-1" rx="4" ry="1.6" fill="#FFFFFF"/>`
     : t === "beam" ? `<path d="M-60,-7 L60,-7 L70,0 L60,7 L-60,7 Z" fill="${c}" opacity="0.85"/><path d="M-60,-2.5 L62,-2.5 L66,0 L62,2.5 L-60,2.5 Z" fill="#FFFFFF"/>`
     : t === "knife" ? `<path d="M-14,0 L-4,0" stroke="#3A3A4A" stroke-width="4" stroke-linecap="round"/><path d="M-4,-3.4 L14,-1.6 L20,0 L14,1.6 L-4,3.4 Z" fill="#EEF2F6" stroke="#4A5260" stroke-width="1"/><path d="M-18,0 L-34,0" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>`
+    : t === "fist" ? haFistBody(c)
     : t === "cutter" ? `<path d="M-6,-34 A36,36 0 0 1 -6,34 A16,36 0 0 0 -6,-34 Z" fill="${c}" stroke="#E8F8FF" stroke-width="1.6"/><path d="M4,-26 A30,30 0 0 1 4,26" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><path d="M-10,-22 L-50,-18 M-10,0 L-60,0 M-10,22 L-50,18" stroke="${c}" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>`
     : t === "moon" ? `<path d="M-8,-30 A30,30 0 0 1 -8,30 A22,30 0 0 0 -8,-30 Z" fill="${c}" stroke="#FFFFFF" stroke-width="1.8"/><path d="M-14,0 L-44,0" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>`
     : t === "wave" ? `<path d="M-10,-34 Q26,0 -10,34 Q8,0 -10,-34 Z" fill="${c}" opacity="0.9"/><path d="M-4,-26 Q18,0 -4,26" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`
@@ -101900,13 +101902,15 @@ function heroActCha(key) {
     return [{ act: { ...L.low, arm: HA_ARM.bk, armL: HA_ARML.bk, wa: 170, oa: 170, wk, lean: -4, face: F("angry") }, ms: 110, fxB: haAura(Y, 1.3, 1) }]
       .concat(Array.from({ length: NS }).map((_, i) => ({ act: { ...(i % 2 ? P1 : P0), ghosts: [[-30, 0.3]] }, ms: 70, mv, ctl: true, hb: [-120, 130], dm: 5, fxB: i % 2 ? top(i) : "", fxF: i % 2 ? "" : top(i) })))
       .concat([{ act: fin, ms: 130, hit: true, quake: 1, fxF: X(190, 1.3, 160) }, { act: { ...fin, lean: 10 }, ms: 220 }]); }
-  if (sign === "leo") { /* 縦回転（前転）の回転切りで直進する炎の車輪。その間は前後に動ける。締めに叩きつけ */
-    const NS = 14, mv = D / (NS * 0.07);
-    const wheel = (i) => { const a = i * 60; return `<circle cx="100" cy="124" r="118" fill="none" stroke="#FF8A2A" stroke-width="18" opacity="0.35"/>` + haArc([100, 124], 122, a, a + 150, c, 1.5, 0.95) + haArc([100, 124], 122, a + 180, a + 330, "#FF6A2A", 1.5, 0.9) + haArc([100, 124], 96, a + 40, a + 150, "#FFFFFF", 1, 0.8)
+  if (sign === "leo") { /* 縦回転（前転）の回転切りで直進する炎の車輪。その間は前後に動ける。締めに叩きつけ
+       ⚠️ 2026-12-12 Aki「獅子座のチャージの回転切りをもっと早くテンポよく（双子座と同じ速さ　でも縦回転は維持）」→ 1コマ70ms・60°（1回り0.42秒）を、35ms・90°（1回り0.14秒＝双子の左右の入れかわりと同じ）に。
+       コマは28（長さは同じ0.98秒）。体の当たりは1コマおき（14回・1回5）で前と同じ。進む距離も同じ */
+    const NS = 28, mv = D / (NS * 0.035);
+    const wheel = (i) => { const a = i * 90; return `<circle cx="100" cy="124" r="118" fill="none" stroke="#FF8A2A" stroke-width="18" opacity="0.35"/>` + haArc([100, 124], 122, a, a + 150, c, 1.5, 0.95) + haArc([100, 124], 122, a + 180, a + 330, "#FF6A2A", 1.5, 0.9) + haArc([100, 124], 96, a + 40, a + 150, "#FFFFFF", 1, 0.8)
       + [0, 90, 180, 270].map((q) => { const r = (a + q) * Math.PI / 180; return `<path transform="translate(${HA_n(100 + Math.cos(r) * 128)},${HA_n(124 + Math.sin(r) * 128)}) rotate(${a + q + 90})" d="M-10,0 Q0,-34 10,0 Z" fill="#FFD04A" opacity="0.95"/>`; }).join("") + lines(3, 200, "#FFB02A"); };
     const fin = { ...L.wide, arm: HA_ARM.fwd, wa: 62, wk: wk * 1.15, lean: 30, face: F("angry") };
     return [{ act: { ...L.low, arm: HA_ARM.upb, wa: -130, wk, lean: 14, face: F("angry") }, ms: 110, fxB: haAura(c, 1.3, 1) }]
-      .concat(Array.from({ length: NS }).map((_, i) => ({ act: { ...L.tuck, arm: HA_ARM.up, armL: HA_ARML.up, wa: -90, wk, lean: 0, ...haSpin(i * 60 + 40, 150, 26) }, ms: 70, mv, ctl: true, hb: [-110, 130], dm: 5, fxF: wheel(i) })))
+      .concat(Array.from({ length: NS }).map((_, i) => ({ act: { ...L.tuck, arm: HA_ARM.up, armL: HA_ARML.up, wa: -90, wk, lean: 0, ...haSpin(i * 90 + 40, 150, 26) }, ms: 35, mv, ctl: true, ...(i % 2 === 0 ? { hb: [-110, 130], dm: 5 } : {}), fxF: wheel(i) })))
       .concat([{ act: fin, ms: 130, hit: true, quake: 2, fxF: haArc(HA_rot(HA_SH, 30), 140, -110, 70, c, 2.4) + haGround(200, 2.2, c, 0) + `<g transform="translate(0,250)">${flame(170, 150, 60, "#FF8A2A") + flame(230, 110, 44, "#FFD04A")}</g>` }, { act: fin, ms: 120, fxF: haGround(200, 2, c, 1) }, { act: { ...L.wide, arm: HA_ARM.fwh, wa: -50, wk, lean: 4, face: F("joy") }, ms: 200 }]); }
   /* ---------- 下方奇襲型 ---------- */
   if (sign === "cancer" || sign === "virgo") {
@@ -102138,9 +102142,20 @@ function heroAct3N(key, dir) {
     const Y = "#FFD84A", B = "#4AA8FF", both = (lean, hi) => ({ arm: hi ? HA_ARM.up : HA_ARM.fw, armL: hi ? HA_ARML.up : [[100, 124], [124, 132], [144, 140]], wa: hi ? -100 : -10, oa: hi ? -80 : 20, wk, lean });
     if (dir === "s") return old("s");
     if (dir === "u") { /* もう少し本物らしい竜巻（持続停滞）：下が細く上が広い漏斗、うねり、巻き上がる土と破片 */
-      const tor = (i) => { const N = 15; let s = `<ellipse cx="130" cy="0" rx="${70 + (i % 2) * 8}" ry="10" fill="#B8A888" opacity="0.6"/>` + haG(haDust(90, 1.4) + haDust(170, 1.4));
-        for (let j = 0; j < N; j++) { const t = j / (N - 1), y = -6 - t * 262, w = 12 + Math.pow(t, 1.5) * 92, x = 130 + Math.sin(t * 5 + i * 1.3) * (8 + t * 22); s += `<ellipse cx="${HA_n(x)}" cy="${HA_n(y)}" rx="${HA_n(w)}" ry="${HA_n(7 + t * 9)}" fill="${j % 3 === 0 ? "#DDE6EC" : j % 3 === 1 ? "#AEB9C4" : "#8A96A4"}" opacity="${HA_n(0.5 + (1 - t) * 0.3)}"/><path d="M${HA_n(x - w)},${HA_n(y)} A${HA_n(w)},${HA_n(7 + t * 9)} 0 0 0 ${HA_n(x + w * ((i + j) % 2 ? 0.2 : 0.9))},${HA_n(y + 5 + t * 6)}" fill="none" stroke="${j % 4 === 0 ? Y : j % 4 === 2 ? B : "#FFFFFF"}" stroke-width="2" opacity="0.8"/>`; }
-        return s + [[80, -60], [176, -120], [100, -180], [190, -210], [60, -140], [150, -40]].map(([x, y], j) => `<path transform="translate(${HA_n(x + ((i * 29 + j * 17) % 40) - 20)},${HA_n(y - ((i * 31 + j * 7) % 30))}) rotate(${i * 50 + j * 70})" d="M-6,-3 L6,-4 L4,4 L-5,3 Z" fill="${j % 2 ? "#7A6A50" : "#5A8A4A"}"/>`).join(""); };
+      const tor = (i) => { /* 2026-12-12 Aki「竜巻をちゃんと書いて」：輪を平行に積むとばねに見えるので、漏斗の面（左右の明暗）＋外側のぼかした霞＋傾きと太さが違う破線の帯（手前半分だけ）＋巻き上がる破片＋根もとの砂ぼこり。背骨はS字にうねる */
+        const n = HA_n, H = 215, cx = 130, sw = (t) => Math.sin(t * 3.6 + i * 0.8) * (5 + t * 24), wd = (t) => 9 + Math.pow(t, 1.7) * 86, NS = 14, L = [], R = [];
+        for (let k = 0; k <= NS; k++) { const t = k / NS, y = -4 - t * H, x = cx + sw(t), w = wd(t); L.push(n(x - w) + "," + n(y)); R.unshift(n(x + w) + "," + n(y)); }
+        const body = "M" + L.join(" L") + " L" + R.join(" L") + " Z";
+        let s = `<defs><linearGradient id="gmTorG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E6B7A" stop-opacity="0.8"/><stop offset="0.4" stop-color="#EEF3F7" stop-opacity="0.92"/><stop offset="0.62" stop-color="#C2CCD6" stop-opacity="0.86"/><stop offset="1" stop-color="#4E5966" stop-opacity="0.8"/></linearGradient><filter id="gmTorB" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="10"/></filter><filter id="gmTorS" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>`;
+        s += `<ellipse cx="${cx}" cy="-6" rx="${100 + (i % 2) * 8}" ry="18" fill="#B8A888" opacity="0.55" filter="url(#gmTorB)"/><ellipse cx="${n(cx + sw(1))}" cy="${-H - 4}" rx="${n(wd(1) + 26)}" ry="18" fill="#6A7686" opacity="0.5" filter="url(#gmTorB)"/>`;
+        s += `<path d="${body}" fill="#C8D4DE" opacity="0.5" filter="url(#gmTorB)"/><path d="${body}" fill="url(#gmTorG)" filter="url(#gmTorS)"/>`;
+        for (let k = 0; k < 11; k++) { const t = Math.min(1, (k + (i % 4) / 4) / 11), y = -4 - t * H, x = cx + sw(t), w = wd(t) * 1.04, ry = 2.5 + t * 8, tilt = [7, -5, 10, -8, 4, -11, 6, -3, 11, -7, 3][k], col = k % 4 === 0 ? Y : k % 4 === 2 ? B : "#FFFFFF";
+          s += `<g transform="translate(${n(x)},${n(y)}) rotate(${tilt})"><path d="M${n(-w)},0 A${n(w)},${n(ry)} 0 0 0 ${n(w)},0" fill="none" stroke="${col}" stroke-width="${n(1.4 + t * 2.2)}" stroke-linecap="round" stroke-dasharray="${n(10 + k * 3)} ${n(4 + (k % 3) * 4)}" opacity="${n(0.5 + t * 0.4)}"/></g>`; }
+        for (let k = 0; k < 6; k++) { const t = 0.15 + k * 0.15, y = -4 - t * H, side = k % 2 ? 1 : -1, x = cx + sw(t) + side * (wd(t) + 10), ph = (i * 0.35 + k) % 1;
+          s += `<path d="M${n(x)},${n(y + 10)} q${n(side * 12)},${n(-10 - ph * 8)} ${n(side * 4)},${n(-26)}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="${n(0.35 + 0.3 * (1 - ph))}"/>`; }
+        s += [0, 1, 2, 3, 4, 5, 6, 7].map((j) => { const t = ((j * 0.13 + i * 0.07) % 0.9) + 0.06, y = -4 - t * H, a = j * 2.1 + i * 0.9, x = cx + sw(t) + Math.cos(a) * (wd(t) + 12), front = Math.sin(a) > 0;
+          return `<path transform="translate(${n(x)},${n(y)}) rotate(${(i * 50 + j * 70) % 360}) scale(${front ? 1.15 : 0.8})" d="M-6,-3 L6,-4 L4,4 L-5,3 Z" fill="${j % 2 ? "#7A6A50" : "#5A8A4A"}" opacity="${front ? 1 : 0.55}"/>`; }).join("");
+        return s + haG(haDust(cx - 56, 1.4) + haDust(cx + 56, 1.4)); };
       return [{ act: both(16), ms: 150 }, { act: both(-8, true), ms: 100, spots: [haLane(haLoop(14, 130, tor, 2, [40, 220]), 5)] }, { act: both(-4, true), ms: 140 }, { act: both(-4, true), ms: 200 }]; }
     if (dir === "d") { /* 高速一回転（吹き飛ばし） */
       const f1 = { arm: HA_ARM.fw, armL: HA_ARML.bk, wa: 0, oa: 176, wk, lean: 14, face: F("angry") }, f2 = { arm: HA_ARM.bk, armL: HA_ARML.fw, wa: 178, oa: 0, wk, lean: -10, face: F("angry") };
@@ -102326,7 +102341,7 @@ function haTwistSpot(sign, kind, dmg, big = 1) {
   if (kind === "pillar") { /* ⚠️ 2026-12-05 Aki「牡牛座の上チャージしたら空中に草が生えた」→ 細長い緑の柱が草に見えた。柱は元素で形を変える：
        火＝炎の柱（haPillar flame）／水＝水柱（water）／地＝ごつごつした岩の角（灰茶の岩・星座色の縁・ひび）／風＝渦を巻く風の柱（重なった輪と白い筋） */
     const EL = { aries: "f", leo: "f", sagittarius: "f", taurus: "e", virgo: "e", capricorn: "e", gemini: "a", libra: "a", aquarius: "a", cancer: "w", scorpio: "w", pisces: "w" }[sign] || "f", w = 46 * big;
-    const body = (h, i) => { if (EL === "f") return haG(haPillar(0, h, w * 1.3, c, "flame")); if (EL === "w") return haG(haPillar(0, h, w * 1.2, c, "water"));
+    const body = (h, i) => { if (sign === "taurus") return haDiamond(h, w, i); /* 2026-12-12 Aki「上必殺に山が生えていておかしい　せめてダイヤモンドの山」 */ if (EL === "f") return haG(haPillar(0, h, w * 1.3, c, "flame")); if (EL === "w") return haG(haPillar(0, h, w * 1.2, c, "water"));
       if (EL === "e") return `<path d="M${n(-w)},0 L${n(-w * 0.7)},${n(-h * 0.45)} L${n(-w * 0.85)},${n(-h * 0.62)} L${n(-w * 0.2)},${n(-h)} L${n(w * 0.35)},${n(-h * 0.72)} L${n(w * 0.75)},${n(-h * 0.4)} L${n(w)},0 Z" fill="#8A7458" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path d="M${n(-w * 0.45)},0 L${n(-w * 0.15)},${n(-h * 0.85)} L${n(w * 0.2)},${n(-h * 0.6)}" fill="none" stroke="#C8B898" stroke-width="3"/><path d="M${n(w * 0.1)},${n(-h * 0.25)} l${n(w * 0.25)},${n(-h * 0.12)} l${n(-w * 0.1)},${n(-h * 0.1)}" fill="none" stroke="#4A3A28" stroke-width="2.4"/>` + (i < 3 ? pRock(-w * 1.2, 0, 18, 12, "#6A5A48") + pRock(w * 1.2, 0, 14, 10, "#8A7458") : "");
       return [0, 1, 2, 3, 4, 5, 6].map((k) => { const y = -h * (k + 0.5) / 7, rx = w * (0.55 + k * 0.09); return `<ellipse cx="${n(Math.sin(i + k) * 6)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(rx * 0.22)}" fill="none" stroke="${k % 2 ? c : "#FFFFFF"}" stroke-width="${k % 2 ? 6 : 3}" opacity="0.85"/>`; }).join("") + `<path d="M${n(-w * 0.3)},0 Q${n(w * 0.4)},${n(-h * 0.5)} ${n(-w * 0.2)},${n(-h)}" stroke="#FFFFFF" stroke-width="3" fill="none" opacity="0.7"/>`; };
     for (let i = 0; i < 7; i++) { const h = [60, 150, 230, 240, 220, 150, 60][i] * big; F.push({ ms: 70, hit: i >= 1 && i <= 4, svg: body(h, i) + [0, 1, 2].map((j) => haMot(sign, (j - 1) * 26, -h * (0.3 + j * 0.25), 1, i + j)).join("") }); }
@@ -102403,19 +102418,19 @@ function haUpgZ(key, z) {
       痛さは1発 16〜18（通常の小攻撃8・中14）、当たる回数は 6〜12。2段目はさらに大きく・長く・多く */
 function haChgZ(key, z) {
   const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", d = z[1], lv2 = z.length === 3, K = lv2 ? 1.35 : 1;
-  if (d === "n") { const base = heroActDef(key, "cha"); const rush = base.some((f) => (f.mv || 0) >= 300); return haUpg(rush ? base.map((f) => (f.mv ? { ...f, ms: Math.round(f.ms * 1.6) } : f)) : base, "dps", sign, "ring", 2).map((f) => ({ ...f, spots: f.spots ? f.spots.map((q) => ({ ...q, sc: Math.max(q.sc || 1, 1.4), hw: Math.round((q.hw || 50) * 1.4) })) : f.spots })); }
+  if (d === "n") return haChgN2(heroActDef(key, "cha"), sign);
   const src = heroActDef(key, "l" + d), hits = src.filter((f) => f.hit || f.spots || (f.shots && f.shots.length)), pose0 = src[0].act, poseH = (hits[0] || src[Math.min(1, src.length - 1)]).act, poseE = src[src.length - 1].act;
   const own = []; src.forEach((f) => { (f.spots || []).forEach((q) => own.push({ ...q, sc: Math.max(q.sc || 1, 1.3 * K), hw: Math.round((q.hw || 50) * 1.3 * K), dmg: Math.round((q.dmg || 6) * 1.5) })); });
   const shotsOwn = []; src.forEach((f) => { (f.shots || []).forEach((s) => shotsOwn.push({ ...s, v: (s.v || 600) * 1.2, pierce: true, dmg: 12, maxT: 2.2 })); });
   const glow = (k) => `<circle cx="104" cy="150" r="${HA_n(64 * k)}" fill="${c}" opacity="0.28"/><circle cx="104" cy="150" r="${HA_n(40 * k)}" fill="#FFFFFF" opacity="0.18"/>` + [0, 1, 2, 3, 4].map((j) => haMot(sign, 104 + Math.cos(j * 1.26 + k) * 70 * k, 150 + Math.sin(j * 1.26 + k) * 80 * k, 1.5 * k, j)).join("");
   let fr;
   if (d === "u") {
-    const pil = haTwistSpot(sign, "pillar", Math.round(16 * K), 1.5 * K); pil.sc = 1.4 * K; pil.hw = Math.round(90 * K); pil.fr = pil.fr.concat(pil.fr.slice(2, 5)); /* 柱は長く立つ */
+    const pil = haTwistSpot(sign, "pillar", Math.round(16 * K), 1.5 * K); pil.sc = 1.4 * K; pil.hw = Math.round(90 * K); pil.fr = pil.fr.concat(pil.fr.slice(2, 5)); pil.pil = true; /* 柱は長く立つ。pil＝外せる印（2026-12-12） */
     fr = [{ act: { ...pose0, lean: (pose0.lean || 0) - 8 }, ms: 140, fxB: glow(1.1), fxF: haMot(sign, 150, 200, 2, 0) }, { act: { ...poseH, ghosts: [[0, 0.3], [-20, 0.15]] }, ms: 120, hit: true, launch: true, rch: 190, dm: Math.round(24 * K), quake: 3, spots: [pil].concat(own), shots: shotsOwn, fxF: haArc(HA_rot([104, 160], -30), 130, 40, -90, c, 3, 0.95) + pBoom(170, 110, 40, c, 0.9) + glow(1.3) }, { act: poseH, ms: 200, fxF: glow(1) }, { act: poseE, ms: 220 }];
   } else if (d === "s" && (sign === "aries" || sign === "pisces")) {
     return haBlastZ(key, lv2);
   } else if (d === "s") {
-    const N = lv2 ? 12 : 9, trail = (i) => ({ at: "self", hw: Math.round(70 * K), sc: 1.1 * K, dmg: 6, fr: [0, 1, 2, 3, 4, 5].map((j) => ({ ms: 90, hit: j % 2 === 1, svg: `<ellipse cx="0" cy="-6" rx="${HA_n(60 - j * 4)}" ry="12" fill="${c}" opacity="${HA_n(0.6 - j * 0.08)}"/>` + [0, 1, 2].map((k2) => haMot(sign, (k2 - 1) * 30, -40 - ((i * 37 + k2 * 29 + j * 13) % 120), 1.4, i + k2 + j)).join("") })) });
+    const N = lv2 ? 12 : 9, trail = (i) => ({ at: "self", hw: Math.round(70 * K), sc: 1.1 * K, dmg: 6, fr: [0, 1, 2, 3, 4, 5].map((j) => ({ ms: 90, hit: j % 2 === 1, svg: `<ellipse cx="0" cy="-6" rx="${HA_n(60 - j * 4)}" ry="12" fill="${c}" opacity="${HA_n(0.6 - j * 0.08)}"/>` + [0, 1, 2].map((k2) => (sign === "virgo" ? pBolt((k2 - 1) * 30, -4, -70 - ((i * 37 + k2 * 29 + j * 13) % 90), "#FFF07A", 1.3, i + k2 + j) : haMot(sign, (k2 - 1) * 30, -40 - ((i * 37 + k2 * 29 + j * 13) % 120), 1.4, i + k2 + j))).join("") })) });
     fr = [{ act: { ...pose0, lean: (pose0.lean || 0) - 6 }, ms: 140, fxB: glow(1.1) }].concat(Array.from({ length: N }).map((_, i) => ({ act: { ...poseH, ghosts: [[-36, 0.4], [-72, 0.22], [-108, 0.1]] }, ms: 100, mv: 760, hit: true, rch: 190, dm: Math.round(16 * K), spots: i % 3 === 0 ? [trail(i)] : undefined, fxB: `<path d="M${-60 - i * 4},150 L70,150" stroke="${c}" stroke-width="26" opacity="0.4" stroke-linecap="round"/><path d="M-30,150 L70,150" stroke="#FFFFFF" stroke-width="8" opacity="0.5" stroke-linecap="round"/>`, fxF: [0, 1, 2, 3].map((j) => haMot(sign, 10 + j * 34, 100 + ((i * 29 + j * 41) % 90), 1.6, i + j)).join("") + pBoom(200, 150, 26, c, 0.75) }))).concat([{ act: { ...poseH, ghosts: [[-30, 0.3]] }, ms: 120, hit: true, rch: 200, dm: Math.round(24 * K), quake: 2, spots: own, fxF: pBoom(200, 150, 50, c, 0.95) + glow(1.2) }, { act: poseE, ms: 200 }]);
   } else {
     const wave = haTwistSpot(sign, "wave", Math.round(14 * K), 1.5 * K); wave.sc = 1.3 * K; const ring = haTwistSpot(sign, "ring", Math.round(12 * K), 1.3 * K); ring.sc = 1.3 * K;
@@ -102469,27 +102484,582 @@ function haPrison(key) {
     const thr = heroActDef(key, "thr"), tp = (i) => (thr[Math.min(i, thr.length - 1)] || src[0]).act, N = 10, D = 26, FIN = 260;
     const rite = (k) => `<ellipse cx="104" cy="248" rx="${HA_n(90 * k)}" ry="${HA_n(20 * k)}" fill="none" stroke="${c}" stroke-width="5" opacity="0.9"/><ellipse cx="104" cy="248" rx="${HA_n(62 * k)}" ry="${HA_n(13 * k)}" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>` + [0, 1, 2, 3, 4, 5].map((j) => { const a = j * 1.047 + k * 2; return haMot(sign, 104 + Math.cos(a) * 80 * k, 248 + Math.sin(a) * 17 * k - 10, 1.1, j); }).join("") + `<ellipse cx="104" cy="150" rx="60" ry="96" fill="#1A0A2A" opacity="${HA_n(0.25 * k)}"/>`;
     const hitFx = (i) => pBoom(190 + (i % 3) * 14, 120 + ((i * 37) % 70), 30 + (i % 2) * 14, i % 2 ? "#FFFFFF" : c, 0.95) + [0, 1, 2].map((j) => haMot(sign, 180 + j * 20, 100 + ((i * 29 + j * 41) % 90), 1.6, i + j)).join("") + `<path d="M${150 + (i % 4) * 10},${60 + (i % 3) * 30} L${250 - (i % 3) * 10},${210 - (i % 4) * 20}" stroke="#FFFFFF" stroke-width="5" opacity="0.9" stroke-linecap="round"/>`;
-    const fr = [{ act: { ...pose0, lean: 4, face: (pose0.face || undefined) }, ms: 280, fxB: rite(0.8) + glow(0.8) }, { act: { ...pose0, lean: 8 }, ms: 240, fxB: rite(1.1) + glow(1.1), fxF: haMot(sign, 104, 60, 2.2, 3) },
-      { act: { ...tp(0), ghosts: [[-40, 0.4], [-80, 0.2], [-120, 0.1]] }, ms: 180, gTry: 320, fxB: `<path d="M-80,160 L90,160" stroke="${c}" stroke-width="30" opacity="0.45" stroke-linecap="round"/>` }]
-      .concat(Array.from({ length: N }).map((_, i) => ({ act: { ...tp(1 + (i % 2)), ghosts: [[i % 2 ? -14 : 14, 0.3]] }, ms: 85, gk: D, fxF: hitFx(i) })))
-      .concat([{ act: { ...tp(thr.length - 1) }, ms: 160, gk: FIN, gEnd: true, quake: 5, fxF: pBoom(210, 140, 90, "#FFFFFF", 1) + pBoom(210, 140, 60, c, 0.9) + [0, 1, 2, 3, 4, 5, 6, 7].map((j) => haMot(sign, 210 + Math.cos(j * 0.785) * 80, 140 + Math.sin(j * 0.785) * 80, 2, j)).join("") }, { act: poseE, ms: 260, gWhiff: true }]);
+    /* 2026-12-12 Aki「ニュートラル三段目チャージの超必殺技は武器を虹色に光らせてスローで攻撃」：儀式から武器が虹色に光る（wRb）。つかんだら世界がゆっくり（slowmo）、連打と最後の一撃もゆっくり（1コマ85→200ms、最後160→420ms。痛さは同じ） */
+    const fr = [{ act: { ...pose0, lean: 4, face: (pose0.face || undefined), wRb: 1 }, ms: 280, fxB: rite(0.8) + glow(0.8) }, { act: { ...pose0, lean: 8, wRb: 2 }, ms: 240, fxB: rite(1.1) + glow(1.1), fxF: haMot(sign, 104, 60, 2.2, 3) },
+      { act: { ...tp(0), ghosts: [[-40, 0.4], [-80, 0.2], [-120, 0.1]], wRb: 3 }, ms: 180, gTry: 320, gHold: 3600, slowmo: 2700, fxB: `<path d="M-80,160 L90,160" stroke="${c}" stroke-width="30" opacity="0.45" stroke-linecap="round"/>` }]
+      .concat(Array.from({ length: N }).map((_, i) => ({ act: { ...tp(1 + (i % 2)), ghosts: [[i % 2 ? -14 : 14, 0.3]], wRb: 1 + (i % 7) }, ms: 200, gk: D, fxB: haRbArc(i), fxF: hitFx(i) })))
+      .concat([{ act: { ...tp(thr.length - 1), wRb: 4 }, ms: 420, gk: FIN, gEnd: true, quake: 5, fxF: pBoom(210, 140, 90, "#FFFFFF", 1) + pBoom(210, 140, 60, c, 0.9) + [0, 1, 2, 3, 4, 5, 6, 7].map((j) => haMot(sign, 210 + Math.cos(j * 0.785) * 80, 140 + Math.sin(j * 0.785) * 80, 2, j)).join("") }, { act: poseE, ms: 260, gWhiff: true }]);
   return fr;
 }
+/* 溜め止2段目の作り方（元の溜め止 base を上位互換に）。2026-12-12 から、回転切り・突撃を溜め横へ移した星座の「溜め横2段目」もこれで作る */
+function haChgN2(base, sign) { const rush = base.some((f) => (f.mv || 0) >= 300); return haUpg(rush ? base.map((f) => (f.mv ? { ...f, ms: Math.round(f.ms * 1.6) } : f)) : base, "dps", sign, "ring", 2).map((f) => ({ ...f, spots: f.spots ? f.spots.map((q) => ({ ...q, sc: Math.max(q.sc || 1, 1.4), hw: Math.round((q.hw || 50) * 1.4) })) : f.spots })); }
+/* 2026-12-13 横チャージのワープ：最後の「元の位置へ」に keepFwd を付ける。そのコマで進む向き（今向いている方）のキーを押したままなら戻らない＝移動の技になる */
+function haBackFwd(fr) { return haBack(fr).map((f) => (f.back ? { ...f, keepFwd: true } : f)); }
+/* 2026-12-13 Aki「空いた上チャージは新規にして、ビットをたくさん出して敵に自動で向かって攻撃」：水瓶の溜め上。
+   体の上半分に扇でビットを並べる（線は交わらない）→ 放つと一機ずつ近い敵へ向かって飛び、当たると弾ける（AX_HB・axHBitSpawn・axHBitStep）。
+   敵が何体もいれば近い順に振り分ける。2段目は数を増やす。数値は仮 */
+const AQ_BITS = { N: 10, N2: 16, DMG: 7, DMG2: 8, R: 96, R2: 112, CY: 118, A0: -165, A1: -15 };
+function haAquaBits(key, lv2) { const B = AQ_BITS, c = HA_COL.aquarius, n = HA_n, N = lv2 ? B.N2 : B.N, R = lv2 ? B.R2 : B.R, { P0, PH, PE } = haPoseOf(key, "lu");
+  const pos = (j, k) => { const a = ((B.A0 + ((B.A1 - B.A0) * j) / (N - 1)) * Math.PI) / 180; return [100 + Math.cos(a) * R * k, B.CY + Math.sin(a) * R * 0.85 * k, (a * 180) / Math.PI]; };
+  const deploy = (k, op) => `<g opacity="${op}">` + Array.from({ length: N }).map((_, j) => { const [x, y, r] = pos(j, k); return pBit(x, y, r, c, 1.15); }).join("") + `</g>`;
+  const h = haHand(PH), glow = (k) => haGlow(h[0], h[1] - 10, 30 * k, c) + `<circle cx="${n(h[0])}" cy="${n(h[1] - 10)}" r="${n(8 * k)}" fill="#FFFFFF" opacity="0.9"/>`;
+  return [{ act: P0, ms: 150, fxB: haGlowF(c, 1.1), fxF: deploy(0.45, 0.6) },
+    { act: PH, ms: 150, fxB: haGlowF(c, 1.3), fxF: deploy(1, 1) + glow(1.2) },
+    { act: { ...PH, lean: (PH.lean || 0) + 3 }, ms: 90, hbits: { n: N, dmg: lv2 ? B.DMG2 : B.DMG, R, cy: B.CY, a0: B.A0, a1: B.A1 }, fxF: glow(1.6) + haFlash(h[0], h[1] - 12, 1.4, c) },
+    { act: PH, ms: 300, fxF: glow(0.8) }, { act: PE, ms: 220 }]; }
+function haSwapZ(key, z) {
+  const sign = HF_SIGN(key), cha = () => heroActSign(key, "cha"), N2 = (f) => haChgN2(f, sign);
+  const noPil = (f) => f.map((q) => (q.spots ? { ...q, spots: q.spots.filter((s) => !s.pil) } : q)); /* 溜め上の「元素の柱」を外す */
+  switch (sign) {
+    case "aries": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true); if (z === "cd") return haThrustN(key, 4, false); if (z === "cd2") return haThrustN(key, 8, true); return null;
+    case "pisces": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true);
+      if (z === "cu" || z === "cu2") return noPil(haChgZ(key, z)).map((q) => (q.spots ? { ...q, spots: q.spots.map((s) => ({ ...s, anyFoe: true })) } : q)); /* 滝はどこにいても敵の真上 */
+      if (z === "cd") return haPiscesWave(key, false); if (z === "cd2") return haPiscesWave(key, true); return null;
+    case "gemini": if (z === "cu" || z === "cu2") return haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 110 : 90); /* ⑤ 余分な輪（柱）を外し、竜巻が前へゆっくり */ if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haTwinSpirit(key, false); if (z === "cn2") return haTwinSpirit(key, true); if (z === "cd") return haGeminiSpin(key, false); if (z === "cd2") return haGeminiSpin(key, true); return null;
+    case "leo": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haLeoSlam(key, false); if (z === "cn2") return haLeoSlam(key, true); /* ⑦ 2026-12-12 振り下ろし＋切っ先の爆発 */ if (z === "cd") return haLeoBuff(key, false); if (z === "cd2") return haLeoBuff(key, true); return null;
+    case "taurus": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cd") return haTaurusVine(key, false); if (z === "cd2") return haTaurusVine(key, true); if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2");
+      return null;
+    case "cancer": if (z === "cha") return haArmorAfter(cha(), 3000); if (z === "cn2") return haArmorAfter(N2(cha()), 4000); if (z === "cd" || z === "cd2") return haSuck(haCapSc(haChgZ(key, z), 1.2), z === "cd2"); if (/^c[ud]2?$/.test(z)) return haCapSc(haChgZ(key, z), 1.2); return null;
+    case "virgo": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cu" || z === "cu2") return haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 140 : 110); if (z === "cs") return haKnifeStorm(key, false); if (z === "cs2") return haKnifeStorm(key, true); if (z === "cd") return haVirgoWave3(key, false); if (z === "cd2") return haVirgoWave3(key, true); return null;
+    case "libra": if (z === "cu") return haBack(haKD(cha())); if (z === "cu2") return haBack(haKD(N2(cha()))); if (z === "cha") return haBeam(key, HA_EL6.map((x) => x[1]), false, false); if (z === "cn2") return haBeam(key, HA_EL6.map((x) => x[1]), true, false); if (z === "cd") return haLibraCircle(key, false); if (z === "cd2") return haLibraCircle(key, true); return null;
+    case "scorpio": if (z === "cha") return haTurn(haStun(cha()), 2); if (z === "cn2") return haTurn(haStun(haIaiLong(N2(cha()))), 3); if (z === "cu" || z === "cu2") return noPil(haChgZ(key, z)); if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2", haPoisonArt); if (z === "cd") return haTaurusVine(key, false, true); if (z === "cd2") return haTaurusVine(key, true, true); return null;
+    case "sagittarius": if (z === "cd") return haBack(haKD(cha())); if (z === "cd2") return haBack(haKD(N2(cha()))); if (z === "cu") return haArrowRain(key, false); if (z === "cu2") return haArrowRain(key, true); /* ③ 光の矢の雨 */ if (z === "cha") return haArrows3(key, false); if (z === "cn2") return haArrows3(key, true); if (z === "cs") return haArrowSpray(key, false); if (z === "cs2") return haArrowSpray(key, true); return null;
+    case "capricorn": if (z === "cha") return haTurn(haStun(cha()), 2); if (z === "cn2") return haTurn(haStun(haIaiLong(N2(cha()))), 3); if (z === "cd") return haFlySlash3(key, false); if (z === "cd2") return haFlySlash3(key, true); if (z === "cs") return haGatotsu(key, false); if (z === "cs2") return haGatotsu(key, true); return null;
+    case "aquarius": { const AQ = ["#2EE0E0", "#8AF8FF", "#E8FFFF", "#4AB8E8", "#BFEFFF", "#2EE0E0"];
+      /* 2026-12-13 Aki「水瓶の上チャージを横チャージにして、ビームはニュートラル。空いた上チャージは新規（ビット）。移動のチャージは削除」 */
+      if (z === "cs") return haBackFwd(haKD(cha())); if (z === "cs2") return haBackFwd(haKD(N2(cha()))); /* 横＝ワープ（前の空中→足のジェット）。進む向きのキーを押したままなら元の位置へ戻らない */
+      if (z === "cha") return haBeam(key, AQ, false, true); if (z === "cn2") return haBeam(key, AQ, true, true); /* 止＝水と氷のビーム（撃つ間は後ろへ下がる） */
+      if (z === "cu") return haAquaBits(key, false); if (z === "cu2") return haAquaBits(key, true); /* 上＝ビットが敵を追いかけて当たる */
+      if (z === "cd" || z === "cd2") return haSigilAdd(haChgZ(key, z), z === "cd2", AQ); /* ① 陣を足す */ return null; }
+    default: return null;
+  }
+}
+/* 双子の溜め止：覚醒の精霊（6属性）を呼んで体のまわりに回す。spirit＝そのあと20秒、体のまわり（半径 r）の敵に tick ms ごとに dm 当たる（体について回る。TP は戻らない） */
+const HA_SPIRIT = { ms: 5000, r: 150, dm: 5, tick: 400 }, HA_SPIRIT2 = { ms: 10000, r: 180, dm: 7, tick: 400 }; /* 2026-12-12 二度目：20秒→5秒、溜め2段目は10秒 */
+function haTwinSpirit(key, lv2) {
+  const wk = 1.5, F = HA_FACE_OF, Y = "#FFD84A", K = lv2 ? 1.2 : 1;
+  const both = (lean, hi) => ({ arm: hi ? HA_ARM.up : HA_ARM.fw, armL: hi ? HA_ARML.up : [[100, 124], [124, 132], [144, 140]], wa: hi ? -100 : -10, oa: hi ? -80 : 20, wk, lean });
+  const sp = (i, k) => HA_EL6.map(([, col], j) => { const a = ((i * 50 + j * 60) * Math.PI) / 180, x = 104 + Math.cos(a) * 112 * k, y = 150 + Math.sin(a) * 42 * k;
+    return `<circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="${HA_n(26 * k)}" fill="${col}" opacity="0.16"/><circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="${HA_n(16 * k)}" fill="${col}" opacity="0.32"/><circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="${HA_n(9 * k)}" fill="${col}" opacity="0.9"/><circle cx="${HA_n(x - 2)}" cy="${HA_n(y - 2)}" r="${HA_n(3.6 * k)}" fill="#FFFFFF" opacity="0.9"/>`; }).join("");
+  const halo = (k) => `<ellipse cx="104" cy="150" rx="${HA_n(124 * k)}" ry="${HA_n(48 * k)}" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.35"/><ellipse cx="104" cy="246" rx="${HA_n(96 * k)}" ry="${HA_n(16 * k)}" fill="${Y}" opacity="0.22"/>`;
+  return [{ act: { ...both(10), face: F("angry") }, ms: 150, fxB: haAura(Y, 1.2, 1) },
+    { act: { ...both(-4, true), face: F("joy") }, ms: 120, fxB: halo(0.7 * K) + sp(0, 0.55 * K), fxF: pBoom(104, 120, 50, "#FFFFFF", 0.6) },
+    { act: { ...both(-6, true), face: F("joy") }, ms: 160, spirit: lv2 ? HA_SPIRIT2 : HA_SPIRIT, quake: 1, fxB: halo(1 * K), fxF: sp(1, 1 * K) },
+    { act: { ...both(-4, true) }, ms: 220, fxB: halo(1.05 * K), fxF: sp(2, 1.05 * K) }, { act: both(6), ms: 180 }];
+}
+/* 獅子の溜め止：元の溜め下（衝撃波＋下の3段目の連撃）の前に、剣の斬撃を3つ（切り上げ・切り下ろし・横一文字）。最後の一撃にも大きな三日月。
+   ⚠️ 斬撃は1コマに1つだけ（重ねると十字・×に見えるため）。向きは毎回変える */
+function haLeoCombo(key, lv2) {
+  const base = haChgZ(key, lv2 ? "cd2" : "cd"), K = lv2 ? 1.35 : 1, c = HA_COL.leo, O = "#FF7A2A";
+  const hi = Math.max(0, base.findIndex((f) => f.hit)), P = base[hi].act;
+  const cres = (cx, cy, r, a0, a1, k) => haArc([cx, cy], r + 14 * k, a0, a1, O, 3 * k, 0.32) + haArc([cx, cy], r, a0, a1, c, 2.2 * k, 0.95) + haArc([cx, cy], r - 10 * k, a0 + (a1 - a0) * 0.1, a1 - (a1 - a0) * 0.1, "#FFFFFF", 1.1 * k, 0.9);
+  const tip = (x, y, k) => pBoom(x, y, 22 * k, "#FFFFFF", 0.85) + [0, 1, 2].map((j) => haMot("leo", x + (j - 1) * 18 * k, y - 14 + j * 12, 1.1 * k, j)).join("");
+  const SL = [ /* [中心x, 中心y, 半径, 角度a0→a1, 先端x, 先端y] 角度は 0＝前・90＝下 */
+    [96, 170, 112, 70, -80, 150, 66], [100, 120, 116, -70, 75, 160, 230], [86, 150, 150, -24, 30, 230, 196]];
+  const pre = SL.map(([x, y, r, a0, a1, tx, ty], i) => ({ act: { ...P, lean: (P.lean || 0) + (i === 0 ? -10 : i === 1 ? 12 : 4), ghosts: [[i % 2 ? 22 : -22, 0.35]] }, ms: 95, hit: true, rch: 200, dm: Math.round(12 * K), quake: 1,
+    fxB: `<g opacity="0.4">${cres(x - 18, y, r - 6, a0, a1, 0.8 * K)}</g>`, fxF: cres(x, y, r, a0, a1, 1.15 * K) + tip(tx, ty, K) }));
+  const fin = { ...base[hi], fxF: (base[hi].fxF || "") + cres(120, 196, 170, -100, 36, 1.4 * K) + tip(250, 230, 1.2 * K) };
+  return base.slice(0, hi).concat(pre, [fin], base.slice(hi + 1));
+}
+/* 獅子の溜め下：全身に炎の金のオーラをまとい（0.42秒）、一気に放って前後の敵を吹き飛ばす（hb は前後どちらも） */
+function haLeoAura(key, lv2) {
+  const K = lv2 ? 1.35 : 1, c = HA_COL.leo, src = heroActDef(key, "ld"), p0 = src[0].act, ph = (src.find((f) => f.hit) || src[Math.min(1, src.length - 1)]).act, pe = src[src.length - 1].act;
+  const aura = (k, i) => `<ellipse cx="104" cy="150" rx="${HA_n(96 * k)}" ry="${HA_n(124 * k)}" fill="${c}" opacity="0.14"/><ellipse cx="104" cy="156" rx="${HA_n(74 * k)}" ry="${HA_n(100 * k)}" fill="#FFD04A" opacity="0.2"/><ellipse cx="104" cy="160" rx="${HA_n(52 * k)}" ry="${HA_n(74 * k)}" fill="#FFF2B0" opacity="0.16"/>`
+    + Array.from({ length: 10 }).map((_, j) => { const a = ((j * 36 + i * 13) * Math.PI) / 180, x = 104 + Math.cos(a) * 78 * k, y = 156 + Math.sin(a) * 104 * k, sc = (1.7 + ((i * 7 + j * 11) % 9) / 10) * k, sw = ((i + j) % 2 ? 8 : -8); /* やわらかい炎のしずく（とがった形にしない） */
+      return `<g transform="translate(${HA_n(x)},${HA_n(y)}) rotate(${sw}) scale(${HA_n(sc)})"><path d="M0,-16 C8,-6 9,4 0,10 C-9,4 -8,-6 0,-16 Z" fill="${j % 2 ? "#FFE070" : c}" opacity="0.42"/><path d="M0,-8 C4,-2 4,4 0,7 C-4,4 -4,-2 0,-8 Z" fill="#FFF2B0" opacity="0.5"/></g>`; }).join("")
+    + [0, 1, 2, 3].map((j) => haMot("leo", 104 + Math.cos(j * 1.6 + i) * 60 * k, 220 - ((i * 23 + j * 41) % 150) * k, 0.9 * k, j, 0.8)).join("");
+  const burst = (k) => `<ellipse cx="104" cy="246" rx="${HA_n(190 * k)}" ry="${HA_n(30 * k)}" fill="none" stroke="${c}" stroke-width="6" opacity="0.9"/><ellipse cx="104" cy="246" rx="${HA_n(140 * k)}" ry="${HA_n(22 * k)}" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.85"/>`
+    + pBoom(104, 150, 96 * k, "#FFFFFF", 0.75) + pBoom(104, 150, 70 * k, c, 0.8)
+    + Array.from({ length: 12 }).map((_, j) => { const a = (j * 30 * Math.PI) / 180, r0 = 70 * k, r1 = 150 * k; return `<path d="M${HA_n(104 + Math.cos(a) * r0)},${HA_n(150 + Math.sin(a) * r0 * 1.1)} L${HA_n(104 + Math.cos(a) * r1)},${HA_n(150 + Math.sin(a) * r1 * 1.1)}" stroke="${j % 2 ? "#FFFFFF" : "#FFE070"}" stroke-width="${HA_n(4 * k)}" stroke-linecap="round" opacity="0.8"/>`; }).join("") /* 真ん中を通らない光の筋（交わらない） */
+    + [0, 1, 2, 3, 4, 5].map((j) => haMot("leo", 104 + Math.cos(j * 1.05) * 170 * k, 150 + Math.sin(j * 1.05) * 110 * k, 1.5 * k, j)).join("");
+  const W = Math.round(170 * K);
+  return [{ act: { ...p0, lean: (p0.lean || 0) + 6 }, ms: 150, fxB: aura(0.8, 0) }, { act: { ...p0, lean: (p0.lean || 0) + 2 }, ms: 150, fxB: aura(1.05, 1) }, { act: { ...p0 }, ms: 120, quake: 1, fxB: aura(1.25, 2) },
+    { act: { ...ph, ghosts: [[0, 0.3]] }, ms: 150, hb: [-W, W], dm: Math.round(34 * K), kb: true, quake: 4, fxB: aura(1.5, 3), fxF: burst(K) },
+    { act: ph, ms: 200, fxB: aura(1.1, 4) }, { act: pe, ms: 220 }];
+}
+/* ★ 2026-12-12 二度目（Aki の星座ごとの一覧）。数値はすべて仮
+   haKD＝最後の当たりにノックダウン（吹き飛ばして倒す）／haStun＝最後の当たりにスタン（敵が止まる）／haBack＝終わったら技を始めた位置へ戻る（ワープの技） */
+const HA_STUN_S = 1.5;
+function haLastHit(fr) { let k = -1; fr.forEach((f, i) => { if (f.hit || f.hb || (f.spots && f.spots.length) || (f.shots && f.shots.length)) k = i; }); return k; }
+function haAddOn(fr, o) { const k = haLastHit(fr); return fr.map((f, i) => (i !== k ? f : { ...f, ...(f.hit || f.hb ? o : {}), spots: f.spots ? f.spots.map((q) => ({ ...q, ...o })) : f.spots, shots: f.shots ? f.shots.map((s) => ({ ...s, ...o })) : f.shots })); }
+const haKD = (fr) => haAddOn(fr, { kb: true });
+const haStun = (fr, s) => haAddOn(fr, { stun: s || HA_STUN_S });
+function haBack(fr) { const e = fr[fr.length - 1]; return fr.map((f) => ({ ...f })).concat([{ act: { ...e.act, alpha: 0.45 }, ms: 90, back: true, fxF: `<ellipse cx="100" cy="246" rx="62" ry="12" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.8"/><ellipse cx="100" cy="246" rx="40" ry="8" fill="#FFFFFF" opacity="0.3"/>` }, { act: e.act, ms: 110 }]); }
+/* 3段目の姿を借りる（どの星座でも壊れない） */
+function haPoseOf(key, z) { const s = heroActDef(key, z), hi = Math.max(1, s.findIndex((f) => f.hit || (f.spots && f.spots.length) || (f.shots && f.shots.length))); return { P0: s[0].act, PH: s[Math.min(hi, s.length - 1)].act, PE: s[s.length - 1].act, src: s, hi }; }
+const haGlowF = (c, k) => `<circle cx="104" cy="150" r="${HA_n(62 * k)}" fill="${c}" opacity="0.26"/><circle cx="104" cy="150" r="${HA_n(38 * k)}" fill="#FFFFFF" opacity="0.16"/>`;
+/* 牡羊の溜め下：連続の突き（4連、2段目8連）。最後の突きで吹き飛ばす */
+function haThrustN(key, n, lv2) {
+  const sign = HF_SIGN(key), c = HA_COL[sign], L = HA_LEG, F = HA_FACE_OF, wk = 1.5, K = lv2 ? 1.25 : 1;
+  const pull = { ...L.low, arm: HA_ARM.bk, wa: -6, wk, lean: 2, face: F("angry") }, th = { ...L.wide, arm: HA_ARM.fw, wa: -10, wk, lean: 14, face: F("angry") }, t = haTip(th, 30); /* 槍がほぼ水平になる角度（wa＋lean≒4°） */
+  const fx = (i, k) => { const y = t[1] + ((i % 3) - 1) * 10; return haThrust(t[0] - 10, y, 140 * k, i % 2 ? "#FFD25A" : c, 1.6 * k) + haThrust(t[0] - 30, y + (i % 2 ? -18 : 18), 90 * k, "#FFFFFF", 0.9 * k) + pBoom(t[0] + 136 * k, y, 22 * k, "#FFFFFF", 0.85) + haMot(sign, t[0] + 60, y - 24 + (i % 2) * 40, 1.1, i); };
+  const fr = [{ act: pull, ms: 140, fxB: haAura(c, 1.2, 1) }];
+  for (let i = 0; i < n; i++) { const last = i === n - 1; fr.push({ act: { ...th, lean: 34 + (i % 2) * 4, ghosts: [[-26, 0.35]] }, ms: last ? 110 : 70, hit: true, rch: 220, dm: Math.round((last ? 20 : 10) * K), tp: 8, quake: last ? 3 : 1, kb: last, fxF: fx(i, last ? 1.5 : 1) }); if (!last) fr.push({ act: { ...pull, lean: 26 }, ms: 45 }); }
+  return fr.concat([{ act: { ...th, lean: 10 }, ms: 220 }]);
+}
+/* 獅子の溜め止：剣の連撃（4連、2段目8連）。最後の一撃で地面を走る衝撃波。斬撃は1コマに1つ（重ねると十字・×に見えるため） */
+function haLeoComboN(key, n, lv2) {
+  const c = HA_COL.leo, O = "#FF7A2A", K = lv2 ? 1.25 : 1, { P0, PH, PE } = haPoseOf(key, "ld");
+  const cres = (cx, cy, r, a0, a1, k) => haArc([cx, cy], r + 14 * k, a0, a1, O, 3 * k, 0.32) + haArc([cx, cy], r, a0, a1, c, 2.2 * k, 0.95) + haArc([cx, cy], r - 10 * k, a0 + (a1 - a0) * 0.1, a1 - (a1 - a0) * 0.1, "#FFFFFF", 1.1 * k, 0.9);
+  const tip = (x, y, k) => pBoom(x, y, 22 * k, "#FFFFFF", 0.85) + [0, 1, 2].map((j) => haMot("leo", x + (j - 1) * 18 * k, y - 14 + j * 12, 1.1 * k, j)).join("");
+  const SL = [[96, 170, 112, 70, -80, 150, 66], [100, 120, 116, -70, 75, 160, 230], [86, 150, 150, -24, 30, 230, 196], [110, 190, 130, 100, -40, 200, 80]];
+  const fr = [{ act: { ...P0, lean: (P0.lean || 0) - 6 }, ms: 130, fxB: haAura(c, 1.2, 1) }];
+  for (let i = 0; i < n; i++) { const [x, y, r, a0, a1, tx, ty] = SL[i % 4], last = i === n - 1, wv = last ? haTwistSpot("leo", "wave", Math.round(14 * K), 1.4 * K) : null; if (wv) wv.sc = 1.3 * K;
+    fr.push({ act: { ...PH, lean: (PH.lean || 0) + [-10, 12, 4, -4][i % 4], ghosts: [[i % 2 ? 22 : -22, 0.35]] }, ms: last ? 130 : 85, hit: true, rch: 210, dm: Math.round((last ? 22 : 11) * K), quake: last ? 3 : 1,
+      fxB: `<g opacity="0.4">${cres(x - 18, y, r - 6, a0, a1, 0.8 * K)}</g>`, fxF: cres(x, y, r, a0, a1, (last ? 1.5 : 1.1) * K) + tip(tx, ty, K), spots: wv ? [wv] : undefined }); }
+  return fr.concat([{ act: PE, ms: 220 }]);
+}
+/* 牡牛：蔓（地面を前へ伸びる）。L＝長さ、i＝コマ */
+function haVine(L, i, k) { const n = HA_n, N = Math.max(2, Math.round(L / 34)); let d = "M0,-10"; const pts = [];
+  for (let j = 1; j <= N; j++) { const x = (L * j) / N, y = -12 - Math.sin(j * 0.9 + i * 0.5) * 9 * k; d += ` Q${n(x - L / N / 2)},${n(y - 14 * k)} ${n(x)},${n(y)}`; pts.push([x, y]); }
+  return `<path d="${d}" fill="none" stroke="#2E7A34" stroke-width="${n(9 * k)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7AD86A" stroke-width="${n(3 * k)}" stroke-linecap="round" opacity="0.85"/>`
+    + pts.map(([x, y], j) => `<ellipse transform="translate(${n(x - 8)},${n(y - 8 * k)}) rotate(${j % 2 ? -35 : 35})" rx="${n(9 * k)}" ry="${n(4.5 * k)}" fill="${j % 2 ? "#5AB84A" : "#8AE07A"}"/>` + (j % 3 === 1 ? haMot("taurus", x, y - 22 * k, 0.9 * k, j + i) : "")).join("")
+    + `<circle cx="${n(L)}" cy="-12" r="${n(7 * k)}" fill="#F4B8CC" stroke="#FFFFFF" stroke-width="1.5"/>`; }
+function haVineSpot(maxL, n, ms, dmg, sc, every) { return { at: "lane", hw: 60, sc, dmg, fr: Array.from({ length: n }).map((_, j) => { const L = Math.min(maxL, 50 + (j + 1) * (maxL / Math.max(3, n * 0.45))), fade = j >= n - 2 ? (j === n - 1 ? 0.3 : 0.65) : 1;
+  return { ms, hit: j % (every || 2) === 1 && j < n - 2, hx: [0, Math.round(L)], svg: `<g opacity="${fade}">${haVine(L, j, 1)}</g>` }; }) }; }
+/* 牡牛の溜め下：遠くまで伸びる蔓（遠距離かつ持続）。2段目はさらに長く・長い間 */
+/* 牡牛の上の柱：ダイヤモンドの山（3本の結晶。縦の稜線だけ。横線を入れると十字に見えるので入れない） */
+function haDiamond(h, w, i) { const n = HA_n, crys = (x, hh, ww, op) => `<path d="M${n(x - ww)},0 L${n(x - ww)},${n(-hh * 0.62)} L${n(x)},${n(-hh)} L${n(x + ww)},${n(-hh * 0.62)} L${n(x + ww)},0 Z" fill="#BFEFFF" opacity="${op}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><path d="M${n(x - ww)},${n(-hh * 0.62)} L${n(x)},${n(-hh)} L${n(x)},0 L${n(x - ww)},0 Z" fill="#EAFDFF" opacity="${n(op * 0.75)}"/><path d="M${n(x)},${n(-hh)} L${n(x)},0" stroke="#8ADCF4" stroke-width="2" opacity="0.8"/>`;
+  return crys(-w * 0.95, h * 0.55, w * 0.42, 0.85) + crys(w * 0.95, h * 0.62, w * 0.42, 0.85) + crys(0, h, w * 0.62, 0.92) + [[0.2, 0.84, 5], [-0.9, 0.46, 3.5], [0.95, 0.5, 3.5]].map(([a, b, r], j) => `<circle cx="${n(w * a)}" cy="${n(-h * b)}" r="${n(r + ((i + j) % 2) * 1.5)}" fill="#FFFFFF" opacity="0.95"/>`).join(""); }
+/* 乙女の溜め下：電気の波を3回（下の3段目の電気を3度） */
+function haVirgoWave3(key, lv2) { const K = lv2 ? 1.3 : 1, { P0, PH, PE, src } = haPoseOf(key, "ld"), c = HA_COL.virgo;
+  const rt = (F) => { const H = F.filter((s) => s.hit), E = F.filter((s) => !s.hit); return H.length < 2 ? F : H.concat(H.slice(0, -1).reverse(), E); }; /* 2026-12-12 Aki「戻ってきて往復でダメージ」 */
+  const own = []; src.forEach((f) => (f.spots || []).forEach((q) => own.push({ ...q, fr: rt(q.fr), sc: Math.max(q.sc || 1, 1.15 * K), dmg: Math.round((q.dmg || 6) * 1.4) })));
+  const fr = [{ act: { ...P0, hop: 14 }, ms: 160, fxB: haGlowF(c, 1.1) }];
+  for (let i = 0; i < 3; i++) fr.push({ act: { ...PH, lean: (PH.lean || 0) + (i % 2 ? 6 : 12) }, ms: 120, hit: true, rch: 170, dm: Math.round(14 * K), quake: 2, spots: own.map((q) => ({ ...q })), fxF: pBoom(160, 236, 30 + i * 8, "#FFF07A", 0.9) + pElec(120, 230, 244, "#FFF07A", 1.2, i) }, { act: P0, ms: 150 });
+  return fr.concat([{ act: PE, ms: 200 }]); }
+/* 太いビーム（天秤＝6属性、水瓶＝水と氷）。recoil＝撃つ間うしろへ下がる */
+function haBeam(key, cols, lv2, recoil) { const sign = HF_SIGN(key), c = HA_COL[sign], K = lv2 ? 1.3 : 1, { P0, PH, PE } = haPoseOf(key, "ls"), N = lv2 ? 24 : 18, Y0 = -100, H = 96 * K, NH = Math.max(4, Math.round((N * 90 - 240) / (200 * K))); /* 2026-12-12 Aki「ビームの位置を少し下に、持続をもう少し長く」高さ130→100・12→18コマ */
+  const beam = (j) => { const grow = Math.min(1, (j + 1) / 3), Lx = 480 * grow, fade = j >= N - 3 ? (N - j) / 4 : 1, th = H * (0.85 + 0.15 * Math.sin(j * 1.7)) * fade;
+    return `<path d="M0,${Y0} L${HA_n(Lx)},${Y0}" stroke="${c}" stroke-width="${HA_n(th * 1.5)}" opacity="${HA_n(0.22 * fade)}" stroke-linecap="round"/>`
+      + cols.map((col, b) => { const y = Y0 - th / 2 + ((b + 0.5) * th) / cols.length; return `<path d="M0,${HA_n(y)} L${HA_n(Lx)},${HA_n(y)}" stroke="${col}" stroke-width="${HA_n(th / cols.length + 2)}" opacity="0.85"/>`; }).join("")
+      + `<path d="M0,${Y0} L${HA_n(Lx)},${Y0}" stroke="#FFFFFF" stroke-width="${HA_n(th * 0.28)}" opacity="${HA_n(0.9 * fade)}" stroke-linecap="round"/><circle cx="8" cy="${Y0}" r="${HA_n(th * 0.7)}" fill="#FFFFFF" opacity="${HA_n(0.55 * fade)}"/><circle cx="${HA_n(Lx)}" cy="${Y0}" r="${HA_n(th * 0.55)}" fill="${cols[j % cols.length]}" opacity="${HA_n(0.6 * fade)}"/>`; };
+  const sp = { at: "lane", hw: 60, sc: 1.15 * K, dmg: Math.round(9 * K), fr: Array.from({ length: N }).map((_, j) => ({ ms: 90, hit: j % 2 === 1 && j < N - 2, hx: [0, Math.round(480 * Math.min(1, (j + 1) / 3))], svg: beam(j) })) };
+  const mv = recoil ? Math.round((-160 * 4) / NH) : 0;
+  return [{ act: { ...P0, lean: (P0.lean || 0) - 6 }, ms: 200, fxB: haGlowF(c, 1.2) }, { act: PH, ms: 120, quake: 2, spots: [sp], mv: recoil ? -300 : 0 }].concat(Array.from({ length: NH }).map((_, i) => ({ act: { ...PH, lean: (PH.lean || 0) - 2 + (i % 2) * 3 }, ms: Math.round(200 * K), mv, quake: 1 })), [{ act: PE, ms: 220 }]); }
+/* 天秤の溜め下：前後に広い魔法陣で、6属性の持続攻撃 */
+function haLibraCircle(key, lv2) { const K = lv2 ? 1.25 : 1, N = lv2 ? 28 : 20, E = HA_EL6.map((x) => x[1]), { P0, PH, PE } = haPoseOf(key, "ld"), n = HA_n;
+  const art = (j) => { const col = E[j % 6], col2 = E[(j + 3) % 6], fade = j >= N - 2 ? (j === N - 1 ? 0.3 : 0.65) : 1;
+    return `<g opacity="${fade}"><ellipse cx="0" cy="-4" rx="140" ry="24" fill="${col}" opacity="0.18"/><ellipse cx="0" cy="-4" rx="140" ry="24" fill="none" stroke="${col}" stroke-width="5" opacity="0.9"/><ellipse cx="0" cy="-4" rx="112" ry="18" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/><ellipse cx="0" cy="-4" rx="84" ry="13" fill="none" stroke="${col2}" stroke-width="3" opacity="0.8"/>`
+      + Array.from({ length: 12 }).map((_, k) => { const a = ((k * 30 + j * 9) * Math.PI) / 180; return `<circle cx="${n(Math.cos(a) * 126)}" cy="${n(-4 + Math.sin(a) * 21)}" r="3" fill="#FFFFFF" opacity="0.9"/>`; }).join("")
+      + [0, 1, 2].map((k) => { const a = ((j * 47 + k * 120) * Math.PI) / 180, x = Math.cos(a) * 110, cl = E[(j + k * 2) % 6], h = 60 + ((j * 13 + k * 29) % 50); return `<path d="M${n(x - 14)},-4 Q${n(x)},${n(-h)} ${n(x + 14)},-4 Z" fill="${cl}" opacity="0.7"/><circle cx="${n(x)}" cy="${n(-h * 0.8)}" r="7" fill="#FFFFFF" opacity="0.8"/>`; }).join("") + `</g>`; };
+  const sp = haSigilSpot(lv2); /* 2026-12-12 Aki「チャージ下の持続をかなり伸ばして、その陣の中では…詠唱が半分、TPも半分」 */
+  return [{ act: P0, ms: 160, fxB: haGlowF(HA_COL.libra, 1.1) }, { act: PH, ms: 140, quake: 1, spots: [sp] }, { act: PH, ms: 400 }, { act: PE, ms: 220 }]; }
+/* 射手の溜め止：吹き飛ばす大きな光の矢を3発。1発ごとに反動で後ろへ下がる */
+function haArrows3(key, lv2) { const K = lv2 ? 1.25 : 1, { P0, PH, PE, src, hi } = haPoseOf(key, "ls"), s0 = ((src[hi] || {}).shots || [])[0] || { t: "arrow", x: 220, y: 150, a: 0 };
+  const shot = () => [{ ...s0, t: "larrow", a: 0, v: 1300, c: "#7FE6FF", k: 2.4 * K, dmg: Math.round(24 * K), pierce: true, kb: true, maxT: 1.4 }];
+  const flash = (k) => `<circle cx="${HA_n(s0.x)}" cy="${HA_n(s0.y)}" r="${HA_n(56 * k)}" fill="#7FE6FF" opacity="0.32"/><ellipse cx="${HA_n(s0.x + 4)}" cy="${HA_n(s0.y)}" rx="${HA_n(26 * k)}" ry="${HA_n(60 * k)}" fill="none" stroke="#BFF4FF" stroke-width="4" opacity="0.85"/><ellipse cx="${HA_n(s0.x + 4)}" cy="${HA_n(s0.y)}" rx="${HA_n(16 * k)}" ry="${HA_n(40 * k)}" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.9"/>` + pBoom(s0.x + 10, s0.y, 36 * k, "#FFFFFF", 0.9);
+  const fr = [{ act: { ...P0, lean: (P0.lean || 0) - 4 }, ms: 180, fxB: haGlowF(HA_COL.sagittarius, 1.1) }];
+  for (let i = 0; i < 3; i++) fr.push({ act: PH, ms: 100, shots: shot(), tp: -34, quake: i === 2 ? 3 : 2, fxF: flash(i === 2 ? 1.3 : 1) }, { act: P0, ms: 130 });
+  return fr.concat([{ act: PE, ms: 220 }]); }
+/* 山羊の溜め横：牙突のような、まっすぐ突っ込む一突き */
+function haGatotsu(key, lv2) { const c = HA_COL.capricorn, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, K = lv2 ? 1.3 : 1;
+  const stance = { ...L.low, arm: HA_ARM.bk, armL: HA_ARML.fw, wa: 0, wk, lean: 20, face: F("angry") }, dash = { ...L.wide, arm: HA_ARM.fw, wa: 0, wk, lean: 36, face: F("angry") }, t = haTip(dash, 64);
+  const lines = Array.from({ length: 6 }).map((_, i) => `<path d="M${-80 - (i % 3) * 30},${120 + i * 16} L${40 + (i % 2) * 30},${120 + i * 16}" stroke="#FFFFFF" stroke-width="${2 + (i % 2)}" stroke-linecap="round" opacity="0.6"/>`).join("");
+  const cone = (k) => `<path d="M${HA_n(t[0] - 80)},${HA_n(t[1] - 30 * k)} L${HA_n(t[0] + 90 * k)},${HA_n(t[1])} L${HA_n(t[0] - 80)},${HA_n(t[1] + 30 * k)} Z" fill="${c}" opacity="0.35"/><path d="M${HA_n(t[0] - 40)},${HA_n(t[1] - 14 * k)} L${HA_n(t[0] + 70 * k)},${HA_n(t[1])} L${HA_n(t[0] - 40)},${HA_n(t[1] + 14 * k)} Z" fill="#FFFFFF" opacity="0.7"/>`;
+  return [{ act: stance, ms: 220, fxB: haAura(c, 1.2, 1), fxF: `<circle cx="${HA_n(haTip(stance, 64)[0])}" cy="${HA_n(haTip(stance, 64)[1])}" r="8" fill="#FFFFFF" opacity="0.9"/>` },
+    { act: { ...dash, ghosts: [[-40, 0.4], [-80, 0.25], [-120, 0.12]] }, ms: Math.round(420 * K), mv: 1500, hb: [-40, 170], dm: Math.round(44 * K), kb: true, fxB: lines, fxF: cone(1 * K) },
+    { act: dash, ms: 130, quake: 3, fxF: pBoom(t[0] + 40, t[1], 50 * K, "#FFFFFF", 0.95) + cone(1.2 * K) }, { act: { ...dash, lean: 12 }, ms: 240 }]; }
+/* 魚の溜め下：前へゆっくり進む大波（持続・吹き飛ばし）。lane なので向きで裏返る。vx＝波が進む速さ */
+function haPiscesWave(key, lv2) { const K = lv2 ? 1.25 : 1, N = lv2 ? 30 : 22, { P0, PH, PE } = haPoseOf(key, "ld"), n = HA_n;
+  const art = (j) => { const s = Math.sin(j * 0.9) * 6, fade = j >= N - 2 ? (j === N - 1 ? 0.3 : 0.65) : 1;
+    return `<g opacity="${fade}"><path d="M20,0 Q40,-60 100,${n(-120 + s)} Q140,${n(-160 + s)} 180,${n(-140 + s)} Q220,-120 210,-90 Q190,-110 170,-96 Q200,-60 240,0 Z" fill="#3A8AE0" opacity="0.82"/><path d="M50,0 Q70,-50 110,${n(-96 + s)} Q140,-120 170,-108 Q150,-80 175,-50 Q190,-24 210,0 Z" fill="#6AB8F8" opacity="0.8"/><path d="M100,${n(-120 + s)} Q140,${n(-150 + s)} 176,${n(-136 + s)}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>`
+      + Array.from({ length: 7 }).map((_, k) => `<circle cx="${n(150 + ((k * 23 + j * 17) % 90))}" cy="${n(-150 - ((k * 31 + j * 13) % 60))}" r="${3 + (k % 3)}" fill="#DFF4FF" opacity="0.85"/>`).join("") + `<ellipse cx="130" cy="-2" rx="120" ry="9" fill="#BFEFFF" opacity="0.5"/></g>`; };
+  const sp = { at: "lane", hw: 60, sc: 1.2 * K, dmg: Math.round(8 * K), kb: true, vx: lv2 ? 300 : 240, fr: Array.from({ length: N }).map((_, j) => ({ ms: 110, hit: j % 2 === 1 && j < N - 2, hx: [30, 240], svg: art(j) })) };
+  return [{ act: P0, ms: 150, fxB: haGlowF(HA_COL.pisces, 1.1) }, { act: PH, ms: 140, quake: 1, spots: [sp] }, { act: PH, ms: 300 }, { act: PE, ms: 220 }]; }
+/* 一閃（蠍・山羊）の2段目：前へ出る距離を1.6倍に（斬る帯も同じだけ長く） */
+function haIaiLong(fr) { return fr.map((f) => ({ ...f, tp: f.tp ? Math.round(f.tp * 1.6) : f.tp, spots: f.spots ? f.spots.map((q) => (q.at === "lane" ? { ...q, sc: Math.max(q.sc || 1, 1.6) } : q)) : f.spots })); }
+/* 蟹：溜めすぎ（2段目）で設置が大きくなりすぎ、月が画面の上へはみ出していた → 大きさを 1.2 まで（当たりの幅 hw はそのまま） */
+function haTaurusLn(fr) { return fr.map((q) => (q.spots ? { ...q, spots: q.spots.map((s) => (s.at === "lane" ? { ...haVineSpot(450, Math.max(9, s.fr.length + 4), 80, s.dmg || 6, s.sc || 1, 2), kb: s.kb } : s)) } : q)); }
+/* ★ 2026-12-12 三度目（Aki の①〜⑧）。数値はすべて仮 */
+/* ① 星の獄：武器を虹色に光らせる（キャラの絵の持ち物に、虹の縁取りの光をかける。act.wRb＝色の回し方 1〜7） */
+const OO_WRB_C = ["#FF4A4A", "#FF9A3A", "#FFE24A", "#5AE07A", "#4AB8FF", "#8A6AFF", "#E06AFF"];
+function OO_WRB(i) { const k = (i | 0) % 7, C = OO_WRB_C.slice(k).concat(OO_WRB_C.slice(0, k));
+  return `<defs><filter id="oo-wrb" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">${C.map((c, j) => `<feMorphology in="SourceAlpha" operator="dilate" radius="${(7 - j) * 1.1 + 0.6}" result="m${j}"/><feFlood flood-color="${c}"/><feComposite in2="m${j}" operator="in" result="c${j}"/>`).join("")}<feMerge result="bd">${C.map((_, j) => `<feMergeNode in="c${j}"/>`).join("")}</feMerge><feGaussianBlur in="bd" stdDeviation="1.6" result="bl"/><feMerge><feMergeNode in="bl"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`; }
+/* 虹の弧（同じ中心・半径ちがいの弧だけ。交わらない） */
+const haRbArc = (i) => OO_WRB_C.map((c, j) => haArc([150, 150], 66 + j * 7, -70 + i * 23, 60 + i * 23, c, 4.5, 0.7)).join("");
+/* ③ 山羊の溜め下：派手な飛ぶ斬撃を3発（三日月の刃が体の高さで前へ飛ぶ。だんだん大きく） */
+function haFlySlash3(key, lv2) { const c = HA_COL.capricorn, K = lv2 ? 1.3 : 1, { P0, PH, PE } = haPoseOf(key, "ls"), n = HA_n, Y = -96;
+  const blade = (x, k, op) => { const R = 74 * k, x0 = x - 8 * k;
+    const moon = (dx, o, fill, rr) => `<path d="M${n(x0 + dx)},${n(Y - R * rr)} A${n(R * rr)},${n(R * rr)} 0 0 1 ${n(x0 + dx)},${n(Y + R * rr)} A${n(R * rr * 0.58)},${n(R * rr)} 0 0 0 ${n(x0 + dx)},${n(Y - R * rr)} Z" fill="${fill}" opacity="${n(o)}"/>`;
+    return moon(-70 * k, op * 0.18, c, 0.9) + moon(-36 * k, op * 0.32, "#B8A0FF", 0.95) + moon(0, op * 0.45, "#B8A0FF", 1.12) + moon(0, op * 0.9, c, 1) + moon(6 * k, op * 0.95, "#FFFFFF", 0.86)
+      + [[-0.6, 4], [0.6, 4], [0, 6]].map(([fy, r], j) => `<circle cx="${n(x0 + R * 0.5 + j * 5)}" cy="${n(Y + fy * R)}" r="${n(r * k)}" fill="#FFFFFF" opacity="${n(op * 0.9)}"/>`).join("")
+      + [-0.5, -0.18, 0.16, 0.48].map((fy, j) => `<path d="M${n(x0 - 170 * k)},${n(Y + fy * R)} L${n(x0 - 92 * k)},${n(Y + fy * R)}" stroke="${j % 2 ? "#FFFFFF" : c}" stroke-width="${n(3 * k)}" stroke-linecap="round" opacity="${n(op * 0.6)}"/>`).join("")
+      + `<ellipse cx="${n(x)}" cy="-3" rx="${n(50 * k)}" ry="${n(6 * k)}" fill="#B8A0FF" opacity="${n(op * 0.35)}"/>`; };
+  const sp = (k, last) => ({ at: "lane", hw: 60, sc: 1.1 * K, dmg: Math.round(13 * K), kb: !!last, fr: Array.from({ length: 10 }).map((_, j) => { const x = 20 + j * 42; return { ms: 55, hit: j % 2 === 0 && j < 9, hx: [x - 30, x + Math.round(70 * k)], svg: blade(x, k, j >= 8 ? 0.55 : 1) }; }) });
+  return [{ act: P0, ms: 150, fxB: haGlowF(c, 1.1) }, { act: PH, ms: 110, quake: 1, spots: [sp(1)] }, { act: P0, ms: 100 }, { act: PH, ms: 110, quake: 1, spots: [sp(1.25)] }, { act: P0, ms: 100 }, { act: PH, ms: 130, quake: 2, spots: [sp(1.55, true)] }, { act: PE, ms: 220 }]; }
+/* ④ 居合の切り返し：踏み込み（tp）より後のコマに tn＝[戻るコマ, 回数] を付ける。最中に逆を押すと向きを変えて、斬る所からもう一度 */
+function haTurn(fr, max) { const k = fr.findIndex((f) => (f.tp || 0) > 0); if (k < 1) return fr; const to = fr[k - 1].spots ? k - 1 : k; return fr.map((f, i) => (i > k ? { ...f, tn: [to, max] } : f)); }
+/* ⑤ 射手の溜め横：3方向に矢をばらまく（5回、2段目8回） */
+function haArrowSpray(key, lv2) { const K = lv2 ? 1.25 : 1, N = lv2 ? 18 : 12, MV = lv2 ? 440 : 380, /* 2026-12-12 滑りながら（MV）。回数 5→8→12（2段目 8→12→18）。移動 260→380（2段目 300→440） */ { P0, PH, PE, src, hi } = haPoseOf(key, "ls"), s0 = ((src[hi] || {}).shots || [])[0] || { t: "arrow", x: 220, y: 150, a: 0 };
+  const vol = (i) => [-18, -7, 4].map((a, j) => ({ ...s0, t: "larrow", a: a + (i % 2 ? 2 : -2), v: 1150, c: HA_EL8[(i * 3 + j) % 8], k: 1.05, /* 2026-12-12 全属性の色の魔法矢 */ dmg: Math.round(7 * K), maxT: 1.1, kb: false, pierce: false, kbR: false }));
+  const flash = `<circle cx="${HA_n(s0.x)}" cy="${HA_n(s0.y)}" r="26" fill="#B48AFF" opacity="0.35"/>` + pBoom(s0.x + 6, s0.y, 22, "#FFFFFF", 0.8);
+  const fr = [{ act: { ...P0, lean: (P0.lean || 0) - 4 }, ms: 160, fxB: haGlowF(HA_COL.sagittarius, 1) }];
+  const dust = haDust(70, 0.8) + `<path d="M-40,246 L60,246" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5"/>`;
+  for (let i = 0; i < N; i++) fr.push({ act: { ...PH, sq: 8, lean: (PH.lean || 0) - 6 + (i % 2 ? 3 : -3), ghosts: [[-24, 0.3]] }, ms: 95, mv: MV, ctl: true, shots: vol(i), fxB: dust, fxF: flash }, { act: { ...P0, sq: 8, lean: (P0.lean || 0) - 6 }, ms: 45, mv: MV, ctl: true, fxB: dust });
+  return fr.concat([{ act: PE, ms: 200 }]); }
+/* ⑥ 牡牛の溜め下：蔓の投げ。伸びた蔓が届いた敵をつかんで（ガード不可）手前へ引き寄せ、締めつけて最後に叩きつける。届かなければ空振り */
+function haTaurusVine(key, lv2, poison) { const K = lv2 ? 1.25 : 1, { P0, PH, PE } = haPoseOf(key, "ld"), c = poison ? HA_COL.scorpio : HA_COL.taurus, R = lv2 ? 520 : 470, NQ = lv2 ? 6 : 4, SC = lv2 ? 1.1 : 1, n = HA_n; /* poison＝蠍の毒（2026-12-12） */
+  const shoot = { at: "lane", hw: 60, sc: SC, dmg: 0, fr: [0.3, 0.6, 0.9, 1, 1, 0.7, 0.4].map((p, j) => ({ ms: 55, svg: `<g opacity="${j >= 5 ? 0.6 : 1}">${(poison ? haPoisonLine : haVine)(Math.min(470, (R / SC) * p), j, 1.1)}</g>` })) };
+  const wrapArt = (j) => { const t = Math.min(1, j / 2), rx = 58 - 14 * t, fade = j >= NQ + 1 ? 0.5 : 1;
+    return `<g opacity="${fade}">` + [-28, -66, -104].map((y, k) => `<ellipse cx="0" cy="${y}" rx="${n(rx - k * 4)}" ry="${n(12 - k)}" fill="none" stroke="#2E7A34" stroke-width="9"/><ellipse cx="0" cy="${y}" rx="${n(rx - k * 4)}" ry="${n(12 - k)}" fill="none" stroke="#7AD86A" stroke-width="3" opacity="0.9"/>`).join("")
+      + [[-40, -40, 35], [44, -82, -35], [-36, -118, 30], [40, -20, -30]].map(([x, y, r], k) => `<ellipse transform="translate(${x},${y}) rotate(${r + (j % 2) * 8})" rx="11" ry="5" fill="${k % 2 ? "#5AB84A" : "#8AE07A"}"/>`).join("")
+      + [[-30, -130], [34, -60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#F4B8CC" stroke="#FFFFFF" stroke-width="1.5"/>`).join("") + `</g>`; };
+  const wrap = { at: "foe", atG: true, hw: 60, sc: 1, dmg: 0, fr: Array.from({ length: NQ + 2 }).map((_, j) => ({ ms: 150, svg: poison ? haPoisonWrap(j, NQ) : wrapArt(j) })) };
+  const fr = [{ act: { ...P0, hop: 10 }, ms: 150, fxB: haGlowF(c, 1.1) }, { act: PH, ms: 170, spots: [shoot], fxF: `<circle cx="150" cy="200" r="16" fill="${c}" opacity="0.5"/>` },
+    { act: PH, ms: 60, gTry: R, gPull: true, gHold: 600 + NQ * 150 + 400 }, { act: PH, ms: 60, spots: [wrap] }];
+  for (let i = 0; i < NQ; i++) fr.push({ act: { ...PH, lean: (PH.lean || 0) + (i % 2 ? 5 : -2) }, ms: 150, gk: Math.round(10 * K), fxF: `<ellipse cx="160" cy="170" rx="${24 + (i % 2) * 6}" ry="34" fill="${c}" opacity="0.25"/>` });
+  return fr.concat([{ act: { ...PE, lean: (PE.lean || 0) + 10 }, ms: 170, gk: Math.round(34 * K), gEnd: true, quake: 3, fxF: pBoom(200, 200, 60 * K, "#FFFFFF", 0.9) + pBoom(200, 200, 40 * K, c, 0.85) + (poison ? "" : haDust(200, 1.3)) }, { act: PE, ms: 240, gWhiff: true }]); }
+/* ⑥ 牡牛の溜め横：通った地面に数秒、花が咲いて持続ダメージ（3.5秒、2段目5秒。0.4秒ごと） */
+function haFlowerArt(Lb, j, born, life, nF) { const n = HA_n, out = [], fadeAll = j >= nF - 6 ? Math.max(0.15, (nF - j) / 6) : 1;
+  out.push(`<ellipse cx="${n(Lb / 2)}" cy="-2" rx="${n(Lb / 2 + 6)}" ry="7" fill="#6AC85A" opacity="${n(0.3 * fadeAll)}"/>`);
+  for (let m = 0; m * 28 + 14 < Lb; m++) { const x = m * 28 + 14 + ((m * 13) % 9) - 4, age = j - (born[m] || 0), g = Math.min(1, Math.max(0.15, age / 3)), h = (26 + ((m * 17) % 18)) * g, kd = m % 3, col = ["#F48AB8", "#FFE070", "#FFFFFF", "#C8A8FF"][(m * 7) % 4], sw = Math.sin(j * 0.6 + m) * 2;
+    let head = kd === 0 ? [0, 1, 2, 3, 4, 5].map((q) => { const a = (q * 60 * Math.PI) / 180; return `<circle cx="${n(x + sw + Math.cos(a) * 6.5 * g)}" cy="${n(-h + Math.sin(a) * 6.5 * g)}" r="${n(5.2 * g)}" fill="${col}"/>`; }).join("") + `<circle cx="${n(x + sw)}" cy="${n(-h)}" r="${n(4 * g)}" fill="#FFB02A"/>`
+      : kd === 1 ? `<path d="M${n(x + sw - 9 * g)},${n(-h)} Q${n(x + sw - 12 * g)},${n(-h - 18 * g)} ${n(x + sw)},${n(-h - 21 * g)} Q${n(x + sw + 12 * g)},${n(-h - 18 * g)} ${n(x + sw + 9 * g)},${n(-h)} Z" fill="${col}" stroke="#FFFFFF" stroke-width="1"/>`
+      : [[-6, 0], [6, -3], [0, -9]].map(([dx, dy]) => `<circle cx="${n(x + sw + dx * g)}" cy="${n(-h + dy * g)}" r="${n(4.6 * g)}" fill="${col}"/>`).join("");
+    out.push(`<g opacity="${n(fadeAll)}"><path d="M${n(x)},0 Q${n(x + 3)},${n(-h / 2)} ${n(x + sw)},${n(-h)}" stroke="#3E9A40" stroke-width="2.4" fill="none"/><ellipse transform="translate(${n(x + 4)},${n(-h * 0.4)}) rotate(-30)" rx="${n(5 * g)}" ry="${n(2.4 * g)}" fill="#5AB84A"/>${head}</g>`); }
+  return out.join(""); }
+function haFlowerPath(fr, lv2, artF) { const ART = artF || haFlowerArt; const life = lv2 ? 5000 : 3500, dmg = lv2 ? 6 : 4, M = []; fr.forEach((f, i) => { if ((f.mv || 0) > 0) M.push(i); }); if (!M.length) return fr;
+  const v = fr[M[0]].mv, D = M.reduce((a, i) => a + (fr[i].mv * fr[i].ms) / 1000, 0), out = fr.map((f) => ({ ...f }));
+  const mk = (off) => { const nF = Math.round((D / v) * 10) + Math.round(life / 100), born = [], F = [];
+    for (let j = 0; j < nF; j++) { const Lb = Math.max(0, Math.min(480, Math.min(D - off, (j + 1) * 0.1 * v) - 40)); for (let m = 0; m * 28 + 14 < Lb; m++) if (born[m] == null) born[m] = j; F.push({ ms: 100, hit: j % 4 === 3 && Lb > 10, hx: [0, Math.round(Lb)], svg: ART(Lb, j, born, life, nF) }); }
+    return { at: "lane", hw: 60, sc: 1, dmg, fr: F }; };
+  let acc = 0, b2 = -1; M.forEach((i) => { if (b2 < 0 && acc >= 440) b2 = i; acc += (fr[i].mv * fr[i].ms) / 1000; });
+  out[M[0]].spots = (out[M[0]].spots || []).concat([mk(0)]);
+  if (b2 >= 0) { let off = 0; for (const i of M) { if (i === b2) break; off += (fr[i].mv * fr[i].ms) / 1000; } out[b2].spots = (out[b2].spots || []).concat([mk(off)]); }
+  return out; }
+/* ⑦ 双子の溜め下：その場で1回転して、前後の敵をまとめて吹き飛ばす */
+function haGeminiSpin(key, lv2) { const K = lv2 ? 1.3 : 1, c = HA_COL.gemini, s = heroActSign(key, "cha"), a0 = s[0].act, A = s[1].act, B = s[2].act, pe = s[s.length - 1].act, R = Math.round(170 * K), n = HA_n;
+  const ring = (i, k) => [0, 1, 2].map((j) => haArc([104, 160], (70 + j * 16) * k, i * 90 + j * 25, i * 90 + j * 25 + 220, j === 1 ? "#FFFFFF" : j ? "#8AD8FF" : c, (5 - j) * k, 0.85)).join("") + `<ellipse cx="104" cy="246" rx="${n(110 * k)}" ry="${n(18 * k)}" fill="none" stroke="${c}" stroke-width="4" opacity="0.8"/>`;
+  const wave = { at: "self", hw: R, sc: 1, dmg: 0, fr: Array.from({ length: 7 }).map((_, j) => ({ ms: 60, svg: `<ellipse cx="0" cy="-6" rx="${n((40 + j * 26) * K)}" ry="${n((10 + j * 5) * K)}" fill="none" stroke="${c}" stroke-width="6" opacity="${n(1 - j / 7)}"/><ellipse cx="0" cy="-6" rx="${n((30 + j * 22) * K)}" ry="${n((8 + j * 4) * K)}" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="${n(0.9 - j / 8)}"/>` })) };
+  const fr = [{ act: a0, ms: 140, fxB: haGlowF(c, 1) }];
+  [A, B, A, B].forEach((act, i) => fr.push({ act: { ...act, ghosts: [[i % 2 ? 26 : -26, 0.3]] }, ms: 60, hb: [-R, R], dm: Math.round(14 * K), kb: true, quake: i === 3 ? 3 : 1, spots: i === 0 ? [wave] : undefined, fxB: ring(i, K), fxF: i === 3 ? pBoom(104, 160, 70 * K, "#FFFFFF", 0.7) : "" }));
+  return fr.concat([{ act: pe, ms: 220 }]); }
+/* ⑧ 獅子の溜め下：オーラで自己強化（数秒スーパーアーマー・移動と攻撃が速く）。吹き飛ばしはやめ、絵（オーラ）はそのまま */
+const HA_LEO_BUFF = { ms: 6000, spd: 1.3, aspd: 1.25, armor: true }, HA_LEO_BUFF2 = { ms: 9000, spd: 1.45, aspd: 1.4, armor: true };
+function haLeoBuff(key, lv2) { const B = lv2 ? HA_LEO_BUFF2 : HA_LEO_BUFF; return haLeoAura(key, lv2).map((f) => { if (!f.hb) return f; const { hb, dm, kb, ...r } = f; return { ...r, buff: B }; }); }
+/* ★ 2026-12-12 四度目（Aki の①〜⑥）。数値はすべて仮 */
+/* ① 蠍の溜め横：通った地面に毒沼（花の道と同じ仕組み。絵だけ毒沼） */
+function haPoisonArt(Lb, j, born, life, nF) { const n = HA_n, fade = j >= nF - 6 ? Math.max(0.15, (nF - j) / 6) : 1, out = [];
+  if (Lb <= 4) return "";
+  out.push(`<g opacity="${n(fade)}"><ellipse cx="${n(Lb / 2)}" cy="-3" rx="${n(Lb / 2 + 10)}" ry="11" fill="#4A1A5A" opacity="0.75"/><ellipse cx="${n(Lb / 2)}" cy="-4" rx="${n(Lb / 2)}" ry="7" fill="#9A3AC0" opacity="0.7"/><ellipse cx="${n(Lb / 2)}" cy="-5" rx="${n(Math.max(4, Lb / 2 - 14))}" ry="3" fill="#E0A0FF" opacity="0.45"/>`);
+  for (let m = 0; m * 24 + 10 < Lb; m++) { const x = m * 24 + 10 + ((m * 11) % 7) - 3, ph = ((j + m * 3) % 8) / 8, r = 3 + (m % 3) * 1.5, y = -6 - ph * 26;
+    out.push(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * (1 - ph * 0.4))}" fill="none" stroke="#E0A0FF" stroke-width="1.5" opacity="${n(0.85 * (1 - ph))}"/><circle cx="${n(x - 1)}" cy="${n(y - 1)}" r="${n(r * 0.35)}" fill="#FFFFFF" opacity="${n(0.6 * (1 - ph))}"/>`);
+    if (m % 3 === 1) out.push(`<ellipse cx="${n(x + 6)}" cy="${n(-26 - ph * 30)}" rx="${n(16 + ph * 10)}" ry="${n(7 + ph * 4)}" fill="#B060D8" opacity="${n(0.22 * (1 - ph))}"/>`); }
+  return out.join("") + `</g>`; }
+/* ② 蠍の溜め下：毒が地面を伸びて、届いた敵をつかむ（牡牛の蔓の投げと同じ仕組み） */
+function haPoisonLine(L, i, k) { const n = HA_n, N = Math.max(2, Math.round(L / 30)); let d = "M0,-8"; const pts = [];
+  for (let j = 1; j <= N; j++) { const x = (L * j) / N, y = -10 - Math.sin(j * 1.1 + i * 0.7) * 7 * k; d += ` Q${n(x - L / N / 2)},${n(y - 12 * k)} ${n(x)},${n(y)}`; pts.push([x, y]); }
+  return `<path d="${d}" fill="none" stroke="#4A1A5A" stroke-width="${n(16 * k)}" stroke-linecap="round" opacity="0.8"/><path d="${d}" fill="none" stroke="#B04AD8" stroke-width="${n(8 * k)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#F0B8FF" stroke-width="${n(2.5 * k)}" stroke-linecap="round" opacity="0.8"/>`
+    + pts.map(([x, y], j) => `<circle cx="${n(x)}" cy="${n(y - 12 * k - ((j + i) % 3) * 5)}" r="${n((3 + (j % 2) * 2) * k)}" fill="none" stroke="#E0A0FF" stroke-width="1.4"/><ellipse cx="${n(x + 4)}" cy="${n(y + 8)}" rx="${n(3 * k)}" ry="${n(5 * k)}" fill="#9A3AC0" opacity="0.8"/>`).join("")
+    + `<circle cx="${n(L)}" cy="-10" r="${n(9 * k)}" fill="#C24AD8" stroke="#F0B8FF" stroke-width="2"/>`; }
+function haPoisonWrap(j, NQ) { const t = Math.min(1, j / 2), rx = 58 - 14 * t, fade = j >= NQ + 1 ? 0.5 : 1, n = HA_n;
+  return `<g opacity="${fade}">` + [-28, -66, -104].map((y, k) => `<ellipse cx="0" cy="${y}" rx="${n(rx - k * 4)}" ry="${n(12 - k)}" fill="none" stroke="#4A1A5A" stroke-width="10" opacity="0.85"/><ellipse cx="0" cy="${y}" rx="${n(rx - k * 4)}" ry="${n(12 - k)}" fill="none" stroke="#C24AD8" stroke-width="4"/>`).join("")
+    + [[-36, -48], [40, -86], [-30, -122], [34, -24], [0, -140]].map(([x, y], k) => `<circle cx="${x}" cy="${y - ((j + k) % 3) * 6}" r="${4 + (k % 2) * 2}" fill="none" stroke="#E0A0FF" stroke-width="1.6"/>`).join("")
+    + `<ellipse cx="0" cy="-70" rx="46" ry="80" fill="#B060D8" opacity="0.16"/></g>`; }
+/* ③ 溜め止のあと数秒スーパーアーマー（技の最後のコマから） */
+function haArmorAfter(fr, ms) { return fr.map((f, i) => (i === fr.length - 1 ? { ...f, buff: { ms, armor: true, spd: 1, aspd: 1, kind: "armor" } } : f)); }
+/* ④ 獅子の溜め止：ゆっくり切り上げる（1コマごとに当たる超多段。最後に打ち上げ） */
+function haLeoRise(key, lv2) { const c = HA_COL.leo, K = lv2 ? 1.25 : 1, N = lv2 ? 26 : 18, { P0, PH, PE } = haPoseOf(key, "lu"), R = 96 * K;
+  const fr = [{ act: { ...P0, wa: 70, lean: 16 }, ms: 160, fxB: haAura(c, 1.1, 1) }];
+  for (let i = 0; i < N; i++) { const t = i / (N - 1), wa = 60 - 150 * t, lean = 12 - 18 * t, act = { ...PH, wa, lean, hop: Math.round(16 * t), ghosts: [[0, 0.25]] }, h = haHand(act), a1 = wa + lean, a0 = 72, last = i === N - 1;
+    const trail = haArc(h, R + 14, a1, a0, "#FF7A2A", 3, 0.3) + haArc(h, R, a1, a0, c, 2.4, 0.9) + haArc(h, R - 11, a1 + (a0 - a1) * 0.08, a0, "#FFFFFF", 1.2, 0.85), tp = haTip(act, R);
+    fr.push({ act, ms: lv2 ? 38 : 42, hit: true, /* 2026-12-12 Aki「もう少し早く」60→42 */ rch: 200, dm: Math.round((last ? 16 : 5) * K), launch: last, quake: last ? 3 : i % 4 === 0 ? 1 : 0, fxB: trail, fxF: pBoom(tp[0], tp[1], (last ? 34 : 16) * K, "#FFFFFF", 0.8) + (i % 3 === 0 ? haMot("leo", tp[0] + 10, tp[1] - 20, 1, i) : "") }); }
+  return fr.concat([{ act: PE, ms: 240 }]); }
+/* ⑤ 乙女の溜め上：雷雲が前へゆっくり進む（設置の真ん中のコマをもう一巡くり返して長く。秒110、2段目140） */
+function haCloudMove(fr, vx) { return fr.map((f) => (f.spots ? { ...f, spots: f.spots.map((q) => { if (q.at !== "lane" || q.fr.length < 6) return q; const mid = q.fr.slice(2, q.fr.length - 2); return { ...q, vx, fr: q.fr.slice(0, q.fr.length - 2).concat(mid, q.fr.slice(q.fr.length - 2)) }; }) } : f)); }
+/* ⑥ 乙女の溜め横：ナイフの乱れ投げ（6回、2段目10回。1回に3本、向きはばらばら） */
+function haKnifeStorm(key, lv2) { const K = lv2 ? 1.2 : 1, N = lv2 ? 10 : 6, { P0, PH, PE } = haPoseOf(key, "ls"), h = haHand(PH), A = [-16, 3, -6, 9, -21, -2, 6, -12, 12, -9, 0, -18];
+  const fr = [{ act: { ...P0, lean: (P0.lean || 0) - 4 }, ms: 140, fxB: haGlowF(HA_COL.virgo, 1) }];
+  for (let i = 0; i < N; i++) { const sh = [0, 1, 2].map((j) => ({ t: "knife", x: h[0] + 14, y: h[1] - 4 + (j - 1) * 6, a: A[(i * 3 + j) % A.length], v: 1250, c: "#8AE0A8", k: 1.4, dmg: Math.round(5 * K), maxT: 1.0 }));
+    fr.push({ act: { ...PH, lean: (PH.lean || 0) + (i % 2 ? 6 : -4), ghosts: [[i % 2 ? -16 : 16, 0.3]] }, ms: 80, shots: sh, fxF: pBoom(h[0] + 16, h[1], 16, "#FFFFFF", 0.75) }, { act: { ...P0, lean: (P0.lean || 0) + (i % 2 ? -2 : 4) }, ms: 40 }); }
+  /* 2026-12-12 Aki「ナイフ投げたあとでかい拳で殴る（根本で当たると大ダメージ　飛んだ拳は普通のダメージ　ナイフは微ダメージのまま）」
+     根もと＝届き170の一撃（34、2段目41・吹き飛ばし）。飛ぶ拳＝届きの外（手の先＋120）から出て貫通（14、2段目17）。近い敵は根もとだけ、遠い敵は拳だけに当たる */
+  const E = HA_COL.virgo, w0 = { ...PH, arm: HA_ARM.bk, armL: [[100, 124], [84, 134], [70, 124]], wa: -150, lean: -12 }, pu = { ...PH, arm: HA_ARM.bk, armL: [[100, 124], [130, 124], [160, 124]], wa: -150, lean: 34 }, hp = haHand(pu, true);
+  return fr.concat([{ act: w0, ms: 200, fxB: haGlowF(E, 1.3), fxF: haGlove(haHand(w0, true), 2.2) }, { act: { ...pu, ghosts: [[-30, 0.3], [-60, 0.12]] }, ms: 110, mv: 380, hit: true, kb: true, rch: 170, dm: Math.round(34 * K), quake: 3, fxF: haGlove(hp, 3.4) + pBoom(hp[0] + 34, hp[1], 44 * K, "#FFFFFF", 0.9) + pBoom(hp[0] + 34, hp[1], 28 * K, E, 0.9), shots: [{ t: "fist", x: hp[0] + 120, y: hp[1], a: 0, v: 900, c: E, k: 2.1 * K, dmg: Math.round(14 * K), pierce: true, kb: true, maxT: 0.8 }] }, { act: pu, ms: 200, fxF: haGlove(hp, 2.6) }, { act: PE, ms: 220 }]); }
+/* ③ 蟹の溜め下：超広範囲の吸い込み。前220の所へ、半径560（2段目700）の敵を引き寄せ、0.25秒ごとに体力を吸う（与えた分の半分を回復）。2.2秒（2段目3秒）。主と特大の敵は動かさない（吸うのは同じ） */
+const HA_SUCK = { ms: 2200, r: 560, off: 220, v: 260, dmg: 4, tick: 250, heal: 0.5 }, HA_SUCK2 = { ms: 3000, r: 700, off: 220, v: 320, dmg: 5, tick: 250, heal: 0.5 };
+function haSuck(fr, lv2) { let done = false; return fr.map((f) => { if (done || !(f.hit || (f.spots && f.spots.length))) return f; done = true; return { ...f, suck: lv2 ? HA_SUCK2 : HA_SUCK }; }); }
+/* ★ 2026-12-12 六度目（Aki の①〜⑦）。数値はすべて仮 */
+const HA_EL8 = ["#FF5A3A", "#3A9AF0", "#6AE07A", "#D8A048", "#FFE040", "#9AE8FF", "#FFF6C8", "#B060F0"]; /* 火・水・風・土・雷・氷・光・闇（射手の魔法矢の色） */
+/* 虹の帯：7色の弧を、半径を少しずつずらして重ねる（同心なので線は交わらない） */
+const haRbBand = (c, r, a0, a1, w = 1, op = 0.85) => (Math.abs(a1 - a0) < 2 ? "" : OO_WRB_C.map((col, j) => haArc(c, r - 15 + j * 5, a0, a1, col, w, op)).join(""));
+/* 虹の細い弧（7本の線。同心） */
+const haRbArcS = (c, r, a0, a1, sw = 3.2, op = 0.8) => (Math.abs(a1 - a0) < 2 ? "" : OO_WRB_C.map((col, j) => { const rr = r - 12 + j * 4, P = (a) => [c[0] + Math.cos((a * Math.PI) / 180) * rr, c[1] + Math.sin((a * Math.PI) / 180) * rr], p0 = P(a0), p1 = P(a1);
+  return `<path d="M${HA_n(p0[0])},${HA_n(p0[1])} A${HA_n(rr)},${HA_n(rr)} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${HA_n(p1[0])},${HA_n(p1[1])}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" opacity="${op}"/>`; }).join(""));
+/* 虹の大爆発（最後の一撃） */
+const haRbBurst = (x, y, k = 1) => pBoom(x, y, 96 * k, "#FFFFFF", 1) + OO_WRB_C.map((col, j) => `<circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="${HA_n((40 + j * 11) * k)}" fill="none" stroke="${col}" stroke-width="${HA_n(5 * k)}" opacity="0.8"/>`).join("") + pBoom(x, y, 54 * k, "#FFE24A", 0.9);
+/* 振りの角度から腕の形を選ぶ（上・斜め上・前・斜め下） */
+const haArmOfWa = (wa) => (wa < -70 ? HA_ARM.up : wa < -25 ? HA_ARM.fwh : wa < 25 ? HA_ARM.fw : HA_ARM.fwd);
+
+/* ④ 乙女の拳（飛ぶ拳の絵。右向き。指の境目は平行な弧で、交わる線は使わない） */
+function haFistBody(c) {
+  return `<path d="M-62,-13 L-34,-13 M-68,0 L-34,0 M-62,13 L-34,13" stroke="${c}" stroke-width="3.4" stroke-linecap="round" opacity="0.6"/><ellipse cx="6" cy="0" rx="42" ry="32" fill="${c}" opacity="0.28"/>`
+    + `<rect x="-36" y="-17" width="13" height="34" rx="3" fill="${c}" stroke="#1F6A3A" stroke-width="1.4"/>`
+    + `<path d="M-24,-14 Q-24,-25 -12,-25 L10,-25 Q20,-25 22,-14 L22,16 Q20,25 10,25 L-12,25 Q-24,25 -24,14 Z" fill="#E6EAF0" stroke="#4A5260" stroke-width="2" stroke-linejoin="round"/>`
+    + [0, 1, 2, 3].map((k) => `<rect x="12" y="${-25 + k * 12.5}" width="24" height="12.5" rx="6" fill="#EEF1F5" stroke="#4A5260" stroke-width="1.6"/>`).join("")
+    + `<path d="M-12,5 Q8,2 24,7 Q29,11 24,16 Q8,19 -10,17 Q-15,11 -12,5 Z" fill="#D8DCE4" stroke="#4A5260" stroke-width="1.6" stroke-linejoin="round"/><path d="M-16,-20 Q0,-24 14,-21" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`;
+}
+
+/* ③ 射手の溜め上：光の矢を天高く打ち上げ、敵のいる所へばらばらに光の矢が降ってきて割れる。
+   rndFoe＝狙いは近く（±1000）の敵からばらばらに1体、rnd＝そこから左右にずらす幅。1本ごとに1回当たる。2段目は本数と痛さが増える */
+function haRainArrow(y, tilt, k) { const n = HA_n;
+  return `<g transform="translate(0,${n(y)}) rotate(${tilt})"><path d="M0,-170 L0,-12" stroke="#BFF4FF" stroke-width="${n(20 * k)}" stroke-linecap="round" opacity="0.16"/><path d="M0,-130 L0,-12" stroke="#E8FFFF" stroke-width="${n(8 * k)}" stroke-linecap="round" opacity="0.5"/><path d="M0,-76 L0,-14" stroke="#FFFFFF" stroke-width="${n(2.8 * k)}" stroke-linecap="round"/>`
+    + `<path d="M0,${n(-62 * k)} Q${n(-10 * k)},${n(-72 * k)} ${n(-13 * k)},${n(-86 * k)} Q${n(-4 * k)},${n(-77 * k)} 0,${n(-73 * k)} Q${n(4 * k)},${n(-77 * k)} ${n(13 * k)},${n(-86 * k)} Q${n(10 * k)},${n(-72 * k)} 0,${n(-62 * k)} Z" fill="#7FE6FF" opacity="0.85"/>`
+    + `<path d="M0,0 L${n(-9 * k)},${n(-22 * k)} L0,${n(-15 * k)} L${n(9 * k)},${n(-22 * k)} Z" fill="#FFFFFF" stroke="#7FE6FF" stroke-width="1.4" stroke-linejoin="round"/><circle cx="0" cy="-8" r="${n(11 * k)}" fill="#FFFFFF" opacity="0.32"/></g>`; }
+function haGlassShards(p, op, seed) { const n = HA_n;
+  return Array.from({ length: 12 }).map((_, m) => { const a = ((-172 + m * 15 + ((m * 37 + seed * 11) % 9)) * Math.PI) / 180, d = 16 + p * (46 + ((m * 29 + seed * 7) % 44)), x = Math.cos(a) * d, y = -8 + Math.sin(a) * d * 0.85 + p * p * 34, s = 4 + (m % 3) * 2.2, rot = m * 47 + p * 140 + seed * 30;
+    return `<path transform="translate(${n(x)},${n(y)}) rotate(${n(rot)})" d="M0,${n(-s)} L${n(s * 0.62)},${n(s * 0.5)} L${n(-s * 0.7)},${n(s * 0.32)} Z" fill="${m % 3 === 0 ? "#FFFFFF" : m % 3 === 1 ? "#BFF4FF" : "#7FE6FF"}" stroke="#FFFFFF" stroke-width="0.6" opacity="${n(op)}"/>`; }).join(""); }
+function haArrowRain(key, lv2) { const K = lv2 ? 1.25 : 1, N = lv2 ? 20 : 12, { P0, PH, PE } = haPoseOf(key, "lu"), n = HA_n, C = "#BFF4FF";
+  const impact = (seed) => `<ellipse cx="0" cy="-2" rx="74" ry="15" fill="${C}" opacity="0.35"/><ellipse cx="0" cy="-2" rx="46" ry="9" fill="#FFFFFF" opacity="0.75"/><path d="M-16,-2 L-5,-150 L5,-150 L16,-2 Z" fill="#E8FFFF" opacity="0.4"/>` + pBoom(0, -18, 30, "#FFFFFF", 0.95) + `<ellipse cx="0" cy="-2" rx="58" ry="12" fill="none" stroke="#7FE6FF" stroke-width="3" opacity="0.9"/>` + haGlassShards(0.25, 1, seed);
+  const after = (p, seed) => `<ellipse cx="0" cy="-2" rx="${n(60 + p * 40)}" ry="${n(12 + p * 6)}" fill="none" stroke="${C}" stroke-width="2" opacity="${n(0.7 - p * 0.5)}"/>` + haGlassShards(p, 1.05 - p * 0.65, seed) + [[-30, -40], [24, -62], [6, -24]].map(([x, y], j) => `<circle cx="${x + j * 3}" cy="${n(y + p * 20)}" r="${n(3 - p)}" fill="#FFFFFF" opacity="${n(0.9 - p * 0.6)}"/>`).join("");
+  const V = [-10, 0, 9].map((tilt, v) => ({ at: "foe", rndFoe: true, rnd: 70, hw: Math.round(62 * K), sc: 1.1 * K, dmg: Math.round(14 * K), fr: [haST(60, haRainArrow(-250, tilt, 1.1)), haST(60, haRainArrow(-165, tilt, 1.1)), haST(60, haRainArrow(-80, tilt, 1.1)), haST(90, impact(v), true), haST(100, after(0.6, v)), haST(120, after(1, v))] }));
+  const up = { at: "lane", hw: 40, dmg: 0, fr: [0, 1, 2, 3].map((j) => haST(70, `<g opacity="${n(1 - j * 0.2)}"><path d="M${30 + j * 4},${-110 - j * 50} L${44 + j * 4},${-250 - j * 10}" stroke="#BFF4FF" stroke-width="18" stroke-linecap="round" opacity="0.2"/><path d="M${30 + j * 4},${-110 - j * 50} L${44 + j * 4},${-250 - j * 10}" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>${pBoom(44 + j * 4, -256 - j * 10, 12 + j * 4, "#FFFFFF", 0.9)}</g>`)) };
+  const h = haHand(PH), glow = (k) => haGlow(h[0], h[1] - 10, 34 * k, C) + `<circle cx="${n(h[0])}" cy="${n(h[1] - 10)}" r="${n(9 * k)}" fill="#FFFFFF" opacity="0.9"/>`;
+  const fr = [{ act: { ...P0, lean: (P0.lean || 0) - 6 }, ms: 200, fxB: haGlowF(C, 1.2), fxF: glow(1) }, { act: PH, ms: 130, quake: 1, spots: [up], fxF: glow(1.5) + `<path d="M${n(h[0])},${n(h[1] - 20)} L${n(h[0] + 16)},-30" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>` }, { act: PH, ms: 220, fxF: glow(0.8) }];
+  for (let i = 0; i < N / 2; i++) fr.push({ act: { ...PH, lean: (PH.lean || 0) + (i % 2 ? 2 : -1) }, ms: 110, spots: [V[(i * 2) % 3], V[(i * 2 + 1) % 3]], fxF: glow(0.6 + (i % 2) * 0.2) });
+  return fr.concat([{ act: PE, ms: 220 }]); }
+
+/* ① 天秤・水瓶の溜め下の陣：長く残る（7秒、2段目は10.5秒）。sigil＝陣の中にいる味方（自キャラ全員）は術の詠唱が半分・TPも半分（戦いの AX_SIGIL） */
+function haSigilSpot(lv2, cols) { const K = lv2 ? 1.25 : 1, N = lv2 ? 96 : 64, E = cols || HA_EL6.map((x) => x[1]), n = HA_n;
+  const art = (j) => { const col = E[j % E.length], col2 = E[(j + 3) % E.length], fade = j >= N - 2 ? (j === N - 1 ? 0.3 : 0.65) : j < 2 ? 0.7 + j * 0.15 : 1;
+    return `<g opacity="${fade}"><ellipse cx="0" cy="-4" rx="140" ry="24" fill="${col}" opacity="0.18"/><ellipse cx="0" cy="-4" rx="140" ry="24" fill="none" stroke="${col}" stroke-width="5" opacity="0.9"/><ellipse cx="0" cy="-4" rx="112" ry="18" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/><ellipse cx="0" cy="-4" rx="84" ry="13" fill="none" stroke="${col2}" stroke-width="3" opacity="0.8"/>`
+      + Array.from({ length: 12 }).map((_, k) => { const a = ((k * 30 + j * 9) * Math.PI) / 180; return `<circle cx="${n(Math.cos(a) * 126)}" cy="${n(-4 + Math.sin(a) * 21)}" r="3" fill="#FFFFFF" opacity="0.9"/>`; }).join("")
+      + [0, 1, 2].map((k) => { const a = ((j * 47 + k * 120) * Math.PI) / 180, x = Math.cos(a) * 110, cl = E[(j + k * 2) % E.length], h = 60 + ((j * 13 + k * 29) % 50); return `<path d="M${n(x - 14)},-4 Q${n(x)},${n(-h)} ${n(x + 14)},-4 Z" fill="${cl}" opacity="0.7"/><circle cx="${n(x)}" cy="${n(-h * 0.8)}" r="7" fill="#FFFFFF" opacity="0.8"/>`; }).join("") + `</g>`; };
+  return { at: "self", sigil: true, hw: Math.round(250 * K), sc: 1.8 * K, dmg: Math.round(6 * K), fr: Array.from({ length: N }).map((_, j) => ({ ms: 110, hit: j % 2 === 1 && j < N - 2, svg: art(j) })) }; }
+/* 水瓶の溜め下：元の技（下の3段目＋波＋輪）に、陣を足す */
+function haSigilAdd(fr, lv2, cols) { let done = false; return fr.map((f) => { if (done || !(f.hit || (f.spots && f.spots.length))) return f; done = true; return { ...f, spots: (f.spots || []).concat([haSigilSpot(lv2, cols)]) }; }); }
+
+/* ⑥ 三段溜め（止）の虹必殺 cn3：獅子の切り上げ（App_1929）を基準に、星座ごとの大技（2026-12-12 Aki）。
+   ①儀式（足もとに虹の陣・武器が虹色）→スローモーションを当てる（痛さ0。当たらなければ空振り）→②当たったら世界がゆっくり（敵の動き0.3倍）になり、星座の大技をゆっくり、1コマごとに当たる超多段→③最後に虹の大爆発。
+   （App_1932 から）この動きには痛さが無い（haRbStrip で抜く）。当たったら秘奥義（parts8：1体あたり522）。動きは14コマ×120ms（絵のコマ数を抑えて、戦いの始めに早く使えるように）。届き 230（星の獄のつかみ 320 より短い代わりに、届く敵みんなに当たる）。数字は仮 */
+const HA_RBS = { N: 14, D: 15, FIN: 256, ms: 120, rch: 230 }, HA_RBS_SLOW = { sagittarius: 4600, aquarius: 4000, capricorn: 3900 };
+const haRbHit = (act, i, ex) => ({ act: { ...act, wRb: 1 + (i % 7) }, ms: HA_RBS.ms, hit: true, rch: HA_RBS.rch, dm: HA_RBS.D, quake: i % 6 === 0 ? 1 : 0, ...(ex || {}) });
+const haRbFin = (act, ex) => ({ act: { ...act, wRb: 4 }, ms: 420, hit: true, rch: HA_RBS.rch + 40, dm: HA_RBS.FIN, kb: true, quake: 5, ...(ex || {}) });
+const HA_RBM = {
+  /* 獅子：ゆっくり切り上げる（基準） */
+  leo: (key, S) => { const { PH, PE } = haPoseOf(key, "lu"), R = 100, fr = [];
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), wa = 60 - 150 * t, lean = 12 - 18 * t, act = { ...PH, wa, lean, hop: Math.round(18 * t), ghosts: [[0, 0.25]] }, h = haHand(act), tp = haTip(act, R);
+      fr.push(haRbHit(act, i, { fxB: haRbBand(h, R + 8, wa + lean, 72, 1.1, 0.8), fxF: pBoom(tp[0], tp[1], 18, "#FFFFFF", 0.8) })); }
+    const L = fr[fr.length - 1].act, tp = haTip(L, R); return fr.concat([haRbFin(L, { launch: true, fxF: haRbBurst(tp[0], tp[1]) }), { act: PE, ms: 260 }]); },
+  /* 牡牛：ゆっくり振り下ろす */
+  taurus: (key, S) => { const { PH, PE } = haPoseOf(key, "ls"), R = 96, fr = [];
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), wa = -115 + 175 * t, lean = -10 + 34 * t, act = { ...PH, arm: haArmOfWa(wa), wa, lean, hop: Math.round(28 * Math.sin(Math.PI * Math.min(1, t * 1.15))), ghosts: [[0, 0.25]] }, h = haHand(act), tp = haTip(act, R);
+      fr.push(haRbHit(act, i, { fxB: haRbBand(h, R + 8, -125, wa + lean, 1.1, 0.8), fxF: pBoom(tp[0], tp[1], 18, "#FFFFFF", 0.8) + (t > 0.75 ? haDust(Math.min(300, tp[0]), 0.9) : "") })); }
+    const L = fr[fr.length - 1].act, tp = haTip(L, R), gx = Math.min(300, tp[0]); return fr.concat([haRbFin(L, { fxF: haRbBurst(Math.min(250, gx), 226) + haGround(gx, 1.8, HA_COL.taurus, 0) }), { act: PE, ms: 260 }]); },
+  /* 牡羊：ゆっくり突き進む（穂先に虹のドリル） */
+  aries: (key, S) => { const { PH, PE } = haPoseOf(key, "ld"), fr = [], n = HA_n;
+    const drill = (x, y, i) => [[8, 17], [21, 12], [32, 7]].map(([dx, r], j) => `<ellipse cx="${n(x + dx)}" cy="${n(y)}" rx="4" ry="${r}" fill="none" stroke="${OO_WRB_C[(i + j * 2) % 7]}" stroke-width="3" opacity="0.9"/>`).join("");
+    const streak = (x, y, L) => OO_WRB_C.map((col, j) => `<path d="M${n(x)},${n(y - 12 + j * 4)} L${n(x + L)},${n(y - 12 + j * 4)}" stroke="${col}" stroke-width="3.2" stroke-linecap="round" opacity="0.7"/>`).join("");
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), act = { ...PH, arm: HA_ARM.fw, wa: Math.round(Math.sin(i * 0.9) * 3), lean: Math.round(18 + 10 * t), ghosts: [[-26, 0.3], [-52, 0.12]] }, tp = haTip(act, 62);
+      fr.push(haRbHit(act, i, { mv: 150, fxB: streak(tp[0] - 160, tp[1], 150 + 30 * t), fxF: haThrust(tp[0] - 40, tp[1], 70 + 50 * t, OO_WRB_C[i % 7], 1.4) + drill(tp[0], tp[1], i) })); }
+    const L = fr[fr.length - 1].act, tp = haTip(L, 62); return fr.concat([haRbFin(L, { fxF: haRbBurst(Math.min(250, tp[0] + 20), tp[1]) }), { act: PE, ms: 260 }]); },
+  /* 双子：ゆっくり回転切り（前後どちらにも当たる） */
+  gemini: (key, S) => { const d = heroActDef(key, "ld"), A = d[1].act, B = d[2].act, PE = d[d.length - 1].act, R = 200, fr = [];
+    const ring = (i) => haRbArcS([104, 160], 100, i * 90, i * 90 + 220, 3.6, 0.85) + `<ellipse cx="104" cy="246" rx="120" ry="20" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.7"/>`;
+    for (let i = 0; i < S.N; i++) fr.push(haRbHit({ ...(i % 2 ? B : A), ghosts: [[i % 2 ? 26 : -26, 0.3]] }, i, { hit: false, hb: [-R, R], fxB: ring(i) }));
+    return fr.concat([haRbFin(A, { hit: false, hb: [-R - 40, R + 40], fxF: haRbBurst(104, 160, 1.1) }), { act: PE, ms: 260 }]); },
+  /* 蟹：鋏をゆっくり閉じて挟む */
+  cancer: (key, S) => { const d = heroActDef(key, "ln"), O = d[1].act, PE = d[d.length - 1].act, fr = [];
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), open = Math.round(58 * (1 - t)), act = { ...O, wSvg: haScis(open), lean: Math.round(14 + 8 * t), wa: Math.round(-6 + 6 * t) }, h = haHand(act), a = (act.wa || 0) + act.lean, tp = haTip(act, 80);
+      fr.push(haRbHit(act, i, { fxB: haRbBand(h, 74, a - open / 2 - 2, a + open / 2 + 2, 1, 0.55), fxF: pBoom(tp[0] - 24, tp[1], 12 + 12 * t, OO_WRB_C[i % 7], 0.85) })); }
+    const L = { ...O, wSvg: haScis(0), lean: 24, wa: 0 }, tp = haTip(L, 80); return fr.concat([haRbFin(L, { fxF: haRbBurst(Math.min(250, tp[0] - 10), tp[1]) }), { act: PE, ms: 260 }]); },
+  /* 乙女：大振りのパンチ（ため→ゆっくり伸びる拳。前に虹の巨大な拳） */
+  virgo: (key, S) => { const { P0, PH, PE } = haPoseOf(key, "ls"), fr = [], n = HA_n, NW = 6;
+    const arm = (t) => [[100, 124], [n(84 + 48 * t), n(134 - 10 * t)], [n(70 + 94 * t), n(126 - 2 * t)]];
+    for (let i = 0; i < S.N; i++) { const w = i < NW, t = w ? 0 : (i - NW) / (S.N - NW - 1), act = { ...PH, armL: w ? [[100, 124], [84 - i, 134], [70 - i * 2, 126]] : arm(t), lean: w ? -4 - i * 2 : Math.round(-14 + 48 * t), ghosts: w ? undefined : [[-28, 0.3]] }, hp = haHand(act, true), k = w ? 1.6 + i * 0.1 : 2.2 + 1.4 * t;
+      fr.push(haRbHit(act, i, { mv: w ? 0 : 120, rch: w ? 160 : HA_RBS.rch, fxB: w ? haGlowF(OO_WRB_C[i % 7], 1 + i * 0.05) : "", fxF: haGlove(hp, k) + (w ? "" : `<g transform="translate(${n(hp[0] + 40 + 30 * t)},${n(hp[1])}) scale(${n(1.1 + 0.9 * t)})" opacity="0.85">${haFistBody(OO_WRB_C[i % 7])}</g>`) })); }
+    const L = fr[fr.length - 1].act, hp = haHand(L, true); return fr.concat([haRbFin(L, { fxF: haGlove(hp, 3.6) + haRbBurst(Math.min(250, hp[0] + 60), hp[1]) }), { act: PE, ms: 260 }]); },
+  /* 天秤：通常3段目（止）の杖先のエネルギー弾を巨大に */
+  libra: (key, S) => { const d = heroActDef(key, "ln"), A = d[1].act, PE = d[d.length - 1].act, t0 = haTip(A, 78), fr = [], n = HA_n;
+    const orb = (i, r) => { const x = n(Math.min(t0[0] + 10 + r * 0.3, 350 - r * 1.3)), y = n(t0[1]); return `<circle cx="${x}" cy="${y}" r="${n(r * 1.3)}" fill="#FFFFFF" opacity="0.2"/>` + OO_WRB_C.map((col, j) => `<circle cx="${x}" cy="${y}" r="${n(r * (1.12 - j * 0.07))}" fill="none" stroke="${col}" stroke-width="${n(2 + r / 30)}" opacity="0.8"/>`).join("")
+      + HA_EL6.map(([, col], j) => `<g transform="translate(${x},${y}) rotate(${i * 21 + j * 60})"><path d="M0,${n(-r * 0.12)} L${n(r * (1.05 + ((i + j) % 2) * 0.2))},0 L0,${n(r * 0.12)} Z" fill="${col}" stroke="#FFFFFF" stroke-width="1"/></g>`).join("") + `<circle cx="${x}" cy="${y}" r="${n(r * 0.42)}" fill="#FFFFFF" opacity="0.95"/>`; };
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), r = 30 + 40 * t; fr.push(haRbHit({ ...A, lean: 16 + (i % 2) * 2, dx: (i % 2) * 2 }, i, { rch: Math.round(190 + r), fxF: orb(i, r) })); }
+    return fr.concat([haRbFin(A, { rch: 300, fxF: haRbBurst(Math.min(250, t0[0] + 30), t0[1]) }), { act: PE, ms: 260 }]); },
+  /* 蠍：ゆっくり横なぎ（後ろから前へ、体のまわりを大きく回る） */
+  scorpio: (key, S) => { const { PH, PE } = haPoseOf(key, "ls"), fr = [], n = HA_n;
+    const sweep = (t) => OO_WRB_C.map((col, j) => { const rx = 128 + j * 6, ry = 30 + j * 1.6, a1 = 180 - 180 * t; let d = ""; for (let a = 180; a >= a1 - 0.1; a -= 9) d += `${d ? "L" : "M"}${n(104 + Math.cos((a * Math.PI) / 180) * rx)},${n(150 + Math.sin((a * Math.PI) / 180) * ry)} `; return d.length > 12 ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>` : ""; }).join("");
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), act = { ...PH, arm: t < 0.45 ? HA_ARM.bk : HA_ARM.fw, wa: Math.round(165 - 175 * t), lean: Math.round(-4 + 20 * t), ghosts: [[0, 0.25]] }, tp = haTip(act, 70);
+      fr.push(haRbHit(act, i, { fxB: sweep(t), fxF: pBoom(tp[0], tp[1], 16, "#FFFFFF", 0.75) })); }
+    const L = fr[fr.length - 1].act, tp = haTip(L, 70); return fr.concat([haRbFin(L, { fxB: sweep(1), fxF: haRbBurst(Math.min(250, Math.max(150, tp[0])), tp[1]) }), { act: PE, ms: 260 }]); },
+  /* 射手：超ゆっくりの光の矢（巨大な虹の光の矢が、ゆっくり進みながら当たり続け、最後に爆ぜる。dk＝そのコマだけ痛さ何倍） */
+  sagittarius: (key, S) => { const d = heroActDef(key, "ls"), D0 = d[0].act, REL = d[Math.min(3, d.length - 1)].act, PE = d[d.length - 1].act, h = haHand(D0), n = HA_n, NF = 26;
+    const glow = (k) => haGlow(h[0] + 8, h[1], 38 * k, "#FFFFFF") + OO_WRB_C.map((col, j) => `<circle cx="${n(h[0] + 8)}" cy="${n(h[1])}" r="${n((10 + j * 5) * k)}" fill="none" stroke="${col}" stroke-width="2" opacity="0.75"/>`).join("");
+    const arrow = (j) => { const p = (j % 4) / 4, y = -110; return OO_WRB_C.map((col, m) => `<path d="M-60,${y - 14 + m * 4.6} L150,${y - 14 + m * 4.6}" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity="${n(0.55 - p * 0.15)}"/>`).join("")
+      + `<path d="M0,${y} L230,${y}" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.18"/><path d="M10,${y} L196,${y}" stroke="#E8FFFF" stroke-width="10" stroke-linecap="round" opacity="0.75"/><path d="M20,${y} L190,${y}" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>`
+      + `<path d="M238,${y} L186,${y - 24} L198,${y} L186,${y + 24} Z" fill="#FFFFFF" stroke="#7FE6FF" stroke-width="2" stroke-linejoin="round"/><path d="M14,${y} Q-4,${y - 22} -18,${y - 26} Q-8,${y - 8} -6,${y} Q-8,${y + 8} -18,${y + 26} Q-4,${y + 22} 14,${y} Z" fill="#7FE6FF" opacity="0.85"/>`
+      + `<circle cx="${n(232)}" cy="${y}" r="${n(18 + p * 10)}" fill="#FFFFFF" opacity="0.4"/>`; };
+    const boom = `<g transform="translate(200,-110)">${haRbBurst(0, 0, 1.3)}</g>`;
+    const spot = { at: "lane", vx: 130, hw: 60, sc: 1.2, dmg: 14, fr: Array.from({ length: NF }).map((_, j) => haST(100, arrow(j), true, [0, 240])).concat([{ ms: 160, svg: boom, hit: true, hx: [20, 330], dk: 18 }, { ms: 160, svg: `<g opacity="0.45">${boom}</g>`, hit: false, hx: null }]), kb: true };
+    const fr = []; for (let i = 0; i < 8; i++) fr.push({ act: { ...D0, wRb: 1 + (i % 7), lean: (D0.lean || 0) - Math.round(i / 2) }, ms: 120, fxF: glow(0.5 + i * 0.12) });
+    return fr.concat([{ act: { ...REL, wRb: 4 }, ms: 160, quake: 3, spots: [spot], fxF: glow(1.6) + pBoom(h[0] + 30, h[1], 40, "#FFFFFF", 1) }], [0, 1, 2, 3].map((i) => ({ act: { ...REL, wRb: 5 + i }, ms: 150, fxF: glow(1 - i * 0.2) })), [{ act: PE, ms: 240 }]); },
+  /* 山羊：超ゆっくりの居合（鞘から抜いて前へ断つ。最後に納刀で画面を断つ） */
+  capricorn: (key, S) => { const d = heroActDef(key, "ln"), ST = d[0].act, TH = d[1].act, PE = d[d.length - 1].act, fr = [], n = HA_n, R = 90;
+    const cuts = (k) => `<g opacity="${n(1 - k * 0.3)}">` + [-70, -125, -180].map((y, j) => `<path d="M0,${y} Q240,${y - 16 - k * 4} 480,${y - 20}" fill="none" stroke="${OO_WRB_C[(j * 2 + k) % 7]}" stroke-width="${n(16 - k * 4)}" stroke-linecap="round" opacity="0.55"/><path d="M0,${y} Q240,${y - 16 - k * 4} 480,${y - 20}" fill="none" stroke="#FFFFFF" stroke-width="${n(5 - k)}" stroke-linecap="round"/>`).join("") + `</g>`;
+    const cut = { at: "lane", hw: 0, sc: 1.4, dmg: S.FIN, kb: true, fr: [haST(90, cuts(0), true, [0, 480]), haST(110, cuts(1)), haST(140, cuts(2))] };
+    for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), wa = Math.round(70 - 100 * t), act = { ...TH, arm: t < 0.12 ? HA_ARM.hip : t < 0.35 ? HA_ARM.fwd : HA_ARM.fw, wa, lean: Math.round(30 - 18 * t), ghosts: [[-30, 0.3]] }, h = haHand(act), tp = haTip(act, R);
+      fr.push(haRbHit(act, i, { ms: 110, mv: 110, fxB: OO_WRB_C.map((col, j) => `<path d="M${n(tp[0] - 40 - 120 * t)},${n(tp[1] - 12 + j * 4)} L${n(tp[0] - 4)},${n(tp[1] - 12 + j * 4)}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`).join(""), fxF: pBoom(tp[0], tp[1], 14, "#FFFFFF", 0.7) })); }
+    return fr.concat([{ act: { ...ST, lean: 8, wRb: 4 }, ms: 160, quake: 5, spots: [cut], fxF: pBoom(110, 170, 26, "#FFFFFF", 0.9) }, { act: { ...ST, lean: 6 }, ms: 300 }, { act: PE, ms: 240 }]); },
+  /* 水瓶：超ゆっくりのビットファンネル（ビットが敵のまわりへ行き、四方から細い光線。最後に全部のビットで一斉射） */
+  aquarius: (key, S) => { const c = HA_COL.aquarius, d = heroActDef(key, "ld"), U = d[1].act, PE = d[d.length - 1].act, n = HA_n, NB = 12;
+    const bitsAt = (ph, r, beam) => [-160, -115, -65, -20].map((a0, j) => { const a = ((a0 + Math.sin(ph * 0.05 + j) * 8) * Math.PI) / 180, bx = Math.cos(a) * r, by = -80 + Math.sin(a) * r * 0.75, rot = (Math.atan2(-80 - by, -bx) * 180) / Math.PI;
+      return (beam ? `<path d="M${n(bx)},${n(by)} L0,-80" stroke="${c}" stroke-width="7" stroke-linecap="round" opacity="0.45"/><path d="M${n(bx)},${n(by)} L0,-80" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>` : "") + pBit(bx, by, rot, c, 1.4); }).join("");
+    const funnel = (v) => ({ at: "foe", rndFoe: true, rnd: 24, hw: 70, sc: 1, dmg: 9, fr: Array.from({ length: 6 }).map((_, j) => ({ ms: 110, hit: j >= 1 && j <= 4, svg: (j === 0 || j === 5 ? `<g opacity="0.6">` : "<g>") + bitsAt(v * 40 + j * 14, 92 - j * 3, j >= 1 && j <= 4) + (j >= 1 && j <= 4 ? pBoom(0, -80, 18 + (j % 2) * 8, "#FFFFFF", 0.9) : "") + `</g>` })) });
+    const big = { at: "foe", anyFoe: true, hw: 110, sc: 1.2, dmg: Math.round(S.FIN * 0.8), kb: true, fr: [haST(120, [0, 1, 2, 3, 4, 5].map((j) => { const a = ((-160 + j * 28) * Math.PI) / 180, bx = Math.cos(a) * 120, by = -90 + Math.sin(a) * 90; return `<path d="M${n(bx)},${n(by)} L0,-90" stroke="${OO_WRB_C[j]}" stroke-width="12" stroke-linecap="round" opacity="0.6"/><path d="M${n(bx)},${n(by)} L0,-90" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>` + pBit(bx, by, (Math.atan2(-90 - by, -bx) * 180) / Math.PI, c, 1.5); }).join("") + `<g transform="translate(0,-90)">${haRbBurst(0, 0, 0.9)}</g>`, true), haST(150, `<g opacity="0.5" transform="translate(0,-90)">${haRbBurst(0, 0, 1.1)}</g>`)] };
+    const deploy = (k) => [0, 1, 2, 3, 4, 5].map((j) => pBit(104 + Math.cos(j * 1.05 + k) * 70, 90 - k * 20 + Math.sin(j * 1.05 + k) * 22, -90 + j * 10, c, 1.3)).join("");
+    const fr = [{ act: { ...U, wRb: 3 }, ms: 160, fxF: deploy(0) }, { act: { ...U, wRb: 4 }, ms: 160, fxF: deploy(1) }];
+    for (let i = 0; i < NB; i++) fr.push({ act: { ...U, wRb: 1 + (i % 7), lean: (U.lean || 0) + (i % 2) }, ms: 130, spots: [funnel(i % 3)], fxF: `<g opacity="0.6">${deploy(2 + i * 0.3)}</g>` });
+    return fr.concat([{ act: { ...U, wRb: 4 }, ms: 300, quake: 5, spots: [big] }, { act: PE, ms: 240 }]); },
+  /* 魚：ゆっくり回し蹴り（2回、足先に虹の弧。最後に大きく蹴り抜く） */
+  pisces: (key, S) => { const K = haPiscesKick(1), d = heroActDef(key, "ln"), PE = d[d.length - 1].act, fr = [], hip = [104, 196], n = HA_n;
+    const leg = (ph) => { const a = (ph * Math.PI) / 180, b = ((ph - 14) * Math.PI) / 180, kn = [hip[0] + Math.cos(a) * 34, hip[1] + Math.sin(a) * 34]; return [hip, [n(kn[0]), n(kn[1])], [n(kn[0] + Math.cos(b) * 36), n(kn[1] + Math.sin(b) * 36)]]; };
+    for (let i = 0; i < S.N; i++) { const half = i < S.N / 2, t = ((i % (S.N / 2)) / (S.N / 2 - 1)), ph = Math.round(100 - 170 * t), act = { ...K.kick(leg(ph), Math.round(-4 - 12 * t), Math.round(10 * Math.sin(Math.PI * t))), ghosts: [[half ? -20 : 20, 0.25]] }, f = K.foot(act);
+      fr.push(haRbHit(act, i, { rch: 210, fxB: haRbBand(HA_rot(hip, act.lean), 78, ph - 2, 102, 1.1, 0.75), fxF: K.blade(act, 1.1 + 0.6 * t, ph - 10) + pBoom(f[0], f[1], 14, OO_WRB_C[i % 7], 0.8) })); }
+    const L = K.kick(leg(-20), -16, 12), f = K.foot(L); return fr.concat([haRbFin(L, { fxF: K.blade(L, 2.2, -30) + haRbBurst(Math.min(250, f[0] + 40), f[1]) }), { act: PE, ms: 260 }]); },
+};
+/* 2026-12-12 Aki「虹必殺それ自体がダメージじゃなくって、スローモーションを当てたからすごい技が発動する」「で発動する秘奥義みたいな必殺技は？１２星座用意して」
+   → 虹必殺＝星座ごとのゆっくりの動き（獅子の切り上げが基準）でスローモーションを当てる（痛さ0）。動きの当たる所に敵がいたら「スロー！」（世界がゆっくり）。
+   動きの終わりで当たっていれば秘奥義（haOugi）、当たっていなければ空振り。射手の矢・水瓶のビット・山羊の断ちは、設置が敵に触れたら当たり（HA_RBS_WAIT まで待つ）。 */
+function haRbSuper(key) { const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", n = HA_n, P0 = heroActDef(key, "ln")[0].act;
+  const rite = (k) => `<ellipse cx="104" cy="248" rx="${n(100 * k)}" ry="${n(21 * k)}" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>` + OO_WRB_C.map((col, j) => `<ellipse cx="104" cy="248" rx="${n((92 - j * 6) * k)}" ry="${n((19 - j * 1.2) * k)}" fill="none" stroke="${col}" stroke-width="3" opacity="0.85"/>`).join("") + `<ellipse cx="104" cy="150" rx="70" ry="104" fill="${c}" opacity="${n(0.16 * k)}"/>`;
+  const head = [{ act: { ...P0, lean: 4, wRb: 1 }, ms: 240, quake: 1, fxB: rite(0.8) }, { act: { ...P0, lean: 8, wRb: 2 }, ms: 200, fxB: rite(1.1), fxF: pBoom(104, 120, 40, "#FFFFFF", 0.5) }];
+  const body = (HA_RBM[sign] || HA_RBM.leo)(key, HA_RBS), mot = haRbStrip(body.slice(0, -1)), L = mot.length - 1;
+  mot[L] = { ...mot[L], sGate: HA_RBS_WAIT[sign] || 1 };
+  return head.concat(mot, haOugi(key)); }
+
+/* ⑦ 獅子の溜め止：振り下ろして、切っ先を爆発させる大技（2026-12-12 Aki。前の「ゆっくり切り上げ」は三段溜めの虹必殺の基準に移した）。
+   振り下ろしは1コマごとに当たり、最後に切っ先の所（前およそ150）で大爆発（吹き飛ばし）。2段目は振りが長く、爆発が大きい */
+function haLeoSlam(key, lv2) { const c = HA_COL.leo, K = lv2 ? 1.25 : 1, N = lv2 ? 10 : 7, { PH, PE } = haPoseOf(key, "lu"), R = 96 * K, n = HA_n;
+  const fr = [{ act: { ...PH, arm: HA_ARM.up, wa: -110, lean: -12, hop: 24 }, ms: 220, fxB: haAura(c, 1.2, 1) + haGlowF(c, 1.1) }];
+  for (let i = 0; i < N; i++) { const t = i / (N - 1), wa = Math.round(-110 + 170 * t), lean = Math.round(-12 + 38 * t), act = { ...PH, arm: haArmOfWa(wa), wa, lean, hop: Math.round(24 * (1 - t)), ghosts: [[0, 0.3]] }, h = haHand(act), tp = haTip(act, R);
+    fr.push({ act, ms: 40, hit: true, rch: 210, dm: Math.round(6 * K), quake: i === N - 1 ? 2 : 0, fxB: haArc(h, R + 14, -122, wa + lean, "#FF7A2A", 3, 0.35) + haArc(h, R, -122, wa + lean, c, 2.4, 0.9), fxF: pBoom(tp[0], tp[1], 14 * K, "#FFFFFF", 0.7) }); }
+  const L = fr[fr.length - 1].act, tp = haTip(L, R), nx = Math.round(Math.max(90, Math.min(260, tp[0] - 104)));
+  const ex = (j) => { const k = [0.7, 1, 1.15, 1.2][j] * K, op = [1, 1, 0.7, 0.35][j]; return `<g opacity="${op}"><ellipse cx="0" cy="-4" rx="${n(120 * k)}" ry="${n(20 * k)}" fill="#FF7A2A" opacity="0.35"/><ellipse cx="0" cy="-60" rx="${n(80 * k)}" ry="${n(66 * k)}" fill="#5A3A2A" opacity="${n(0.15 + j * 0.1)}"/>` + pBoom(0, -54 * k, 78 * k, "#FF7A2A", 0.9) + pBoom(0, -54 * k, 52 * k, "#FFE070", 0.95) + `<circle cx="0" cy="${n(-54 * k)}" r="${n(24 * k)}" fill="#FFFFFF"/>`
+    + [0, 1, 2, 3, 4, 5, 6].map((m) => { const a = ((-160 + m * 23) * Math.PI) / 180, r = (70 + j * 30) * k; return `<circle cx="${n(Math.cos(a) * r)}" cy="${n(-30 + Math.sin(a) * r * 0.8)}" r="${n((4 + (m % 3)) * k)}" fill="${m % 2 ? "#FFE070" : "#FFFFFF"}"/>`; }).join("") + `<ellipse cx="0" cy="-4" rx="${n(140 * k)}" ry="${n(24 * k)}" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.8"/></g>`; };
+  const boom = { at: "near", nx, hw: Math.round(120 * K), sc: 1.3 * K, dmg: Math.round(52 * K), kb: true, fr: [haST(70, ex(0), true), haST(90, ex(1)), haST(110, ex(2)), haST(140, ex(3))] };
+  return fr.concat([{ act: L, ms: 120, quake: 4, spots: [boom], fxF: pBoom(tp[0], tp[1], 50 * K, "#FFFFFF", 1) + pBoom(tp[0], tp[1], 34 * K, c, 0.9) }, { act: L, ms: 200 }, { act: PE, ms: 240 }]); }
+/* ★ 2026-12-12 七度目：虹必殺＝スローモーションを当てる技（痛さ0）→ 当たったら秘奥義（Aki「で発動する秘奥義みたいな必殺技は？１２星座用意して」）。
+   秘奥義：カットイン（名前）→ ①② 当てた敵のところで多段（1コマごとに当たる）→ ③ 大きな締め（吹き飛ばし）。当てた敵は③の手前まで動けない（gHeld）。
+   痛さ（1体あたり。当てた敵のまわり半径130〜150）：① 6×14 ＋ ② 6×18 ＋ ③ 330 ＝ 522（前の星の獄 520 と同じくらい）。数字は仮 */
+const KDEF = `<defs><filter id="kB" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter><filter id="kS" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>`;
+const kGl = (x, y, rx, ry, col, op) => `<ellipse cx="${HA_n(x)}" cy="${HA_n(y)}" rx="${HA_n(rx)}" ry="${HA_n(ry)}" fill="${col}" opacity="${HA_n(op)}" filter="url(#kB)"/>`;
+const kRingG = (rx, col, sw, op, y = -4) => `<ellipse cx="0" cy="${y}" rx="${HA_n(rx)}" ry="${HA_n(rx * 0.2)}" fill="none" stroke="${col}" stroke-width="${sw}" opacity="${HA_n(op)}"/>`;
+const kFlame = (x, h, w, col, col2) => { const n = HA_n; return `<path d="M${n(x - w)},0 C${n(x - w)},${n(-h * 0.45)} ${n(x - w * 0.3)},${n(-h * 0.7)} ${n(x)},${n(-h)} C${n(x + w * 0.3)},${n(-h * 0.7)} ${n(x + w)},${n(-h * 0.45)} ${n(x + w)},0 Z" fill="${col}" opacity="0.9"/><path d="M${n(x - w * 0.5)},0 C${n(x - w * 0.5)},${n(-h * 0.3)} ${n(x)},${n(-h * 0.5)} ${n(x)},${n(-h * 0.62)} C${n(x)},${n(-h * 0.5)} ${n(x + w * 0.5)},${n(-h * 0.3)} ${n(x + w * 0.5)},0 Z" fill="${col2}"/>`; };
+const kPill = (w, h, col, op) => `<rect x="${HA_n(-w / 2)}" y="${HA_n(-h)}" width="${HA_n(w)}" height="${HA_n(h)}" rx="${HA_n(w / 2)}" fill="${col}" opacity="${HA_n(op * 0.6)}" filter="url(#kB)"/><rect x="${HA_n(-w / 5)}" y="${HA_n(-h)}" width="${HA_n((w * 2) / 5)}" height="${HA_n(h)}" rx="${HA_n(w / 5)}" fill="#FFFFFF" opacity="${HA_n(op)}"/>`;
+const kPh = (n, ms, f) => Array.from({ length: n }).map((_, j) => haST(ms, KDEF + f(j, n), true));
+const kSp = (fr, dmg, ex) => ({ at: "foe", atRb: true, hw: 130, sc: 1.25, dmg, fr, ...(ex || {}) });
+const kSparks = (j, col, R = 90, y0 = -80) => [0, 1, 2, 3, 4, 5, 6].map((m) => { const a = ((m * 51 + j * 37) * Math.PI) / 180, r = R * (0.5 + ((m * 13 + j * 7) % 10) / 20); return `<circle cx="${HA_n(Math.cos(a) * r)}" cy="${HA_n(y0 + Math.sin(a) * r * 0.7)}" r="${2 + (m % 3)}" fill="${m % 2 ? col : "#FFFFFF"}" opacity="0.9"/>`; }).join("");
+/* ③の締め：星座の絵がそのまま主役（虹の爆発で隠さない）。最初のコマだけ白い光でまぶしく */
+const kFin3 = (j, f) => (j === 0 ? kGl(0, -110, 140, 120, "#FFFFFF", 0.45) + f(1) + pBoom(0, -40, 34, "#FFFFFF", 0.8) : j === 1 ? `<g opacity="0.9">${f(1.12)}</g>` : `<g opacity="${j === 2 ? 0.55 : 0.25}">${f(1.22)}</g>`);
+const HA_OUGI_NAME = {
+  aries: ["紅蓮天衝角", "Crimson Skyhorn"], taurus: ["百花戴冠", "Crown of a Hundred Blooms"], gemini: ["双星嵐舞", "Twin Star Tempest"], cancer: ["満月潮葬", "Full Moon Tide"],
+  leo: ["天陽獅子王斬", "Sunlion Sovereign Slash"], virgo: ["雷神百裂拳", "Hundred Thunder Fists"], libra: ["六天裁界", "Six Heavens Judgment"], scorpio: ["紅蠍千刺", "Thousand Crimson Stings"],
+  sagittarius: ["星穹流星雨", "Starvault Meteor Shower"], capricorn: ["無明一閃", "Lightless Flash"], aquarius: ["蒼穹砲・氾濫", "Azure Cannon Overflow"], pisces: ["双魚深淵舞", "Twin Fish Abyss Dance"],
+};
+/* 星座ごとの ① ② ③（spot の座標：x＝当てた敵、y＝0 が地面、上は -280 まで） */
+const HA_OUGI = {
+  /* 牡羊：炎の輪 → 地から巨大な炎の角が二本（内へ巻く。先は合わさらない）→ 角が打ち合って火柱 */
+  aries: { P1: (j) => kGl(0, -30, 120, 30, "#FF7A2A", 0.5) + [0, 1, 2].map((k) => kRingG(50 + j * 14 + k * 26, k === 1 ? "#FFE070" : "#FF5A3A", 4, 0.9 - k * 0.2)).join("") + [0, 1, 2, 3, 4, 5, 6, 7].map((m) => { const a = ((m * 45 + j * 15) * Math.PI) / 180; return kFlame(Math.cos(a) * 96, 40 + ((m + j) % 3) * 22, 12, "#FF5A3A", "#FFE070"); }).join(""),
+    P2: (j) => { const k = Math.min(1, (j + 1) / 4), n = HA_n, d = "M-46,0 Q-52,-118 -110,-152 Q-160,-172 -170,-118 Q-174,-82 -138,-84 Q-114,-88 -122,-110", horn = (s) => `<g transform="scale(${n(s * 0.8)},${n(k * 0.95)})"><path d="${d}" fill="none" stroke="#5A1A10" stroke-width="30" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#FF5A3A" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#FFE070" stroke-width="20" stroke-dasharray="3 16" opacity="0.85"/></g>`; return kGl(0, -60, 70, 60, "#FF7A2A", 0.3) + horn(1) + horn(-1) + kFlame(-40, 60, 16, "#FF5A3A", "#FFE070") + kFlame(40, 60, 16, "#FF5A3A", "#FFE070") + kSparks(j, "#FFB02A", 90, -120); },
+    P3: (j) => kFin3(j, (s) => kPill(110 * s, 280, "#FF7A2A", 0.9) + kFlame(0, 230 * s, 60 * s, "#FF5A3A", "#FFE070") + kRingG(150 * s, "#FFB02A", 6, 0.9)) },
+  /* 牡牛：つぼみが地面から次々に咲く → 足もとに巨大な花が開く → 光の大槌が振り下ろされ、花びらの嵐 */
+  taurus: { P1: (j) => [-120, -70, -20, 30, 80, 125].map((x, m) => { const on = m <= j, s = on ? 7 + ((m * 5) % 4) : 3; return `<path d="M${x},0 L${x},${-10 - s}" stroke="#3A8A3A" stroke-width="2.4"/>` + [0, 72, 144, 216, 288].map((a) => `<ellipse transform="translate(${x},${-14 - s}) rotate(${a + j * 10}) translate(0,${-s})" rx="${HA_n(s * 0.6)}" ry="${s}" fill="${m % 2 ? "#FFFFFF" : "#F4B8CC"}" stroke="#B0486A" stroke-width="0.8"/>`).join("") + `<circle cx="${x}" cy="${-14 - s}" r="${HA_n(s * 0.5)}" fill="#FFE070"/>`; }).join("") + `<path d="M-140,-2 L-100,-6 L-60,0 L-20,-5 L20,0 L60,-6 L100,-1 L140,-5" fill="none" stroke="#6A4A2A" stroke-width="3"/>`,
+    P2: (j) => { const k = Math.min(1, 0.3 + j * 0.15), n = HA_n; return kGl(0, -40, 130, 40, "#F4B8CC", 0.45) + [0, 45, 90, 135, 180, 225, 270, 315].map((a, m) => `<ellipse transform="translate(0,-40) scale(1,0.45) rotate(${a + j * 6}) translate(0,${n(-60 * k)})" rx="${n(26 * k)}" ry="${n(62 * k)}" fill="${m % 2 ? "#FFFFFF" : "#F4B8CC"}" stroke="#B0486A" stroke-width="1.6" opacity="0.92"/>`).join("") + `<ellipse cx="0" cy="-40" rx="${n(30 * k)}" ry="${n(14 * k)}" fill="#FFE070" stroke="#C89A2A" stroke-width="2"/>` + kSparks(j, "#F4B8CC", 120, -60); },
+    P3: (j) => kFin3(j, (s) => `<g transform="translate(0,${HA_n(-60 - 40 * (1 - s))})"><rect x="-62" y="-70" width="124" height="70" rx="18" fill="#BFF0B0" stroke="#FFFFFF" stroke-width="4" opacity="0.92"/><rect x="-10" y="-210" width="20" height="140" rx="8" fill="#E8FFE0" opacity="0.85"/></g>` + kRingG(160 * s, "#6AC85A", 6, 0.9) + haDust(-60, 1.6) + haDust(60, 1.6) + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((m) => `<ellipse transform="translate(${HA_n(-130 + m * 32)},${HA_n(-60 - ((m * 37) % 140) * s)}) rotate(${m * 40})" rx="5" ry="10" fill="${m % 2 ? "#FFFFFF" : "#F4B8CC"}"/>`).join("")) },
+  /* 双子：左から黄、右から青の斬撃が1コマに1つずつ（重ねない）→ 黄と青の竜巻が敵のまわりを回る → 黄と青の玉がぶつかって弾ける */
+  gemini: { P1: (j) => { const L = j % 2 === 0, y = -60 - ((j * 37) % 90), col = L ? "#FFD84A" : "#4AA8FF"; return kGl(0, -90, 110, 90, col, 0.25) + (L ? haSlash(-140, y + 40, 140, y - 30, col, 2.4, 0.95) : haSlash(140, y + 40, -140, y - 30, col, 2.4, 0.95)) + kSparks(j, col, 80, y); },
+    P2: (j) => { const n = HA_n, tw = (cx, col, z) => { let s = ""; for (let k = 0; k < 7; k++) { const t = k / 6, y = -6 - t * 170, w = 6 + t * 30; s += `<ellipse cx="${n(cx + Math.sin(t * 4 + j) * 6)}" cy="${n(y)}" rx="${n(w)}" ry="${n(3 + t * 4)}" fill="none" stroke="${k % 2 ? col : "#FFFFFF"}" stroke-width="${n(2 + t * 2)}" stroke-dasharray="${8 + k * 2} 5" opacity="${z}"/>`; } return kGl(cx, -90, 40, 90, col, 0.35 * z) + s; }, a = j * 0.9, x1 = Math.cos(a) * 100, x2 = -x1, f1 = Math.sin(a) > 0;
+      return f1 ? tw(x2, "#4AA8FF", 0.55) + tw(x1, "#FFD84A", 1) : tw(x1, "#FFD84A", 0.55) + tw(x2, "#4AA8FF", 1); },
+    P3: (j) => kFin3(j, (s) => kGl(0, -110, 130 * s, 110 * s, "#FFFFFF", 0.5) + `<circle cx="${HA_n(-40 * (2 - s * 1.5))}" cy="-110" r="${HA_n(34 * s)}" fill="#FFD84A" opacity="0.9"/><circle cx="${HA_n(40 * (2 - s * 1.5))}" cy="-110" r="${HA_n(34 * s)}" fill="#4AA8FF" opacity="0.9"/>` + kRingG(150 * s, "#FFD84A", 5, 0.9) + kRingG(120 * s, "#4AA8FF", 5, 0.9)) },
+  /* 蟹：満月が昇り月光が降る → 左右から潮の大波が寄せる → 左右の巨大な鋏の爪が先と先で挟む（交差しない） */
+  cancer: { P1: (j) => { const y = -130 - j * 16; return kGl(0, y, 90, 90, "#FFF6C8", 0.5) + `<path d="M-30,${y + 40} L30,${y + 40} L90,0 L-90,0 Z" fill="#FFF6C8" opacity="0.25"/>` + pMoon(0, y, 52, "full") + kSparks(j, "#BFE8F8", 100, -60); },
+    P2: (j) => { const n = HA_n, x = 150 - j * 20, wave = (s) => `<g transform="scale(${s},1)"><path d="M${n(-x - 40)},0 L${n(-x - 40)},-90 Q${n(-x + 20)},-150 ${n(-x + 40)},-92 Q${n(-x + 14)},-112 ${n(-x + 6)},-80 Q${n(-x + 20)},-40 ${n(-x + 30)},0 Z" fill="#3A9AE8" opacity="0.85"/><path d="M${n(-x - 30)},-90 Q${n(-x + 16)},-140 ${n(-x + 36)},-96" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></g>`; return kGl(0, -50, 140, 50, "#7AD8F0", 0.4) + wave(1) + wave(-1) + kSparks(j, "#FFFFFF", 70, -40); },
+    P3: (j) => kFin3(j, (s) => { const n = HA_n, g = 24 + 30 * (1 - Math.min(1, s)), claw = (k) => `<g transform="scale(${k},1)"><path d="M-170,-70 Q-130,-176 ${n(-g)},-108 Q-100,-136 -128,-84 Z" fill="#E8F4FF" stroke="#2A4A6A" stroke-width="3" stroke-linejoin="round"/><path d="M-170,-70 Q-130,24 ${n(-g)},-98 Q-100,-46 -128,-74 Z" fill="#BFE8F8" stroke="#2A4A6A" stroke-width="3" stroke-linejoin="round"/></g>`; return kGl(0, -100, 120, 90, "#7AD8F0", 0.4) + claw(1) + claw(-1) + kRingG(150 * s, "#7AD8F0", 5, 0.9); }) }, /* 爪の先は左右で離す（交わって見えないように） */
+  /* 獅子：天に太陽 → 太陽のまわりに炎のたてがみ、火の粉が降る → 天から巨大な光の刃が突き下ろされ（鍔は付けない）、陽が爆ぜる */
+  leo: { P1: (j) => { const n = HA_n, sun = (r) => `<circle cx="0" cy="-200" r="${r}" fill="#FFE070"/><circle cx="0" cy="-200" r="${n(r * 0.7)}" fill="#FFFFFF" opacity="0.8"/>` + Array.from({ length: 16 }).map((_, m) => { const a = ((m * 22.5 + j * 6) * Math.PI) / 180; return `<path d="M${n(Math.cos(a) * (r + 8))},${n(-200 + Math.sin(a) * (r + 8))} L${n(Math.cos(a) * (r + 24 + (m % 2) * 10))},${n(-200 + Math.sin(a) * (r + 24 + (m % 2) * 10))}" stroke="#FFB02A" stroke-width="4" stroke-linecap="round"/>`; }).join(""); return kGl(0, -200, 90, 90, "#FFB02A", 0.55) + `<path d="M-40,-170 L40,-170 L110,0 L-110,0 Z" fill="#FFF0A0" opacity="${HA_n(0.18 + j * 0.03)}"/>` + sun(34 + j * 2); },
+    P2: (j) => { const n = HA_n; return kGl(0, -200, 110, 100, "#FF7A2A", 0.5) + `<circle cx="0" cy="-200" r="46" fill="#FFE070"/><circle cx="0" cy="-200" r="32" fill="#FFFFFF" opacity="0.8"/>` + Array.from({ length: 12 }).map((_, m) => { const a = (m * 30 + j * 8); return `<g transform="translate(0,-200) rotate(${a + 90})"><g transform="translate(0,52) rotate(180)">${kFlame(0, 40 + ((m + j) % 3) * 10, 11, "#FF5A3A", "#FFE070")}</g></g>`; }).join("") + [0, 1, 2, 3, 4].map((m) => kFlame(-110 + m * 55, 18, 6, "#FF7A2A", "#FFE070").replace(/<path /g, `<path transform="translate(0,${n(-150 + ((m * 41 + j * 30) % 140))})" `)).join(""); },
+    P3: (j) => kFin3(j, (s) => { const n = HA_n, y = j === 0 ? 0 : 0; return kGl(0, -140, 60, 160, "#FFE070", 0.6) + `<path d="M0,${y} L-26,-60 L-20,-280 L20,-280 L26,-60 Z" fill="#FFF6C8" stroke="#FFB02A" stroke-width="4" stroke-linejoin="round"/><path d="M0,-10 L-8,-60 L-6,-270 L6,-270 L8,-60 Z" fill="#FFFFFF"/>` + kRingG(160 * s, "#FFB02A", 6, 0.9) + Array.from({ length: 12 }).map((_, m) => { const a = ((m * 30) * Math.PI) / 180; return `<path d="M${n(Math.cos(a) * 60 * s)},${n(-110 + Math.sin(a) * 60 * s)} L${n(Math.cos(a) * 120 * s)},${n(-110 + Math.sin(a) * 120 * s)}" stroke="#FFE070" stroke-width="5" stroke-linecap="round" opacity="0.8"/>`; }).join(""); }) },
+  /* 乙女：まわりから虹色の拳が次々に打ち込まれる → 雷が落ち続ける → 天から巨大な拳が振り下ろされ、雷の柱 */
+  virgo: { P1: (j) => kGl(0, -80, 110, 80, "#8AE0A8", 0.3) + [0, 1, 2].map((m) => { const a = -170 + ((j * 67 + m * 61) % 160); return `<g transform="translate(0,-80) rotate(${a}) translate(-120,0) scale(0.9)">${haFistBody(OO_WRB_C[(j + m * 2) % 7])}</g>`; }).join("") + pBoom(0, -80, 30 + (j % 2) * 10, "#FFFFFF", 0.9),
+    P2: (j) => kGl(0, -100, 120, 100, "#F4F06A", 0.3) + pBolt(-60 + ((j * 47) % 120), -280, 0, "#F4F06A", 1.6, j) + pBolt(50 - ((j * 31) % 100), -280, 0, "#FFFFFF", 0.8, j + 3) + pBoom(0, -20, 40, "#F4F06A", 0.9) + kSparks(j, "#F4F06A", 100, -60),
+    P3: (j) => kFin3(j, (s) => kPill(90 * s, 280, "#F4F06A", 0.8) + `<g transform="translate(0,${HA_n(-70 - 60 * (1.15 - s))}) rotate(90) scale(${HA_n(2.6 * Math.min(1, s))})">${haFistBody("#8AE0A8")}</g>` + kRingG(160 * s, "#F4F06A", 6, 0.9) + haDust(-70, 1.5) + haDust(70, 1.5)) },
+  /* 天秤：6属性の玉が敵のまわりを回る → 上半分に扇のように並び、細い光線を集める（向かい合う線を作らない）→ 白い大玉に集まり、縮んで弾ける */
+  libra: { P1: (j) => kGl(0, -90, 130, 50, "#FFFFFF", 0.2) + HA_EL6.map(([, col], m) => { const a = ((m * 60 + j * 22) * Math.PI) / 180, x = Math.cos(a) * 120, y = -90 + Math.sin(a) * 40, z = Math.sin(a) > 0 ? 1 : 0.6; return `<circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="${HA_n(22 * z)}" fill="${col}" opacity="0.3"/><circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="${HA_n(12 * z)}" fill="${col}" stroke="#FFFFFF" stroke-width="1.6"/>`; }).join(""),
+    P2: (j) => HA_EL6.map(([, col], m) => { const a = ((-160 + m * 28) * Math.PI) / 180, x = Math.cos(a) * 130, y = -90 + Math.sin(a) * 110; return `<path d="M${HA_n(x)},${HA_n(y)} L0,-90" stroke="${col}" stroke-width="${6 + (j % 2) * 3}" stroke-linecap="round" opacity="0.6"/><path d="M${HA_n(x)},${HA_n(y)} L0,-90" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="${HA_n(x)}" cy="${HA_n(y)}" r="14" fill="${col}" stroke="#FFFFFF" stroke-width="2"/>`; }).join("") + pBoom(0, -90, 26 + (j % 2) * 8, "#FFFFFF", 0.9),
+    P3: (j) => kFin3(j, (s) => kGl(0, -90, 120 * s, 120 * s, "#FFFFFF", 0.6) + `<circle cx="0" cy="-90" r="${HA_n(60 / s)}" fill="#FFFFFF" opacity="0.85"/>` + HA_EL6.map(([, col], m) => `<circle cx="0" cy="-90" r="${HA_n((70 + m * 10) * s)}" fill="none" stroke="${col}" stroke-width="4" opacity="0.8"/>`).join("")) },
+  /* 蠍：地面から毒の尾が左右から交互に突き刺す（1コマに1本）→ 紫の毒霧が渦巻く → 巨大な鎌が横に一閃 */
+  scorpio: { P1: (j) => { const L = j % 2 === 0 ? -1 : 1, n = HA_n, d = `M${n(L * 150)},0 Q${n(L * 172)},-176 ${n(L * 46)},-152 Q${n(L * 4)},-144 ${n(L * 12)},-96`; return kGl(0, -40, 110, 50, "#9A3AC0", 0.35) + `<path d="${d}" fill="none" stroke="#2A0A3A" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#C24AD8" stroke-width="20" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#F0B8FF" stroke-width="20" stroke-dasharray="3 20" opacity="0.8"/>` + `<path d="M${n(L * 12 - 10)},-98 L${n(L * 12 + 10)},-98 L${n(L * 5)},-58 Z" fill="#F0B8FF" stroke="#2A0A3A" stroke-width="2.4" stroke-linejoin="round"/>` + pBoom(0, -46, 22, "#E0A0FF", 0.85) + kSparks(j, "#E0A0FF", 60, -40); },
+    P2: (j) => [0, 1, 2, 3, 4].map((m) => { const a = ((m * 72 + j * 25) * Math.PI) / 180; return kGl(Math.cos(a) * 80, -70 + Math.sin(a) * 30, 60, 34, m % 2 ? "#9A3AC0" : "#C24AD8", 0.5); }).join("") + [0, 1, 2, 3, 4, 5].map((m) => `<circle cx="${-90 + m * 36}" cy="${-30 - ((m * 23 + j * 19) % 120)}" r="${4 + (m % 3)}" fill="none" stroke="#F0B8FF" stroke-width="1.8"/>`).join(""),
+    P3: (j) => kFin3(j, (s) => kGl(0, -100, 150, 40, "#C24AD8", 0.5) + `<path d="M-160,-96 Q0,${HA_n(-150 - 20 * s)} 160,-96 Q0,${HA_n(-118 - 10 * s)} -160,-96 Z" fill="#F0B8FF" stroke="#FFFFFF" stroke-width="3"/><path d="M-150,-100 Q0,${HA_n(-142 - 20 * s)} 150,-100" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>` + kRingG(150 * s, "#C24AD8", 5, 0.9)) },
+  /* 射手：空が暗くなり星座の線がつながる → 光の矢の雨（1コマに3本）→ 天から巨大な彗星の矢 */
+  sagittarius: { P1: (j) => { const S = [[-120, -230], [-70, -258], [-20, -236], [30, -262], [80, -240], [125, -256]], on = Math.min(S.length, j + 1); let d = ""; S.slice(0, on).forEach(([x, y], k) => { d += `${k ? "L" : "M"}${x},${y} `; }); return `<rect x="-150" y="-280" width="300" height="120" fill="#2A1A4A" opacity="0.45" filter="url(#kB)"/>` + (on > 1 ? `<path d="${d}" fill="none" stroke="#BFF4FF" stroke-width="2" opacity="0.8"/>` : "") + S.slice(0, on).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FFFFFF"/><circle cx="${x}" cy="${y}" r="11" fill="#BFF4FF" opacity="0.4"/>`).join("") + kGl(0, -20, 100, 20, "#BFF4FF", 0.3); },
+    P2: (j) => [0, 1, 2].map((m) => `<g transform="translate(${-90 + ((j * 53 + m * 70) % 180)},0)">${haRainArrow(-40 - ((m * 70 + j * 30) % 160), (m - 1) * 8, 0.9)}</g>`).join("") + pBoom(0, -14, 28, "#FFFFFF", 0.9) + haGlassShards(0.3 + (j % 3) * 0.2, 0.9, j),
+    P3: (j) => (j === 0 ? `<g transform="scale(2.2)">${haRainArrow(-20, 0, 1)}</g>` + kGl(0, -140, 60, 140, "#BFF4FF", 0.5) : "") + kFin3(j, (s) => kRingG(160 * s, "#BFF4FF", 6, 0.9) + haGlassShards(0.4 * s, 1, 3) + kGl(0, -20, 150 * s, 30, "#FFFFFF", 0.5)) },
+  /* 山羊：まわりが暗くなり、細い白い斬撃が1コマに1本ずつ（角度を変える。重ねない）→ 静けさ → （③は画面を横に断つ） */
+  capricorn: { P1: (j) => { const a = [-28, 18, -8, 32, -40, 6][j % 6], n = HA_n, r = (a * Math.PI) / 180, dx = Math.cos(r) * 150, dy = Math.sin(r) * 150; return kGl(0, -90, 150, 120, "#0A0A14", 0.55) + `<path d="M${n(-dx)},${n(-90 - dy)} L${n(dx)},${n(-90 + dy)}" stroke="#DCE6F4" stroke-width="7" stroke-linecap="round" opacity="0.5"/><path d="M${n(-dx)},${n(-90 - dy)} L${n(dx)},${n(-90 + dy)}" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`; },
+    P2: (j) => kGl(0, -90, 150, 120, "#0A0A14", 0.6 - j * 0.05) + `<ellipse transform="translate(${-20 + j * 8},${-180 + j * 26}) rotate(${j * 30})" rx="6" ry="11" fill="#FFFFFF" opacity="0.9"/>`,
+    P3: (j) => kFin3(j, (s) => [-60, -112, -164].map((y) => `<path d="M-150,${y} L150,${y - 8}" stroke="#DCE6F4" stroke-width="${HA_n(18 * s)}" stroke-linecap="round" opacity="0.55"/><path d="M-150,${y} L150,${y - 8}" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>`).join("") + kRingG(150 * s, "#DCE6F4", 5, 0.9)) }, /* ③ 横に断つ（平行な3本）。居合で前へ抜けても当たるよう、当てた敵の所に出す */
+  /* 水瓶：ビットが敵の上で輪になって溜める → 真上から太い光の柱 → 水の大爆発 */
+  aquarius: { P1: (j) => kGl(0, -220, 130, 30, "#2EE0E0", 0.3 + j * 0.05) + [0, 1, 2, 3, 4, 5].map((m) => { const a = ((m * 60 + j * 10) * Math.PI) / 180; return pBit(Math.cos(a) * 110, -220 + Math.sin(a) * 22, 90, "#2EE0E0", 1.3) + `<circle cx="${HA_n(Math.cos(a) * 110)}" cy="${HA_n(-206 + Math.sin(a) * 22)}" r="${3 + j}" fill="#FFFFFF" opacity="0.8"/>`; }).join(""),
+    P2: (j) => { const w = 70 + (j % 2) * 16; return `<rect x="${-w / 2}" y="-220" width="${w}" height="220" fill="#2EE0E0" opacity="0.5" filter="url(#kB)"/><rect x="${-w / 4}" y="-220" width="${w / 2}" height="220" fill="#BFF4FF" opacity="0.85"/><rect x="-8" y="-220" width="16" height="220" fill="#FFFFFF"/>` + [0, 1, 2, 3, 4, 5].map((m) => { const a = ((m * 60) * Math.PI) / 180; return pBit(Math.cos(a) * 110, -220 + Math.sin(a) * 22, 90, "#2EE0E0", 1.3); }).join("") + kRingG(100 + (j % 2) * 20, "#BFF4FF", 4, 0.9) + kSparks(j, "#BFF4FF", 90, -20); },
+    P3: (j) => kFin3(j, (s) => `<path d="M${HA_n(-140 * s)},0 A${HA_n(140 * s)},${HA_n(150 * s)} 0 0 1 ${HA_n(140 * s)},0 Z" fill="#3A9AE8" opacity="0.4" stroke="#BFF4FF" stroke-width="4"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((m) => `<ellipse cx="${HA_n(-120 + m * 34)}" cy="${HA_n(-60 - ((m * 41) % 120) * s)}" rx="5" ry="9" fill="#BFF4FF" stroke="#FFFFFF" stroke-width="1"/>`).join("")) },
+  /* 魚：泡のドームに水が満ちる → 青と金の大きな魚が二匹、敵のまわりを回る（生き物なので目あり）→ 足もとから水柱が噴き上がり、氷の結晶が弾ける */
+  pisces: { P1: (j) => `<path d="M-140,0 A140,${130 + j * 4} 0 0 1 140,0 Z" fill="#3A9AE8" opacity="${HA_n(0.18 + j * 0.03)}" stroke="#BFE8FF" stroke-width="3"/>` + [0, 1, 2, 3, 4, 5, 6].map((m) => `<circle cx="${-110 + m * 36}" cy="${-20 - ((m * 31 + j * 22) % 120)}" r="${4 + (m % 3) * 2}" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.9"/>`).join(""),
+    P2: (j) => { const n = HA_n, fish = (a, col, fin) => { const x = Math.cos(a) * 110, y = -100 + Math.sin(a) * 50, dir = -Math.sin(a) >= 0 ? 1 : -1, z = Math.sin(a) > 0 ? 1.15 : 0.85; return `<g transform="translate(${n(x)},${n(y)}) scale(${n(dir * z * 1.4)},${n(z * 1.4)})" opacity="${z > 1 ? 1 : 0.7}"><path d="M-36,0 Q-10,-22 26,-6 Q34,0 26,6 Q-10,22 -36,0 Z" fill="${col}" stroke="#FFFFFF" stroke-width="2"/><path d="M-34,0 L-56,-16 L-50,0 L-56,16 Z" fill="${fin}"/><path d="M-6,-14 Q2,-26 12,-12 Z" fill="${fin}"/><circle cx="16" cy="-3" r="3.6" fill="#FFFFFF"/><circle cx="17" cy="-3" r="1.8" fill="#10121A"/></g>`; }, a = j * 0.75;
+      return `<path d="M-140,0 A140,150 0 0 1 140,0 Z" fill="#3A9AE8" opacity="0.3"/>` + (Math.sin(a) > 0 ? fish(a + Math.PI, "#FFE070", "#FFB02A") + fish(a, "#5AA8FF", "#2A6AC8") : fish(a, "#5AA8FF", "#2A6AC8") + fish(a + Math.PI, "#FFE070", "#FFB02A")); },
+    P3: (j) => kFin3(j, (s) => kPill(90 * s, 270, "#5AA8FF", 0.9) + `<ellipse cx="0" cy="-270" rx="${HA_n(70 * s)}" ry="22" fill="#BFE8FF" opacity="0.8"/>` + [0, 1, 2, 3, 4, 5].map((m) => { const a = ((-160 + m * 28) * Math.PI) / 180; return `<path transform="translate(${HA_n(Math.cos(a) * 110 * s)},${HA_n(-110 + Math.sin(a) * 110 * s)})" d="M0,-12 L7,0 L0,12 L-7,0 Z" fill="#E8F8FF" stroke="#7FC8F0" stroke-width="1.6"/>`; }).join("")) },
+};
+/* 秘奥義の続き（カットイン→①→②→③）。山羊の③は画面を横に断つ（lane） */
+function haOugi(key) { const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", O = HA_OUGI[sign] || HA_OUGI.leo, d = heroActDef(key, "ln"), A = d[0].act, B = d[Math.min(1, d.length - 1)].act, n = HA_n;
+  const aura = (k) => haAura(c, 1.2 * k, 1) + haGlowF(c, 1.1 * k);
+  const cut = (k) => `<g opacity="${n(1 - k * 0.3)}">` + [-70, -125, -180].map((y) => `<path d="M0,${y} L480,${y - 10}" stroke="#DCE6F4" stroke-width="${n(18 - k * 5)}" stroke-linecap="round" opacity="0.55"/><path d="M0,${y} L480,${y - 10}" stroke="#FFFFFF" stroke-width="${n(5 - k)}" stroke-linecap="round"/>`).join("") + `</g>`;
+  const fin = O.P3 ? { at: "foe", atRb: true, hw: 150, sc: 1.25, dmg: 330, kb: true, fr: [0, 1, 2, 3].map((j) => haST([120, 140, 160, 200][j], KDEF + O.P3(j), j === 0)) } : { at: "lane", hw: 0, sc: 1.4, dmg: 330, kb: true, fr: [haST(120, cut(0), true, [0, 480]), haST(140, cut(1)), haST(180, cut(2))] };
+  return [{ act: { ...A, lean: (A.lean || 0) + 6, wRb: 3 }, ms: 520, ougi: { name: HA_OUGI_NAME[sign] || ["秘奥義", "Mystic Arte"], slow: 3400, hold: 1650 }, quake: 2, fxB: aura(1) },
+    { act: { ...B, wRb: 4 }, ms: 600, spots: [kSp(kPh(6, 100, O.P1), 14)], fxB: aura(1) },
+    { act: { ...A, wRb: 6 }, ms: 600, spots: [kSp(kPh(6, 100, O.P2), 18)], fxB: aura(1.1) },
+    { act: { ...B, lean: (B.lean || 0) + 8, wRb: 4 }, ms: 220, quake: 5, spots: [fin], fxB: aura(1.3), fxF: pBoom(104, 140, 60, "#FFFFFF", 0.6) },
+    { act: B, ms: 320 }]; }
+/* 虹必殺の動き（獅子の切り上げを基準にした星座ごとの動き）から痛さを抜く。当たる所に敵がいたら「スロー！」（sHit：向き基準の[手前, 奥]。設置は sHit 旗） */
+function haRbStrip(fr) { return fr.map((f) => { const g = { ...f };
+  if (g.hit || g.hb) { g.sHit = g.hb ? [g.hb[0], g.hb[1]] : [-20, g.rch || HA_RBS.rch]; g.hit = false; delete g.hb; g.dm = 0; g.kb = false; g.launch = false; }
+  if (g.spots) g.spots = g.spots.map((q) => ({ ...q, dmg: 0, kb: false, sHit: true, fr: q.fr.map((s) => (s.dk ? { ...s, dk: 0 } : s)) }));
+  return g; }); }
+/* 当たったか待つ長さ（ms）：射手の矢は遅いので長く待つ。ほかは動きの終わりで決める */
+const HA_RBS_WAIT = { sagittarius: 3400, aquarius: 900, capricorn: 400 };
+/* ★ 2026-12-12 八度目：ジャンプ3段の3段目（Aki「斜め方向に自分の武器で突進して滑る（敵の後ろをとりたい場合に使用するのが一般的）」）
+   air3＝[0] 突進：空中攻撃の当たりの構え（自分の武器を前下へ）のまま体を前へ倒し、残像と斜めの風の筋（平行）／[1] 滑り：着地して低い姿勢で前へ滑る（砂ぼこりと横の風の筋）。
+   魚は足技なので、突進は飛び蹴り・滑りはスライディングキック */
+function haAirDash(key) { const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", A = heroActDef(key, "air"), a1 = A[Math.min(1, A.length - 1)].act, n = HA_n, kick = sign === "pisces";
+  /* 武器は進む向きへ：突進は斜め下、地をはう間は前（武器の向き＝wa＋lean）。
+     2026-12-13 Aki「やっぱり４５度ではなく３０度で」→ 斜めは AD（絵の中で 25°）。戦いの画面は縦が約1.24倍に伸びて描かれるので、画面の上で約30°に見える（練習の画面は伸びないので 25°） */
+  const AD = 25, l1 = (a1.lean || 0) + 14, l2 = 14, gh = [[-26, 0.35], [-52, 0.15]];
+  const dive = kick ? { ...a1, leg1: [[104, 196], [128, 214], [150, 234]], legOver: true, lean: 30, ghosts: gh }
+    : sign === "virgo" ? { ...a1, armL: [[100, 124], [124, 138], [146, 152]], lean: l1, ghosts: gh }
+    : { ...a1, arm: HA_ARM.fwd, wa: Math.round(AD - l1), ...(a1.oa != null ? { oa: Math.round(AD + 6 - l1) } : {}), lean: l1, ghosts: gh };
+  const slide = kick ? { ...a1, leg0: [[94, 192], [82, 210], [70, 226]], leg1: [[104, 196], [132, 222], [160, 240]], legOver: true, lean: 6, hop: 0, sq: 6, ghosts: [[-34, 0.3]] }
+    : sign === "virgo" ? { ...a1, ...HA_LEG.low, armL: [[100, 124], [128, 126], [156, 126]], lean: l2, hop: 0, ghosts: [[-34, 0.3]] }
+    : { ...a1, ...HA_LEG.low, arm: HA_ARM.fw, wa: Math.round(6 - l2), ...(a1.oa != null ? { oa: Math.round(12 - l2) } : {}), lean: l2, hop: 0, ghosts: [[-34, 0.3]] };
+  const streak = [0, 1, 2].map((k) => `<path d="M${n(36 - k * 16)},${n(70 + k * 26)} L${n(-44 - k * 16)},${n(70 - 80 * Math.tan(AD * Math.PI / 180) + k * 26)}" stroke="${k === 1 ? "#FFFFFF" : c}" stroke-width="${4 - k}" stroke-linecap="round" opacity="${n(0.75 - k * 0.15)}"/>`).join("");
+  const dust = haDust(52, 1) + haDust(12, 0.8) + [0, 1, 2].map((k) => `<path d="M${n(40 - k * 10)},${226 + k * 8} L${n(-50 - k * 10)},${226 + k * 8}" stroke="${k === 1 ? "#FFFFFF" : c}" stroke-width="${3 - k * 0.5}" stroke-linecap="round" opacity="0.6"/>`).join("");
+  return [{ act: dive, ms: 100, fxB: streak }, { act: slide, ms: 100, fxB: dust }]; }
+const haCapSc = (fr, m) => fr.map((f) => (f.spots ? { ...f, spots: f.spots.map((q) => ({ ...q, sc: Math.min(q.sc || 1, m) })) } : f));
 const HA_STAND = { leg0: [[94, 192], [91, 216], [89, 238]], leg1: [[104, 196], [108, 218], [111, 238]] };
 function heroActDef(key, z) {
   if (z === "i") return [{ act: { ...HA_STAND, lean: 2 }, ms: 400 }];
   if (z === "w") return [{ act: { lean: 8 }, ms: 150 }, { act: { ...HA_STAND, lean: 5 }, ms: 150 }];
   if (HA_COMMON[z]) return heroActCommon(key, z);
+  { const sw = /^(cha|cn2|c[usd]2?)$/.test(z) ? haSwapZ(key, z) : null; if (sw) return sw; } /* 2026-12-12 溜めの入れかえ（haSwapZ） */
   if (HA_SIGNZ[z]) return heroActSign(key, z);
   if (/^x[usdn]$/.test(z)) return haUpgZ(key, z); /* 2026-12-04 覚醒の3段目 */
   if (/^c[usd]2?$|^cn2$/.test(z)) return haChgZ(key, z); /* 2026-12-04 方向つきの溜め・溜め2段目 */
-  if (z === "cn3") return haPrison(key); /* 2026-12-05 止の溜め3段目「星の獄」 */
+  if (z === "air3") return haAirDash(key); /* 2026-12-12 ジャンプ3段の3段目の絵（突進・滑り） */ if (z === "cn3") return haRbSuper(key); /* 2026-12-12 止の溜め3段目＝虹必殺（獅子の切り上げを基準に星座ごと）。前の「星の獄」haPrison は使っていない */
   const sign = HF_SIGN(key), fr = heroActDefX(key, z).map((f) => ({ ...f }));
   let got = fr.some((f) => f.hit || f.spots || f.spotsAlt) || (z[0] === "l" && fr.some((f) => f.shots && f.shots.length)); /* 3段目で飛ぶ物だけの技には、体の当たりを勝手に付けない */
   fr.forEach((f, i) => {
     if (f.terr) { /* 地形は大きく見せる（足元を軸に1.3倍） */ const tx = Math.min(250, Math.round(f.terr[0])), t = haTerr(sign, tx, f.terr[1]), G = (v) => (v ? `<g transform="translate(${tx},250) scale(1.3) translate(${-tx},-250)">${v}</g>` : ""); f.fxB = G(t[0]) + (f.fxB || ""); f.fxF = (f.fxF || "") + G(t[1]); }
     if (!got && i > 0 && f.fxF && !(f.shots && f.shots.length)) { f.hit = true; got = true; }
   });
+  if (z === "ln" && sign === "taurus") return haTaurusLn(fr); /* 2026-12-12 Aki「通常ニュートラルの蔦を長さ３倍」 */
   return fr;
 }
 
@@ -102505,7 +103075,7 @@ function heroActFrames(key, look, z) {
     let svg = null; try { svg = OO_CHARS3.actSVG(key, look, { ...fr.act, id: z + i }, fr.fxB || "", fr.fxF || ""); } catch (e) { svg = null; }
     if (!svg) { res(null); return; }
     const img = new Image();
-    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null }); } catch (e) { res(null); } };
+    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff }); } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<animate[^>]*\/>|<animateTransform[^>]*\/>/g, ""));
   });
@@ -102524,6 +103094,7 @@ const TR_SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra"
    → 1回ずつ乱数の鍵を決めて、その鍵で並べる（どの順も同じ割合）。ooShuffle はその場で混ぜる（フィッシャー–イェーツ） */
 function ooRandCmp() { const m = new Map(), k = (x) => { if (!m.has(x)) m.set(x, Math.random()); return m.get(x); }; return (a, b) => k(a) - k(b); }
 function ooShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+const TR_ESP_COL = { s: "#9AD8FF", n: "#FFB06A", b: "#FFF07A", u: "#FF5A4A", p: "#F0D8B8" }; /* p＝物理（地を這う衝撃波。2026-12-13） */ /* 2026-12-13「的が術を撃つ」の玉の色（ガードできない術は赤） */
 const TR = { W: 520, H: 322, DX: 640, MINX: 40, MAXX: 1260, WW: 1300, SPD: 170, CHAIN: 520, DMG: { s: 8, m: 14, l: 30, x: 30 }, SHOT: 6, REACH: 215, HOLD: 180, FULL: 600, FULL2: 1400, FULL3: 2400, CHA: 12, THR: 24, AIR: 10, GRAB: 125 };
 const TR_NEXT = { s: "m", m: "l" };
 const TR_ROLE = { dps: ["近距離DPS", "Close DPS"], stay: ["持続停滞", "Lingering"], kb: ["吹き飛ばし", "Knockback"], far: ["遠距離", "Long range"] };
@@ -102534,6 +103105,7 @@ function TrainingMode({ lang }) {
   const ja = lang === "ja";
   const [key, setKey] = useState(() => { const k = HF_SIGN(loadHero().k || "aries"); return TR_SIGNS.includes(k) ? k : "aries"; });
   const [look] = useState(() => loadHero().l || "a");
+  const [stk, setStk] = useState(() => { const d = axDevGet(); return d === "phone" || (d !== "pc" && axTouchDev()); }); /* 2026-12-13 左手：スマホはスティック、PC は ◀▲▼▶（切り替えられる） */
   const [fr, setFr] = useState(null);
   const [, tick] = useState(0);
   const g = useRef(null);
@@ -102544,26 +103116,41 @@ function TrainingMode({ lang }) {
     const ZS = ["i", "w", "s", "m", "lu", "ls", "ld", "ln"];
     Promise.all(ZS.map((z) => heroActFrames(key, look, z))).then((a) => { if (!live || !a.every(Boolean)) return; const o = {}; ZS.forEach((z, i) => { o[z] = a[i]; }); setFr(o);
       /* 共通モーション（ジャンプ・ガード・回避・被弾など）は、後ろで順に作って足していく */
-      const first = ["jump", "guard", "dodgeb", "chg", "cha", "air", "thr"], more = first.concat(Object.keys(HA_COMMON).filter((z) => !first.includes(z)), ["cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3"]); let k = 0; /* 2026-12-05 Aki「デバッグモードにも反映させて」：覚醒の3段目・方向つきの溜め・溜め2段目も */
+      const first = ["jump", "guard", "dodgeb", "chg", "cha", "air", "air3", "thr"], more = first.concat(Object.keys(HA_COMMON).filter((z) => !first.includes(z)), ["cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3"]); let k = 0; /* 2026-12-05 Aki「デバッグモードにも反映させて」：覚醒の3段目・方向つきの溜め・溜め2段目も */
       const next = () => { if (!live || k >= more.length) return; const z = more[k++]; heroActFrames(key, look, z).then((f) => { if (live && f) setFr((v) => (v ? { ...v, [z]: f } : v)); next(); }); };
       next(); });
     return () => { live = false; };
   }, [key, look]);
-  const hitDummy = (dmg, y, kb) => { const c = g.current; if (kb) { c.kbT = 0.9; c.kbDir = c.dir; c.quake = Math.max(c.quake, 0.3); } c.shake = 0.28; c.total += dmg; c.hits += 1; c.last = performance.now(); if (c.st === "atk" && c.z === "cha") c.stop = 0.05; c.pops.push({ id: ++c.n, v: dmg, t: 0, y: y || 150, dx: (Math.random() - 0.5) * 30 }); MG_SND.thud(); };
-  const jyOf = (c) => { if (c.st !== "jump") return 0; const q = Math.max(0, Math.min(1, (c.jt - 70) / 560)); return 118 * 4 * q * (1 - q); };
+  const hitDummy = (dmg, y, kb) => { const c = g.current; if (kb && !(c.kbT > 0)) { c.kbT = 0.9; c.kbDir = c.dir; c.quake = Math.max(c.quake, 0.3); } c.shake = 0.28; c.total += dmg; c.hits += 1; c.last = performance.now(); if (c.st === "atk" && c.z === "cha") c.stop = 0.05; c.pops.push({ id: ++c.n, v: dmg, t: 0, y: y || 150, dx: (Math.random() - 0.5) * 30 }); MG_SND.thud(); };
+  const jyOf = (c) => { if (c.mete) return Math.max(0, c.mete.h); if (c.st !== "jump") return 0; const q = Math.max(0, Math.min(1, (c.jt - 70) / 560)); return 118 * 4 * q * (1 - q); };
+  const airPress = (c) => { if (!fr || !fr.air || c.mete) return; const n = c.airN || 0, now = performance.now();
+    if (c.air && !c.air.done) { if (n < 3) c.airQ = true; return; }
+    if (n === 0 && !(c.jt > 70 && c.jt < 600 * (c.jd || 1))) return;
+    if (n >= 2) { c.mete = { h: jyOf(c), hit: false, ph: "dive", d: 0, t: 0 }; c.mtr = { x0: c.P, h0: c.mete.h, xl: null, tl: 0, end: 0, xe: 0 }; c.airN = 3; c.airQ = false; c.air = { fi: fr.air.length - 1, ft: 0, done: false, hold: true }; c.pops.push({ id: ++c.n, v: ja ? "天駆" : "Sky Dash", t: 0, y: 220, dx: 0 }); MG_SND.swish(); return; }
+    c.airN = n + 1; c.airQ = false; c.dmg = TR.AIR; c.air = { fi: 0, ft: 0, done: false }; c.airHold = now + 780; enter(c, fr.air[0]); MG_SND.swish(); };
   const enter = (c, f) => {
     /* 溜め下「星の獄」（つかみ技）：的が目の前（〜320）ならつかんで、カットイン→連打→最後に吹き飛ばし。いなければ空振り（最後のコマへ） */
-    if (f.gTry) { const d = (TR.DX - c.P) * c.dir; if (d > -20 && d < f.gTry + 30) { c.grab = true; c.P = Math.max(TR.MINX, Math.min(TR.MAXX, TR.DX - c.dir * 80)); c.cutin = { t0: performance.now(), life: 1100, col: HA_COL[key] || "#FFE070", key, ja }; c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } else { c.grab = false; const F = fr[c.z] || []; c.fi = F.length - 1; c.ft = 0; MG_SND.swish(); } return; }
+    if (f.sTry) { const d = (TR.DX - c.P) * c.dir; if (d > f.sTry[0] - 30 && d < f.sTry[1] + 30) { c.slowmo = { t0: performance.now(), life: f.slowmo || 3400 }; c.pops.push({ id: ++c.n, v: ja ? "スロー！" : "Slow!", t: 0, y: 240, dx: 0 }); c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } else { const F = fr[c.z] || []; c.fi = F.length - 1; c.ft = 0; c.pops.push({ id: ++c.n, v: ja ? "空振り" : "Missed", t: 0, y: 220, dx: 0 }); MG_SND.swish(); return; } } /* 2026-12-12 虹必殺：スローモーションを当てる */
+    if (f.sHit) { const d = (TR.DX - c.P) * c.dir; if (d > f.sHit[0] - 30 && d < f.sHit[1] + 30) { if (!c.rbOk) { c.rbOk = true; c.slowmo = { t0: performance.now(), life: 4000 }; c.pops.push({ id: ++c.n, v: ja ? "スロー！" : "Slow!", t: 0, y: 240, dx: 0 }); c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } } } /* 虹必殺の動き */
+    if (f.sGate) c.gateT0 = performance.now();
+    if (f.ougi && c.rbOk) { const t0 = performance.now(); c.cutin = { t0, life: 1300, col: HA_COL[key] || "#FFE070", key, ja, name: f.ougi.name }; c.slowmo = { t0, life: f.ougi.slow }; MG_SND.boom(); } /* 秘奥義 */
+    if (f.gTry) { const d = (TR.DX - c.P) * c.dir; if (d > -20 && d < f.gTry + 30) { c.grab = true; if (!f.gPull) { c.P = Math.max(TR.MINX, Math.min(TR.MAXX, TR.DX - c.dir * 80)); c.cutin = { t0: performance.now(), life: 1100, col: HA_COL[key] || "#FFE070", key, ja }; } if (f.slowmo) c.slowmo = { t0: performance.now(), life: f.slowmo }; c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } else { c.grab = false; const F = fr[c.z] || []; c.fi = F.length - 1; c.ft = 0; MG_SND.swish(); } return; }
     if (f.gk) { if (c.grab) hitDummy(f.gk, 140, !!f.gEnd); if (f.gEnd) c.grab = false; return; }
     if (f.tp) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.dir * f.tp)); if (f.quake) c.quake = Math.max(c.quake, 0.16 + 0.1 * f.quake);
+    if (f.slowmo && !f.gTry && !f.sTry) c.slowmo = { t0: performance.now(), life: f.slowmo };
+    if (f.suck) { const t0 = performance.now(); c.suck = { ...f.suck, x: c.P + c.dir * f.suck.off, t0, until: t0 + f.suck.ms, nx: t0 + 150, got: 0 }; c.pops.push({ id: ++c.n, v: ja ? "吸い込み" : "Vacuum", t: 0, y: 250, dx: 0 }); } /* 蟹の溜め下 */
+    if (f.buff) { const t0 = performance.now(); c.buff = { ...f.buff, t0, until: t0 + f.buff.ms }; c.pops.push({ id: ++c.n, v: f.buff.kind === "armor" ? (ja ? "スーパーアーマー" : "Super armor") : ja ? "強化！" : "Power up", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 獅子の溜め下・牡牛と乙女の溜め止のあと */
+    if (f.back && c.atkP0 != null && !(f.keepFwd && c.mv && c.mv === c.dir)) c.P = c.atkP0; /* 終わったら元の位置へ（水瓶の溜め横は、進む向きを押したままなら戻らない） */
+    if (f.hbits) { const H = f.hbits, jy0 = jyOf(c); c.hbits = (c.hbits || []).concat(Array.from({ length: H.n }).map((_, j) => { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85; return { id: ++c.n, x: c.P + c.dir * (bx - 100), h: 250 - by + jy0, vx: c.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, dmg: H.dmg, tr: [], dir: c.dir }; })); MG_SND.swish(); } /* 2026-12-13 水瓶のビット：的へ向かう */
+    if (f.spirit) { const t0 = performance.now(); c.spirit = { t0, until: t0 + f.spirit.ms, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: t0 + 200 }; c.pops.push({ id: ++c.n, v: ja ? "精霊のまとい" : "Spirits", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
     const oy = jyOf(c) + (f.up || 0); (f.shots || []).forEach((s) => c.shots.push({ ...s, y: s.y - oy, kind: s.t, id: ++c.n, t: 0, P: c.P, dir: c.dir }));
     if (f.shots && f.shots.length) MG_SND.swish();
     if (f.hit) { const d = (TR.DX - c.P) * c.dir; if (d > 0 && d < (f.rch || TR.REACH)) hitDummy(f.dm || c.dmg, 140, f.kb); else MG_SND.swish(); }
     /* 敵の所に生じる絵：的が前方にあれば的の位置、なければ少し先 */
     const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
-    if (sp) { const d = (TR.DX - c.P) * c.dir, x = d > 30 && d < 440 ? TR.DX : c.P + c.dir * 190; sp.forEach((q) => { const lane = q.at === "lane"; c.spots.push({ id: ++c.n, lane, kb: !!q.kb, hw: q.hw || 50, sc: q.sc || 1, dir: c.dir, x: lane ? c.P + c.dir * 40 : q.at === "self" ? c.P : q.at === "near" ? c.P + c.dir * (q.nx || 120) : x, fr: q.fr, dmg: q.dmg, i: 0, t: 0, fresh: true }); }); MG_SND.swish(); }
+    if (sp) { const d = (TR.DX - c.P) * c.dir, x = d > 30 && d < 440 ? TR.DX : c.P + c.dir * 190; sp.forEach((q) => { const lane = q.at === "lane"; c.spots.push({ id: ++c.n, lane, sHit: !!q.sHit, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), hw: q.hw || 50, sc: q.sc || 1, dir: c.dir, x: lane ? c.P + c.dir * 40 : q.at === "self" ? c.P : q.at === "near" ? c.P + c.dir * (q.nx || 120) : q.rndFoe ? TR.DX + Math.round((Math.random() * 2 - 1) * (q.rnd || 0)) : q.anyFoe || q.atRb || (q.atG && c.grab) ? TR.DX : x, fr: q.fr, dmg: q.dmg, i: 0, t: 0, fresh: true }); }); MG_SND.swish(); }
   };
-  const startAtk = (c, z) => { if (!fr || !fr[z]) return; const nh = Math.max(1, fr[z].filter((f) => f.hit).length); c.dmg = z === "cha" ? TR.CHA : /^c[usdn]2$/.test(z) ? Math.round(TR.CHA * 1.5) : /^c[usd]$/.test(z) ? TR.CHA : z === "thr" ? Math.round(TR.THR / nh) : TR.DMG[z[0]] || 8; c.st = "atk"; c.z = z; c.fi = 0; c.ft = 0; c.queue = false; c.hbDone = {}; c.rushBack = !!c.rushNext; c.rushNext = false; if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && c.mv && !c.rushBack) c.dir = c.mv; enter(c, fr[z][0]); };
+  const startAtk = (c, z) => { if (!fr || !fr[z]) return; c.atkP0 = c.P; c.tnN = 0; const nh = Math.max(1, fr[z].filter((f) => f.hit).length); c.dmg = z === "cha" ? TR.CHA : /^c[usdn]2$/.test(z) ? Math.round(TR.CHA * 1.5) : /^c[usd]$/.test(z) ? TR.CHA : z === "thr" ? Math.round(TR.THR / nh) : TR.DMG[z[0]] || 8; c.st = "atk"; c.z = z; c.fi = 0; c.ft = 0; c.queue = false; c.hbDone = {}; c.rbOk = false; c.rushBack = !!c.rushNext; c.rushNext = false; if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && c.mv && !c.rushBack) c.dir = c.mv; enter(c, fr[z][0]); };
   /* 3段目：上下を押していれば 上・下、左右を押していれば 横、何も押していなければ 止（ニュートラル） */
   const dOf = (c) => (c.vy < 0 ? "u" : c.vy > 0 ? "d" : c.mv ? "s" : "n");
   const zOf = (c, z) => (z === "l" ? (c.awk && fr && fr["x" + dOf(c)] ? "x" : "l") + dOf(c) : z); /* 覚醒の入・切（ボタン）で、3段目が覚醒の3段目に */
@@ -102571,8 +103158,8 @@ function TrainingMode({ lang }) {
   g.current.attack = attack;
   /* 攻撃ボタン：押して離すと通常攻撃。押し続けると溜めの構えになり、溜まり切ってから離すと溜め強攻撃（溜まる前に離せば通常攻撃）。
      空中で押すと空中攻撃。ガードを押したまま的の近くで押すと投げ。攻撃の最中に押すと次の段の予約（今までどおり） */
-  const press = () => { const c = g.current; if (!fr) return;
-    if (c.st === "jump") { if (fr.air && !c.air && c.jt > 70 && c.jt < 600 * (c.jd || 1)) { c.dmg = TR.AIR; c.air = { fi: 0, ft: 0, done: false }; enter(c, fr.air[0]); MG_SND.swish(); } return; }
+  const press = () => { const c = g.current; if (!fr) return; c.bsc = 0; if (c.jc != null) c.jc = null; /* 2026-12-13 上・下の溜め中に攻撃＝溜めは消えて上・下の技 */
+    if (c.st === "jump") { airPress(c); return; } /* 2026-12-12 空中3連 */
     if (c.st === "atk") { c.queue = true; return; }
     if (c.st === "play") return;
     const d = (TR.DX - c.P) * c.dir;
@@ -102588,7 +103175,7 @@ function TrainingMode({ lang }) {
   g.current.press = press; g.current.release = release;
   /* ジャンプ・回避・ガード・見るだけの再生 */
   const free = (c) => c.st === "idle" || c.st === "walk" || c.st === "crouch" || c.st === "guard" || c.st === "chg";
-  const jump = (k) => { const c = g.current; if (fr && fr.jump && free(c)) { c.held = false; c.air = null; c.st = "jump"; c.jt = 0; c.jh = AX_JUMP.H + AX_JC.H * (k || 0); c.jd = AX_JUMP.D + AX_JC.D * (k || 0); MG_SND.swish(); } };
+  const jump = (k) => { const c = g.current; if (fr && fr.jump && free(c)) { c.held = false; c.air = null; c.airN = 0; c.airQ = false; c.mete = null; c.st = "jump"; c.jt = 0; c.jh = AX_JUMP.H + AX_JC.H * (k || 0); c.jd = AX_JUMP.D + AX_JC.D * (k || 0); MG_SND.swish(); } };
   /* 2026-12-06 溜めジャンプ（旅と同じ AX_JC）：押している間しゃがんで溜め、離して跳ぶ */
   const jdown = () => { const c = g.current; if (fr && fr.jump && free(c) && c.st !== "chg") c.jc = performance.now(); else jump(0); };
   const jup = () => { const c = g.current; if (c.jc == null) return; const t = performance.now() - c.jc; c.jc = null; jump(t < AX_JC.HOLD ? 0 : Math.min(1, (t - AX_JC.HOLD) / (AX_JC.FULL - AX_JC.HOLD))); };
@@ -102596,27 +103183,36 @@ function TrainingMode({ lang }) {
   const dodge = () => { const c = g.current; if (!fr || !free(c)) return; const back = !(c.mv && c.mv === c.dir); const z = back ? "dodgeb" : "dodge"; if (!fr[z]) return; c.held = false; c.st = "play"; c.pz = z; c.fi = 0; c.ft = 0; c.pmove = (back ? -1 : 1) * c.dir * 420; MG_SND.swish(); };
   const play = (z) => { const c = g.current; if (!fr || !fr[z] || !free(c)) return; c.st = "play"; c.pz = z; c.fi = 0; c.ft = 0; c.pmove = 0; };
   g.current.jump = jump; g.current.jdown = jdown; g.current.jup = jup; g.current.dodge = dodge; g.current.play = play;
-  if (typeof window !== "undefined") window.__ooTrain = { g, frames: heroActFrames, spot: haSpotSvg, lane: haLaneSvg, def: heroActDef, act: (k, l, x) => OO_CHARS3.actSVG(k, l, x, "", "") };
+  /* 2026-12-13 Aki「トレーニングに半分実装がされていない」→ 戦いと同じ操作：スティック・↑↓の2回と倒したまま・ジャンプボタンの長押し・遠めのバックステップ・マジックガード */
+  const dodgeFar = () => { const c = g.current; if (!fr || !free(c) || !fr.dodgeb) return; c.held = false; c.bsc = 0; c.st = "play"; c.pz = "dodgeb"; c.fi = 0; c.ft = 0; c.pmove = 0; c.bsFarT = performance.now(); c.bsX0 = c.P; c.bsFar = { t0: c.bsFarT, d: -c.dir, q: 0 }; MG_SND.swish(); };
+  const bsCtl = (v) => { const c = g.current, now = performance.now(); if (v > 0) { if (fr && fr.crouch && fr.dodgeb && free(c) && c.st !== "chg") { c.bsc = now; c.bscFull = false; } return; } const t = c.bsc ? now - c.bsc : -1; c.bsc = 0; if (v === 0 && t >= AX_BS.FULL && t <= AX_BS.FULL + AX_BS.KEEP) dodgeFar(); };
+  const tapi = { move: (mv, vy) => { g.current.mv = mv; g.current.vy = vy; }, upEnter: () => {}, attackHeld: () => !!g.current.held, jumpDown: (back) => { jdown(); const c = g.current; if (back && c.jc != null) c.jc -= back; }, jumpUp: () => jup(), bs: bsCtl, mg: (on) => { g.current.mg = !!on; } };
+  g.current.tapi = tapi; if (!g.current.tg) g.current.tg = axGes();
+  if (typeof window !== "undefined") window.__ooTrain = { g, special: (z) => special(z), frames: heroActFrames, spot: haSpotSvg, lane: haLaneSvg, def: heroActDef, act: (k, l, x) => OO_CHARS3.actSVG(k, l, x, "", "") };
   useEffect(() => {
     let raf = 0, last = performance.now();
     const loop = (now) => {
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; /* ⚠️ 負にしない（重いとき now が last より前になることがある） */
       const c = g.current;
       c.shake = Math.max(0, c.shake - dt); c.quake = Math.max(0, c.quake - dt); c.kbT = Math.max(0, c.kbT - dt);
+      if (c.spirit) { if (now >= c.spirit.until) c.spirit = null; else if (now >= c.spirit.nx) { c.spirit.nx = now + c.spirit.tick; if (Math.abs(TR.DX - c.P) < c.spirit.r + 30) hitDummy(c.spirit.dm, 150); } }
+      if (c.suck) { const S = c.suck; if (now >= S.until) { if (S.got >= 1) c.pops.push({ id: ++c.n, v: "+" + Math.round(S.got), t: 0, y: 260, dx: 0 }); c.suck = null; } else if (now >= S.nx) { S.nx = now + S.tick; if (Math.abs(TR.DX - S.x) < S.r) { hitDummy(S.dmg, 150); S.got += S.dmg * S.heal; } } }
       if (c.hits && now - c.last > 2600) { c.hits = 0; c.total = 0; }
       c.pops.forEach((p) => { p.t += dt; }); c.pops = c.pops.filter((p) => p.t < 0.9);
       if (fr) {
         if (c.st === "atk") {
           /* コマ送り。進む動き（mv）はコマの残り時間ぶんだけ正確に進める（どの星座も同じ距離になるように）。当たった瞬間は少し止める（ヒットストップ） */
-          const F = fr[c.z]; let rest = dt * 1000;
+          const F = fr[c.z]; let rest = dt * 1000 * (c.buff && now < c.buff.until ? c.buff.aspd : 1);
           if (c.stop > 0) { c.stop -= dt; rest = 0; }
           while (c.st === "atk" && rest > 0) {
             const f = F[c.fi];
+            if (f.sGate && !c.rbOk) { if (performance.now() - (c.gateT0 || 0) < f.sGate) { rest = 0; break; } c.fi = F.length - 1; c.ft = 0; c.pops.push({ id: ++c.n, v: ja ? "空振り" : "Missed", t: 0, y: 220, dx: 0 }); MG_SND.swish(); continue; }
             if (f.brk && (c.mv === -c.dir || c.queue || c.grd)) { const e = F.findIndex((q) => q.end); if (e > c.fi) { c.fi = e; c.ft = 0; c.queue = false; enter(c, F[e]); continue; } }
+            if (f.tn && c.mv === -c.dir && (c.tnN || 0) < f.tn[1]) { c.dir = -c.dir; c.tnN = (c.tnN || 0) + 1; c.fi = f.tn[0]; c.ft = 0; c.hbDone = {}; c.pops.push({ id: ++c.n, v: ja ? "切り返し" : "Turn", t: 0, y: 220, dx: 0 }); enter(c, F[c.fi]); continue; } /* 2026-12-12 居合の切り返し */
             const step = Math.min(rest, f.ms - c.ft); rest -= step; c.ft += step;
             /* ctl＝操れる回転：何も押さなければ前へ、後ろを押すと後退、下でその場 */
             if (f.mv) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.dir * (f.ctl ? (c.vy > 0 ? 0 : c.mv === -c.dir ? -1 : 1) : 1) * f.mv * step / 1000));
-            if (f.hb && !c.hbDone[c.fi]) { const d = (TR.DX - c.P) * c.dir; if (d >= f.hb[0] && d <= f.hb[1]) { c.hbDone[c.fi] = 1; hitDummy(f.dm || c.dmg, 140); if (c.stop > 0) rest = 0; } }
+            if (f.hb && !c.hbDone[c.fi]) { const d = (TR.DX - c.P) * c.dir; if (d >= f.hb[0] && d <= f.hb[1]) { c.hbDone[c.fi] = 1; hitDummy(f.dm || c.dmg, 140, f.kb); if (c.stop > 0) rest = 0; } } /* 2026-12-12 体の当たりの吹き飛ばしも的に */
             if (c.ft >= f.ms - 0.001) {
               c.ft = 0; c.fi += 1;
               if (c.fi >= F.length) {
@@ -102629,25 +103225,45 @@ function TrainingMode({ lang }) {
           }
         } else if (c.st === "jump") {
           /* ジャンプ：踏み切り70ms → 空中560ms（放物線）→ 着地90ms。空中でも左右に動ける */
-          c.jt += dt * 1000; if (c.mv) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.mv * TR.SPD * dt));
-          if (c.air && !c.air.done) { const A = fr.air, q = c.air; q.ft += dt * 1000; while (!q.done && q.ft >= A[q.fi].ms) { q.ft -= A[q.fi].ms; q.fi += 1; if (q.fi >= A.length) q.done = true; else enter(c, A[q.fi]); } }
-          if (c.jt >= 720 * (c.jd || 1)) { c.st = "idle"; c.jt = 0; c.air = null; }
+          if (c.mete) { const M = c.mete, C = AX_AIRC, mv = (d) => { c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.dir * d)); }; /* 2026-12-12 斜めの突進→地面にぶつかって真横へ（的をすり抜ける）。真上への跳ね上がりはやめた。2026-12-13 斜めは 45°→30°（AX_AIRC.ANG） */
+            if (M.ph === "slide") { if (M.d < C.SL) { const d = Math.min(C.V * dt, C.SL - M.d); M.d += d; mv(d); } else { M.t += dt; mv(C.V * Math.max(0, 1 - M.t / C.STOP) * dt); } if (M.t >= C.STOP) { if (c.mtr) { c.mtr.end = now; c.mtr.xe = c.P; } c.mete = null; c.st = "idle"; c.jt = 0; c.air = null; c.airN = 0; } }
+            else { M.h -= C.V * Math.tan(C.ANG * Math.PI / 180) * dt; mv(C.V * dt); if (M.h <= 0) { M.h = 0; M.ph = "slide"; M.d = 0; M.t = 0; c.quake = Math.max(c.quake, 0.18); if (c.mtr) { c.mtr.xl = c.P; c.mtr.tl = now; } } } /* 練習の画面は縦横の伸びが同じなので、縦も V */
+            if (c.mete && !c.mete.hit && Math.abs(TR.DX - c.P) < 90 && c.mete.h < 160) { c.mete.hit = true; hitDummy(C.DM, 120); } }
+          else if (c.airN && ((c.air && !c.air.done) || now < (c.airHold || 0))) { if (c.mv) c.dir = c.mv; } /* 空中3連の間は宙にとどまる */
+          else { c.jt += dt * 1000; if (c.mv) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.mv * TR.SPD * dt)); }
+          if (c.st === "jump" && c.air && !c.air.done && !c.air.hold) { const A = fr.air, q = c.air; q.ft += dt * 1000; while (!q.done && q.ft >= A[q.fi].ms) { q.ft -= A[q.fi].ms; q.fi += 1; if (q.fi >= A.length) q.done = true; else enter(c, A[q.fi]); }
+            if (q.done && c.airN) { c.airHold = now + 380; if (c.airQ) { c.airQ = false; airPress(c); } } }
+          if (c.st === "jump" && !c.mete && c.jt >= 720 * (c.jd || 1)) { c.st = "idle"; c.jt = 0; c.air = null; c.airN = 0; }
         } else if (c.st === "play") {
           const F = fr[c.pz]; c.ft += dt * 1000; if (c.pmove && c.fi === 1) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.pmove * dt));
           while (c.st === "play" && c.ft >= F[c.fi].ms) { c.ft -= F[c.fi].ms; c.fi += 1; if (c.fi >= F.length) { if (TR_LOOPZ[c.pz] && (c.loop = (c.loop || 0) + 1) < TR_LOOPZ[c.pz]) c.fi = 0; else { c.st = "idle"; c.loop = 0; } } }
         } else if (c.jc != null) { c.st = "crouch"; if (c.mv) c.dir = c.mv;
-        } else if (c.held && !c.grd && fr.chg && now - c.hT > TR.HOLD) { if (c.st !== "chg") MG_SND.swish(); c.st = "chg";
-        } else if (c.grd && fr.guard) { c.st = "guard";
+        } else if (c.held && !c.grd && !c.mg && fr.chg && now - c.hT > TR.HOLD) { if (c.st !== "chg") MG_SND.swish(); c.st = "chg";
+        } else if ((c.grd || c.mg) && fr.guard) { c.st = "guard"; c.bsc = 0;
         } else if (c.vy > 0 && fr.crouch && !c.mv) { c.st = "crouch";
-        } else if (c.mv) { c.st = "walk"; c.dir = c.mv; c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.mv * TR.SPD * dt)); c.wt += dt * 1000; }
+        } else if (c.mv) { c.st = "walk"; c.dir = c.mv; c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.mv * TR.SPD * (c.buff && performance.now() < c.buff.until ? c.buff.spd : 1) * dt)); c.wt += dt * 1000; }
         else { c.st = "idle"; c.wt = 0; }
+        { const mgo = c.st === "guard" && !!c.mg; if (mgo && !c.mgOn) c.mgT0 = now; c.mgOn = mgo; } /* 2026-12-13 マジックガードの構え */
+        if (c.bsFar) { const B = c.bsFar; if (!((c.st === "play" && c.pz === "dodgeb") || c.st === "idle" || c.st === "walk" || c.st === "guard" || c.st === "crouch")) c.bsFar = null; else { const q = axEaseOut(Math.min(1, (now - B.t0) / AX_BS.T)); c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + B.d * AX_BS.D * (q - B.q))); B.q = q; if (q >= 1) c.bsFar = null; } } /* 遠めのバックステップ（戦いと同じ動き） */
+        if (c.bsc) { const t = now - c.bsc; if ((c.st !== "crouch" && t > 90) || t > AX_BS.FULL + AX_BS.KEEP) c.bsc = 0; else if (!c.bscFull && t >= AX_BS.FULL) { c.bscFull = true; c.pops.push({ id: ++c.n, v: ja ? "バックステップ" : "Back step", t: 0, y: 105, dx: c.P - TR.DX }); MG_SND.ping(); } } /* 下の溜め */
+        /* 2026-12-13「的が術を撃つ」：マジックガードを試すための術の玉（小・ふつう・大・ガードできない）。2.6秒ごと */
+        if (c.esp && now >= (c.espNx || 0)) { c.espNx = now + 2600; const side = Math.sign(c.P - TR.DX) || -1, bk = !!c.espBk && (c.espI = (c.espI || 0) + 1) % 2 === 0; (c.eshots = c.eshots || []).push({ id: ++c.n, x: bk ? c.P + side * 380 : TR.DX + side * 40, h: c.esp === "p" ? 34 : 150, vx: (bk ? -side : side) * 300, m: c.esp }); } /* 向き「前と後ろ」：1発おきに背中側から */
+        if (c.hbits && c.hbits.length) c.hbits = c.hbits.filter((s) => { s.t += dt; if (s.dead != null) return s.t - s.dead < 0.28; if (s.t < s.go) return true; const u = s.t - s.go, sp = Math.min(AX_HB.VMAX, AX_HB.OUT + AX_HB.ACC * u), dx = TR.DX - s.x, dh = 130 - s.h, L = Math.hypot(dx, dh) || 1, k = Math.min(1, dt * AX_HB.TURN * (1 + u * 2)); s.vx += ((dx / L) * sp - s.vx) * k; s.vh += ((dh / L) * sp - s.vh) * k; s.tr.push([s.x, s.h]); if (s.tr.length > AX_HB.TR) s.tr.shift(); s.x += s.vx * dt; s.h += s.vh * dt; if (Math.abs(s.x - TR.DX) < 40 && s.h > 10 && s.h < 250) { hitDummy(s.dmg, 150); c.hbHit = (c.hbHit || 0) + 1; s.dead = s.t; return true; } return u < AX_HB.LIFE; }); /* 2026-12-13 水瓶のビット */
+        if (c.eshots && c.eshots.length) { const jd2 = c.jd || 1, jq2 = c.st === "jump" ? Math.max(0, Math.min(1, (c.jt - 70 * jd2) / (560 * jd2))) : 0, jyNow = c.mete ? Math.max(0, c.mete.h) : c.st === "jump" ? 118 * (c.jh || 1) * 4 * jq2 * (1 - jq2) : 0;
+          c.eshots = c.eshots.filter((s) => { s.x += s.vx * dt; if (Math.abs(s.x - c.P) > 34 || jyNow > (s.m === "p" ? 50 : 120) || s.done) return s.x > TR.MINX - 420 && s.x < TR.MAXX + 420;
+            const sz = s.m === "u" || s.m === "p" ? "b" : s.m, from = -Math.sign(s.vx) || -c.dir, col = TR_ESP_COL[s.m] || "#BFE4FF", pop = (v) => c.pops.push({ id: ++c.n, v, t: 0, y: 105, dx: c.P - TR.DX });
+            if (c.mgOn && s.m === "p") { pop(ja ? "防いだ" : "Blocked"); (c.mgFx = (c.mgFx || []).filter((q) => now - q.t0 < 900)).push({ id: ++c.n, t0: now, n: 0, just: false, big: false, col, sd: from }); MG_SND.tick(); return false; } /* 物理：全方位で防ぐ。TP は戻らない */
+            if (c.mgOn) { const held = now - (c.mgT0 || now), just = held <= AX_MG.JUST, gain = Math.round(AX_MG.TP[sz] * (just ? AX_MG.JK : held > AX_MG.LONG ? AX_MG.LK : 1)); c.tpG = (c.tpG || 0) + gain; pop((just ? (ja ? "ジャスト " : "Just ") : "") + "TP +" + gain); (c.mgFx = (c.mgFx || []).filter((q) => now - q.t0 < 900)).push({ id: ++c.n, t0: now, n: AX_MG.N[sz], just, big: sz === "b", col, sd: from }); if (sz === "b") c.quake = Math.max(c.quake, 0.15); MG_SND.ping(); return false; }
+            if (c.st === "guard" && s.m !== "u" && c.dir === from) { pop(ja ? "ガード" : "Guarded"); MG_SND.tick(); return false; }
+            if (c.st === "play" && (c.pz === "dodge" || c.pz === "dodgeb")) { s.done = true; return true; }
+            pop(ja ? (s.m === "u" ? "ガードできない術" : c.st === "guard" ? "後ろから当たった" : "当たった") : "Hit"); c.quake = Math.max(c.quake, 0.12); return false; }); }
       }
       /* 効果の当たり：敵の位置の絵は的の上にあれば当たる。前へ伸びる帯は、そのコマの範囲（hx）に的があれば当たる */
-      const spHit = (q, st) => { if (!st.hit) return; if (q.lane) { const d = (TR.DX - q.x) * q.dir; if (st.hx && d >= st.hx[0] && d <= st.hx[1]) hitDummy(q.dmg, 150, q.kb); } else if (Math.abs(q.x - TR.DX) < (q.hw || 50)) hitDummy(q.dmg, 150, q.kb); };
-      c.spots.forEach((q) => { if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
+      const spHit = (q, st) => { if (!st.hit) return; if (q.sHit) { const d = (TR.DX - q.x) * q.dir; if (q.lane ? st.hx && d >= st.hx[0] && d <= st.hx[1] : Math.abs(q.x - TR.DX) < (q.hw || 50)) { if (!c.rbOk) { c.rbOk = true; c.slowmo = { t0: performance.now(), life: 4000 }; c.pops.push({ id: ++c.n, v: ja ? "スロー！" : "Slow!", t: 0, y: 240, dx: 0 }); c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } } return; } const kb = q.kb && (q.lh == null || q.lh < 0 || q.i === q.lh); /* 2026-12-12 吹き飛ばしは最後の当たりだけ（的が宙に浮いたままにならない） */ if (q.lane) { const d = (TR.DX - q.x) * q.dir; if (st.hx && d >= st.hx[0] && d <= st.hx[1]) hitDummy(q.dmg * (st.dk || 1), 150, kb); } else if (Math.abs(q.x - TR.DX) < (q.hw || 50)) hitDummy(q.dmg * (st.dk || 1), 150, kb); };
+      c.spots.forEach((q) => { if (q.vx) q.x += q.dir * q.vx * dt; if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
       c.spots = c.spots.filter((q) => q.i < q.fr.length);
       /* 舞台は横に長い（TR.WW）。画面は主人公を追う */
-      { const tg = Math.max(0, Math.min(TR.WW - TR.W, c.P + c.dir * 70 - TR.W / 2)); c.cam += (tg - c.cam) * Math.min(1, dt * 9); }
+      { const tg = Math.max(0, Math.min(TR.WW - TR.W, c.mete ? axMeteCam(c.cam, c.P, TR.W) : c.P + c.dir * 70 - TR.W / 2)); c.cam += (tg - c.cam) * Math.min(1, dt * 9); /* 天駆のあいだは止める */ }
       c.shots.forEach((s) => { s.t += dt; });
       c.shots = c.shots.filter((s) => {
         const a = (s.a || 0) * Math.PI / 180, bx = s.x + Math.cos(a) * s.v * s.t, by = s.y + Math.sin(a) * s.v * s.t + (s.wob ? Math.sin(s.t * 22) * 10 * s.wob : 0);
@@ -102672,18 +103288,18 @@ function TrainingMode({ lang }) {
     const nk = (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; return WASD[k] || k; };
     const typing = (e) => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
     const kd = (e) => { if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = nk(e);
-      if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); } else if ((k === "z" || k === "j" || k === " " || k === "Enter") && !e.repeat) { e.preventDefault(); g.current.press(); }
+      if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); if (!e.repeat && (k === "ArrowUp" || k === "ArrowDown")) (k === "ArrowUp" ? axGesUp : axGesDn)(g.current.tg, true, g.current.tapi); } else if ((k === "z" || k === "j" || k === " " || k === "Enter") && !e.repeat) { e.preventDefault(); g.current.press(); }
       else if ((k === "x" || k === "k") && !e.repeat) g.current.jdown(); else if (k === "c" || k === "l") g.current.grd = true; else if ((k === "v" || k === "i") && !e.repeat) g.current.dodge(); };
-    const ku = (e) => { const k = nk(e); if (/^Arrow/.test(k)) { ks[k] = false; upd(); } else if (k === "c" || k === "l") g.current.grd = false; else if (k === "x" || k === "k") g.current.jup(); else if (k === "z" || k === "j" || k === " " || k === "Enter") g.current.release(); };
+    const ku = (e) => { const k = nk(e); if (/^Arrow/.test(k)) { ks[k] = false; upd(); if (k === "ArrowUp" || k === "ArrowDown") (k === "ArrowUp" ? axGesUp : axGesDn)(g.current.tg, false, g.current.tapi); } else if (k === "c" || k === "l") g.current.grd = false; else if (k === "x" || k === "k") g.current.jup(); else if (k === "z" || k === "j" || k === " " || k === "Enter") g.current.release(); };
     window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   }, []);
   const c = g.current;
   /* ジャンプの高さ（放物線）と、いま出すコマ */
-  const jd = c.jd || 1, jq = c.st === "jump" ? Math.max(0, Math.min(1, (c.jt - 70 * jd) / (560 * jd))) : 0, jy = c.st === "jump" ? 118 * (c.jh || 1) * 4 * jq * (1 - jq) : 0;
+  const jd = c.jd || 1, jq = c.st === "jump" ? Math.max(0, Math.min(1, (c.jt - 70 * jd) / (560 * jd))) : 0, jy = c.mete ? Math.max(0, c.mete.h) : c.st === "jump" ? 118 * (c.jh || 1) * 4 * jq * (1 - jq) : 0; /* 2026-12-12 天駆のあいだは突進の高さ（前は宙にとどまった高さのまま描いていた） */
   const jf = c.jt < 70 * jd ? 0 : c.jt >= 630 * jd ? 4 : jq < 0.34 ? 1 : jq < 0.64 ? 2 : 3;
-  const cur = !fr ? null : c.st === "atk" ? (fr[c.z] ? fr[c.z][Math.min(c.fi, fr[c.z].length - 1)] : fr.i[0]) : c.st === "jump" ? (c.air && !c.air.done && fr.air ? fr.air[Math.min(c.air.fi, fr.air.length - 1)] : fr.jump ? fr.jump[jf] : fr.i[0]) : c.st === "chg" ? (fr.chg ? fr.chg[Math.floor((performance.now() - c.hT) / 140) % 2] : fr.i[0]) : c.st === "play" ? (fr[c.pz] ? fr[c.pz][Math.min(c.fi, fr[c.pz].length - 1)] : fr.i[0])
-    : c.st === "guard" ? (c.vy > 0 && fr.guardc ? fr.guardc[0] : fr.guard ? fr.guard[0] : fr.i[0]) : c.st === "crouch" ? (fr.crouch ? fr.crouch[1] : fr.i[0]) : c.st === "walk" ? fr.w[Math.floor(c.wt / 150) % 2] : fr.i[0]; /* ⚠️ 2026-12-05 実行エラー「fr.crouch is undefined」：絵ができる前にしゃがむと落ちた。無い絵は立ち姿 */
+  const cur = !fr ? null : c.st === "atk" ? (fr[c.z] ? fr[c.z][Math.min(c.fi, fr[c.z].length - 1)] : fr.i[0]) : c.st === "jump" ? (c.mete && fr.air3 ? fr.air3[c.mete.ph === "slide" ? 1 : 0] : c.air && !c.air.done && fr.air ? fr.air[Math.min(c.air.fi, fr.air.length - 1)] : fr.jump ? fr.jump[jf] : fr.i[0]) : c.st === "chg" ? (fr.chg ? fr.chg[Math.floor((performance.now() - c.hT) / 140) % 2] : fr.i[0]) : c.st === "play" ? (fr[c.pz] ? fr[c.pz][Math.min(c.fi, fr[c.pz].length - 1)] : fr.i[0])
+    : c.st === "guard" ? (c.vy > 0 && !c.mg && fr.guardc ? fr.guardc[0] : fr.guard ? fr.guard[0] : fr.i[0]) : c.st === "crouch" ? (fr.crouch ? fr.crouch[1] : fr.i[0]) : c.st === "walk" ? fr.w[Math.floor(c.wt / 150) % 2] : fr.i[0]; /* ⚠️ 2026-12-05 実行エラー「fr.crouch is undefined」：絵ができる前にしゃがむと落ちた。無い絵は立ち姿 */
   const pc = (v, of) => `${(v / of) * 100}%`;
   const X = (x) => pc(x - c.cam, TR.W); /* 舞台の横位置 → 画面の左からの割合 */
   const hold = (d) => ({ onPointerDown: (e) => { e.preventDefault(); c.mv = d; }, onPointerUp: () => { c.mv = 0; }, onPointerLeave: () => { c.mv = 0; }, onPointerCancel: () => { c.mv = 0; } });
@@ -102709,12 +103325,34 @@ function TrainingMode({ lang }) {
           <circle cx="0" cy="-96" r="5" fill="#FFF6D8" />
           <path d="M-38,-112 q10,6 20,0 M18,-78 q10,6 20,0 M-30,-74 q8,5 16,0" fill="none" stroke="#B8923C" strokeWidth="1.6" />
         </svg>
+        {/* 2026-12-13 下の溜め（足元から後ろへ流れる光）・マジックガードの足元の光だまり・遠めのバックステップの残像 */}
+        {c.bsc > 0 && performance.now() - c.bsc >= AX_JC.HOLD && <i className={"tr-bsc" + (c.bscFull ? " full" : "")} style={{ left: X(c.dir > 0 ? c.P - 170 : c.P), top: pc(c.bscFull ? 300 : 302, TR.H), width: pc(170, TR.W), height: pc(c.bscFull ? 16 : 11, TR.H), transform: c.dir > 0 ? "none" : "scaleX(-1)" }} />}
+        {c.mgOn && <i className="tr-mgpool" style={{ left: X(c.P - 95), top: pc(296, TR.H), width: pc(190, TR.W), height: pc(30, TR.H), "--mgc": HA_COL[HF_SIGN(key)] || "#BFE4FF" }} />}
+        {cur && c.bsFarT && performance.now() - c.bsFarT < 380 && [0, 0.35, 0.7].map((m, i) => { const u = (performance.now() - c.bsFarT) / 380, xx = c.bsX0 + (c.P - c.bsX0) * m; return <img key={"bf" + i} className="train-fr tr-ghost" alt="" draggable="false" src={cur.src} style={{ left: X(xx - 170), top: pc(-jy, TR.H), width: pc(420, TR.W), opacity: (0.22 + 0.14 * i) * (1 - u), transform: c.dir < 0 ? "scaleX(-1)" : "none", transformOrigin: `${(170 / 420) * 100}% 50%` }} />; })}
         {cur ? <img className="train-fr" alt="" draggable="false" src={cur.src} style={{ left: X(c.P - 170), top: pc(-jy - (c.st === "atk" ? cur.up || 0 : 0), TR.H), width: pc(420, TR.W), transform: c.dir < 0 ? "scaleX(-1)" : "none", transformOrigin: `${(170 / 420) * 100}% 50%` }} />
           : <div className="train-load">{ja ? "準備中…" : "Loading…"}</div>}
+        {c.mgOn && <i className="tr-mg" style={{ left: X(c.P - 92), top: pc(310 - 285 - jy, TR.H), width: pc(184, TR.W), height: pc(300, TR.H), "--mgc": HA_COL[HF_SIGN(key)] || "#BFE4FF" }} />}
+        {(c.mgFx || []).filter((q) => performance.now() - q.t0 < 900).map((q) => <i key={"mr" + q.id} className={"tr-mgrip" + (q.just ? " j" : "")} style={{ left: X(c.P + (q.sd || c.dir) * 86 - 40), top: pc(310 - 210 - jy, TR.H), width: pc(80, TR.W), height: pc(160, TR.H) }} />)}
+        {(c.mgFx || []).filter((q) => performance.now() - q.t0 < 900).flatMap((q) => Array.from({ length: q.n }).map((_, i) => <i key={"mb" + q.id + "-" + i} className="tr-mgbit" style={{ left: X(c.P), top: pc(310 - 140 - jy, TR.H), "--c": q.col, "--x0": `${(q.sd || c.dir) * (60 + ((i * 37) % 24))}px`, "--y0": `${((i * 53) % 100) - 50}px`, "--x2": `${((i * 29) % 60) - 30}px`, animationDelay: `${(i % 4) * 30}ms` }} />))}
+        {(c.hbits || []).flatMap((s) => { const hc = HA_COL[HF_SIGN(key)] || "#2EE0E0"; if (s.dead != null) return [<i key={"hx" + s.id} className="tr-hbx" style={{ left: X(s.x - 30), top: pc(310 - s.h - 30, TR.H), width: pc(60, TR.W), height: pc(60, TR.H), "--c": hc }} />];
+          return s.tr.map((p, i) => <i key={"ht" + s.id + "-" + i} className="tr-hbt" style={{ left: X(p[0] - 8), top: pc(310 - p[1] - 8, TR.H), width: pc(16, TR.W), height: pc(16, TR.H), opacity: 0.15 + 0.1 * i, "--c": hc }} />).concat([<i key={"hb" + s.id} className="tr-hbit" style={{ left: X(s.x - 15), top: pc(310 - s.h - 15, TR.H), width: pc(30, TR.W), height: pc(30, TR.H), transform: `rotate(${Math.atan2(-s.vh, s.vx)}rad)`, "--c": hc }} />]); })}
+        {(c.eshots || []).map((s) => { const R = s.m === "s" ? 14 : s.m === "n" ? 20 : 28, RH = s.m === "p" ? 13 : R; return <i key={"es" + s.id} className={"tr-espell" + (s.m === "u" ? " u" : s.m === "p" ? " p" : "")} style={{ left: X(s.x - R), top: pc(310 - s.h - RH, TR.H), width: pc(2 * R, TR.W), height: pc(2 * RH, TR.H), "--c": TR_ESP_COL[s.m] || "#BFE4FF" }} />; })}
+        {c.suck && performance.now() < c.suck.until && <i className="tr-suck" style={{ left: X(c.suck.x - 150), top: pc(310 - 190, TR.H), width: pc(300, TR.W), height: pc(190, TR.H) }} />}
+        {c.buff && performance.now() < c.buff.until && <i className="tr-buff" style={{ left: X(c.P - 95), top: pc(310 - 250 - jy, TR.H), width: pc(190, TR.W), height: pc(250, TR.H), ...(c.buff.kind === "armor" ? { background: `radial-gradient(ellipse at 50% 55%, rgba(235,248,255,.55) 0%, ${HA_COL[HF_SIGN(key)] || "#C8E8FF"}66 42%, rgba(255,255,255,0) 72%)` } : {}) }} />}
+        {c.mtr && (() => { const T = c.mtr, M = c.mete, now2 = performance.now(); if (!M && !T.end) { T.end = now2; T.xe = c.P; } const fa = M ? 1 : 1 - (now2 - T.end) / AX_AIRC.FADE; if (fa <= 0) { c.mtr = null; return null; }
+          const col = HA_COL[HF_SIGN(key)] || "#FFF6C0", S = (x, hh) => [x - c.cam, 310 - AX_AIRC.Y0 - hh], P = [S(T.x0, T.h0)]; if (T.xl != null) P.push(S(T.xl, 0)); P.push(M ? S(c.P, Math.max(0, M.h)) : S(T.xe, 0)); const pts = P.map((q) => q.map((v) => v.toFixed(1)).join(",")).join(" "), a = P[0], z = P[P.length - 1], gid = "trmt" + key, u = T.xl != null ? (now2 - T.tl) / 450 : 1; /* 2026-12-12 通った道そのもの（始まり→地面にぶつかった所→今） */
+          return <svg className="tr-meteor" viewBox={`0 0 ${TR.W} ${TR.H}`} preserveAspectRatio="none" style={{ opacity: fa }}><defs><linearGradient id={gid} gradientUnits="userSpaceOnUse" x1={a[0]} y1={a[1]} x2={z[0]} y2={z[1]}><stop offset="0" stopColor="#FFFFFF" stopOpacity="0" /><stop offset="0.25" stopColor={col} stopOpacity="0.6" /><stop offset="1" stopColor="#FFFFFF" /></linearGradient><filter id={gid + "b"} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" /></filter><radialGradient id={gid + "r"}><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.4" stopColor={col} /><stop offset="1" stopColor={col} stopOpacity="0" /></radialGradient></defs>
+            <polyline points={pts} fill="none" stroke={`url(#${gid})`} strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" opacity="0.8" filter={`url(#${gid}b)`} />
+            <polyline points={pts} fill="none" stroke={`url(#${gid})`} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+            {u < 1 && <ellipse cx={T.xl - c.cam} cy={310} rx={40 + 110 * u} ry={(40 + 110 * u) * 0.3} fill={`url(#${gid}r)`} opacity={0.8 * (1 - u)} />}
+            {M && <circle cx={z[0]} cy={z[1]} r="36" fill={`url(#${gid}r)`} opacity="0.8" />}</svg>; })()}
+        {c.spirit && (() => { const now2 = performance.now(), P = c.spirit, fade = Math.min(1, (P.until - now2) / 1500) * Math.min(1, (now2 - P.t0) / 300); return AX_EL6C.map((col, j) => { const a = now2 / 260 + j * 1.0472, s = Math.sin(a), d = 0.7 + 0.3 * (s + 1) / 2, x = c.P + Math.cos(a) * (P.r - 30), y = 190 - jy + s * 44, R = 34 * d;
+          return <i key={"sp" + j} className="tr-spirit" style={{ left: X(x - R), top: pc(y - R, TR.H), width: pc(2 * R, TR.W), height: pc(2 * R, TR.H), opacity: fade * (0.55 + 0.45 * d), zIndex: s >= 0 ? 4 : 1, background: `radial-gradient(circle, #FFFFFF 0%, #FFFFFF 14%, ${col} 34%, rgba(0,0,0,0) 70%)` }} />; }); })()}
         {c.shots.map((s) => (s.sx == null ? null : <img key={s.id} className="train-shot" alt="" draggable="false" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(heroShotSvg(s.kind || "orb", s.c, 1))}
           style={{ left: X(s.sx - 70 * (s.k || 1)), top: pc(s.sy - 40 * (s.k || 1), TR.H), width: pc(140 * (s.k || 1), TR.W), transform: `scaleX(${s.dir}) rotate(${s.a || 0}deg)` }} />))}
         {c.spots.map((q) => <img key={q.id} className="train-shot" alt="" draggable="false" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent((q.lane ? haLaneSvg : haSpotSvg)(q.fr[Math.min(q.i, q.fr.length - 1)].svg))} style={q.lane ? { left: X(q.dir > 0 ? q.x : q.x - 480 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(480 * q.sc, TR.W), transform: `scaleX(${q.dir})` } : { left: X(q.x - 150 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(300 * q.sc, TR.W) }} />)}
         {c.cutin && performance.now() - c.cutin.t0 < c.cutin.life && <AxCutin c={c.cutin} u={(performance.now() - c.cutin.t0) / c.cutin.life} />}
+        {c.slowmo && performance.now() - c.slowmo.t0 < c.slowmo.life && <AxSlow u={(performance.now() - c.slowmo.t0) / c.slowmo.life} />}
         {c.pops.map((p) => <div key={p.id} className="train-pop" style={{ left: X(TR.DX + p.dx), top: pc(p.y - 40 - p.t * 60, TR.H), opacity: 1 - p.t / 0.9 }}>{p.v}</div>)}
         {c.st === "chg" && (() => { const t = performance.now() - c.hT, { q, q2, q3 } = axChgLv(t, dOf(c) === "n" && fr && fr.cn3, TR), rb = `linear-gradient(90deg, ${AX_CHG_RB.concat(AX_CHG_RB).join(", ")})`; /* 止で溜め3段目まで溜めると虹色（Aki 2026-12-05） */
           return <div style={{ position: "absolute", left: X(c.P - 40), top: pc(34, TR.H), width: pc(80, TR.W), height: 7, borderRadius: 4, background: "rgba(0,0,0,.55)", border: q3 >= 1 ? "1px solid #FFFFFF" : "1px solid rgba(255,255,255,.6)", overflow: "hidden", boxShadow: q3 >= 1 ? `0 0 10px ${AX_CHG_RB[Math.floor(t / 300) % 6]}` : "none" }}>{q3 > 0 ? <div style={{ position: "absolute", inset: 0, background: "#FFD040" }}><div style={{ width: `${q3 * 100}%`, height: "100%", backgroundImage: rb, backgroundSize: "200% 100%", backgroundPosition: `${-((t / 2500) % 1) * 200}% 0` }} /></div> : <div style={{ width: `${(q2 > 0 ? q2 : q) * 100}%`, height: "100%", background: q2 >= 1 ? "#FFD040" : q2 > 0 ? "#FFFFFF" : "#F0D060" }} />}</div>; })()}
@@ -102723,20 +103361,30 @@ function TrainingMode({ lang }) {
         {fr && c.st !== "atk" && performance.now() < c.chainT && c.chainZ !== "s" && <div className="train-next">{c.chainZ === "m" ? (ja ? "次は中" : "Next: medium") : (() => { const d = dOf(c), ro = (HA_L3_ROLE[HF_SIGN(key)] || {})[d], k = ja ? 0 : 1; return `${ja ? "次は大" : "Next: heavy"}（${TR_DIRN[d][k]}${ro ? "：" + TR_ROLE[ro][k] : ""}）`; })()}</div>}
       </div>
       <div className="train-pad">
+        {stk ? <AxStickPad api={tapi} /> : <>
         <button type="button" className="train-b" {...hold(-1)} aria-label="left">◀</button>
         <div className="train-ud">
           <button type="button" className={`train-b sm${c.vy < 0 ? " on" : ""}`} {...holdY(-1)} aria-label="up">▲</button>
           <button type="button" className={`train-b sm${c.vy > 0 ? " on" : ""}`} {...holdY(1)} aria-label="down">▼</button>
         </div>
         <button type="button" className="train-b" {...hold(1)} aria-label="right">▶</button>
+        </>}
         <button type="button" className="train-b atk" onPointerDown={(e) => { e.preventDefault(); press(); }} onPointerUp={release} onPointerLeave={release} onPointerCancel={release}>{ja ? "攻撃" : "Attack"}</button>
       </div>
       {/* ジャンプ・ガード（押している間）・回避 */}
       <div className="train-pad">
-        <button type="button" className="train-b act" disabled={!fr || !fr.jump} onPointerDown={(e) => { e.preventDefault(); jump(); }}>{ja ? "ジャンプ" : "Jump"}</button>
+        <button type="button" className="train-b act" disabled={!fr || !fr.jump} onPointerDown={(e) => { e.preventDefault(); jdown(); }} onPointerUp={jup} onPointerLeave={jup} onPointerCancel={jup}>{ja ? "ジャンプ" : "Jump"}</button>
         <button type="button" className={`train-b act${c.grd ? " on" : ""}`} disabled={!fr || !fr.guard} onPointerDown={(e) => { e.preventDefault(); c.grd = true; }} onPointerUp={() => { c.grd = false; }} onPointerLeave={() => { c.grd = false; }} onPointerCancel={() => { c.grd = false; }}>{ja ? "ガード" : "Guard"}</button>
+        <button type="button" className={`train-b act mg${c.mgOn ? " on" : ""}`} disabled={!fr || !fr.guard} onPointerDown={(e) => { e.preventDefault(); c.mg = true; }} onPointerUp={() => { c.mg = false; }} onPointerLeave={() => { c.mg = false; }} onPointerCancel={() => { c.mg = false; }}>{ja ? <>マジック<br />ガード</> : <>Magic<br />Guard</>}</button>
         <button type="button" className="train-b act" disabled={!fr || !fr.dodgeb} onPointerDown={(e) => { e.preventDefault(); dodge(); }}>{ja ? "回避" : "Dodge"}</button>
       </div>
+      <div className="train-pad tr-opts">
+        <button type="button" className={`train-seeb${stk ? " on" : ""}`} onClick={() => setStk((v) => !v)}>{ja ? (stk ? "左手：スティック" : "左手：◀▲▼▶") : (stk ? "Left: stick" : "Left: buttons")}</button>
+        <button type="button" className={`train-seeb${c.esp ? " on" : ""}`} onClick={() => { const L = [0, "s", "n", "b", "u", "p"]; c.esp = L[(L.indexOf(c.esp || 0) + 1) % L.length]; c.espNx = performance.now() + 600; c.eshots = []; tick((v) => (v + 1) % 1000000); }}>{(ja ? "的が撃つ：" : "Dummy shoots: ") + (ja ? { 0: "切", s: "術 小", n: "術 ふつう", b: "術 大", u: "ガードできない術", p: "物理" } : { 0: "off", s: "small spell", n: "spell", b: "big spell", u: "unguardable spell", p: "physical" })[c.esp || 0]}</button>
+        {!!c.esp && <button type="button" className={`train-seeb${c.espBk ? " on" : ""}`} onClick={() => { c.espBk = !c.espBk; c.espI = 0; tick((v) => (v + 1) % 1000000); }}>{ja ? (c.espBk ? "向き：前と後ろ" : "向き：前から") : (c.espBk ? "From: front & back" : "From: front")}</button>}
+        {c.tpG > 0 && <span className="tr-tpg">{ja ? "戻した TP 合計 " : "TP gained "}<b>{c.tpG}</b></span>}
+      </div>
+      <div className="train-note">{ja ? "↑を2回（スティックを上に2回はじく）でジャンプ、↑を押したままで溜めジャンプ（ジャンプボタンも長押しで溜め）。↓を押したまま溜めて離すと遠めのバックステップ。↓を2回で、押している間マジックガード：どの向きからの攻撃も防ぎ、術はガードできない術も受け止めて TP が戻る（構えてすぐならジャスト）。「的が撃つ」で試せます（向きを「前と後ろ」にすると背中側からも来ます）。" : "Up twice (flick the stick up twice) to jump; hold up to charge (the Jump button charges when held too). Hold down and let go for a long back step. Down twice and hold for Magic Guard: it blocks attacks from every side, catches spells (even unguardable ones) and gives TP (Just if you raise it right before). Try it with \"Dummy shoots\" (set \"From\" to front & back)."}</div>
       {/* 相手がいないと出ない動きを、見るだけ再生する */}
       <div className="train-see">
         <span>{ja ? "覚醒" : "Awaken"}</span>
@@ -102747,7 +103395,7 @@ function TrainingMode({ lang }) {
         <span>{ja ? "溜め" : "Charge"}</span>
         {[["u", "上"], ["s", "横"], ["d", "下"], ["n", "止"]].map(([d, a]) => <button key={"c" + d} type="button" className="train-seeb" disabled={!fr || !fr[d === "n" ? "cha" : "c" + d]} onClick={() => special(d === "n" ? "cha" : "c" + d)}>{ja ? "溜め" + a : "Ch." + d}</button>)}
         {[["u", "上"], ["s", "横"], ["d", "下"], ["n", "止"]].map(([d, a]) => <button key={"c2" + d} type="button" className="train-seeb" disabled={!fr || !fr["c" + d + "2"]} onClick={() => special("c" + d + "2")}>{ja ? "溜め" + a + "2" : "Ch." + d + "2"}</button>)}
-        <button key="cn3" type="button" className="train-seeb" disabled={!fr || !fr.cn3} onClick={() => special("cn3")}>{ja ? "溜め止3（星の獄）" : "Ch.n3 Star Prison"}</button>
+        <button key="cn3" type="button" className="train-seeb" disabled={!fr || !fr.cn3} onClick={() => special("cn3")}>{ja ? "溜め止3（虹必殺→秘奥義）" : "Ch.n3 Rainbow → Secret Art"}</button>
       </div>
       <div className="train-see">
         <span>{ja ? "3段目" : "3rd"}</span>
@@ -102767,7 +103415,7 @@ function TrainingMode({ lang }) {
         <span>{ja ? "アイテムの絵" : "Item icons"}</span>
         {TR_ITEMS.map(([k, a, b]) => <span key={k} style={{ opacity: 1, display: "inline-flex", flexDirection: "column", alignItems: "center", fontSize: 10, minWidth: 46 }}><img alt="" width="36" height="36" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(OO_ITEM_ICON(k))} />{ja ? a : b}</span>)}
       </div>
-      <div className="train-note">{ja ? "攻撃を続けて押すと 小 → 中 → 大 とつながります。3段目は 上・横・下・止 の4種類：▲を点けておくと上、▼で下、左右を押していれば横、何も押していなければ止（ニュートラル）。星座ごとに 近距離DPS・持続停滞・吹き飛ばし・遠距離 が一つずつ割り当ててあります（「3段目」の列のボタンで直接出せます）。▼を点けて止まるとしゃがみ、▼＋ガードでしゃがみガード。攻撃を押し続けると溜め（ゲージが白くなってから離すと溜め強攻撃。どの星座も同じ距離だけ前へ出ます。双子と獅子の回転は長く続き、その間は後ろを押すと後退、▼でその場、何も押さなければ前へ進みます）。ジャンプ中に攻撃で空中攻撃。的の近くでガードを押したまま攻撃で投げ。回避はバックステップ（向いている方の移動を押しながらだと前へくぐる）。キーボード：← → または A D で移動、↑ ↓ または W S、Z（J）攻撃（長押しで溜め）、X（K）ジャンプ、C（L）ガード、V（I）回避。" : "Tap Attack repeatedly to chain light → medium → heavy. The third hit has three versions — up, side, down: light ▲ for up, ▼ for down, neither for side. With ▼ lit you crouch when standing still; ▼ + Guard is a crouching guard. Hold Attack to charge (release once the gauge turns white for a charged heavy; every sign travels the same distance; Gemini's and Leo's spins last longer and can be steered — hold back to retreat, ▼ to stay in place, nothing to keep going forward). Attack during a jump for an air attack. Near the target, hold Guard and press Attack to throw. Dodge is a backstep (hold the facing direction to slip forward). Keyboard: ← → or A D to move, ↑ ↓ or W S, Z (J) attack (hold to charge), X (K) jump, C (L) guard, V (I) dodge."}</div>
+      <div className="train-note">{ja ? "攻撃を続けて押すと 小 → 中 → 大 とつながります。3段目は 上・横・下・止 の4種類：▲を点けておくと上、▼で下、左右を押していれば横、何も押していなければ止（ニュートラル）。星座ごとに 近距離DPS・持続停滞・吹き飛ばし・遠距離 が一つずつ割り当ててあります（「3段目」の列のボタンで直接出せます）。▼を点けて止まるとしゃがみ、▼＋ガードでしゃがみガード。攻撃を押し続けると溜め（ゲージが白くなってから離すと溜め強攻撃。離したときの向きで技が変わります）。溜め横：双子と獅子は回転切り（長く続き、その間は後ろを押すと後退、▼でその場、何も押さなければ前へ）、牡羊と魚は突撃。溜め止：牡羊は火炎放射、魚は水の刃（遠距離）、双子は精霊をまとう（20秒、体のまわりの敵に当たり続ける）、獅子は衝撃波の連撃。獅子の溜め下は全身のオーラで周りを吹き飛ばす。ジャンプ中に攻撃で空中攻撃（3回まで続けられ、その間は宙にとどまる。3回目は流れ星のように斜め下へ攻撃しながら着地）。的の近くでガードを押したまま攻撃で投げ。回避はバックステップ（向いている方の移動を押しながらだと前へくぐる）。キーボード：← → または A D で移動、↑ ↓ または W S、Z（J）攻撃（長押しで溜め）、X（K）ジャンプ、C（L）ガード、V（I）回避。" : "Tap Attack repeatedly to chain light → medium → heavy. The third hit has three versions — up, side, down: light ▲ for up, ▼ for down, neither for side. With ▼ lit you crouch when standing still; ▼ + Guard is a crouching guard. Hold Attack to charge (release once the gauge turns white; the move depends on the direction you hold when you release). Side charge: Gemini and Leo spin (lasts long and can be steered — hold back to retreat, ▼ to stay in place, nothing to go forward); Aries and Pisces rush. Neutral charge: Aries flamethrower, Pisces water blades (ranged), Gemini summons spirits for 20 s that keep hitting nearby foes, Leo a shockwave combo. Leo's down charge is an aura burst that blows foes away. Attack during a jump for an air attack (up to three in a row while you hover; the third is a shooting-star dive that lands 45° forward). Near the target, hold Guard and press Attack to throw. Dodge is a backstep (hold the facing direction to slip forward). Keyboard: ← → or A D to move, ↑ ↓ or W S, Z (J) attack (hold to charge), X (K) jump, C (L) guard, V (I) dodge."}</div>
     </div>
   );
 }
@@ -102834,7 +103482,7 @@ function axFrames(key, look, z) {
   if (_axWait[id]) return _axWait[id];
   let def = null; try { def = heroActDef(key, z); } catch (e) { def = null; }
   if (!def || typeof document === "undefined" || !(typeof OO_CHARS3 !== "undefined" && OO_CHARS3.actSVG)) return Promise.resolve(null);
-  const dbId = AX_ART_VZ(z) + "|" + id;
+  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
   const fromUrl = (fr, url) => new Promise((res) => { const { act, fxB, fxF, ...meta } = fr; const im = new Image(); const fin = (ok) => res({ ...meta, im: ok ? im : null, ms: fr.ms, shots: fr.shots || [] }); /* 文字列の絵（src）は持たない（重さ対策。戦いは im だけで描く） */ im.onload = () => fin(true); im.onerror = () => fin(false); im.src = url; });
   _axWait[id] = axDbGet(dbId).then((urls) => {
     if (Array.isArray(urls) && urls.length === def.length) return Promise.all(def.map((fr, i) => fromUrl(fr, urls[i]))).then((fs) => { if (AX_ACT.has(key + "@" + look)) axPreFx(fs); _axPng[id] = fs; delete _axWait[id]; return fs; });
@@ -102888,7 +103536,7 @@ function axForget(k, l) { const pre = k + "|" + l + "|"; Object.keys(_axPng).for
 /* ⚠️ 2026-12-07 Aki「獅子の上チャージがニュートラルチャージになってる　なんでこんなにチャージバグ多いの？」：技の絵は後ろで少しずつ作るので、まだ無い向きの溜めは止（ニュートラル）にすり替わっていた（溜めの絵が無い間は溜めにも入らず、ふつうの攻撃になった）。
    → 後ろで作る順を、溜めの絵（溜め・止・上・横・下・2段目・3段目）を先にする（AX_Z_BG）。さらに、離したときに出す技の絵がまだ無ければ、その場で作らせて溜めの姿のまま待ち（1.5秒まで）、できたらその技を出す（axChargeGo） */
 const AX_Z_CHG = ["chg", "cha", "cu", "cs", "cd", "cn2", "cu2", "cs2", "cd2", "cn3"];
-const AX_Z_MORE = ["ln", "ls", "lu", "ld", "guard", "dodgeb", "jump", "down", "run", "cha", "chg", "air", "thr", "gstun", "hith", "hita", "ko", "win", "crouch", "cast", "castx", "item", "xfrz", "xslp", "cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3"];
+const AX_Z_MORE = ["ln", "ls", "lu", "ld", "guard", "dodgeb", "jump", "down", "run", "cha", "chg", "air", "air3", "thr", "gstun", "hith", "hita", "ko", "win", "crouch", "cast", "castx", "item", "xfrz", "xslp", "cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3"];
 const AX_Z_BG = AX_Z_CHG.concat(AX_Z_MORE.filter((z) => !AX_Z_CHG.includes(z))); /* 後ろで作る順（溜めが先） */
 
 /* ---- 雑魚（SPEC_zako.md）。見た目は案A「小アルカナのはぐれ札」（仮）。M1 は最初の5種 ---- */
@@ -109028,7 +109676,7 @@ function abWind(W, b, k, tgt) {
 function abAct(W, b) {
   const M = AB_MOVE[b.mvk], val = AB_DMG[M.dmg], H = axHeroes(W).filter(axHeroAlive), o = { heavy: M.dmg !== "light", kb: !!M.kb, unblock: !!M.unblock };
   if (b.mvk === "sweep") { W.fx.push({ id: ++W.n, k: "arc", x: b.x + b.dir * 90, h: 120, dir: b.dir, t: 0, life: 0.2, col: "#FFD84A", big: true }); H.forEach((h) => { const d = (h.x - b.x) * b.dir; if (d > -30 && d < 290 && axJy(h) < 130) axDamage(W, b, h, val, o); }); }
-  if (b.mvk === "shot3") [50, 115, 180].forEach((eh, i) => W.shots.push({ id: ++W.n, side: "e", own: b.id, ex: b.x + b.dir * 60, eh, vx: b.dir * (330 + i * 30), t: -i * 0.12, val, att: b, bk: (b.pat || "bbg")[i] === "b" ? "brk" : "grd" }));
+  if (b.mvk === "shot3") [50, 115, 180].forEach((eh, i) => W.shots.push({ id: ++W.n, side: "e", own: b.id, ex: b.x + b.dir * 60, eh, vx: b.dir * (330 + i * 30), t: -i * 0.12, val, att: b, bk: (b.pat || "bbg")[i] === "b" ? "brk" : "grd", sp: "s" }));
   if (b.mvk === "slam") { W.quake = Math.max(W.quake, 0.3); const got = {}; H.forEach((h) => { if (Math.abs(h.x - b.x) < 110 && axJy(h) < 60) { got[h.id] = 1; axDamage(W, b, h, val, o); } }); W.bw = (W.bw || []).concat([{ id: ++W.n, x: b.x + 70, dir: 1, t: 0, own: b, hit: { ...got } }, { id: ++W.n, x: b.x - 70, dir: -1, t: 0, own: b, hit: { ...got } }]); }
   if (b.mvk === "rain" || b.mvk === "thunder") b.rainAt = W.t + 350;
   if (b.mvk === "claw" || b.mvk === "tail") { const d = b.mvk === "tail" ? -b.dir : b.dir, len = b.mvk === "tail" ? 280 : 260; W.fx.push({ id: ++W.n, k: "arc", x: b.x + d * 100, h: 110, dir: d, t: 0, life: 0.2, col: "#FFFFFF", big: true }); H.forEach((h) => { const q = (h.x - b.x) * d; if (q > -30 && q < len && axJy(h) < 130) axDamage(W, b, h, val, o); }); }
@@ -109040,7 +109688,7 @@ function abAct(W, b) {
   if (b.mvk === "charge" || b.mvk === "uturn") { b.dashing = true; b.dashT = 0; b.turnsLeft = AB_MOVE[b.mvk].turns || 0; }
   if (b.mvk === "stomp") { W.quake = Math.max(W.quake, 0.35); W.fx.push({ id: ++W.n, k: "ring", x: b.x, r: M.r, t: 0, life: 0.4 }); H.forEach((h) => { if (Math.abs(h.x - b.x) < M.r && axJy(h) < 150) axDamage(W, b, h, val, o); }); b.marks = []; }
   if (b.mvk === "triumph") { W.quake = 0.6; W.fx.push({ id: ++W.n, k: "flash", t: 0, life: 0.5 }); H.forEach((h) => axDamage(W, b, h, val, o)); b.marks = []; MG_SND.boom(); }
-  if (b.mvk === "finale") { W.quake = 0.6; W.fx.push({ id: ++W.n, k: "flash", t: 0, life: 0.5 }); H.forEach((h) => axDamage(W, b, h, val, o)); b.marks = []; MG_SND.boom(); }
+  if (b.mvk === "finale") { W.quake = 0.6; W.fx.push({ id: ++W.n, k: "flash", t: 0, life: 0.5 }); H.forEach((h) => axDamage(W, b, h, val, { ...o, spell: "b", sc: "#FFFFFF" })); b.marks = []; MG_SND.boom(); }
   if (b.mvk !== "rain" && b.mvk !== "thunder" && !AB_MOVE[b.mvk].lane) b.marks = [];
   MG_SND.swish();
 }
@@ -109056,7 +109704,7 @@ function abStep(W, b, dt) {
   if (b.st === "wind") { if (b.t >= AB_MOVE[b.mvk].wind * W.D.wind * slow) { b.st = "act"; b.t = 0; abAct(W, b); } return; }
   if (b.st === "act") {
     const M = AB_MOVE[b.mvk];
-    if ((b.mvk === "rain" || b.mvk === "thunder") && b.rainAt && W.t >= b.rainAt) { b.rainAt = 0; W.quake = Math.max(W.quake, 0.25); if (b.mvk === "thunder") W.fx.push({ id: ++W.n, k: "flash", t: 0, life: 0.15 }); b.marks.forEach((m) => { W.fx.push(b.mvk === "thunder" ? { id: ++W.n, k: "ring", x: m.x, r: m.r, t: 0, life: 0.3, col: "#FFF07A" } : { id: ++W.n, k: "coin", x: m.x, t: 0, life: 0.3 }); axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - m.x) < m.r && axJy(h) < 220) axDamage(W, b, h, AB_DMG.heavy, { heavy: true, x: m.x + 1 }); }); }); b.marks = []; }
+    if ((b.mvk === "rain" || b.mvk === "thunder") && b.rainAt && W.t >= b.rainAt) { b.rainAt = 0; W.quake = Math.max(W.quake, 0.25); if (b.mvk === "thunder") W.fx.push({ id: ++W.n, k: "flash", t: 0, life: 0.15 }); b.marks.forEach((m) => { W.fx.push(b.mvk === "thunder" ? { id: ++W.n, k: "ring", x: m.x, r: m.r, t: 0, life: 0.3, col: "#FFF07A" } : { id: ++W.n, k: "coin", x: m.x, t: 0, life: 0.3 }); axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - m.x) < m.r && axJy(h) < 220) axDamage(W, b, h, AB_DMG.heavy, { heavy: true, x: m.x + 1, ...(b.mvk === "thunder" ? { spell: "b", sc: "#FFF07A" } : {}) }); }); }); b.marks = []; }
     if (b.dashing) { b.dashT += dt; const nx = axClampX(b.x + b.dir * (M.spd || 1250) * (b.wandBroken && b.bk === "chariot" ? 0.65 : 1) * dt); const hitWall = nx === b.x || nx <= AX.MINX + 90 || nx >= AX.WW - AX.MINX - 90; b.x = Math.max(AX.MINX + 90, Math.min(AX.WW - AX.MINX - 90, nx));
       axHeroes(W).forEach((h) => { if (!axHeroAlive(h) || b.hit[h.id]) return; if (Math.abs(h.x - b.x) < 70 && axJy(h) < 70) { b.hit[h.id] = 1; axDamage(W, b, h, AB_DMG.heavy, { heavy: true, kb: true, unblock: !!M.unblock, x: b.x - b.dir }); } });
       if (hitWall && b.turnsLeft > 0) { b.turnsLeft -= 1; b.dir = -b.dir; b.hit = {}; W.quake = Math.max(W.quake, 0.2); W.fx.push({ id: ++W.n, k: "dust", x: b.x, h: 0, t: 0, life: 0.4 }); b.marks = [{ k: "lane", x: b.x, dir: b.dir, col: "r" }]; return; }
@@ -110226,8 +110874,8 @@ function axArtStep(W, dt) {
           if (A.bar) { h.bar = Math.round(h.hpMax * A.bar[0] * sp); h.barMax = h.bar; h.barT = W.t + A.bar[1] * 1000; axPop(W, h.x, 230, W.ja === false ? "Barrier" : "バリア", "#C8F0FF"); } });
         if (A.heal) MG_SND.good(); q.hit++; continue; }
       if (A.slow) { W.ents.filter(axFoeAlive).forEach((f) => { f.slowK = A.slow[0]; f.slowT = W.t + A.slow[1] * 1000; axPop(W, f.x, (f.h || 90) + 30, W.ja === false ? "Slow" : "鈍り", "#C8B8FF"); }); q.hit++; continue; } /* 鈍りの霧：敵全員の動きを遅く */
-      if (q.fe) axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) <= A.r) axDamage(W, e || q.att, h, A.k * q.ek, { heavy: !!(last && A.kb), x: q.x }); }); /* 敵の術はこちらに当たる */
-      else W.ents.filter(axFoeAlive).forEach((f) => { if (Math.abs(f.x - q.x) <= A.r) axDamage(W, e || { side: "p", id: -1 }, f, A.flat ? A.k : A.k * sp, { mag: true, spot: true, kb: !!(last && A.kb), launch: !!A.launch, x: q.x }); });
+      if (q.fe) axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) <= A.r) axDamage(W, e || q.att, h, A.k * q.ek, { heavy: !!(last && A.kb), x: q.x, spell: A.r >= 200 ? "b" : "n", mgKey: q, sc: E && E.c }); }); /* 敵の術はこちらに当たる（2026-12-13 術の印） */
+      else W.ents.filter(axFoeAlive).forEach((f) => { if (Math.abs(f.x - q.x) <= A.r) axDamage(W, e || { side: "p", id: -1 }, f, (A.flat ? A.k : A.k * sp) * axMagePow(e), { mag: true, spot: true, kb: !!(last && A.kb), launch: !!A.launch, x: q.x }); });
       W.flash = { t: 0, life: 0.12, a: (A.tier >= 3 && last ? 0.55 : 0.28) * (q.fe ? 0.6 : 1), col: A.fcol || AX_EL[A.el].l }; /* 当たるたびに画面が白く光る（敵の術は少し弱く） */
       W.quake = Math.max(W.quake, A.qk || (A.tier >= 3 && last ? 0.35 : 0.1));
       q.hit++; }
@@ -110244,10 +110892,19 @@ function AxArtImg({ q, front, X, Y, pc }) {
   if (ov && !axArtOver[q.a]) return null;
   return <img className="train-shot" alt="" src={axSvgUrl(`art|${q.a}|${fr}|${ov ? "o" : front ? 1 : 0}|${q.D}`, () => axArtSvgStr(q.a, fr, front, q.D))} style={{ left: X(q.x - 450), top: Y(AX.GY), width: pc(900, AX.W), transform: "translateY(-92.31%)", mixBlendMode: front === true ? "screen" : undefined, zIndex: ov ? 6 : front ? 5 : undefined }} />; /* 奥＝普通、手前＝光の足し合わせ、over＝人物より手前（普通） */
 }
-function axCanCast(e, k, W) { if (W && axLocked(W, "spell")) return false; if (W && !axfArtOk(W, k)) return false; return !!(e.fr && e.fr.cast && e.tp >= AX_SPELL[k].cost && !(e.stat.sil > 0) && axFree(e)); }
+/* ① 2026-12-12 Aki「水瓶、天秤は詠唱をほかキャラより早く、魔法を強くして」「（溜め下の）陣の中では、すべての自キャラの魔法の詠唱が半分、TPも半分」
+   ② Aki「魚は回復魔法の詠唱を早くして」。数字は仮：水瓶・天秤＝詠唱0.6倍・術の痛さ1.3倍（星の術も）／魚の回復（癒やしの光・蘇り・回復の術）＝詠唱0.5倍／
+   陣の中（天秤・水瓶の溜め下の設置 sigil の半径の中）＝詠唱0.5倍・TP 0.5倍（星座の倍率と重なる）。詠唱の長さは唱え始めに決める（途中で陣を出入りしても変わらない） */
+const AX_MAGE = { libra: { cast: 0.6, pow: 1.3 }, aquarius: { cast: 0.6, pow: 1.3 } }, AX_HEALER = { pisces: 0.5 }, AX_SIGIL = { cast: 0.5, tp: 0.5 };
+const axIsHealSpell = (k) => k === "heal" || k === "rev" || !!(AX_SPELL[k] && AX_SPELL[k].art && AX_ARTS[AX_SPELL[k].art] && AX_ARTS[AX_SPELL[k].art].heal);
+const axInSigil = (W, e) => !!(W && W.spots && e && e.side === "p" && W.spots.some((q) => q.sigil && Math.abs(e.x - q.x) <= q.hw));
+function axSpellCost(W, e, k) { const c = AX_SPELL[k].cost; return axInSigil(W, e) ? Math.ceil(c * AX_SIGIL.tp) : c; }
+function axCastTime(W, e, k) { const s = HF_SIGN(e.key), M = AX_MAGE[s]; let t = AX_SPELL[k].time * (M ? M.cast : 1); if (AX_HEALER[s] && axIsHealSpell(k)) t *= AX_HEALER[s]; if (axInSigil(W, e)) t *= AX_SIGIL.cast; return t; }
+const axMagePow = (e) => (e && e.side === "p" && e.key && AX_MAGE[HF_SIGN(e.key)] ? AX_MAGE[HF_SIGN(e.key)].pow : 1);
+function axCanCast(e, k, W) { if (W && axLocked(W, "spell")) return false; if (W && !axfArtOk(W, k)) return false; return !!(e.fr && e.fr.cast && e.tp >= axSpellCost(W, e, k) && !(e.stat.sil > 0) && axFree(e)); }
 function axCast(W, e, k, tgtId) {
   if (!axCanCast(e, k, W) || W.phase !== "fight") return false;
-  if (W.fun && W.fun.freeTP > 0) W.fun.freeTP -= 1; else e.tp -= AX_SPELL[k].cost; e.st = "cast"; e.castK = k; e.castT = 0; e.castTgt = tgtId || null; e.held = false; e.fi = 0; e.ft = 0; MG_SND.ping(); return true;
+  let paid = 0; if (W.fun && W.fun.freeTP > 0) W.fun.freeTP -= 1; else { paid = axSpellCost(W, e, k); e.tp -= paid; } if (axInSigil(W, e)) axPop(W, e.x, 230, W.ja === false ? "Quick cast" : "詠唱半分", "#C8B8FF"); e.castPaid = paid; e.castTime = axCastTime(W, e, k); e.st = "cast"; e.castK = k; e.castT = 0; e.castTgt = tgtId || null; e.held = false; e.fi = 0; e.ft = 0; MG_SND.ping(); return true;
 }
 /* 2026-12-04 Aki「詠唱発動のわっか3個、円の広がり、ほとばしりが強くなるを自キャラにも」→ 術（AX_ARTS）は axArtFire で出していた。
    回復・蘇生・星の術・ボスの技の発動でも同じ（詠唱中の魔法陣も、術だけでなく全部の詠唱で出す）「発動の輪3本＋地面の円の広がり＋ほとばしり」を出す（色：回復＝緑、蘇生＝金、その他＝藤色） */
@@ -110259,7 +110916,7 @@ function axCastDone(W, e) {
   if (k === "rev") {
     const t = W.ents.find((h) => h.id === e.castTgt && h.side === "p" && h.st === "ko") || axHeroes(W).find((h) => h.st === "ko");
     if (t) { t.st = "idle"; t.hp = Math.ceil(t.hpMax * 0.3); t.inv = 1.2; t.fi = 0; t.ft = 0; t.stat = {}; axPop(W, t.x, 200, "+" + t.hp, "#8AF0A8", true); W.fx.push({ id: ++W.n, k: "heal", x: t.x, t: 0, life: 1.0 }); if (W.resv && W.resv[t.id] === e.id) delete W.resv[t.id]; if (t !== e) btEvent(W, "revived", e, t); MG_SND.good(); }
-    else { e.tp = Math.min(e.tpMax || AX_TP.MAX, e.tp + AX_SPELL.rev.cost); } /* 唱え終わる前に誰かが起こしていたら TP を返す */
+    else { e.tp = Math.min(e.tpMax || AX_TP.MAX, e.tp + (e.castPaid != null ? e.castPaid : AX_SPELL.rev.cost)); } /* 唱え終わる前に誰かが起こしていたら TP を返す */
     e.st = "play"; e.pz = e.fr.castx ? "castx" : "i"; e.fi = 0; e.ft = 0; e.pmove = 0; return;
   }
   if (k === "heal") {
@@ -110317,7 +110974,7 @@ function axCpuCare(W, e) {
     const req = W.req && W.req.k === "heal" && W.t < W.req.until ? W.req.id : null; /* 「回復たのむ！」と言われた人は 90％まで */
     const need = H.filter((h) => !W.resv[h.id] && (h.st === "ko" || h.hp / h.hpMax < (h.id === req ? 0.9 : 0.5) || axHasStat(h))).sort((a, b) => (a.st === "ko" ? -1 : b.st === "ko" ? 1 : a.hp / a.hpMax - b.hp / b.hpMax) || (a.idx === W.lead ? -1 : 1));
     for (const h of need) {
-      const canSpell = !(e.stat.sil > 0) && (h.st === "ko" ? e.tp >= AX_SPELL.rev.cost : h.hp / h.hpMax < (h.id === req ? 0.9 : 0.5) && e.tp >= AX_SPELL.heal.cost);
+      const canSpell = !(e.stat.sil > 0) && (h.st === "ko" ? e.tp >= axSpellCost(W, e, "rev") : h.hp / h.hpMax < (h.id === req ? 0.9 : 0.5) && e.tp >= axSpellCost(W, e, "heal"));
       const canItem = pol !== "none" && W.t >= (W.itemT || 0) && axCpuItemFor(W, h, pol);
       if (canSpell || canItem) { tgt = h; W.resv[h.id] = e.id; ai.care = h.id; if (h !== e) btEvent(W, "going", e, h); break; }
     }
@@ -110558,221 +111215,221 @@ const FD_BOTSU = ["golf1", "bridgerust1", "c_dark1", "c_demon1",
   /* 2026-12-01 Aki「それらを没にして。１６MAPに厳選する」 */ "silver1", "aocave1", "mtcave1", "pool1", "rocky1", "tallstump1", "dusksea1", "hightower1", "alley1", "palm1", "coldfield1", "birch1", "grotto1", "shroomcrag1", "blue1", "brook1", "sandfall1", "shift1", "drizzle1", "stalls1", "pagoda1", "hoof1", "night1", "oldcity1", "phantom1"];
 const FD_AREAS = {
   /* ⚠️ 2026-11-20 Aki「各星座に 3個目のMAP＝町（村）、21個目のMAP＝星座の神殿」。町は敵なし・宿と店・住人2人。神殿は祭壇と火皿（ボスはまだ） */
-  town_aries: { name: ["火と黒曜石の村", "Village of Fire and Obsidian"], stage: 1, volc: 0.32, star: 3, theme: "t_aries", weather: "clear", len: 1600, town: true, exits: { l: ["sluice1", 2260], r: ["granary1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_aries" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_aries" }], sdoors: [[1200, "taurus"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[1460, "sg_town_aries"]] },
-  temple_aries: { name: ["牡羊座の神殿", "Temple of Aries"], stage: 1, star: 3, theme: "zt_aries", weather: "none", len: 1400, exits: { l: ["flower1", 2260], r: ["obsbridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_aries"]] },
-  town_taurus: { name: ["地とジャングルの村", "Village of Earth and Jungle"], stage: 2, star: 3, theme: "t_taurus", weather: "cloud", len: 1600, town: true, exits: { l: ["firefly1", 2260], r: ["orchard1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_taurus" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_taurus" }], signs: [[1460, "sg_town_taurus"]] },
-  temple_taurus: { name: ["牡牛座の神殿", "Temple of Taurus"], stage: 2, star: 3, theme: "zt_taurus", weather: "none", len: 1400, exits: { l: ["bamboo1", 2460], r: ["ropebridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_taurus"]] },
-  town_gemini: { name: ["風車と凧の町", "Town of Windmills and Kites"], stage: 3, star: 3, theme: "t_gemini", weather: "windy", len: 1600, town: true, exits: { l: ["gale1", 2260], r: ["tulipwind1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_gemini" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_gemini" }], signs: [[1460, "sg_town_gemini"]] },
-  temple_gemini: { name: ["双子座の神殿", "Temple of Gemini"], stage: 3, star: 3, theme: "zt_gemini", weather: "none", len: 1400, exits: { l: ["seahill1", 2260], r: ["stonebridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_gemini"]] },
-  town_cancer: { name: ["海の村", "Seaside Village"], stage: 4, star: 3, theme: "t_cancer", weather: "clear", len: 1600, town: true, exits: { l: ["fishery1", 2260], r: ["pier1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_cancer" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_cancer" }], signs: [[1460, "sg_town_cancer"]] },
-  temple_cancer: { name: ["蟹座の神殿", "Temple of Cancer"], stage: 4, star: 3, theme: "zt_cancer", weather: "none", len: 1400, exits: { l: ["sunflower1", 2260], r: ["coralbridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_cancer"]] },
-  town_leo: { name: ["砂漠の村", "Desert Village"], stage: 5, star: 3, theme: "t_leo", weather: "clear", len: 1600, town: true, exits: { l: ["dates1", 2260], r: ["cactus1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_leo" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_leo" }], signs: [[1460, "sg_town_leo"]] },
-  temple_leo: { name: ["獅子座の神殿", "Temple of Leo"], stage: 5, star: 3, theme: "zt_leo", weather: "none", len: 1400, exits: { l: ["geogarden1", 2260], r: ["savbridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_leo"]] },
-  town_virgo: { name: ["機械仕掛けの都市", "Clockwork City"], stage: 6, star: 3, theme: "t_virgo", weather: "cloud", len: 1600, town: true, exits: { l: ["tinalley1", 2260], r: ["opera1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_virgo" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_virgo" }], signs: [[1460, "sg_town_virgo"]] },
-  temple_virgo: { name: ["乙女座の神殿", "Temple of Virgo"], stage: 6, star: 3, theme: "zt_virgo", weather: "none", len: 1400, exits: { l: ["sakura1", 2260], r: ["bridgeiron1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_virgo"]] },
-  town_libra: { name: ["雲の上の夢の町", "Dream Town Above the Clouds"], stage: 7, star: 3, theme: "t_libra", weather: "high", len: 1600, town: true, exits: { l: ["midcloud1", 2260], r: ["skymirror1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_libra" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_libra" }], signs: [[1460, "sg_town_libra"]] },
-  temple_libra: { name: ["天秤座の神殿", "Temple of Libra"], stage: 7, star: 3, theme: "zt_libra", weather: "none", len: 1400, exits: { l: ["mire1", 2260], r: ["rainbow1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_libra"]] },
-  town_scorpio: { name: ["紫夜の秘密の町", "Secret Town of Violet Night"], stage: 8, star: 3, theme: "t_scorpio", weather: "night", len: 1600, town: true, exits: { l: ["miasmine1", 2260], r: ["toxic1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_scorpio" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_scorpio" }], signs: [[1460, "sg_town_scorpio"]] },
-  temple_scorpio: { name: ["蠍座の神殿", "Temple of Scorpio"], stage: 8, star: 3, theme: "zt_scorpio", weather: "none", len: 1400, exits: { l: ["nomad1", 2260], r: ["mossbridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_scorpio"]] },
-  town_sagittarius: { name: ["いろいろな民族の町", "Town of Many Peoples"], stage: 9, star: 3, theme: "t_sagittarius", weather: "clear", len: 1600, town: true, exits: { l: ["centaur1", 2260], r: ["fortnight1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_sagittarius" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_sagittarius" }], signs: [[1460, "sg_town_sagittarius"]] },
-  temple_sagittarius: { name: ["射手座の神殿", "Temple of Sagittarius"], stage: 9, star: 3, theme: "zt_sagittarius", weather: "none", len: 1400, exits: { l: ["autumn1", 2260], r: ["tradebridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_sagittarius"]] },
-  town_capricorn: { name: ["雪山に囲まれた巨大都市", "Great City Among Snow Peaks"], stage: 10, star: 3, theme: "t_capricorn", weather: "snow", len: 1600, town: true, exits: { l: ["snowvale1", 2260], r: ["gorge1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_capricorn" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_capricorn" }], signs: [[1460, "sg_town_capricorn"]] },
-  temple_capricorn: { name: ["山羊座の神殿", "Temple of Capricorn"], stage: 10, star: 3, theme: "zt_capricorn", weather: "none", len: 1400, exits: { l: ["frozen1", 2260], r: ["goldbridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_capricorn"]] },
-  town_aquarius: { name: ["ロボットしか住んでいない近未来村", "Robot Village of Tomorrow"], stage: 11, star: 3, theme: "t_aquarius", weather: "clear", len: 1600, town: true, exits: { l: ["battle11", 2260], r: ["beyondwall1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_aquarius" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_aquarius" }], signs: [[1460, "sg_town_aquarius"]] },
-  temple_aquarius: { name: ["水瓶座の神殿", "Temple of Aquarius"], stage: 11, star: 3, theme: "zt_aquarius", weather: "none", len: 1400, exits: { l: ["lily1", 2260], r: ["skyelev1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_aquarius"]] },
-  temple_pisces: { name: ["魚座の神殿", "Temple of Pisces"], stage: 12, star: 3, theme: "zt_pisces", weather: "none", len: 1400, exits: { l: ["final1", 2260], r: ["bonebridge1", 140] },
-    spring: 300, signs: [[1260, "sg_temple_pisces"]] },
+  town_aries: { name: ["火と黒曜石の村", "Village of Fire and Obsidian"], stage: 1, volc: 0.32, star: 3, theme: "t_aries", weather: "clear", len: 1600, town: true, exits: { l: ["granary1", 2260], r: ["sluice1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_aries" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_aries" }], signs: [[140, "sg_town_aries"]] },
+  temple_aries: { name: ["牡羊座の神殿", "Temple of Aries"], stage: 1, star: 3, theme: "zt_aries", weather: "none", len: 1400, exits: { l: ["obsbridge1", 2260], r: ["flower1", 140] },
+    spring: 300, signs: [[140, "sg_temple_aries"]] },
+  town_taurus: { name: ["地とジャングルの村", "Village of Earth and Jungle"], stage: 2, star: 3, theme: "t_taurus", weather: "cloud", len: 1600, town: true, exits: { l: ["orchard1", 2260], r: ["firefly1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_taurus" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_taurus" }], signs: [[140, "sg_town_taurus"]] },
+  temple_taurus: { name: ["牡牛座の神殿", "Temple of Taurus"], stage: 2, star: 3, theme: "zt_taurus", weather: "none", len: 1400, exits: { l: ["ropebridge1", 2260], r: ["bamboo1", 140] },
+    spring: 300, signs: [[140, "sg_temple_taurus"]] },
+  town_gemini: { name: ["風車と凧の町", "Town of Windmills and Kites"], stage: 3, star: 3, theme: "t_gemini", weather: "windy", len: 1600, town: true, exits: { l: ["tulipwind1", 2260], r: ["gale1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_gemini" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_gemini" }], signs: [[140, "sg_town_gemini"]] },
+  temple_gemini: { name: ["双子座の神殿", "Temple of Gemini"], stage: 3, star: 3, theme: "zt_gemini", weather: "none", len: 1400, exits: { l: ["stonebridge1", 2260], r: ["seahill1", 140] },
+    spring: 300, signs: [[140, "sg_temple_gemini"]] },
+  town_cancer: { name: ["海の村", "Seaside Village"], stage: 4, star: 3, theme: "t_cancer", weather: "clear", len: 1600, town: true, exits: { l: ["pier1", 2260], r: ["fishery1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_cancer" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_cancer" }], signs: [[140, "sg_town_cancer"]] },
+  temple_cancer: { name: ["蟹座の神殿", "Temple of Cancer"], stage: 4, star: 3, theme: "zt_cancer", weather: "none", len: 1400, exits: { l: ["coralbridge1", 2260], r: ["sunflower1", 140] },
+    spring: 300, signs: [[140, "sg_temple_cancer"]] },
+  town_leo: { name: ["砂漠の村", "Desert Village"], stage: 5, star: 3, theme: "t_leo", weather: "clear", len: 1600, town: true, exits: { l: ["cactus1", 2260], r: ["dates1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_leo" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_leo" }], signs: [[140, "sg_town_leo"]] },
+  temple_leo: { name: ["獅子座の神殿", "Temple of Leo"], stage: 5, star: 3, theme: "zt_leo", weather: "none", len: 1400, exits: { l: ["savbridge1", 2260], r: ["geogarden1", 140] },
+    spring: 300, signs: [[140, "sg_temple_leo"]] },
+  town_virgo: { name: ["機械仕掛けの都市", "Clockwork City"], stage: 6, star: 3, theme: "t_virgo", weather: "cloud", len: 1600, town: true, exits: { l: ["opera1", 2260], r: ["tinalley1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_virgo" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_virgo" }], signs: [[140, "sg_town_virgo"]] },
+  temple_virgo: { name: ["乙女座の神殿", "Temple of Virgo"], stage: 6, star: 3, theme: "zt_virgo", weather: "none", len: 1400, exits: { l: ["bridgeiron1", 2260], r: ["sakura1", 140] },
+    spring: 300, signs: [[140, "sg_temple_virgo"]] },
+  town_libra: { name: ["雲の上の夢の町", "Dream Town Above the Clouds"], stage: 7, star: 3, theme: "t_libra", weather: "high", len: 1600, town: true, exits: { l: ["skymirror1", 2260], r: ["midcloud1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_libra" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_libra" }], signs: [[140, "sg_town_libra"]] },
+  temple_libra: { name: ["天秤座の神殿", "Temple of Libra"], stage: 7, star: 3, theme: "zt_libra", weather: "none", len: 1400, exits: { l: ["rainbow1", 2260], r: ["mire1", 140] },
+    spring: 300, signs: [[140, "sg_temple_libra"]] },
+  town_scorpio: { name: ["紫夜の秘密の町", "Secret Town of Violet Night"], stage: 8, star: 3, theme: "t_scorpio", weather: "night", len: 1600, town: true, exits: { l: ["toxic1", 2260], r: ["miasmine1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_scorpio" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_scorpio" }], signs: [[140, "sg_town_scorpio"]] },
+  temple_scorpio: { name: ["蠍座の神殿", "Temple of Scorpio"], stage: 8, star: 3, theme: "zt_scorpio", weather: "none", len: 1400, exits: { l: ["mossbridge1", 2260], r: ["nomad1", 140] },
+    spring: 300, signs: [[140, "sg_temple_scorpio"]] },
+  town_sagittarius: { name: ["いろいろな民族の町", "Town of Many Peoples"], stage: 9, star: 3, theme: "t_sagittarius", weather: "clear", len: 1600, town: true, exits: { l: ["fortnight1", 2260], r: ["centaur1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_sagittarius" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_sagittarius" }], signs: [[140, "sg_town_sagittarius"]] },
+  temple_sagittarius: { name: ["射手座の神殿", "Temple of Sagittarius"], stage: 9, star: 3, theme: "zt_sagittarius", weather: "none", len: 1400, exits: { l: ["tradebridge1", 2260], r: ["autumn1", 140] },
+    spring: 300, signs: [[140, "sg_temple_sagittarius"]] },
+  town_capricorn: { name: ["雪山に囲まれた巨大都市", "Great City Among Snow Peaks"], stage: 10, star: 3, theme: "t_capricorn", weather: "snow", len: 1600, town: true, exits: { l: ["gorge1", 2260], r: ["snowvale1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 0, c: "#E8A070", say: "tw_capricorn" }, { x: 900, b: 1, c: "#7AA0E0", say: "tz_capricorn" }], signs: [[140, "sg_town_capricorn"]] },
+  temple_capricorn: { name: ["山羊座の神殿", "Temple of Capricorn"], stage: 10, star: 3, theme: "zt_capricorn", weather: "none", len: 1400, exits: { l: ["goldbridge1", 2260], r: ["frozen1", 140] },
+    spring: 300, signs: [[140, "sg_temple_capricorn"]] },
+  town_aquarius: { name: ["ロボットしか住んでいない近未来村", "Robot Village of Tomorrow"], stage: 11, star: 3, theme: "t_aquarius", weather: "clear", len: 1600, town: true, exits: { l: ["beyondwall1", 2260], r: ["battle11", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#E8A070", say: "tw_aquarius" }, { x: 900, b: 2, c: "#7AA0E0", say: "tz_aquarius" }], signs: [[140, "sg_town_aquarius"]] },
+  temple_aquarius: { name: ["水瓶座の神殿", "Temple of Aquarius"], stage: 11, star: 3, theme: "zt_aquarius", weather: "none", len: 1400, exits: { l: ["skyelev1", 2260], r: ["lily1", 140] },
+    spring: 300, signs: [[140, "sg_temple_aquarius"]] },
+  temple_pisces: { name: ["魚座の神殿", "Temple of Pisces"], stage: 12, star: 3, theme: "zt_pisces", weather: "none", len: 1400, exits: { l: ["bonebridge1", 2260], r: ["final1", 140] },
+    spring: 300, signs: [[140, "sg_temple_pisces"]] },
   /* ⚠️ 2026-11-20 Aki の牡羊座の追加7MAP。volc は遠くの火山の大きさ（火山に近いほど大きい） */
-  redflower1: { name: ["赤い花畑", "Red Flower Fields"], stage: 1, volc: 0.15, star: 3, theme: "redflowers", weather: "clear", len: 2400, exits: { l: ["granary1", 2260], r: ["zodiac1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 240, item: "hp" }]], spring: 800, signs: [[2240, "sg_redflower1"]], grass: [600, 1300, 2000] },
-  ashfarm1: { name: ["火山灰が降る農地", "Farmland Under Falling Ash"], stage: 1, volc: 0.46, star: 3, theme: "ashfarm", weather: "ash", len: 2400, exits: { l: ["hotspring1", 2260], r: ["sluice1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 250, item: "tp" }]], spring: 1300, signs: [[2240, "sg_ashfarm1"]] },
-  hotspring1: { name: ["温泉地帯", "Hot Spring Valley"], stage: 1, volc: 0.52, star: 3, theme: "hotspring", weather: "steam", len: 2400, exits: { l: ["mine1", 2260], r: ["ashfarm1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "cast", "caster"]], chests: [[1700, { gold: 260, item: "cure" }]], spring: 800, signs: [[2240, "sg_hotspring1"]], grass: [600, 1300, 2000] },
-  activemine1: { name: ["生きている現役鉱山", "Working Mine"], stage: 1, volc: 0.6, star: 3, theme: "activemine", weather: "clear", len: 2400, exits: { l: ["gasswamp1", 2260], r: ["mine1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "powder", "bomber"]], chests: [[1300, { gold: 270, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_activemine1"]] },
-  sulfur1: { name: ["硫黄採掘地帯", "Sulfur Diggings"], stage: 1, volc: 0.68, star: 3, theme: "sulfurmine", weather: "smoke", len: 2400, exits: { l: ["pumice1", 2260], r: ["gasswamp1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1500, { gold: 280, item: "revive" }]], spring: 800, signs: [[2240, "sg_sulfur1"]] },
-  pumice1: { name: ["軽石の荒野", "Pumice Wastes"], stage: 1, volc: 0.78, star: 3, theme: "pumicefield", weather: "cloud", len: 2400, exits: { l: ["battle1", 2260], r: ["sulfur1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 290, item: "tpL" }]], spring: 1300, sdoors: [[480, "leo"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_pumice1"]] },
-  craterlake1: { name: ["火口湖", "Crater Lake"], stage: 1, star: 3, theme: "craterlake", weather: "cloud", len: 2400, exits: { l: ["volcin1", 2260], r: ["volcbomb1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "elem", "grunt"]], chests: [[1300, { gold: 300, item: "hp" }]], spring: 800, signs: [[2240, "sg_craterlake1"]] },
+  redflower1: { name: ["赤い花畑", "Red Flower Fields"], stage: 1, volc: 0.15, star: 3, theme: "redflowers", weather: "clear", len: 2400, exits: { l: ["zodiac1", 2460], r: ["granary1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 240, item: "hp" }]], spring: 800, signs: [[160, "sg_redflower1"]], grass: [600, 1300, 2000] },
+  ashfarm1: { name: ["火山灰が降る農地", "Farmland Under Falling Ash"], stage: 1, volc: 0.46, star: 3, theme: "ashfarm", weather: "ash", len: 2400, exits: { l: ["sluice1", 2260], r: ["hotspring1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 250, item: "tp" }]], spring: 1300, signs: [[160, "sg_ashfarm1"]] },
+  hotspring1: { name: ["温泉地帯", "Hot Spring Valley"], stage: 1, volc: 0.52, star: 3, theme: "hotspring", weather: "steam", len: 2400, exits: { l: ["ashfarm1", 2260], r: ["mine1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "cast", "caster"]], chests: [[1700, { gold: 260, item: "cure" }]], spring: 800, signs: [[160, "sg_hotspring1"]], grass: [600, 1300, 2000] },
+  activemine1: { name: ["生きている現役鉱山", "Working Mine"], stage: 1, volc: 0.6, star: 3, theme: "activemine", weather: "clear", len: 2400, exits: { l: ["mine1", 2260], r: ["gasswamp1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "powder", "bomber"]], chests: [[1300, { gold: 270, item: "hpL" }]], spring: 1300, signs: [[160, "sg_activemine1"]] },
+  sulfur1: { name: ["硫黄採掘地帯", "Sulfur Diggings"], stage: 1, volc: 0.68, star: 3, theme: "sulfurmine", weather: "smoke", len: 2400, exits: { l: ["gasswamp1", 2260], r: ["pumice1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1500, { gold: 280, item: "revive" }]], spring: 800, signs: [[160, "sg_sulfur1"]] },
+  pumice1: { name: ["軽石の荒野", "Pumice Wastes"], stage: 1, volc: 0.78, star: 3, theme: "pumicefield", weather: "cloud", len: 2400, exits: { l: ["sulfur1", 2260], r: ["battle1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 290, item: "tpL" }]], spring: 1300, sdoors: [[480, "leo"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[160, "sg_pumice1"]] },
+  craterlake1: { name: ["火口湖", "Crater Lake"], stage: 1, star: 3, theme: "craterlake", weather: "cloud", len: 2400, exits: { l: ["volcbomb1", 2260], r: ["volcin1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "elem", "grunt"]], chests: [[1300, { gold: 300, item: "hp" }]], spring: 800, sdoors: [[2000, "taurus"]], /* ★ 2026-12-11 Aki「各星座の扉の場所村ワープを解禁したらすぐ見つけられちゃうから全部１１番目以降に配置したい」→ ここ（16番目）へ移した（前は牡羊座の村） */ signs: [[160, "sg_craterlake1"]] },
   /* ⚠️ 2026-11-21 Aki の牡羊座の追加2MAP（ガスの沼・黒曜石の橋）。これで牡羊座21MAP */
-  gasswamp1: { name: ["有毒ガスが湧き出す崖の下の沼地", "Toxic Marsh Below the Cliffs"], stage: 1, volc: 0.64, star: 3, theme: "gasswamp", weather: "gas", len: 2400, exits: { l: ["sulfur1", 2260], r: ["activemine1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 320, item: "revive" }]], spring: 800, signs: [[2240, "sg_gasswamp1"]] },
-  obsbridge1: { name: ["黒曜石の橋", "Obsidian Bridge"], stage: 1, star: 3, theme: "obsbridge", weather: "ember", len: 2400, exits: { l: ["temple_aries", 1260], r: ["c_magma1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1500, { gold: 340, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_obsbridge1"]] },
+  gasswamp1: { name: ["有毒ガスが湧き出す崖の下の沼地", "Toxic Marsh Below the Cliffs"], stage: 1, volc: 0.64, star: 3, theme: "gasswamp", weather: "gas", len: 2400, exits: { l: ["activemine1", 2260], r: ["sulfur1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 320, item: "revive" }]], spring: 800, signs: [[160, "sg_gasswamp1"]] },
+  obsbridge1: { name: ["黒曜石の橋", "Obsidian Bridge"], stage: 1, star: 3, theme: "obsbridge", weather: "ember", len: 2400, exits: { l: ["c_magma1", 2260], r: ["temple_aries", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1500, { gold: 340, item: "hpL" }]], spring: 1300, signs: [[160, "sg_obsbridge1"]] },
   /* ⚠️ 2026-11-21 Aki の牡牛座 追加5MAP（16〜20） */
-  burnforest1: { name: ["燃えている火災森にスコールが降っている", "Burning Forest in a Squall"], stage: 2, star: 3, theme: "burnforest", weather: "firerain", len: 2400, exits: { l: ["ivyruins1", 2260], r: ["spore1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1200, { gold: 300, item: "hp" }]], spring: 800, signs: [[2240, "sg_burnforest1"]] },
-  ivyruins1: { name: ["蔦と樹木に覆われた古代遺跡", "Ruins Overgrown with Ivy and Trees"], stage: 2, star: 3, theme: "ivyruins", weather: "cloud", len: 2400, exits: { l: ["sanctuary1", 2260], r: ["burnforest1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1400, { gold: 315, item: "tp" }]], spring: 1300, signs: [[2240, "sg_ivyruins1"]] },
-  sanctuary1: { name: ["古木の聖域", "Sanctuary of the Ancient Trees"], stage: 2, star: 3, theme: "sanctuary", weather: "clear", len: 2400, exits: { l: ["giantroots1", 2260], r: ["ivyruins1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1600, { gold: 330, item: "cure" }]], spring: 800, signs: [[2240, "sg_sanctuary1"]] },
-  giantroots1: { name: ["古代樹の巨大な根っこ", "Roots of the Ancient Tree"], stage: 2, star: 3, theme: "giantroots", weather: "none", len: 2400, exits: { l: ["c_forest1", 2260], r: ["sanctuary1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1200, { gold: 345, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_giantroots1"]] },
-  ropebridge1: { name: ["吊り橋", "Rope Bridge"], stage: 2, star: 3, theme: "ropebridgemap", weather: "clear", len: 2400, exits: { l: ["temple_taurus", 1260], r: ["c_forest1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1400, { gold: 360, item: "revive" }]], spring: 800, signs: [[2240, "sg_ropebridge1"]] },
+  burnforest1: { name: ["燃えている火災森にスコールが降っている", "Burning Forest in a Squall"], stage: 2, star: 3, theme: "burnforest", weather: "firerain", len: 2400, exits: { l: ["spore1", 2260], r: ["ivyruins1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1200, { gold: 300, item: "hp" }]], spring: 800, signs: [[160, "sg_burnforest1"]] },
+  ivyruins1: { name: ["蔦と樹木に覆われた古代遺跡", "Ruins Overgrown with Ivy and Trees"], stage: 2, star: 3, theme: "ivyruins", weather: "cloud", len: 2400, exits: { l: ["burnforest1", 2260], r: ["sanctuary1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1400, { gold: 315, item: "tp" }]], spring: 1300, sdoors: [[2000, "cancer"]], /* ★ 2026-12-11 Aki「各星座の扉の場所村ワープを解禁したらすぐ見つけられちゃうから全部１１番目以降に配置したい」→ ここ（16番目）へ移した（前はジャングルのみずたまり） */ signs: [[160, "sg_ivyruins1"]] },
+  sanctuary1: { name: ["古木の聖域", "Sanctuary of the Ancient Trees"], stage: 2, star: 3, theme: "sanctuary", weather: "clear", len: 2400, exits: { l: ["ivyruins1", 2260], r: ["giantroots1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1600, { gold: 330, item: "cure" }]], spring: 800, signs: [[160, "sg_sanctuary1"]] },
+  giantroots1: { name: ["古代樹の巨大な根っこ", "Roots of the Ancient Tree"], stage: 2, star: 3, theme: "giantroots", weather: "none", len: 2400, exits: { l: ["sanctuary1", 2260], r: ["c_forest1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1200, { gold: 345, item: "hpL" }]], spring: 1300, signs: [[160, "sg_giantroots1"]] },
+  ropebridge1: { name: ["吊り橋", "Rope Bridge"], stage: 2, star: 3, theme: "ropebridgemap", weather: "clear", len: 2400, exits: { l: ["c_forest1", 2260], r: ["temple_taurus", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1400, { gold: 360, item: "revive" }]], spring: 800, signs: [[160, "sg_ropebridge1"]] },
   /* ⚠️ 2026-11-23 Aki の乙女座 追加4MAP（エリア） */
-  station1: { name: ["廃駅・巨大鉄道駅", "Abandoned Grand Station"], stage: 6, star: 3, theme: "station", weather: "cloud", len: 2400, exits: { l: ["sewer1", 2260], r: ["morgue1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 700, item: "tp" }]], spring: 1300, signs: [[2240, "sg_station1"]] },
-  opera1: { name: ["歌劇場・大劇場", "Grand Opera House"], stage: 6, star: 3, theme: "opera", weather: "none", len: 2400, exits: { l: ["town_virgo", 1460], r: ["geogarden1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "mix", "archer"]], chests: [[1400, { gold: 680, item: "cure" }]], spring: 800, signs: [[2240, "sg_opera1"]] },
-  armory1: { name: ["兵器保管庫", "The Armory"], stage: 6, star: 3, theme: "armory", weather: "none", len: 2400, exits: { l: ["sameshadow1", 2260], r: ["museum1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 710, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_armory1"]] },
-  skyline1: { name: ["摩天楼の屋上", "Skyscraper Rooftop"], stage: 6, star: 3, theme: "skyline", weather: "duskred", len: 2400, exits: { l: ["bridgeiron1", 2260], r: ["glasscanyon1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "rush", "charger"]], chests: [[1400, { gold: 760, item: "revive" }]], spring: 800, signs: [[2240, "sg_skyline1"]] },
+  station1: { name: ["廃駅・巨大鉄道駅", "Abandoned Grand Station"], stage: 6, star: 3, theme: "station", weather: "cloud", len: 2400, exits: { l: ["morgue1", 2260], r: ["sewer1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 700, item: "tp" }]], spring: 1300, signs: [[160, "sg_station1"]] },
+  opera1: { name: ["歌劇場・大劇場", "Grand Opera House"], stage: 6, star: 3, theme: "opera", weather: "none", len: 2400, exits: { l: ["geogarden1", 2260], r: ["town_virgo", 140] },
+    foes: [[1700, "cast", "caster"], [900, "mix", "archer"]], chests: [[1400, { gold: 680, item: "cure" }]], spring: 800, signs: [[160, "sg_opera1"]] },
+  armory1: { name: ["兵器保管庫", "The Armory"], stage: 6, star: 3, theme: "armory", weather: "none", len: 2400, exits: { l: ["museum1", 2260], r: ["sameshadow1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 710, item: "hpL" }]], spring: 1300, signs: [[160, "sg_armory1"]] },
+  skyline1: { name: ["摩天楼の屋上", "Skyscraper Rooftop"], stage: 6, star: 3, theme: "skyline", weather: "duskred", len: 2400, exits: { l: ["glasscanyon1", 2260], r: ["bridgeiron1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "rush", "charger"]], chests: [[1400, { gold: 760, item: "revive" }]], spring: 800, signs: [[160, "sg_skyline1"]] },
   /* ⚠️ 2026-11-23 Aki の乙女座 要塞の代わり2MAP */
-  glasscanyon1: { name: ["高層ビルの谷間", "Canyon of Glass Towers"], stage: 6, star: 3, theme: "glasscanyon", weather: "clear", len: 2400, exits: { l: ["skyline1", 2260], r: ["battle6", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "rush", "charger"]], chests: [[1400, { gold: 740, item: "tpL" }]], spring: 800, signs: [[2240, "sg_glasscanyon1"]] },
+  glasscanyon1: { name: ["高層ビルの谷間", "Canyon of Glass Towers"], stage: 6, star: 3, theme: "glasscanyon", weather: "clear", len: 2400, exits: { l: ["battle6", 2260], r: ["skyline1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "rush", "charger"]], chests: [[1400, { gold: 740, item: "tpL" }]], spring: 800, signs: [[160, "sg_glasscanyon1"]] },
   /* ⚠️ 2026-11-23 Aki の天秤座 新規7MAP */
-  skymirror1: { name: ["天空の鏡", "Mirror of the Sky"], stage: 7, star: 3, theme: "skymirror", weather: "dusk", len: 2400, exits: { l: ["town_libra", 1460], r: ["sakura1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 640, item: "hp" }]], spring: 1300, signs: [[2240, "sg_skymirror1"]] },
-  pinkvalley1: { name: ["桃色の霧の花谷", "Valley of Flowers in Pink Mist"], stage: 7, star: 3, theme: "pinkvalley", weather: "clear", len: 2400, exits: { l: ["cottonforest1", 2260], r: ["topcloud1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 660, item: "hp" }]], spring: 1300, signs: [[2240, "sg_pinkvalley1"]] },
-  cottonforest1: { name: ["綿あめの森", "Cotton Candy Forest"], stage: 7, star: 3, theme: "cottonforest", weather: "cotton", len: 2400, exits: { l: ["candyland1", 2260], r: ["pinkvalley1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 670, item: "tp" }]], spring: 800, signs: [[2240, "sg_cottonforest1"]] },
-  candyland1: { name: ["お菓子の国", "Land of Sweets"], stage: 7, star: 3, theme: "candyland", weather: "clear", len: 2400, exits: { l: ["bubbleworld1", 2260], r: ["cottonforest1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 680, item: "cure" }]], spring: 1300, signs: [[2240, "sg_candyland1"]] },
-  bubbleworld1: { name: ["シャボン玉の世界", "World of Soap Bubbles"], stage: 7, star: 3, theme: "bubbleworld", weather: "high", len: 2400, exits: { l: ["battle7", 2260], r: ["candyland1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 690, item: "tpL" }]], spring: 800, signs: [[2240, "sg_bubbleworld1"]] },
-  mirrorlake1: { name: ["鏡の世界", "The World of Mirrors"], stage: 7, star: 3, theme: "mirrorworld", weather: "phantom", len: 2400, exits: { l: ["glitter1", 2260], r: ["battle7", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 700, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_mirrorlake1"]] },
-  crystaldesert1: { name: ["水晶の砂漠", "Desert of Crystal"], stage: 7, star: 3, theme: "crystaldesert", weather: "aurora", len: 2400, exits: { l: ["cloudpeak1", 2260], r: ["glitter1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 720, item: "revive" }]], spring: 800, signs: [[2240, "sg_crystaldesert1"]] },
-  rainbowfalls1: { name: ["虹の滝", "Rainbow Falls"], stage: 7, star: 3, theme: "rainbowfalls", weather: "high", len: 2400, exits: { l: ["rainbow1", 2260], r: ["skycastle1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 760, item: "cure" }]], spring: 1300, signs: [[2240, "sg_rainbowfalls1"]] },
+  skymirror1: { name: ["天空の鏡", "Mirror of the Sky"], stage: 7, star: 3, theme: "skymirror", weather: "dusk", len: 2400, exits: { l: ["sakura1", 2260], r: ["town_libra", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 640, item: "hp" }]], spring: 1300, signs: [[160, "sg_skymirror1"]] },
+  pinkvalley1: { name: ["桃色の霧の花谷", "Valley of Flowers in Pink Mist"], stage: 7, star: 3, theme: "pinkvalley", weather: "clear", len: 2400, exits: { l: ["topcloud1", 2260], r: ["cottonforest1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 660, item: "hp" }]], spring: 1300, signs: [[160, "sg_pinkvalley1"]] },
+  cottonforest1: { name: ["綿あめの森", "Cotton Candy Forest"], stage: 7, star: 3, theme: "cottonforest", weather: "cotton", len: 2400, exits: { l: ["pinkvalley1", 2260], r: ["candyland1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 670, item: "tp" }]], spring: 800, signs: [[160, "sg_cottonforest1"]] },
+  candyland1: { name: ["お菓子の国", "Land of Sweets"], stage: 7, star: 3, theme: "candyland", weather: "clear", len: 2400, exits: { l: ["cottonforest1", 2260], r: ["bubbleworld1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 680, item: "cure" }]], spring: 1300, signs: [[160, "sg_candyland1"]] },
+  bubbleworld1: { name: ["シャボン玉の世界", "World of Soap Bubbles"], stage: 7, star: 3, theme: "bubbleworld", weather: "high", len: 2400, exits: { l: ["candyland1", 2260], r: ["battle7", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 690, item: "tpL" }]], spring: 800, signs: [[160, "sg_bubbleworld1"]] },
+  mirrorlake1: { name: ["鏡の世界", "The World of Mirrors"], stage: 7, star: 3, theme: "mirrorworld", weather: "phantom", len: 2400, exits: { l: ["battle7", 2260], r: ["glitter1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 700, item: "hpL" }]], spring: 1300, signs: [[160, "sg_mirrorlake1"]] },
+  crystaldesert1: { name: ["水晶の砂漠", "Desert of Crystal"], stage: 7, star: 3, theme: "crystaldesert", weather: "aurora", len: 2400, exits: { l: ["glitter1", 2260], r: ["cloudpeak1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 720, item: "revive" }]], spring: 800, signs: [[160, "sg_crystaldesert1"]] },
+  rainbowfalls1: { name: ["虹の滝", "Rainbow Falls"], stage: 7, star: 3, theme: "rainbowfalls", weather: "high", len: 2400, exits: { l: ["skycastle1", 2260], r: ["rainbow1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 760, item: "cure" }]], spring: 1300, signs: [[160, "sg_rainbowfalls1"]] },
   /* ⚠️ 2026-11-23 Aki の乙女座 不気味な都市2MAP */
-  morgue1: { name: ["遺体安置所・火葬場", "Morgue and Crematorium"], stage: 6, star: 3, theme: "morgue", weather: "none", len: 2400, exits: { l: ["station1", 2260], r: ["hospital1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 720, item: "revive" }]], spring: 1300, signs: [[2240, "sg_morgue1"]] },
-  junkyard1: { name: ["都市のゴミ捨て場", "The City Dump"], stage: 6, star: 3, theme: "junkyard", weather: "cloud", len: 2400, exits: { l: ["library1", 2260], r: ["tinalley1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 620, item: "hp" }]], spring: 1300, signs: [[2240, "sg_junkyard1"]] },
-  sameshadow1: { name: ["同じ影が立つ団地", "Blocks Where the Same Shadow Stands"], stage: 6, star: 3, theme: "sameshadow", weather: "night", len: 2400, exits: { l: ["hospital1", 2260], r: ["armory1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "cast", "caster"]], chests: [[1400, { gold: 710, item: "cure" }]], spring: 800, signs: [[2240, "sg_sameshadow1"]] },
+  morgue1: { name: ["遺体安置所・火葬場", "Morgue and Crematorium"], stage: 6, star: 3, theme: "morgue", weather: "none", len: 2400, exits: { l: ["hospital1", 2260], r: ["station1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 720, item: "revive" }]], spring: 1300, signs: [[160, "sg_morgue1"]] },
+  junkyard1: { name: ["都市のゴミ捨て場", "The City Dump"], stage: 6, star: 3, theme: "junkyard", weather: "cloud", len: 2400, exits: { l: ["tinalley1", 2260], r: ["library1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 620, item: "hp" }]], spring: 1300, signs: [[160, "sg_junkyard1"]] },
+  sameshadow1: { name: ["同じ影が立つ団地", "Blocks Where the Same Shadow Stands"], stage: 6, star: 3, theme: "sameshadow", weather: "night", len: 2400, exits: { l: ["armory1", 2260], r: ["hospital1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "cast", "caster"]], chests: [[1400, { gold: 710, item: "cure" }]], spring: 800, signs: [[160, "sg_sameshadow1"]] },
   /* ⚠️ 2026-11-22 Aki の乙女座 新規6MAP */
-  tinalley1: { name: ["雨上がりの空が見える路地裏", "Back Alley Under the Clearing Sky"], stage: 6, star: 3, theme: "tinalley", weather: "afterrain", len: 2400, exits: { l: ["junkyard1", 2260], r: ["town_virgo", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "rush", "charger"]], chests: [[1400, { gold: 620, item: "hp" }]], spring: 1300, signs: [[2240, "sg_tinalley1"]] },
-  geogarden1: { name: ["幾何学的庭園", "Geometric Garden"], stage: 6, star: 3, theme: "geogarden", weather: "clear", len: 2400, exits: { l: ["opera1", 2260], r: ["temple_leo", 140] },
-    foes: [[1700, "wall", "shield"], [900, "elem", "grunt"]], chests: [[1400, { gold: 630, item: "tp" }]], spring: 800, signs: [[2240, "sg_geogarden1"]] },
-  clocktower1: { name: ["変な時計塔", "The Strange Clock Tower"], stage: 6, star: 3, theme: "clocktower", weather: "dusk", len: 2400, exits: { l: ["museum1", 2260], r: ["library1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "sky", "flyer"]], chests: [[1400, { gold: 650, item: "cure" }]], spring: 1300, signs: [[2240, "sg_clocktower1"]] },
-  library1: { name: ["忘却された図書館・文書保管庫", "Forgotten Library and Archive"], stage: 6, star: 3, theme: "library", weather: "none", len: 2400, exits: { l: ["clocktower1", 2260], r: ["junkyard1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 660, item: "tpL" }]], spring: 800, signs: [[2240, "sg_library1"]] },
-  museum1: { name: ["管理されていない標本博物館", "The Untended Specimen Museum"], stage: 6, star: 3, theme: "specimens", weather: "none", len: 2400, exits: { l: ["armory1", 2260], r: ["clocktower1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 670, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_museum1"]] },
-  hospital1: { name: ["廃病院", "Abandoned Hospital"], stage: 6, star: 3, theme: "hospital", weather: "none", len: 2400, exits: { l: ["morgue1", 2260], r: ["sameshadow1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "rush", "charger"]], chests: [[1400, { gold: 690, item: "revive" }]], spring: 800, signs: [[2240, "sg_hospital1"]] },
+  tinalley1: { name: ["雨上がりの空が見える路地裏", "Back Alley Under the Clearing Sky"], stage: 6, star: 3, theme: "tinalley", weather: "afterrain", len: 2400, exits: { l: ["town_virgo", 1460], r: ["junkyard1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "rush", "charger"]], chests: [[1400, { gold: 620, item: "hp" }]], spring: 1300, signs: [[160, "sg_tinalley1"]] },
+  geogarden1: { name: ["幾何学的庭園", "Geometric Garden"], stage: 6, star: 3, theme: "geogarden", weather: "clear", len: 2400, exits: { l: ["temple_leo", 1260], r: ["opera1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "elem", "grunt"]], chests: [[1400, { gold: 630, item: "tp" }]], spring: 800, signs: [[160, "sg_geogarden1"]] },
+  clocktower1: { name: ["変な時計塔", "The Strange Clock Tower"], stage: 6, star: 3, theme: "clocktower", weather: "dusk", len: 2400, exits: { l: ["library1", 2260], r: ["museum1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "sky", "flyer"]], chests: [[1400, { gold: 650, item: "cure" }]], spring: 1300, signs: [[160, "sg_clocktower1"]] },
+  library1: { name: ["忘却された図書館・文書保管庫", "Forgotten Library and Archive"], stage: 6, star: 3, theme: "library", weather: "none", len: 2400, exits: { l: ["junkyard1", 2260], r: ["clocktower1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 660, item: "tpL" }]], spring: 800, signs: [[160, "sg_library1"]] },
+  museum1: { name: ["管理されていない標本博物館", "The Untended Specimen Museum"], stage: 6, star: 3, theme: "specimens", weather: "none", len: 2400, exits: { l: ["clocktower1", 2260], r: ["armory1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 670, item: "hpL" }]], spring: 1300, signs: [[160, "sg_museum1"]] },
+  hospital1: { name: ["廃病院", "Abandoned Hospital"], stage: 6, star: 3, theme: "hospital", weather: "none", len: 2400, exits: { l: ["sameshadow1", 2260], r: ["morgue1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "rush", "charger"]], chests: [[1400, { gold: 690, item: "revive" }]], spring: 800, signs: [[160, "sg_hospital1"]] },
   /* ⚠️ 2026-11-22 Aki の獅子座 追加5MAP */
-  sandcascade1: { name: ["砂の大瀑布", "The Great Sandfall"], stage: 5, star: 3, theme: "sandcascade", weather: "clear", len: 2400, exits: { l: ["duskpyr1", 2260], r: ["antlion1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 500, item: "hpL" }]], spring: 800, signs: [[2240, "sg_sandcascade1"]] },
-  sandworm1: { name: ["サンドワームに注意", "Beware the Sandworm"], stage: 5, star: 3, theme: "sandworm", weather: "clear", len: 2400, exits: { l: ["sandsew1", 2260], r: ["colddesert1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1400, { gold: 520, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_sandworm1"]] },
-  dates1: { name: ["いっぱい実ったデーツの林", "Grove of Ripe Dates"], stage: 5, star: 3, theme: "dates", weather: "clear", len: 2400, exits: { l: ["oasis1", 2260], r: ["town_leo", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1400, { gold: 460, item: "hp" }]], spring: 1300, signs: [[2240, "sg_dates1"]] },
-  savanna1: { name: ["アカシアの木のサバンナ", "Acacia Savanna"], stage: 5, star: 3, theme: "savanna", weather: "clear", len: 2400, exits: { l: ["savanna2", 2260], r: ["sandsew1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 560, item: "tp" }]], spring: 800, signs: [[2240, "sg_savanna1"]] },
-  savanna2: { name: ["動物の群れが渡るサバンナ", "Savanna of the Great Herds"], stage: 5, star: 3, theme: "savanna2", weather: "clear", len: 2400, exits: { l: ["kingtombs1", 2260], r: ["savanna1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 570, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_savanna2"]] },
-  kingtombs1: { name: ["歴代サバンナの王の墓", "Tombs of the Savanna Kings"], stage: 5, star: 3, theme: "kingtombs", weather: "dusk", len: 2400, exits: { l: ["savbridge1", 2260], r: ["savanna2", 140] },
-    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1400, { gold: 590, item: "revive" }]], spring: 800, sdoors: [[480, "capricorn"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_kingtombs1"]] },
-  savbridge1: { name: ["サバンナの橋", "Savanna Bridge"], stage: 5, star: 3, theme: "savbridge", weather: "duskred", len: 2400, exits: { l: ["temple_leo", 1260], r: ["kingtombs1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1400, { gold: 600, item: "cure" }]], spring: 1300, signs: [[2240, "sg_savbridge1"]] },
+  sandcascade1: { name: ["砂の大瀑布", "The Great Sandfall"], stage: 5, star: 3, theme: "sandcascade", weather: "clear", len: 2400, exits: { l: ["antlion1", 2260], r: ["duskpyr1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 500, item: "hpL" }]], spring: 800, signs: [[160, "sg_sandcascade1"]] },
+  sandworm1: { name: ["サンドワームに注意", "Beware the Sandworm"], stage: 5, star: 3, theme: "sandworm", weather: "clear", len: 2400, exits: { l: ["colddesert1", 2260], r: ["sandsew1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1400, { gold: 520, item: "tpL" }]], spring: 1300, signs: [[160, "sg_sandworm1"]] },
+  dates1: { name: ["いっぱい実ったデーツの林", "Grove of Ripe Dates"], stage: 5, star: 3, theme: "dates", weather: "clear", len: 2400, exits: { l: ["town_leo", 1460], r: ["oasis1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1400, { gold: 460, item: "hp" }]], spring: 1300, signs: [[160, "sg_dates1"]] },
+  savanna1: { name: ["アカシアの木のサバンナ", "Acacia Savanna"], stage: 5, star: 3, theme: "savanna", weather: "clear", len: 2400, exits: { l: ["sandsew1", 2260], r: ["savanna2", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 560, item: "tp" }]], spring: 800, signs: [[160, "sg_savanna1"]] },
+  savanna2: { name: ["動物の群れが渡るサバンナ", "Savanna of the Great Herds"], stage: 5, star: 3, theme: "savanna2", weather: "clear", len: 2400, exits: { l: ["savanna1", 2260], r: ["kingtombs1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 570, item: "hpL" }]], spring: 1300, signs: [[160, "sg_savanna2"]] },
+  kingtombs1: { name: ["歴代サバンナの王の墓", "Tombs of the Savanna Kings"], stage: 5, star: 3, theme: "kingtombs", weather: "dusk", len: 2400, exits: { l: ["savanna2", 2260], r: ["savbridge1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1400, { gold: 590, item: "revive" }]], spring: 800, sdoors: [[480, "capricorn"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[160, "sg_kingtombs1"]] },
+  savbridge1: { name: ["サバンナの橋", "Savanna Bridge"], stage: 5, star: 3, theme: "savbridge", weather: "duskred", len: 2400, exits: { l: ["kingtombs1", 2260], r: ["temple_leo", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1400, { gold: 600, item: "cure" }]], spring: 1300, signs: [[160, "sg_savbridge1"]] },
   /* ⚠️ 2026-11-21 Aki の蟹座 追加4MAP */
-  coralbridge1: { name: ["サンゴの橋", "Coral Bridge"], stage: 4, star: 3, theme: "coralbridge", weather: "under", len: 2400, exits: { l: ["temple_cancer", 1260], r: ["c_water1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 400, item: "tp" }]], spring: 1300, signs: [[2240, "sg_coralbridge1"]] },
-  shipgrave1: { name: ["船の墓場", "Graveyard of Ships"], stage: 4, star: 3, theme: "shipgrave", weather: "fog", len: 2400, exits: { l: ["ghostship1", 2260], r: ["sharkwhirl1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "mix", "archer"]], chests: [[1400, { gold: 420, item: "hpL" }]], spring: 800, sdoors: [[480, "scorpio"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_shipgrave1"]] },
-  ghostship1: { name: ["幽霊船", "Ghost Ship"], stage: 4, star: 3, theme: "ghostship", weather: "phantom", len: 2400, exits: { l: ["kraken1", 2260], r: ["shipgrave1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 430, item: "revive" }]], spring: 1300, signs: [[2240, "sg_ghostship1"]] },
-  seavolcano1: { name: ["海底火山", "Undersea Volcano"], stage: 4, star: 3, theme: "seavolcano", weather: "under", len: 2400, exits: { l: ["c_water1", 2260], r: ["kraken1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "powder", "bomber"]], chests: [[1400, { gold: 450, item: "cure" }]], spring: 800, signs: [[2240, "sg_seavolcano1"]] },
+  coralbridge1: { name: ["サンゴの橋", "Coral Bridge"], stage: 4, star: 3, theme: "coralbridge", weather: "under", len: 2400, exits: { l: ["c_water1", 2260], r: ["temple_cancer", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 400, item: "tp" }]], spring: 1300, signs: [[160, "sg_coralbridge1"]] },
+  shipgrave1: { name: ["船の墓場", "Graveyard of Ships"], stage: 4, star: 3, theme: "shipgrave", weather: "fog", len: 2400, exits: { l: ["sharkwhirl1", 2260], r: ["ghostship1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "mix", "archer"]], chests: [[1400, { gold: 420, item: "hpL" }]], spring: 800, sdoors: [[480, "scorpio"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[160, "sg_shipgrave1"]] },
+  ghostship1: { name: ["幽霊船", "Ghost Ship"], stage: 4, star: 3, theme: "ghostship", weather: "phantom", len: 2400, exits: { l: ["shipgrave1", 2260], r: ["kraken1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 430, item: "revive" }]], spring: 1300, signs: [[160, "sg_ghostship1"]] },
+  seavolcano1: { name: ["海底火山", "Undersea Volcano"], stage: 4, star: 3, theme: "seavolcano", weather: "under", len: 2400, exits: { l: ["kraken1", 2260], r: ["c_water1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "powder", "bomber"]], chests: [[1400, { gold: 450, item: "cure" }]], spring: 800, signs: [[160, "sg_seavolcano1"]] },
   /* ⚠️ 2026-11-21 Aki の双子座 追加9MAP */
-  airport1: { name: ["飛行船港", "Airship Harbor"], stage: 3, star: 3, theme: "airport", weather: "windy", len: 2400, exits: { l: ["unkai1", 2260], r: ["windpass1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "rush", "charger"]], chests: [[1400, { gold: 330, item: "tp" }]], spring: 1300, sdoors: [[2000, "virgo"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_airport1"]] },
-  navelsummit1: { name: ["世界のへその頂上", "Summit of the Navel of the World"], stage: 3, star: 3, theme: "navelsummit", weather: "duskred", len: 2400, exits: { l: ["stonebridge1", 2260], r: ["navel1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "elem", "grunt"]], chests: [[1400, { gold: 355, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_navelsummit1"]] },
-  millstorm1: { name: ["壊れて横になる風車と巨大竜巻の平原", "Plain of Fallen Windmills and the Great Tornado"], stage: 3, star: 3, theme: "millstorm", weather: "cloud", len: 2400, exits: { l: ["battle3", 2260], r: ["gale1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1400, { gold: 300, item: "hp" }]], spring: 800, signs: [[2240, "sg_millstorm1"]] },
-  erosion1: { name: ["風食峡谷", "Wind-Carved Canyon"], stage: 3, star: 3, theme: "erosion", weather: "windy", len: 2400, exits: { l: ["windcave1", 2260], r: ["wind1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1400, { gold: 310, item: "tp" }]], spring: 1300, signs: [[2240, "sg_erosion1"]] },
-  windpass1: { name: ["風の通り道", "Path of the Wind"], stage: 3, star: 3, theme: "windpass", weather: "windy", len: 2400, exits: { l: ["airport1", 2260], r: ["windcave1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "cast", "caster"]], chests: [[1400, { gold: 320, item: "cure" }]], spring: 800, signs: [[2240, "sg_windpass1"]] },
-  birdhunt1: { name: ["巨大鳥の狩場", "Hunting Grounds of the Giant Birds"], stage: 3, star: 3, theme: "birdhunt", weather: "clear", len: 2400, exits: { l: ["birdnest1", 2260], r: ["c_rock1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 325, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_birdhunt1"]] },
-  birdnest1: { name: ["巨大鳥の繁殖地", "Rookery of the Giant Birds"], stage: 3, star: 3, theme: "birdnest", weather: "windy", len: 2400, exits: { l: ["navel1", 2260], r: ["birdhunt1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 330, item: "revive" }]], spring: 800, signs: [[2240, "sg_birdnest1"]] },
-  unkai1: { name: ["雲海", "Sea of Clouds"], stage: 3, star: 3, theme: "unkai", weather: "high", len: 2400, exits: { l: ["thunderegg1", 2260], r: ["airport1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 335, item: "tp" }]], spring: 1300, signs: [[2240, "sg_unkai1"]] },
-  thunderegg1: { name: ["雷の卵", "Thunder Egg"], stage: 3, star: 3, theme: "thunderegg", weather: "storm", len: 2400, exits: { l: ["cbheart1", 2260], r: ["unkai1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1400, { gold: 345, item: "hpL" }]], spring: 800, signs: [[2240, "sg_thunderegg1"]] },
-  navel1: { name: ["世界のへそ", "Navel of the World"], stage: 3, star: 3, theme: "navel", weather: "dusk", len: 2400, exits: { l: ["navelsummit1", 2260], r: ["birdnest1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1400, { gold: 350, item: "cure" }]], spring: 1300, signs: [[2240, "sg_navel1"]] },
-  stonebridge1: { name: ["石の橋", "Stone Bridge"], stage: 3, star: 3, theme: "stonebridge", weather: "duskred", len: 2400, exits: { l: ["temple_gemini", 1260], r: ["navelsummit1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1400, { gold: 360, item: "revive" }]], spring: 800, signs: [[2240, "sg_stonebridge1"]] },
+  airport1: { name: ["飛行船港", "Airship Harbor"], stage: 3, star: 3, theme: "airport", weather: "windy", len: 2400, exits: { l: ["windpass1", 2260], r: ["unkai1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "rush", "charger"]], chests: [[1400, { gold: 330, item: "tp" }]], spring: 1300, sdoors: [[2000, "virgo"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[160, "sg_airport1"]] },
+  navelsummit1: { name: ["世界のへその頂上", "Summit of the Navel of the World"], stage: 3, star: 3, theme: "navelsummit", weather: "duskred", len: 2400, exits: { l: ["navel1", 2260], r: ["stonebridge1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "elem", "grunt"]], chests: [[1400, { gold: 355, item: "hpL" }]], spring: 1300, signs: [[160, "sg_navelsummit1"]] },
+  millstorm1: { name: ["壊れて横になる風車と巨大竜巻の平原", "Plain of Fallen Windmills and the Great Tornado"], stage: 3, star: 3, theme: "millstorm", weather: "cloud", len: 2400, exits: { l: ["gale1", 2260], r: ["battle3", 140] },
+    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1400, { gold: 300, item: "hp" }]], spring: 800, signs: [[160, "sg_millstorm1"]] },
+  erosion1: { name: ["風食峡谷", "Wind-Carved Canyon"], stage: 3, star: 3, theme: "erosion", weather: "windy", len: 2400, exits: { l: ["wind1", 2260], r: ["windcave1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1400, { gold: 310, item: "tp" }]], spring: 1300, signs: [[160, "sg_erosion1"]] },
+  windpass1: { name: ["風の通り道", "Path of the Wind"], stage: 3, star: 3, theme: "windpass", weather: "windy", len: 2400, exits: { l: ["windcave1", 2260], r: ["airport1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "cast", "caster"]], chests: [[1400, { gold: 320, item: "cure" }]], spring: 800, signs: [[160, "sg_windpass1"]] },
+  birdhunt1: { name: ["巨大鳥の狩場", "Hunting Grounds of the Giant Birds"], stage: 3, star: 3, theme: "birdhunt", weather: "clear", len: 2400, exits: { l: ["c_rock1", 2260], r: ["birdnest1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "heavy", "heavy"]], chests: [[1400, { gold: 325, item: "hpL" }]], spring: 1300, signs: [[160, "sg_birdhunt1"]] },
+  birdnest1: { name: ["巨大鳥の繁殖地", "Rookery of the Giant Birds"], stage: 3, star: 3, theme: "birdnest", weather: "windy", len: 2400, exits: { l: ["birdhunt1", 2260], r: ["navel1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1400, { gold: 330, item: "revive" }]], spring: 800, signs: [[160, "sg_birdnest1"]] },
+  unkai1: { name: ["雲海", "Sea of Clouds"], stage: 3, star: 3, theme: "unkai", weather: "high", len: 2400, exits: { l: ["airport1", 2260], r: ["thunderegg1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "sky", "flyer"]], chests: [[1400, { gold: 335, item: "tp" }]], spring: 1300, signs: [[160, "sg_unkai1"]] },
+  thunderegg1: { name: ["雷の卵", "Thunder Egg"], stage: 3, star: 3, theme: "thunderegg", weather: "storm", len: 2400, exits: { l: ["unkai1", 2260], r: ["cbheart1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1400, { gold: 345, item: "hpL" }]], spring: 800, signs: [[160, "sg_thunderegg1"]] },
+  navel1: { name: ["世界のへそ", "Navel of the World"], stage: 3, star: 3, theme: "navel", weather: "dusk", len: 2400, exits: { l: ["birdnest1", 2260], r: ["navelsummit1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1400, { gold: 350, item: "cure" }]], spring: 1300, signs: [[160, "sg_navel1"]] },
+  stonebridge1: { name: ["石の橋", "Stone Bridge"], stage: 3, star: 3, theme: "stonebridge", weather: "duskred", len: 2400, exits: { l: ["navelsummit1", 2260], r: ["temple_gemini", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1400, { gold: 360, item: "revive" }]], spring: 800, signs: [[160, "sg_stonebridge1"]] },
   town1: { name: ["星見の町", "Starwatch Town"], star: 1, theme: "town", weather: "clear", len: 1500, town: true, exits: { l: ["henge1", 2060], r: ["farm1", 140] },
     places: [{ k: "inn", x: 330 }, { k: "shop", x: 600 }, { k: "board", x: 860 }, { k: "dojo", x: 1120 }],
     npcs: [{ x: 470, b: 0, c: "#E8846A", say: "land" }, { x: 760, b: 1, c: "#6A9AE8", say: "hint" }, { x: 1000, b: 2, c: "#8AC86A", say: "goal" }, { x: 1300, b: 0, c: "#C88AE0", say: "tip" }] },
   /* ⚠️ 2026-11-20 Aki「最初の町の左にストーンヘンジの丘を作って少し先にステージ９の射手座マークの扉を」。丘のまん中に石の輪、その先（左）に扉。行き止まり。敵は出ない */
-  henge1: { name: ["石の輪の丘", "Stone Ring Hill"], star: 1, theme: "henge", weather: "clear", len: 2200, exits: { l: ["green1", 2260], r: ["town1", 140] },
-    henge: 1200, sdoors: [[480, "sagittarius"]], signs: [[1950, "signH"]], grass: [300, 760, 1600, 1850] },
+  henge1: { name: ["石の輪の丘", "Stone Ring Hill"], star: 1, theme: "henge", weather: "clear", len: 2200, exits: { l: ["town1", 140], r: ["green1", 140] },
+    henge: 1200, sdoors: [[480, "sagittarius"]], signs: [[250, "signH"]], grass: [300, 760, 1600, 1850] },
   /* ⚠️ 2026-11-20 Aki「ステージ先に作ろうと思う。場所は細かく後で配置しなおすことにしてどんどん作る。①竹林原野②アヤメとオレンジの胡蝶蘭の水郷（桟橋みたいな板がたくさん）③暗曇りの砂漠（雷）④一面の花畑」
      どのステージに属するかは未定（見出しはステージ0のまま）。仮に 石の輪の丘 → 竹林 → 水郷 → 砂漠 → 花畑 と左へ一列につないだ */
-  bamboo1: { name: ["竹林の原野", "Bamboo Wilds"], stage: 3, star: 2, theme: "bamboo", weather: "clear", len: 2600, exits: { l: ["tulipwind1", 2260], r: ["temple_taurus", 140] },
-    foes: [[1700, "rush", "charger"], [900, "basic", "grunt"]], chests: [[600, { gold: 80, item: "tp" }]], spring: 1300, signs: [[2440, "signB"]], grass: [420, 1050, 1900, 2250] },
-  water1: { name: ["あやめの水郷", "Iris Waterways"], star: 2, theme: "water", weather: "clear", len: 2800, exits: { l: ["canyon1", 2260], r: ["desertpeak1", 140] },
-    foes: [[2000, "sky", "flyer"], [1100, "cast", "caster"]], chests: [[1500, { gold: 100, item: "cure" }]], spring: 700, signs: [[2640, "signW"]] },
-  desert1: { name: ["雷雲の砂漠", "Thunder Desert"], stage: 5, star: 3, theme: "desert", weather: "storm", len: 2800, exits: { l: ["antlion1", 2260], r: ["battle5", 140] },
-    foes: [[2100, "heavy", "heavy"], [1400, "powder", "bomber"], [700, "mix", "archer"]], chests: [[1000, { gold: 150, item: "revive" }]], spring: 1750, signs: [[2640, "signD"]] },
+  bamboo1: { name: ["竹林の原野", "Bamboo Wilds"], stage: 3, star: 2, theme: "bamboo", weather: "clear", len: 2600, exits: { l: ["temple_taurus", 1260], r: ["tulipwind1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "basic", "grunt"]], chests: [[600, { gold: 80, item: "tp" }]], spring: 1300, signs: [[160, "signB"]], grass: [420, 1050, 1900, 2250] },
+  water1: { name: ["あやめの水郷", "Iris Waterways"], star: 2, theme: "water", weather: "clear", len: 2800, exits: { l: ["desertpeak1", 2260], r: ["canyon1", 140] },
+    foes: [[2000, "sky", "flyer"], [1100, "cast", "caster"]], chests: [[1500, { gold: 100, item: "cure" }]], spring: 700, signs: [[160, "signW"]] },
+  desert1: { name: ["雷雲の砂漠", "Thunder Desert"], stage: 5, star: 3, theme: "desert", weather: "storm", len: 2800, exits: { l: ["battle5", 2260], r: ["antlion1", 140] },
+    foes: [[2100, "heavy", "heavy"], [1400, "powder", "bomber"], [700, "mix", "archer"]], chests: [[1000, { gold: 150, item: "revive" }]], spring: 1750, signs: [[160, "signD"]] },
   /* ⚠️ 2026-11-20 Aki「全部64の風来のシレン2だけどちょっとだけ名前を変えて…作って」。20の土地（名前は少し変えた）。場所は仮：花の野の左へ、元の並び順のまま一列。
      どのステージかは未定、敵の強さ star は既存の最大の3にそろえた（仮）。敵の編成は既存のものを順に割りふった（仮） */
-  green1: { name: ["若葉の森", "Young Leaf Woods"], star: 3, theme: "green", weather: "clear", len: 2400, exits: { l: ["gobroad1", 2260], r: ["henge1", 140] },
-    foes: [[1700, "basic", "grunt"], [1000, "cast", "caster"]], chests: [[1300, { gold: 100, item: "hp" }]], spring: 800, signs: [[2240, "sg_green1"]], grass: [600, 1300, 2000] },
-  mine1: { name: ["さびついた坑道", "Rusted Mine"], stage: 1, star: 3, theme: "mine", weather: "none", len: 2400, exits: { l: ["activemine1", 2260], r: ["hotspring1", 140] },
-    foes: [[1700, "sky", "flyer"], [1000, "powder", "bomber"], [500, "elem", "grunt"]], chests: [[1500, { gold: 110, item: "tp" }]], spring: 1300, signs: [[2240, "sg_mine1"]] },
-  falls1: { name: ["尽きせぬ滝", "Ceaseless Falls"], star: 3, theme: "falls", weather: "cloud", len: 2400, exits: { l: ["desertpeak1", 2260], r: ["lime1", 140] },
-    foes: [[1700, "wall", "shield"], [1000, "basic", "grunt"]], chests: [[1700, { gold: 120, item: "cure" }]], spring: 800, signs: [[2240, "sg_falls1"]] },
-  lime1: { name: ["鍾乳洞の奥底", "Limestone Depths"], star: 3, theme: "lime", weather: "none", len: 2400, exits: { l: ["falls1", 2260], r: ["autumnslope1", 140] },
-    foes: [[1700, "rush", "charger"], [1000, "rush", "charger"], [500, "rush", "charger"]], chests: [[1300, { gold: 130, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_lime1"]] },
-  gorge1: { name: ["奈落の山峡", "Abyssal Gorge"], stage: 10, star: 3, theme: "gorge", weather: "cloud", len: 2400, exits: { l: ["town_capricorn", 1460], r: ["autumn1", 140] },
-    foes: [[1700, "cast", "caster"], [1000, "heavy", "heavy"]], chests: [[1500, { gold: 140, item: "revive" }]], spring: 800, signs: [[2240, "sg_gorge1"]] },
+  green1: { name: ["若葉の森", "Young Leaf Woods"], star: 3, theme: "green", weather: "clear", len: 2400, exits: { l: ["henge1", 2060], r: ["gobroad1", 140] },
+    foes: [[1700, "basic", "grunt"], [1000, "cast", "caster"]], chests: [[1300, { gold: 100, item: "hp" }]], spring: 800, signs: [[160, "sg_green1"]], grass: [600, 1300, 2000] },
+  mine1: { name: ["さびついた坑道", "Rusted Mine"], stage: 1, star: 3, theme: "mine", weather: "none", len: 2400, exits: { l: ["hotspring1", 2260], r: ["activemine1", 140] },
+    foes: [[1700, "sky", "flyer"], [1000, "powder", "bomber"], [500, "elem", "grunt"]], chests: [[1500, { gold: 110, item: "tp" }]], spring: 1300, signs: [[160, "sg_mine1"]] },
+  falls1: { name: ["尽きせぬ滝", "Ceaseless Falls"], star: 3, theme: "falls", weather: "cloud", len: 2400, exits: { l: ["lime1", 2260], r: ["desertpeak1", 140] },
+    foes: [[1700, "wall", "shield"], [1000, "basic", "grunt"]], chests: [[1700, { gold: 120, item: "cure" }]], spring: 800, signs: [[160, "sg_falls1"]] },
+  lime1: { name: ["鍾乳洞の奥底", "Limestone Depths"], star: 3, theme: "lime", weather: "none", len: 2400, exits: { l: ["autumnslope1", 2260], r: ["falls1", 140] },
+    foes: [[1700, "rush", "charger"], [1000, "rush", "charger"], [500, "rush", "charger"]], chests: [[1300, { gold: 130, item: "hpL" }]], spring: 1300, signs: [[160, "sg_lime1"]] },
+  gorge1: { name: ["奈落の山峡", "Abyssal Gorge"], stage: 10, star: 3, theme: "gorge", weather: "cloud", len: 2400, exits: { l: ["autumn1", 2260], r: ["town_capricorn", 140] },
+    foes: [[1700, "cast", "caster"], [1000, "heavy", "heavy"]], chests: [[1500, { gold: 140, item: "revive" }]], spring: 800, signs: [[160, "sg_gorge1"]] },
   grotto1: { name: ["しずかな岩室", "Still Grotto"], botsu: true, star: 3, theme: "grotto", weather: "none", len: 2400, exits: { l: ["autumnslope1", 2260], r: ["inlet1", 140] },
     foes: [[1700, "swarm", "swarm"], [1000, "elem", "grunt"], [500, "powder", "bomber"]], chests: [[1700, { gold: 150, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_grotto1"]] },
   brook1: { name: ["せせらぎの谷", "Babbling Vale"], botsu: true, star: 3, theme: "brook", weather: "clear", len: 2400, exits: { l: ["desertpeak1", 2260], r: ["pool1", 140] },
     foes: [[1700, "heavy", "heavy"], [1000, "wall", "shield"]], chests: [[1300, { gold: 160, item: "hp" }]], spring: 800, signs: [[2240, "sg_brook1"]], grass: [600, 1300, 2000] },
   blue1: { name: ["群青のほら穴", "Ultramarine Hollow"], botsu: true, star: 3, theme: "blue", weather: "none", len: 2400, exits: { l: ["falls1", 2260], r: ["lime1", 140] },
     foes: [[1700, "powder", "bomber"], [1000, "swarm", "swarm"], [500, "sky", "flyer"]], chests: [[1500, { gold: 170, item: "tp" }]], spring: 1300, signs: [[2240, "sg_blue1"]] },
-  mire1: { name: ["瀑布の沼原", "Cascade Mire"], stage: 8, star: 3, theme: "mire", weather: "gloom", len: 2400, exits: { l: ["toxic1", 2260], r: ["temple_libra", 140] },
-    foes: [[1700, "mix", "archer"], [1000, "mix", "archer"]], chests: [[1700, { gold: 180, item: "cure" }]], spring: 800, signs: [[2240, "sg_mire1"]] },
+  mire1: { name: ["瀑布の沼原", "Cascade Mire"], stage: 8, star: 3, theme: "mire", weather: "gloom", len: 2400, exits: { l: ["temple_libra", 1260], r: ["toxic1", 140] },
+    foes: [[1700, "mix", "archer"], [1000, "mix", "archer"]], chests: [[1700, { gold: 180, item: "cure" }]], spring: 800, signs: [[160, "sg_mire1"]] },
   shift1: { name: ["流転の岩窟", "Shifting Grotto"], botsu: true, star: 3, theme: "shift", weather: "none", len: 2400, exits: { l: ["aocave1", 2260], r: ["sandfall1", 140] },
     foes: [[1700, "elem", "grunt"], [1000, "sky", "flyer"], [500, "swarm", "swarm"]], chests: [[1300, { gold: 190, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_shift1"]] },
-  canyon1: { name: ["大いなる峡谷", "Great Canyon"], star: 3, theme: "canyon", weather: "clear", len: 2400, exits: { l: ["snowwide1", 2260], r: ["water1", 140] },
-    foes: [[1700, "basic", "grunt"], [1000, "cast", "caster"]], chests: [[1500, { gold: 200, item: "revive" }]], spring: 800, signs: [[2240, "sg_canyon1"]] },
+  canyon1: { name: ["大いなる峡谷", "Great Canyon"], star: 3, theme: "canyon", weather: "clear", len: 2400, exits: { l: ["water1", 2660], r: ["snowwide1", 140] },
+    foes: [[1700, "basic", "grunt"], [1000, "cast", "caster"]], chests: [[1500, { gold: 200, item: "revive" }]], spring: 800, signs: [[160, "sg_canyon1"]] },
   phantom1: { name: ["まぼろしの深山", "Phantom Highlands"], botsu: true, star: 3, theme: "phantom", weather: "phantom", len: 2400, exits: { l: ["redflower1", 2260], r: ["oldcity1", 140] },
     foes: [[1700, "sky", "flyer"], [1000, "powder", "bomber"], [500, "elem", "grunt"]], chests: [[1700, { gold: 210, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_phantom1"]], grass: [600, 1300, 2000] },
-  lair1: { name: ["源流の魔洞", "Wellspring Lair"], stage: 12, star: 3, theme: "lair", weather: "none", len: 2400, exits: { l: ["ruinvil1", 2260], r: ["drymine1", 140] },
-    foes: [[1700, "wall", "shield"], [1000, "basic", "grunt"]], chests: [[1300, { gold: 220, item: "hp" }]], spring: 800, signs: [[2240, "sg_lair1"]] },
+  lair1: { name: ["源流の魔洞", "Wellspring Lair"], stage: 12, star: 3, theme: "lair", weather: "none", len: 2400, exits: { l: ["drymine1", 2260], r: ["ruinvil1", 140] },
+    foes: [[1700, "wall", "shield"], [1000, "basic", "grunt"]], chests: [[1300, { gold: 220, item: "hp" }]], spring: 800, signs: [[160, "sg_lair1"]] },
   pool1: { name: ["滝つぼの深み", "Plunge Pool Depths"], botsu: true, star: 3, theme: "pool", weather: "none", len: 2400, exits: { l: ["brook1", 2260], r: ["falls1", 140] },
     foes: [[1700, "rush", "charger"], [1000, "rush", "charger"], [500, "rush", "charger"]], chests: [[1500, { gold: 230, item: "tp" }]], spring: 1300, signs: [[2240, "sg_pool1"]] },
   mtcave1: { name: ["山あいの洞窟", "Mountainside Cave"], botsu: true, star: 3, theme: "mtcave", weather: "none", len: 2400, exits: { l: ["hoof1", 2260], r: ["canyon1", 140] },
@@ -110781,189 +111438,189 @@ const FD_AREAS = {
     foes: [[1700, "swarm", "swarm"], [1000, "elem", "grunt"], [500, "powder", "bomber"]], chests: [[1300, { gold: 250, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_hoof1"]], grass: [600, 1300, 2000] },
   night1: { name: ["闇夜の空洞", "Night Hollow"], botsu: true, star: 3, theme: "night", weather: "none", len: 2400, exits: { l: ["oldcity1", 2260], r: ["temple1", 140] },
     foes: [[1700, "heavy", "heavy"], [1000, "wall", "shield"]], chests: [[1500, { gold: 260, item: "revive" }]], spring: 800, signs: [[2240, "sg_night1"]] },
-  wind1: { name: ["断崖の風の穴", "Windhole Cliffs"], stage: 3, star: 3, theme: "wind", weather: "cloud", len: 2400, exits: { l: ["erosion1", 2260], r: ["battle3", 140] },
-    foes: [[1700, "powder", "bomber"], [1000, "swarm", "swarm"], [500, "sky", "flyer"]], chests: [[1700, { gold: 270, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_wind1"]], grass: [600, 1300, 2000] },
+  wind1: { name: ["断崖の風の穴", "Windhole Cliffs"], stage: 3, star: 3, theme: "wind", weather: "cloud", len: 2400, exits: { l: ["battle3", 2260], r: ["erosion1", 140] },
+    foes: [[1700, "powder", "bomber"], [1000, "swarm", "swarm"], [500, "sky", "flyer"]], chests: [[1700, { gold: 270, item: "tpL" }]], spring: 1300, signs: [[160, "sg_wind1"]], grass: [600, 1300, 2000] },
   oldcity1: { name: ["古き都の遺跡", "Ruins of the Old Capital"], botsu: true, star: 3, theme: "oldcity", weather: "cloud", len: 2400, exits: { l: ["phantom1", 2260], r: ["night1", 140] },
     foes: [[1700, "mix", "archer"], [1000, "mix", "archer"]], chests: [[1300, { gold: 280, item: "hp" }]], spring: 800, signs: [[2240, "sg_oldcity1"]], grass: [600, 1300, 2000] },
   /* ⚠️ 2026-11-20 Aki「全部ファイナルファンタジークリスタルクロニクルを参考にした」27の土地（名前はAkiの指定どおり、⑰が2つあるので27）。場所は仮：白銀の霊峰の左へ指定の順で一列。
      star は3（仮）。要塞の夜は見回りの盾兵ひと組だけ、昼は4組。小鬼・ゴブリン・蟻地獄そのものの敵はまだいない（今ある雑魚で仮置き） */
-  gobroad1: { name: ["小鬼の棲む起伏のある街道", "Rolling Road of the Imps"], star: 3, theme: "gobroad", weather: "clear", len: 2400, exits: { l: ["halfhill1", 2260], r: ["green1", 140] },
-    foes: [[900, "swarm", "swarm"], [1700, "basic", "grunt"]], chests: [[1300, { gold: 120, item: "hp" }]], spring: 800, signs: [[2240, "sg_gobroad1"]], grass: [600, 1300, 2000] },
-  autumn1: { name: ["もみじの関所", "Maple Checkpoint"], stage: 10, star: 3, theme: "momijigate", weather: "clear", len: 2400, exits: { l: ["gorge1", 2260], r: ["temple_sagittarius", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1500, { gold: 130, item: "tp" }]], spring: 1300, signs: [[2240, "sg_autumn1"]], grass: [600, 1300, 2000] },
-  gobnest1: { name: ["ゴブリンたちの巣窟", "Goblin Den"], stage: 9, star: 3, theme: "gobnest", weather: "none", len: 2400, exits: { l: ["gobfest1", 2260], r: ["hobbit1", 140] },
-    foes: [[700, "swarm", "swarm"], [1300, "rush", "charger"], [1900, "basic", "grunt"]], chests: [[1700, { gold: 140, item: "cure" }]], spring: 800, signs: [[2240, "sg_gobnest1"]] },
-  gobfest1: { name: ["ゴブリンたちの祭典", "Goblin Festival"], stage: 9, star: 3, theme: "gobfest", weather: "dusk", len: 2400, exits: { l: ["elfvil1", 2260], r: ["gobnest1", 140] },
-    foes: [[600, "swarm", "swarm"], [1100, "swarm", "swarm"], [1600, "powder", "bomber"], [2000, "basic", "grunt"]], chests: [[1300, { gold: 150, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_gobfest1"]], grass: [600, 1300, 2000] },
-  spore1: { name: ["胞子の舞うキノコの森", "Forest of Drifting Spores"], stage: 2, star: 3, theme: "spore", weather: "cloud", len: 2400, exits: { l: ["burnforest1", 2260], r: ["fossil1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1500, { gold: 160, item: "revive" }]], spring: 800, signs: [[2240, "sg_spore1"]] },
-  toxic1: { name: ["猛毒キノコの森", "Venomcap Forest"], stage: 8, star: 3, theme: "toxic", weather: "miasma", len: 2400, exits: { l: ["town_scorpio", 1460], r: ["mire1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1700, { gold: 170, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_toxic1"]] },
-  drymine1: { name: ["枯渇した鉱山", "Exhausted Mine"], stage: 12, star: 3, theme: "drymine", weather: "none", len: 2400, exits: { l: ["lair1", 2260], r: ["circus1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1300, { gold: 180, item: "hp" }]], spring: 800, signs: [[2240, "sg_drymine1"]] },
-  miasmine1: { name: ["瘴気の鉱山", "Miasma Mine"], stage: 8, star: 3, theme: "miasmine", weather: "miasma", len: 2400, exits: { l: ["miasmarsh1", 2260], r: ["town_scorpio", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 190, item: "tp" }]], spring: 1300, signs: [[2240, "sg_miasmine1"]] },
-  ruinvil1: { name: ["滅びた廃村", "Fallen Village"], stage: 12, star: 3, theme: "ruinvil", weather: "cloud", len: 2400, exits: { l: ["lostvil1", 2260], r: ["lair1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "elem", "grunt"]], chests: [[1700, { gold: 200, item: "cure" }]], spring: 800, signs: [[2240, "sg_ruinvil1"]], grass: [600, 1300, 2000] },
-  lostvil1: { name: ["瘴気の舞う忘却された村", "Forgotten Village in the Miasma"], stage: 12, star: 3, theme: "lostvil", weather: "miasma", len: 2400, exits: { l: ["barrack1", 2260], r: ["ruinvil1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "wall", "shield"]], chests: [[1300, { gold: 210, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_lostvil1"]] },
-  manor1: { name: ["魔物たちが住む屋敷", "Manor of Monsters"], stage: 9, star: 3, theme: "manor", weather: "none", len: 2400, exits: { l: ["banquet1", 2260], r: ["demontown1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 220, item: "revive" }]], spring: 800, signs: [[2240, "sg_manor1"]] },
-  banquet1: { name: ["魔物たちの館の晩餐会", "Monsters' Banquet Hall"], stage: 9, star: 3, theme: "banquet", weather: "none", len: 2400, exits: { l: ["fortday1", 2260], r: ["manor1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1700, { gold: 230, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_banquet1"]] },
-  centaur1: { name: ["ケンタウロスの射手の里", "Centaur Archers' Village"], stage: 9, star: 3, theme: "centaurvil", weather: "clear", len: 2400, exits: { l: ["hobbit1", 2260], r: ["town_sagittarius", 140] },
-    foes: [[1700, "mix", "archer"], [900, "rush", "charger"]], chests: [[1500, { gold: 520, item: "cure" }]], spring: 1100, signs: [[2240, "sg_centaur1"]] },
-  elfvil1: { name: ["エルフの樹上の集落", "Elven Treetop Village"], stage: 9, star: 3, theme: "elfvil", weather: "clear", len: 2400, exits: { l: ["dwarf1", 2260], r: ["gobfest1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "cast", "caster"]], chests: [[1500, { gold: 560, item: "tp" }]], spring: 1100, signs: [[2240, "sg_elfvil1"]] },
-  dwarf1: { name: ["ドワーフの地下工房街", "Dwarven Forge Halls"], stage: 9, star: 3, theme: "dwarfhall", weather: "none", len: 2400, exits: { l: ["gnome1", 2260], r: ["elfvil1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1500, { gold: 580, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_dwarf1"]] },
-  dragonkin1: { name: ["竜人の崖の住まい", "Dragonkin Cliff Dwellings"], stage: 9, star: 3, theme: "dragoncliff", weather: "clear", len: 2400, exits: { l: ["harpy1", 2260], r: ["battle9", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1500, { gold: 600, item: "revive" }]], spring: 1100, signs: [[2240, "sg_dragonkin1"]] },
-  harpy1: { name: ["ハーピーの崖の巣の村", "Harpy Nesting Cliffs"], stage: 9, star: 3, theme: "harpynest", weather: "clear", len: 2400, exits: { l: ["mercove1", 2260], r: ["dragonkin1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "sky", "flyer"], [1300, "mix", "archer"]], chests: [[1500, { gold: 610, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_harpy1"]] },
-  mercove1: { name: ["人魚の入り江の村", "Merfolk Cove"], stage: 9, star: 3, theme: "mercove", weather: "clear", len: 2400, exits: { l: ["wolfvil1", 2260], r: ["harpy1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1500, { gold: 620, item: "cure" }]], spring: 1100, signs: [[2240, "sg_mercove1"]] },
-  hobbit1: { name: ["小人たちの丘の村", "Halfling Hill Village"], stage: 9, star: 3, theme: "hobbitvil", weather: "clear", len: 2400, exits: { l: ["gobnest1", 2260], r: ["centaur1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "mix", "archer"]], chests: [[1500, { gold: 540, item: "cure" }]], spring: 1100, signs: [[2240, "sg_hobbit1"]] },
-  gnome1: { name: ["ノームのきのこの村", "Gnome Mushroom Village"], stage: 9, star: 3, theme: "gnomevil", weather: "gloom", len: 2400, exits: { l: ["battle9", 2260], r: ["dwarf1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1500, { gold: 580, item: "tp" }]], spring: 1100, signs: [[2240, "sg_gnome1"]] },
-  wolfvil1: { name: ["満月の狼人間の村", "Werewolf Village under the Full Moon"], stage: 9, star: 3, theme: "wolfvil", weather: "night", len: 2400, exits: { l: ["demontown1", 2260], r: ["mercove1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"], [1300, "heavy", "heavy"]], chests: [[1500, { gold: 620, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_wolfvil1"]] },
-  demontown1: { name: ["魔族の夜の城下町", "Demon Night Market"], stage: 9, star: 3, theme: "demontown", weather: "night", len: 2400, exits: { l: ["manor1", 2260], r: ["wolfvil1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"], [1300, "swarm", "swarm"]], chests: [[1500, { gold: 640, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_demontown1"]] },
-  tradebridge1: { name: ["種族の交易橋", "Bridge of Many Peoples"], stage: 9, star: 3, theme: "tradebridge", weather: "clear", len: 2400, exits: { l: ["temple_sagittarius", 1260], r: ["fortday1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "rush", "charger"]], chests: [[1500, { gold: 660, item: "revive" }]], spring: 1100, signs: [[2240, "sg_tradebridge1"]] },
-  granary1: { name: ["火山麓の大穀倉地帯", "Granary at the Volcano's Foot"], stage: 1, volc: 0.24, star: 3, theme: "granary", weather: "clear", len: 2400, exits: { l: ["town_aries", 1460], r: ["redflower1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "sky", "flyer"]], chests: [[1300, { gold: 240, item: "hp" }]], spring: 800, signs: [[2240, "sg_granary1"]], grass: [600, 1300, 2000] },
-  sluice1: { name: ["大穀倉地帯をはぐくむ水門", "Sluice of the Granary"], stage: 1, volc: 0.38, star: 3, theme: "sluice", weather: "clear", len: 2400, exits: { l: ["ashfarm1", 2260], r: ["town_aries", 140] },
-    foes: [[1700, "rush", "charger"], [900, "cast", "caster"]], chests: [[1500, { gold: 250, item: "tp" }]], spring: 1300, signs: [[2240, "sg_sluice1"]] },
-  frozen1: { name: ["凍結した水門", "Frozen Sluice"], stage: 11, star: 3, theme: "frozen", weather: "snow", len: 2400, exits: { l: ["tundra1", 2260], r: ["temple_capricorn", 140] },
-    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1700, { gold: 260, item: "cure" }]], spring: 800, signs: [[2240, "sg_frozen1"]] },
-  rainvol1: { name: ["雨けむる火山", "Rain-Veiled Volcano"], stage: 1, star: 3, theme: "rainvol", weather: "rain", len: 2400, exits: { l: ["volisle1", 2260], r: ["battle1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1300, { gold: 270, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_rainvol1"]] },
-  volisle1: { name: ["煙る火山島", "Smoking Volcano Isle"], stage: 1, star: 3, theme: "volisle", weather: "fog", len: 2400, exits: { l: ["volcbomb1", 2260], r: ["rainvol1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1500, { gold: 280, item: "revive" }]], spring: 800, signs: [[2240, "sg_volisle1"]] },
-  windcave1: { name: ["世界中の風が生まれる鍾乳洞", "Cave Where the Winds Are Born"], stage: 3, star: 3, theme: "windcave", weather: "none", len: 2400, exits: { l: ["windpass1", 2260], r: ["erosion1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 290, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_windcave1"]] },
+  gobroad1: { name: ["小鬼の棲む起伏のある街道", "Rolling Road of the Imps"], star: 3, theme: "gobroad", weather: "clear", len: 2400, exits: { l: ["green1", 2260], r: ["halfhill1", 140] },
+    foes: [[900, "swarm", "swarm"], [1700, "basic", "grunt"]], chests: [[1300, { gold: 120, item: "hp" }]], spring: 800, signs: [[160, "sg_gobroad1"]], grass: [600, 1300, 2000] },
+  autumn1: { name: ["もみじの関所", "Maple Checkpoint"], stage: 10, star: 3, theme: "momijigate", weather: "clear", len: 2400, exits: { l: ["temple_sagittarius", 1260], r: ["gorge1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1500, { gold: 130, item: "tp" }]], spring: 1300, signs: [[160, "sg_autumn1"]], grass: [600, 1300, 2000] },
+  gobnest1: { name: ["ゴブリンたちの巣窟", "Goblin Den"], stage: 9, star: 3, theme: "gobnest", weather: "none", len: 2400, exits: { l: ["hobbit1", 2260], r: ["gobfest1", 140] },
+    foes: [[700, "swarm", "swarm"], [1300, "rush", "charger"], [1900, "basic", "grunt"]], chests: [[1700, { gold: 140, item: "cure" }]], spring: 800, signs: [[160, "sg_gobnest1"]] },
+  gobfest1: { name: ["ゴブリンたちの祭典", "Goblin Festival"], stage: 9, star: 3, theme: "gobfest", weather: "dusk", len: 2400, exits: { l: ["gobnest1", 2260], r: ["elfvil1", 140] },
+    foes: [[600, "swarm", "swarm"], [1100, "swarm", "swarm"], [1600, "powder", "bomber"], [2000, "basic", "grunt"]], chests: [[1300, { gold: 150, item: "hpL" }]], spring: 1300, signs: [[160, "sg_gobfest1"]], grass: [600, 1300, 2000] },
+  spore1: { name: ["胞子の舞うキノコの森", "Forest of Drifting Spores"], stage: 2, star: 3, theme: "spore", weather: "cloud", len: 2400, exits: { l: ["fossil1", 2260], r: ["burnforest1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1500, { gold: 160, item: "revive" }]], spring: 800, sdoors: [[2000, "libra"]], /* ★ 2026-12-11 Aki「各星座の扉の場所村ワープを解禁したらすぐ見つけられちゃうから全部１１番目以降に配置したい」→ ここ（14番目）へ移した（前は蛍の森） */ signs: [[160, "sg_spore1"]] },
+  toxic1: { name: ["猛毒キノコの森", "Venomcap Forest"], stage: 8, star: 3, theme: "toxic", weather: "miasma", len: 2400, exits: { l: ["mire1", 2260], r: ["town_scorpio", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1700, { gold: 170, item: "tpL" }]], spring: 1300, signs: [[160, "sg_toxic1"]] },
+  drymine1: { name: ["枯渇した鉱山", "Exhausted Mine"], stage: 12, star: 3, theme: "drymine", weather: "none", len: 2400, exits: { l: ["circus1", 1460], r: ["lair1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1300, { gold: 180, item: "hp" }]], spring: 800, signs: [[160, "sg_drymine1"]] },
+  miasmine1: { name: ["瘴気の鉱山", "Miasma Mine"], stage: 8, star: 3, theme: "miasmine", weather: "miasma", len: 2400, exits: { l: ["town_scorpio", 1460], r: ["miasmarsh1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 190, item: "tp" }]], spring: 1300, signs: [[160, "sg_miasmine1"]] },
+  ruinvil1: { name: ["滅びた廃村", "Fallen Village"], stage: 12, star: 3, theme: "ruinvil", weather: "cloud", len: 2400, exits: { l: ["lair1", 2260], r: ["lostvil1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "elem", "grunt"]], chests: [[1700, { gold: 200, item: "cure" }]], spring: 800, signs: [[160, "sg_ruinvil1"]], grass: [600, 1300, 2000] },
+  lostvil1: { name: ["瘴気の舞う忘却された村", "Forgotten Village in the Miasma"], stage: 12, star: 3, theme: "lostvil", weather: "miasma", len: 2400, exits: { l: ["ruinvil1", 2260], r: ["barrack1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "wall", "shield"]], chests: [[1300, { gold: 210, item: "hpL" }]], spring: 1300, signs: [[160, "sg_lostvil1"]] },
+  manor1: { name: ["魔物たちが住む屋敷", "Manor of Monsters"], stage: 9, star: 3, theme: "manor", weather: "none", len: 2400, exits: { l: ["demontown1", 2260], r: ["banquet1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 220, item: "revive" }]], spring: 800, signs: [[160, "sg_manor1"]] },
+  banquet1: { name: ["魔物たちの館の晩餐会", "Monsters' Banquet Hall"], stage: 9, star: 3, theme: "banquet", weather: "none", len: 2400, exits: { l: ["manor1", 2260], r: ["fortday1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1700, { gold: 230, item: "tpL" }]], spring: 1300, signs: [[160, "sg_banquet1"]] },
+  centaur1: { name: ["ケンタウロスの射手の里", "Centaur Archers' Village"], stage: 9, star: 3, theme: "centaurvil", weather: "clear", len: 2400, exits: { l: ["town_sagittarius", 1460], r: ["hobbit1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "rush", "charger"]], chests: [[1500, { gold: 520, item: "cure" }]], spring: 1100, signs: [[160, "sg_centaur1"]] },
+  elfvil1: { name: ["エルフの樹上の集落", "Elven Treetop Village"], stage: 9, star: 3, theme: "elfvil", weather: "clear", len: 2400, exits: { l: ["gobfest1", 2260], r: ["dwarf1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "cast", "caster"]], chests: [[1500, { gold: 560, item: "tp" }]], spring: 1100, signs: [[160, "sg_elfvil1"]] },
+  dwarf1: { name: ["ドワーフの地下工房街", "Dwarven Forge Halls"], stage: 9, star: 3, theme: "dwarfhall", weather: "none", len: 2400, exits: { l: ["elfvil1", 2260], r: ["gnome1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1500, { gold: 580, item: "hpL" }]], spring: 1100, signs: [[160, "sg_dwarf1"]] },
+  dragonkin1: { name: ["竜人の崖の住まい", "Dragonkin Cliff Dwellings"], stage: 9, star: 3, theme: "dragoncliff", weather: "clear", len: 2400, exits: { l: ["battle9", 2260], r: ["harpy1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1500, { gold: 600, item: "revive" }]], spring: 1100, signs: [[160, "sg_dragonkin1"]] },
+  harpy1: { name: ["ハーピーの崖の巣の村", "Harpy Nesting Cliffs"], stage: 9, star: 3, theme: "harpynest", weather: "clear", len: 2400, exits: { l: ["dragonkin1", 2260], r: ["mercove1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "sky", "flyer"], [1300, "mix", "archer"]], chests: [[1500, { gold: 610, item: "tpL" }]], spring: 1100, signs: [[160, "sg_harpy1"]] },
+  mercove1: { name: ["人魚の入り江の村", "Merfolk Cove"], stage: 9, star: 3, theme: "mercove", weather: "clear", len: 2400, exits: { l: ["harpy1", 2260], r: ["wolfvil1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1500, { gold: 620, item: "cure" }]], spring: 1100, signs: [[160, "sg_mercove1"]] },
+  hobbit1: { name: ["小人たちの丘の村", "Halfling Hill Village"], stage: 9, star: 3, theme: "hobbitvil", weather: "clear", len: 2400, exits: { l: ["centaur1", 2260], r: ["gobnest1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "mix", "archer"]], chests: [[1500, { gold: 540, item: "cure" }]], spring: 1100, signs: [[160, "sg_hobbit1"]] },
+  gnome1: { name: ["ノームのきのこの村", "Gnome Mushroom Village"], stage: 9, star: 3, theme: "gnomevil", weather: "gloom", len: 2400, exits: { l: ["dwarf1", 2260], r: ["battle9", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1500, { gold: 580, item: "tp" }]], spring: 1100, signs: [[160, "sg_gnome1"]] },
+  wolfvil1: { name: ["満月の狼人間の村", "Werewolf Village under the Full Moon"], stage: 9, star: 3, theme: "wolfvil", weather: "night", len: 2400, exits: { l: ["mercove1", 2260], r: ["demontown1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"], [1300, "heavy", "heavy"]], chests: [[1500, { gold: 620, item: "hpL" }]], spring: 1100, signs: [[160, "sg_wolfvil1"]] },
+  demontown1: { name: ["魔族の夜の城下町", "Demon Night Market"], stage: 9, star: 3, theme: "demontown", weather: "night", len: 2400, exits: { l: ["wolfvil1", 2260], r: ["manor1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"], [1300, "swarm", "swarm"]], chests: [[1500, { gold: 640, item: "hpL" }]], spring: 1100, signs: [[160, "sg_demontown1"]] },
+  tradebridge1: { name: ["種族の交易橋", "Bridge of Many Peoples"], stage: 9, star: 3, theme: "tradebridge", weather: "clear", len: 2400, exits: { l: ["fortday1", 2260], r: ["temple_sagittarius", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "rush", "charger"]], chests: [[1500, { gold: 660, item: "revive" }]], spring: 1100, signs: [[160, "sg_tradebridge1"]] },
+  granary1: { name: ["火山麓の大穀倉地帯", "Granary at the Volcano's Foot"], stage: 1, volc: 0.24, star: 3, theme: "granary", weather: "clear", len: 2400, exits: { l: ["redflower1", 2260], r: ["town_aries", 140] },
+    foes: [[1700, "wall", "shield"], [900, "sky", "flyer"]], chests: [[1300, { gold: 240, item: "hp" }]], spring: 800, signs: [[160, "sg_granary1"]], grass: [600, 1300, 2000] },
+  sluice1: { name: ["大穀倉地帯をはぐくむ水門", "Sluice of the Granary"], stage: 1, volc: 0.38, star: 3, theme: "sluice", weather: "clear", len: 2400, exits: { l: ["town_aries", 1460], r: ["ashfarm1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "cast", "caster"]], chests: [[1500, { gold: 250, item: "tp" }]], spring: 1300, signs: [[160, "sg_sluice1"]] },
+  frozen1: { name: ["凍結した水門", "Frozen Sluice"], stage: 11, star: 3, theme: "frozen", weather: "snow", len: 2400, exits: { l: ["temple_capricorn", 1260], r: ["tundra1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1700, { gold: 260, item: "cure" }]], spring: 800, signs: [[160, "sg_frozen1"]] },
+  rainvol1: { name: ["雨けむる火山", "Rain-Veiled Volcano"], stage: 1, star: 3, theme: "rainvol", weather: "rain", len: 2400, exits: { l: ["battle1", 2260], r: ["volisle1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1300, { gold: 270, item: "hpL" }]], spring: 1300, signs: [[160, "sg_rainvol1"]] },
+  volisle1: { name: ["煙る火山島", "Smoking Volcano Isle"], stage: 1, star: 3, theme: "volisle", weather: "fog", len: 2400, exits: { l: ["rainvol1", 2260], r: ["volcbomb1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1500, { gold: 280, item: "revive" }]], spring: 800, signs: [[160, "sg_volisle1"]] },
+  windcave1: { name: ["世界中の風が生まれる鍾乳洞", "Cave Where the Winds Are Born"], stage: 3, star: 3, theme: "windcave", weather: "none", len: 2400, exits: { l: ["erosion1", 2260], r: ["windpass1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 290, item: "tpL" }]], spring: 1300, signs: [[160, "sg_windcave1"]] },
   aocave1: { name: ["蒼の洞窟", "Azure Cave"], botsu: true, star: 3, theme: "aocave", weather: "none", len: 2400, exits: { l: ["drizzle1", 2260], r: ["shift1", 140] },
     foes: [[1700, "mix", "archer"], [900, "elem", "grunt"]], chests: [[1300, { gold: 300, item: "hp" }]], spring: 800, signs: [[2240, "sg_aocave1"]] },
-  fortnight1: { name: ["深夜の要塞", "Fortress at Midnight"], stage: 9, star: 3, theme: "fortnight", weather: "night", len: 2400, exits: { l: ["town_sagittarius", 1460], r: ["nomad1", 140] },
-    foes: [[1200, "wall", "shield"]], chests: [[1500, { gold: 310, item: "tp" }]], spring: 1300, signs: [[2240, "sg_fortnight1"]] },
-  fortday1: { name: ["真昼の要塞", "Fortress at Noon"], stage: 9, star: 3, theme: "fortday", weather: "clear", len: 2400, exits: { l: ["tradebridge1", 2260], r: ["banquet1", 140] },
-    foes: [[500, "wall", "shield"], [900, "mix", "archer"], [1400, "wall", "shield"], [1900, "heavy", "heavy"]], chests: [[1700, { gold: 320, item: "cure" }]], spring: 800, signs: [[2240, "sg_fortday1"]] },
-  miasmarsh1: { name: ["大量の瘴気を含んだ水が溢れる湿原地帯", "Miasma-Flooded Marshlands"], stage: 8, star: 3, theme: "miasmarsh", weather: "miasma", len: 2400, exits: { l: ["sludge1", 2260], r: ["miasmine1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1300, { gold: 330, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_miasmarsh1"]] },
+  fortnight1: { name: ["深夜の要塞", "Fortress at Midnight"], stage: 9, star: 3, theme: "fortnight", weather: "night", len: 2400, exits: { l: ["nomad1", 2260], r: ["town_sagittarius", 140] },
+    foes: [[1200, "wall", "shield"]], chests: [[1500, { gold: 310, item: "tp" }]], spring: 1300, signs: [[160, "sg_fortnight1"]] },
+  fortday1: { name: ["真昼の要塞", "Fortress at Noon"], stage: 9, star: 3, theme: "fortday", weather: "clear", len: 2400, exits: { l: ["banquet1", 2260], r: ["tradebridge1", 140] },
+    foes: [[500, "wall", "shield"], [900, "mix", "archer"], [1400, "wall", "shield"], [1900, "heavy", "heavy"]], chests: [[1700, { gold: 320, item: "cure" }]], spring: 800, signs: [[160, "sg_fortday1"]] },
+  miasmarsh1: { name: ["大量の瘴気を含んだ水が溢れる湿原地帯", "Miasma-Flooded Marshlands"], stage: 8, star: 3, theme: "miasmarsh", weather: "miasma", len: 2400, exits: { l: ["miasmine1", 2260], r: ["sludge1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "mix", "archer"]], chests: [[1300, { gold: 330, item: "hpL" }]], spring: 1300, signs: [[160, "sg_miasmarsh1"]] },
   drizzle1: { name: ["霧雨の湿原", "Drizzling Marsh"], botsu: true, star: 3, theme: "drizzle", weather: "drizzle", len: 2400, exits: { l: ["alley1", 2260], r: ["aocave1", 140] },
     foes: [[1700, "wall", "shield"], [900, "sky", "flyer"]], chests: [[1500, { gold: 340, item: "revive" }]], spring: 800, signs: [[2240, "sg_drizzle1"]] },
-  cityruin1: { name: ["都市遺跡", "City Ruins"], stage: 12, star: 3, theme: "cityruin", weather: "cloud", len: 2400, exits: { l: ["crashsite1", 2260], r: ["barrack1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "cast", "caster"]], chests: [[1700, { gold: 350, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_cityruin1"]], grass: [600, 1300, 2000] },
-  weathered1: { name: ["巨大蟻地獄からの脱出", "Escape from the Great Antlion"], stage: 5, star: 3, theme: "antpit", weather: "clear", len: 2400, exits: { l: ["battle5", 2260], r: ["moondes1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1300, { gold: 360, item: "hp" }]], spring: 800, signs: [[2240, "sg_weathered1"]] },
-  antlion1: { name: ["猛烈な砂嵐", "Raging Sandstorm"], stage: 5, star: 3, theme: "antlion", weather: "sandstorm", len: 2400, exits: { l: ["sandcascade1", 2260], r: ["desert1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1500, { gold: 370, item: "tp" }]], spring: 1300, signs: [[2240, "sg_antlion1"]] },
+  cityruin1: { name: ["都市遺跡", "City Ruins"], stage: 12, star: 3, theme: "cityruin", weather: "cloud", len: 2400, exits: { l: ["barrack1", 2260], r: ["crashsite1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "cast", "caster"]], chests: [[1700, { gold: 350, item: "tpL" }]], spring: 1300, signs: [[160, "sg_cityruin1"]], grass: [600, 1300, 2000] },
+  weathered1: { name: ["巨大蟻地獄からの脱出", "Escape from the Great Antlion"], stage: 5, star: 3, theme: "antpit", weather: "clear", len: 2400, exits: { l: ["moondes1", 2260], r: ["battle5", 140] },
+    foes: [[1700, "cast", "caster"], [900, "powder", "bomber"]], chests: [[1300, { gold: 360, item: "hp" }]], spring: 800, signs: [[160, "sg_weathered1"]] },
+  antlion1: { name: ["猛烈な砂嵐", "Raging Sandstorm"], stage: 5, star: 3, theme: "antlion", weather: "sandstorm", len: 2400, exits: { l: ["desert1", 2660], r: ["sandcascade1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "basic", "grunt"]], chests: [[1500, { gold: 370, item: "tp" }]], spring: 1300, signs: [[160, "sg_antlion1"]] },
   /* ⚠️ 2026-11-20 Aki の47の土地（①一面のひまわり畑〜㊼魔王城）。名前は指定どおり（②は「嵐の風車の丘」、㉒は「トロころ」→「ところ」、㉖は「うつぼかずらみたいな」を「巨大食虫植物」にした）。
      場所は仮：月明かりの砂漠の左へ指定順（㊶森→㊵水の順もそのまま）に一列。star は3（仮）。城は敵3組 */
-  sunflower1: { name: ["一面のひまわり畑", "Sea of Sunflowers"], stage: 5, star: 3, theme: "sunflower", weather: "clear", len: 2400, exits: { l: ["cactus1", 2260], r: ["temple_cancer", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1300, { gold: 150, item: "hp" }]], spring: 800, signs: [[2240, "sg_sunflower1"]], grass: [600, 1300, 2000] },
-  gale1: { name: ["嵐の風車の丘", "Gale of the Windmills"], stage: 3, star: 3, theme: "gale", weather: "gale", len: 2400, exits: { l: ["millstorm1", 2260], r: ["town_gemini", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1500, { gold: 160, item: "tp" }]], spring: 1300, signs: [[2240, "sg_gale1"]] },
-  jungle1: { name: ["密林のジャングル", "Dense Jungle"], stage: 2, star: 3, theme: "jungle", weather: "cloud", len: 2400, exits: { l: ["jpuddle1", 2260], r: ["lostwood1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1700, { gold: 170, item: "cure" }]], spring: 800, signs: [[2240, "sg_jungle1"]] },
-  lostwood1: { name: ["迷いの森", "Lost Woods"], stage: 2, star: 3, theme: "lostwood", weather: "fog", len: 2400, exits: { l: ["jungle1", 2260], r: ["firefly1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1300, { gold: 180, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_lostwood1"]], grass: [600, 1300, 2000] },
-  temple1: { name: ["神殿外苑", "Outer Temple Garden"], star: 3, theme: "temple", weather: "clear", len: 2400, exits: { l: ["zodiac1", 2460], r: ["snowwide1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1500, { gold: 190, item: "revive" }]], spring: 800, sdoors: [[2000, "gemini"]], /* 2026-12-01 双子座の扉：まぼろしの深山が没になったので、共通の最後の外の景色＝神殿外苑へ */ signs: [[2240, "sg_temple1"]], grass: [600, 1300, 2000] },
+  sunflower1: { name: ["一面のひまわり畑", "Sea of Sunflowers"], stage: 5, star: 3, theme: "sunflower", weather: "clear", len: 2400, exits: { l: ["temple_cancer", 1260], r: ["cactus1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1300, { gold: 150, item: "hp" }]], spring: 800, signs: [[160, "sg_sunflower1"]], grass: [600, 1300, 2000] },
+  gale1: { name: ["嵐の風車の丘", "Gale of the Windmills"], stage: 3, star: 3, theme: "gale", weather: "gale", len: 2400, exits: { l: ["town_gemini", 1460], r: ["millstorm1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1500, { gold: 160, item: "tp" }]], spring: 1300, signs: [[160, "sg_gale1"]] },
+  jungle1: { name: ["密林のジャングル", "Dense Jungle"], stage: 2, star: 3, theme: "jungle", weather: "cloud", len: 2400, exits: { l: ["lostwood1", 2260], r: ["jpuddle1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1700, { gold: 170, item: "cure" }]], spring: 800, signs: [[160, "sg_jungle1"]] },
+  lostwood1: { name: ["迷いの森", "Lost Woods"], stage: 2, star: 3, theme: "lostwood", weather: "fog", len: 2400, exits: { l: ["firefly1", 2260], r: ["jungle1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1300, { gold: 180, item: "hpL" }]], spring: 1300, signs: [[160, "sg_lostwood1"]], grass: [600, 1300, 2000] },
+  temple1: { name: ["神殿外苑", "Outer Temple Garden"], star: 3, theme: "temple", weather: "clear", len: 2400, exits: { l: ["snowwide1", 2260], r: ["zodiac1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1500, { gold: 190, item: "revive" }]], spring: 800, sdoors: [[2000, "gemini"]], /* 2026-12-01 双子座の扉：まぼろしの深山が没になったので、共通の最後の外の景色＝神殿外苑へ */ signs: [[160, "sg_temple1"]], grass: [600, 1300, 2000] },
   /* 2026-12-01 Aki「１６MAP目は「黄道神殿」でも「ゾディアック神殿」でも適当に」。共通の最後。ここを出ると牡羊座ステージ。敵なし（聖域） */
-  zodiac1: { name: ["黄道神殿", "Zodiac Temple"], star: 3, theme: "zt_zodiac", weather: "none", len: 2600, exits: { r: ["temple1", 140] },
+  zodiac1: { name: ["黄道神殿", "Zodiac Temple"], star: 3, theme: "zt_zodiac", weather: "none", len: 2600, exits: { l: ["temple1", 2260] },
     /* 2026-12-01 Aki「黄道神殿に４つの扉（火、地、風、水）その中心に大きな扉を（１２星座のマーク）」 */
-    edoors: [[2150, "fire"], [1750, "earth"], [850, "air"], [450, "water"]], bigdoor: 1300, spring: 2420, signs: [[2440, "sg_zodiac1"]] },
+    edoors: [[2150, "fire"], [1750, "earth"], [850, "air"], [450, "water"]], bigdoor: 1300, spring: 2420, signs: [[160, "sg_zodiac1"]] },
   /* 黄道神殿の四つの部屋（Aki「４部屋に３つづつ星座マークの台座を設置する。牡羊座にだけオーブがある。それが牡羊座のかぎ」）。右の出口で神殿の扉の前へ */
   ztr_fire: { name: ["火の間", "Hall of Fire"], star: 3, theme: "zr_fire", weather: "none", len: 1400, exits: { r: ["zodiac1", 2300] }, pedestals: [[1000, "aries"], [700, "leo"], [400, "sagittarius"]] },
   ztr_earth: { name: ["地の間", "Hall of Earth"], star: 3, theme: "zr_earth", weather: "none", len: 1400, exits: { r: ["zodiac1", 1900] }, pedestals: [[1000, "taurus"], [700, "virgo"], [400, "capricorn"]] },
   ztr_air: { name: ["風の間", "Hall of Air"], star: 3, theme: "zr_air", weather: "none", len: 1400, exits: { r: ["zodiac1", 1000] }, pedestals: [[1000, "gemini"], [700, "libra"], [400, "aquarius"]] },
   ztr_water: { name: ["水の間", "Hall of Water"], star: 3, theme: "zr_water", weather: "none", len: 1400, exits: { r: ["zodiac1", 600] }, pedestals: [[1000, "cancer"], [700, "scorpio"], [400, "pisces"]] },
-  fangplant1: { name: ["食獣植物のふるさと", "Homeland of the Beast-Eating Plants"], stage: 2, star: 3, theme: "fangplant", weather: "cloud", len: 2400, exits: { l: ["battle2", 2260], r: ["jpuddle1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1700, { gold: 200, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_fangplant1"]] },
-  jpuddle1: { name: ["ジャングルのみずたまり", "Jungle Puddles"], stage: 2, star: 3, theme: "jpuddle", weather: "cloud", len: 2400, exits: { l: ["fangplant1", 2260], r: ["jungle1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 210, item: "hp" }]], spring: 800, sdoors: [[1100, "cancer"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_jpuddle1"]] },
-  fossil1: { name: ["化石の巣穴", "Fossil Burrow"], stage: 2, star: 3, theme: "fossil", weather: "none", len: 2400, exits: { l: ["spore1", 2260], r: ["serpent1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1500, { gold: 220, item: "tp" }]], spring: 1300, signs: [[2240, "sg_fossil1"]] },
+  fangplant1: { name: ["食獣植物のふるさと", "Homeland of the Beast-Eating Plants"], stage: 2, star: 3, theme: "fangplant", weather: "cloud", len: 2400, exits: { l: ["jpuddle1", 2260], r: ["battle2", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1700, { gold: 200, item: "tpL" }]], spring: 1300, signs: [[160, "sg_fangplant1"]] },
+  jpuddle1: { name: ["ジャングルのみずたまり", "Jungle Puddles"], stage: 2, star: 3, theme: "jpuddle", weather: "cloud", len: 2400, exits: { l: ["jungle1", 2260], r: ["fangplant1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 210, item: "hp" }]], spring: 800, signs: [[160, "sg_jpuddle1"]] },
+  fossil1: { name: ["化石の巣穴", "Fossil Burrow"], stage: 2, star: 3, theme: "fossil", weather: "none", len: 2400, exits: { l: ["serpent1", 2260], r: ["spore1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1500, { gold: 220, item: "tp" }]], spring: 1300, signs: [[160, "sg_fossil1"]] },
   palm1: { name: ["ヤシの木の林", "Palm Grove"], botsu: true, star: 3, theme: "palm", weather: "clear", len: 2400, exits: { l: ["dusksea1", 2260], r: ["gobroad1", 140] },
     foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1700, { gold: 230, item: "cure" }]], spring: 800, signs: [[2240, "sg_palm1"]] },
   dusksea1: { name: ["夕方の海浜", "Beach at Dusk"], botsu: true, star: 3, theme: "dusksea", weather: "dusk", len: 2400, exits: { l: ["halfhill1", 2260], r: ["palm1", 140] },
     foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1300, { gold: 240, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_dusksea1"]] },
-  sakura1: { name: ["桜の湖畔", "Cherry Blossom Lakeside"], stage: 7, star: 3, theme: "sakura", weather: "clear", len: 2400, exits: { l: ["skymirror1", 2260], r: ["temple_virgo", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1500, { gold: 250, item: "revive" }]], spring: 800, signs: [[2240, "sg_sakura1"]] },
+  sakura1: { name: ["桜の湖畔", "Cherry Blossom Lakeside"], stage: 7, star: 3, theme: "sakura", weather: "clear", len: 2400, exits: { l: ["temple_virgo", 1260], r: ["skymirror1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1500, { gold: 250, item: "revive" }]], spring: 800, signs: [[160, "sg_sakura1"]] },
   golf1: { name: ["南国風ゴルフ場", "Tropical Golf Course"], botsu: true, star: 3, theme: "golf", weather: "clear", len: 2400, exits: { l: ["canyon1", 2260], r: ["pagoda1", 140] },
     foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1700, { gold: 260, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_golf1"]], grass: [600, 1300, 2000] },
   hightower1: { name: ["高い塔", "High Tower"], botsu: true, star: 3, theme: "hightower", weather: "none", len: 2400, exits: { l: ["silver1", 2260], r: ["hoof1", 140] },
     foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1300, { gold: 270, item: "hp" }]], spring: 800, signs: [[2240, "sg_hightower1"]] },
-  bonelava1: { name: ["骨と溶岩", "Bones and Lava"], stage: 1, star: 3, theme: "bonelava", weather: "none", len: 2400, exits: { l: ["c_magma1", 2260], r: ["volcin1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 280, item: "tp" }]], spring: 1300, signs: [[2240, "sg_bonelava1"]] },
-  sewer1: { name: ["人食い都市の胃袋", "Stomach of the Man-Eating City"], stage: 6, star: 3, theme: "stomach", weather: "none", len: 2400, exits: { l: ["mazesew1", 2260], r: ["station1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1700, { gold: 290, item: "cure" }]], spring: 800, signs: [[2240, "sg_sewer1"]] },
-  mazesew1: { name: ["迷路地下水道", "Labyrinth Waterway"], stage: 6, star: 3, theme: "mazesew", weather: "none", len: 2400, exits: { l: ["c_mech1", 2260], r: ["sewer1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 310, item: "revive" }]], spring: 800, signs: [[2240, "sg_mazesew1"]] },
-  sludge1: { name: ["極彩色のスライムがうごめくヘドロ地下水道", "Sludge Waterway of Garish Slimes"], stage: 8, star: 3, theme: "sludge", weather: "none", len: 2400, exits: { l: ["sewergallery1", 2260], r: ["miasmarsh1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1700, { gold: 320, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_sludge1"]] },
-  midcloud1: { name: ["雲の間をぬけて", "Through the Clouds"], stage: 7, star: 3, theme: "midcloud", weather: "clear", len: 2400, exits: { l: ["topcloud1", 2260], r: ["town_libra", 140] },
-    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1300, { gold: 330, item: "hp" }]], spring: 800, signs: [[2240, "sg_midcloud1"]] },
-  topcloud1: { name: ["巨大な天空の門", "The Great Gate of Heaven"], stage: 7, star: 3, theme: "skygate", weather: "clear", len: 2400, exits: { l: ["pinkvalley1", 2260], r: ["midcloud1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1500, { gold: 340, item: "tp" }]], spring: 1300, signs: [[2240, "sg_topcloud1"]] },
-  endtower1: { name: ["てっぺんの見えない塔", "Tower Without a Top"], stage: 7, star: 3, theme: "endtower", weather: "dusk", len: 2400, exits: { l: ["cbrain1", 2260], r: ["cloudpeak1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1700, { gold: 350, item: "cure" }]], spring: 800, signs: [[2240, "sg_endtower1"]] },
-  snowwide1: { name: ["雪山の広くて高いところ", "High Snowfield"], star: 3, theme: "snowwide", weather: "snow", len: 2400, exits: { l: ["temple1", 2260], r: ["canyon1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1300, { gold: 360, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_snowwide1"]] },
-  snowvale1: { name: ["谷が多い雪山", "Snowy Mountains of Many Valleys"], stage: 10, star: 3, theme: "snowvale", weather: "clear", len: 2400, exits: { l: ["snowstorm1", 2260], r: ["town_capricorn", 140] },
-    foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1500, { gold: 370, item: "revive" }]], spring: 800, signs: [[2240, "sg_snowvale1"]] },
-  nano1: { name: ["ナノのジャングルの巨大な家", "Giant House in the Nano Jungle"], stage: 2, star: 3, theme: "nano", weather: "clear", len: 2400, exits: { l: ["serpent1", 2260], r: ["pitcher1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 380, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_nano1"]], grass: [600, 1300, 2000] },
-  serpent1: { name: ["大蛇のいる巨大樹木の多いジャングルの奥深く", "Deep Jungle of Giant Trees and the Great Serpent"], stage: 2, star: 3, theme: "serpent", weather: "cloud", len: 2400, exits: { l: ["fossil1", 2260], r: ["nano1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1300, { gold: 390, item: "hp" }]], spring: 800, signs: [[2240, "sg_serpent1"]] },
-  pitcher1: { name: ["巨大食虫植物が多いジャングル", "Jungle of Giant Pitcher Plants"], stage: 2, star: 3, theme: "pitcher", weather: "cloud", len: 2400, exits: { l: ["nano1", 2260], r: ["battle2", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1500, { gold: 400, item: "tp" }]], spring: 1300, signs: [[2240, "sg_pitcher1"]] },
-  jellysea1: { name: ["くらげのうみ", "Sea of Jellyfish"], stage: 4, star: 3, theme: "jellysea", weather: "under", len: 2400, exits: { l: ["arctic1", 2260], r: ["fishsea1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1700, { gold: 410, item: "cure" }]], spring: 800, signs: [[2240, "sg_jellysea1"]] },
-  fishsea1: { name: ["さかなのうみ", "Sea of Fish"], stage: 4, star: 3, theme: "fishsea", weather: "under", len: 2400, exits: { l: ["jellysea1", 2260], r: ["battle4", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1300, { gold: 420, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_fishsea1"]] },
-  fishery1: { name: ["漁場", "Fishing Grounds"], stage: 4, star: 3, theme: "fishery", weather: "clear", len: 2400, exits: { l: ["anemone1", 2260], r: ["town_cancer", 140] },
-    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1500, { gold: 430, item: "revive" }]], spring: 800, signs: [[2240, "sg_fishery1"]] },
-  tropic1: { name: ["南国の海", "Tropical Sea"], stage: 4, star: 3, theme: "tropic", weather: "clear", len: 2400, exits: { l: ["duskpalm1", 2260], r: ["reefblue1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1700, { gold: 440, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_tropic1"]] },
-  arctic1: { name: ["極寒の海", "Frigid Sea"], stage: 4, star: 3, theme: "arctic", weather: "snow", len: 2400, exits: { l: ["tornado1", 2260], r: ["jellysea1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1300, { gold: 450, item: "hp" }]], spring: 800, signs: [[2240, "sg_arctic1"]] },
-  winterport1: { name: ["冬の港", "Winter Harbor"], stage: 11, star: 3, theme: "winterport", weather: "snow", len: 2400, exits: { l: ["pirate1", 2260], r: ["icetent1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1500, { gold: 460, item: "tp" }]], spring: 1300, signs: [[2240, "sg_winterport1"]] },
-  pirate1: { name: ["海賊船の海", "Sea of the Pirate Ship"], stage: 11, star: 3, theme: "pirate", weather: "clear", len: 2400, exits: { l: ["octocave1", 2260], r: ["winterport1", 140] },
-    foes: [[600, "mix", "archer"], [1200, "rush", "charger"], [1800, "wall", "shield"]], chests: [[1700, { gold: 470, item: "cure" }]], spring: 800, signs: [[2240, "sg_pirate1"]] },
-  c_mech1: { name: ["機械仕掛けの城", "Clockwork Castle"], stage: 6, star: 3, theme: "c_mech", weather: "none", len: 2400, exits: { l: ["battle6", 2260], r: ["mazesew1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"], [1300, "wall", "shield"]], chests: [[1300, { gold: 480, item: "hpL" }]], spring: 1300, sdoors: [[2000, "aquarius"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_c_mech1"]] },
-  c_ghost1: { name: ["お化けの城", "Haunted Castle"], stage: 8, star: 3, theme: "c_ghost", weather: "none", len: 2400, exits: { l: ["gravejp1", 2260], r: ["sewergallery1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "rush", "charger"]], chests: [[1300, { gold: 510, item: "hp" }]], spring: 800, signs: [[2240, "sg_c_ghost1"]] },
-  c_magma1: { name: ["マグマの城", "Magma Castle"], stage: 1, star: 3, theme: "c_magma", weather: "none", len: 2400, exits: { l: ["obsbridge1", 2260], r: ["bonelava1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"], [1300, "basic", "grunt"]], chests: [[1500, { gold: 520, item: "tp" }]], spring: 1300, signs: [[2240, "sg_c_magma1"]] },
-  c_ice1: { name: ["ロボットの城", "Robot Castle"], stage: 11, star: 3, theme: "robocastle", weather: "tech", len: 2400, exits: { l: ["factory1", 2260], r: ["battle11", 140] },
-    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"], [1300, "powder", "bomber"]], chests: [[1700, { gold: 530, item: "cure" }]], spring: 800, signs: [[2240, "sg_c_ice1"]] },
-  c_forest1: { name: ["森の城", "Forest Castle"], stage: 2, star: 3, theme: "c_forest", weather: "none", len: 2400, exits: { l: ["ropebridge1", 2260], r: ["giantroots1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"], [1300, "cast", "caster"]], chests: [[1300, { gold: 540, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_c_forest1"]] },
-  c_water1: { name: ["竜宮城", "Palace Beneath the Waves"], stage: 4, star: 3, theme: "c_water", weather: "under", len: 2400, exits: { l: ["coralbridge1", 2260], r: ["seavolcano1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"], [1300, "sky", "flyer"]], chests: [[1500, { gold: 550, item: "revive" }]], spring: 800, signs: [[2240, "sg_c_water1"]] },
-  c_rock1: { name: ["天空の城", "Castle in the Sky"], stage: 3, star: 3, theme: "c_rock", weather: "clear", len: 2400, exits: { l: ["birdhunt1", 2260], r: ["cbheart1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "rush", "charger"], [1300, "swarm", "swarm"]], chests: [[1300, { gold: 570, item: "hp" }]], spring: 800, signs: [[2240, "sg_c_rock1"]] },
-  c_sand1: { name: ["ピラミッド（太陽の城）", "Pyramid, Castle of the Sun"], stage: 5, star: 3, theme: "c_sand", weather: "dusk", len: 2400, exits: { l: ["colddesert1", 2260], r: ["duskpyr1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"], [1300, "wall", "shield"]], chests: [[1500, { gold: 580, item: "tp" }]], spring: 1300, signs: [[2240, "sg_c_sand1"]] },
+  bonelava1: { name: ["骨と溶岩", "Bones and Lava"], stage: 1, star: 3, theme: "bonelava", weather: "none", len: 2400, exits: { l: ["volcin1", 2260], r: ["c_magma1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 280, item: "tp" }]], spring: 1300, signs: [[160, "sg_bonelava1"]] },
+  sewer1: { name: ["人食い都市の胃袋", "Stomach of the Man-Eating City"], stage: 6, star: 3, theme: "stomach", weather: "none", len: 2400, exits: { l: ["station1", 2260], r: ["mazesew1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1700, { gold: 290, item: "cure" }]], spring: 800, signs: [[160, "sg_sewer1"]] },
+  mazesew1: { name: ["迷路地下水道", "Labyrinth Waterway"], stage: 6, star: 3, theme: "mazesew", weather: "none", len: 2400, exits: { l: ["sewer1", 2260], r: ["c_mech1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 310, item: "revive" }]], spring: 800, signs: [[160, "sg_mazesew1"]] },
+  sludge1: { name: ["極彩色のスライムがうごめくヘドロ地下水道", "Sludge Waterway of Garish Slimes"], stage: 8, star: 3, theme: "sludge", weather: "none", len: 2400, exits: { l: ["miasmarsh1", 2260], r: ["sewergallery1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1700, { gold: 320, item: "tpL" }]], spring: 1300, signs: [[160, "sg_sludge1"]] },
+  midcloud1: { name: ["雲の間をぬけて", "Through the Clouds"], stage: 7, star: 3, theme: "midcloud", weather: "clear", len: 2400, exits: { l: ["town_libra", 1460], r: ["topcloud1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1300, { gold: 330, item: "hp" }]], spring: 800, signs: [[160, "sg_midcloud1"]] },
+  topcloud1: { name: ["巨大な天空の門", "The Great Gate of Heaven"], stage: 7, star: 3, theme: "skygate", weather: "clear", len: 2400, exits: { l: ["midcloud1", 2260], r: ["pinkvalley1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1500, { gold: 340, item: "tp" }]], spring: 1300, signs: [[160, "sg_topcloud1"]] },
+  endtower1: { name: ["てっぺんの見えない塔", "Tower Without a Top"], stage: 7, star: 3, theme: "endtower", weather: "dusk", len: 2400, exits: { l: ["cloudpeak1", 2260], r: ["cbrain1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1700, { gold: 350, item: "cure" }]], spring: 800, signs: [[160, "sg_endtower1"]] },
+  snowwide1: { name: ["雪山の広くて高いところ", "High Snowfield"], star: 3, theme: "snowwide", weather: "snow", len: 2400, exits: { l: ["canyon1", 2260], r: ["temple1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1300, { gold: 360, item: "hpL" }]], spring: 1300, signs: [[160, "sg_snowwide1"]] },
+  snowvale1: { name: ["谷が多い雪山", "Snowy Mountains of Many Valleys"], stage: 10, star: 3, theme: "snowvale", weather: "clear", len: 2400, exits: { l: ["town_capricorn", 1460], r: ["snowstorm1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1500, { gold: 370, item: "revive" }]], spring: 800, signs: [[160, "sg_snowvale1"]] },
+  nano1: { name: ["ナノのジャングルの巨大な家", "Giant House in the Nano Jungle"], stage: 2, star: 3, theme: "nano", weather: "clear", len: 2400, exits: { l: ["pitcher1", 2260], r: ["serpent1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 380, item: "tpL" }]], spring: 1300, signs: [[160, "sg_nano1"]], grass: [600, 1300, 2000] },
+  serpent1: { name: ["大蛇のいる巨大樹木の多いジャングルの奥深く", "Deep Jungle of Giant Trees and the Great Serpent"], stage: 2, star: 3, theme: "serpent", weather: "cloud", len: 2400, exits: { l: ["nano1", 2260], r: ["fossil1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1300, { gold: 390, item: "hp" }]], spring: 800, signs: [[160, "sg_serpent1"]] },
+  pitcher1: { name: ["巨大食虫植物が多いジャングル", "Jungle of Giant Pitcher Plants"], stage: 2, star: 3, theme: "pitcher", weather: "cloud", len: 2400, exits: { l: ["battle2", 2260], r: ["nano1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1500, { gold: 400, item: "tp" }]], spring: 1300, signs: [[160, "sg_pitcher1"]] },
+  jellysea1: { name: ["くらげのうみ", "Sea of Jellyfish"], stage: 4, star: 3, theme: "jellysea", weather: "under", len: 2400, exits: { l: ["fishsea1", 2260], r: ["arctic1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1700, { gold: 410, item: "cure" }]], spring: 800, signs: [[160, "sg_jellysea1"]] },
+  fishsea1: { name: ["さかなのうみ", "Sea of Fish"], stage: 4, star: 3, theme: "fishsea", weather: "under", len: 2400, exits: { l: ["battle4", 2260], r: ["jellysea1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1300, { gold: 420, item: "hpL" }]], spring: 1300, signs: [[160, "sg_fishsea1"]] },
+  fishery1: { name: ["漁場", "Fishing Grounds"], stage: 4, star: 3, theme: "fishery", weather: "clear", len: 2400, exits: { l: ["town_cancer", 1460], r: ["anemone1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1500, { gold: 430, item: "revive" }]], spring: 800, signs: [[160, "sg_fishery1"]] },
+  tropic1: { name: ["南国の海", "Tropical Sea"], stage: 4, star: 3, theme: "tropic", weather: "clear", len: 2400, exits: { l: ["reefblue1", 2260], r: ["duskpalm1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1700, { gold: 440, item: "tpL" }]], spring: 1300, signs: [[160, "sg_tropic1"]] },
+  arctic1: { name: ["極寒の海", "Frigid Sea"], stage: 4, star: 3, theme: "arctic", weather: "snow", len: 2400, exits: { l: ["jellysea1", 2260], r: ["tornado1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1300, { gold: 450, item: "hp" }]], spring: 800, signs: [[160, "sg_arctic1"]] },
+  winterport1: { name: ["冬の港", "Winter Harbor"], stage: 11, star: 3, theme: "winterport", weather: "snow", len: 2400, exits: { l: ["icetent1", 1460], r: ["pirate1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1500, { gold: 460, item: "tp" }]], spring: 1300, signs: [[160, "sg_winterport1"]] },
+  pirate1: { name: ["海賊船の海", "Sea of the Pirate Ship"], stage: 11, star: 3, theme: "pirate", weather: "clear", len: 2400, exits: { l: ["winterport1", 2260], r: ["octocave1", 140] },
+    foes: [[600, "mix", "archer"], [1200, "rush", "charger"], [1800, "wall", "shield"]], chests: [[1700, { gold: 470, item: "cure" }]], spring: 800, signs: [[160, "sg_pirate1"]] },
+  c_mech1: { name: ["機械仕掛けの城", "Clockwork Castle"], stage: 6, star: 3, theme: "c_mech", weather: "none", len: 2400, exits: { l: ["mazesew1", 2260], r: ["battle6", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"], [1300, "wall", "shield"]], chests: [[1300, { gold: 480, item: "hpL" }]], spring: 1300, sdoors: [[2000, "aquarius"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[160, "sg_c_mech1"]] },
+  c_ghost1: { name: ["お化けの城", "Haunted Castle"], stage: 8, star: 3, theme: "c_ghost", weather: "none", len: 2400, exits: { l: ["sewergallery1", 2260], r: ["gravejp1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "rush", "charger"]], chests: [[1300, { gold: 510, item: "hp" }]], spring: 800, signs: [[160, "sg_c_ghost1"]] },
+  c_magma1: { name: ["マグマの城", "Magma Castle"], stage: 1, star: 3, theme: "c_magma", weather: "none", len: 2400, exits: { l: ["bonelava1", 2260], r: ["obsbridge1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"], [1300, "basic", "grunt"]], chests: [[1500, { gold: 520, item: "tp" }]], spring: 1300, signs: [[160, "sg_c_magma1"]] },
+  c_ice1: { name: ["ロボットの城", "Robot Castle"], stage: 11, star: 3, theme: "robocastle", weather: "tech", len: 2400, exits: { l: ["battle11", 2260], r: ["factory1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"], [1300, "powder", "bomber"]], chests: [[1700, { gold: 530, item: "cure" }]], spring: 800, signs: [[160, "sg_c_ice1"]] },
+  c_forest1: { name: ["森の城", "Forest Castle"], stage: 2, star: 3, theme: "c_forest", weather: "none", len: 2400, exits: { l: ["giantroots1", 2260], r: ["ropebridge1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"], [1300, "cast", "caster"]], chests: [[1300, { gold: 540, item: "hpL" }]], spring: 1300, signs: [[160, "sg_c_forest1"]] },
+  c_water1: { name: ["竜宮城", "Palace Beneath the Waves"], stage: 4, star: 3, theme: "c_water", weather: "under", len: 2400, exits: { l: ["seavolcano1", 2260], r: ["coralbridge1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"], [1300, "sky", "flyer"]], chests: [[1500, { gold: 550, item: "revive" }]], spring: 800, signs: [[160, "sg_c_water1"]] },
+  c_rock1: { name: ["天空の城", "Castle in the Sky"], stage: 3, star: 3, theme: "c_rock", weather: "clear", len: 2400, exits: { l: ["cbheart1", 2260], r: ["birdhunt1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "rush", "charger"], [1300, "swarm", "swarm"]], chests: [[1300, { gold: 570, item: "hp" }]], spring: 800, signs: [[160, "sg_c_rock1"]] },
+  c_sand1: { name: ["ピラミッド（太陽の城）", "Pyramid, Castle of the Sun"], stage: 5, star: 3, theme: "c_sand", weather: "dusk", len: 2400, exits: { l: ["duskpyr1", 2260], r: ["colddesert1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"], [1300, "wall", "shield"]], chests: [[1500, { gold: 580, item: "tp" }]], spring: 1300, signs: [[160, "sg_c_sand1"]] },
   c_dark1: { name: ["闇の城", "Castle of Darkness"], botsu: true, star: 3, theme: "c_dark", weather: "none", len: 2400, exits: { l: ["c_demon1", 2260], r: ["bridgerust1", 140] },
     foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"], [1300, "heavy", "heavy"]], chests: [[1300, { gold: 600, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_c_dark1"]] },
   /* ⚠️ 2026-11-20 Aki の35の土地（①海の見える岩が少し多い丘〜㉟氷河の中）。名前はAki指定どおり（④「岩戸草原」は「岩と草原」と読んだ）。
      場所は仮：魔王城の左へ指定順に一列。star は3（仮）。㉜の「迫りくる積乱雲」は今は見た目だけ（来た側＝右から黒い雲がふくらむ） */
-  seahill1: { name: ["海の見える岩が少し多い丘", "Rocky Hill by the Sea"], stage: 4, star: 3, theme: "seahill", weather: "clear", len: 2400, exits: { l: ["pier1", 2260], r: ["temple_gemini", 140] },
-    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1300, { gold: 200, item: "hp" }]], spring: 800, signs: [[2240, "sg_seahill1"]], grass: [600, 1300, 2000] },
-  seaarch1: { name: ["雲一つない海の果てが見える古代遺跡の内部", "Ancient Ruins Overlooking the Sea"], stage: 12, star: 3, theme: "seaarch", weather: "clear", len: 2400, exits: { l: ["sunkpyr1", 2260], r: ["c_bone1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1500, { gold: 210, item: "tp" }]], spring: 1300, signs: [[2240, "sg_seaarch1"]] },
-  tulipwind1: { name: ["綿毛とチューリップの丘", "Hill of Fluff and Tulips"], stage: 3, star: 3, theme: "tulipwind", weather: "windy", len: 2400, exits: { l: ["town_gemini", 1460], r: ["bamboo1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1700, { gold: 220, item: "cure" }]], spring: 800, signs: [[2240, "sg_tulipwind1"]], grass: [600, 1300, 2000] },
-  halfhill1: { name: ["岩と草原の半々の丘", "Half-Rock, Half-Meadow Hill"], star: 3, theme: "halfhill", weather: "clear", len: 2400, exits: { l: ["inlet1", 2260], r: ["gobroad1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1300, { gold: 230, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_halfhill1"]], grass: [600, 1300, 2000] },
+  seahill1: { name: ["海の見える岩が少し多い丘", "Rocky Hill by the Sea"], stage: 4, star: 3, theme: "seahill", weather: "clear", len: 2400, exits: { l: ["temple_gemini", 1260], r: ["pier1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1300, { gold: 200, item: "hp" }]], spring: 800, signs: [[160, "sg_seahill1"]], grass: [600, 1300, 2000] },
+  seaarch1: { name: ["雲一つない海の果てが見える古代遺跡の内部", "Ancient Ruins Overlooking the Sea"], stage: 12, star: 3, theme: "seaarch", weather: "clear", len: 2400, exits: { l: ["c_bone1", 2260], r: ["sunkpyr1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1500, { gold: 210, item: "tp" }]], spring: 1300, signs: [[160, "sg_seaarch1"]] },
+  tulipwind1: { name: ["綿毛とチューリップの丘", "Hill of Fluff and Tulips"], stage: 3, star: 3, theme: "tulipwind", weather: "windy", len: 2400, exits: { l: ["bamboo1", 2460], r: ["town_gemini", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1700, { gold: 220, item: "cure" }]], spring: 800, signs: [[160, "sg_tulipwind1"]], grass: [600, 1300, 2000] },
+  halfhill1: { name: ["岩と草原の半々の丘", "Half-Rock, Half-Meadow Hill"], star: 3, theme: "halfhill", weather: "clear", len: 2400, exits: { l: ["gobroad1", 2260], r: ["inlet1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1300, { gold: 230, item: "hpL" }]], spring: 1300, signs: [[160, "sg_halfhill1"]], grass: [600, 1300, 2000] },
   coldfield1: { name: ["黄色と緑と黄緑の少し寒そうな草原", "Chilly Meadow"], botsu: true, star: 3, theme: "coldfield", weather: "cloud", len: 2400, exits: { l: ["rocky1", 2260], r: ["halfhill1", 140] },
     foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1500, { gold: 240, item: "revive" }]], spring: 800, signs: [[2240, "sg_coldfield1"]], grass: [600, 1300, 2000] },
   rocky1: { name: ["岩場", "Rocky Ground"], botsu: true, star: 3, theme: "rocky", weather: "clear", len: 2400, exits: { l: ["birch1", 2260], r: ["coldfield1", 140] },
@@ -110972,274 +111629,274 @@ const FD_AREAS = {
     foes: [[1700, "elem", "grunt"], [900, "elem", "grunt"]], chests: [[1300, { gold: 260, item: "hp" }]], spring: 800, signs: [[2240, "sg_birch1"]] },
   tallstump1: { name: ["高い木と切り株の林", "Grove of Tall Trees and Stumps"], botsu: true, star: 3, theme: "tallstump", weather: "cloud", len: 2400, exits: { l: ["inlet1", 2260], r: ["birch1", 140] },
     foes: [[1700, "basic", "grunt"], [900, "wall", "shield"]], chests: [[1500, { gold: 270, item: "tp" }]], spring: 1300, signs: [[2240, "sg_tallstump1"]], grass: [600, 1300, 2000] },
-  orchard1: { name: ["果樹の実る森", "Orchard Woods"], stage: 2, star: 3, theme: "orchard", weather: "clear", len: 2400, exits: { l: ["town_taurus", 1460], r: ["flower1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1700, { gold: 280, item: "cure" }]], spring: 800, signs: [[2240, "sg_orchard1"]], grass: [600, 1300, 2000] },
-  duskpalm1: { name: ["夕闇のヤシの木たくさん海浜", "Palm Beach at Twilight"], stage: 4, star: 3, theme: "duskpalm", weather: "dusk", len: 2400, exits: { l: ["battle4", 2260], r: ["tropic1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1300, { gold: 290, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_duskpalm1"]] },
-  reefblue1: { name: ["岩礁地帯", "Reef Shallows"], stage: 4, star: 3, theme: "reefblue", weather: "clear", len: 2400, exits: { l: ["tropic1", 2260], r: ["anemone1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1500, { gold: 300, item: "revive" }]], spring: 800, signs: [[2240, "sg_reefblue1"]] },
+  orchard1: { name: ["果樹の実る森", "Orchard Woods"], stage: 2, star: 3, theme: "orchard", weather: "clear", len: 2400, exits: { l: ["flower1", 2260], r: ["town_taurus", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1700, { gold: 280, item: "cure" }]], spring: 800, signs: [[160, "sg_orchard1"]], grass: [600, 1300, 2000] },
+  duskpalm1: { name: ["夕闇のヤシの木たくさん海浜", "Palm Beach at Twilight"], stage: 4, star: 3, theme: "duskpalm", weather: "dusk", len: 2400, exits: { l: ["tropic1", 2260], r: ["battle4", 140] },
+    foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1300, { gold: 290, item: "hpL" }]], spring: 1300, signs: [[160, "sg_duskpalm1"]] },
+  reefblue1: { name: ["岩礁地帯", "Reef Shallows"], stage: 4, star: 3, theme: "reefblue", weather: "clear", len: 2400, exits: { l: ["anemone1", 2260], r: ["tropic1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1500, { gold: 300, item: "revive" }]], spring: 800, signs: [[160, "sg_reefblue1"]] },
   pagoda1: { name: ["海辺のアジア調の塔", "Seaside Pagoda"], botsu: true, star: 3, theme: "pagoda", weather: "clear", len: 2400, exits: { l: ["canyon1", 2260], r: ["stalls1", 140] },
     foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1700, { gold: 310, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_pagoda1"]] },
-  anemone1: { name: ["イソギンチャクの浅海", "Anemone Shallows"], stage: 4, star: 3, theme: "anemone", weather: "under", len: 2400, exits: { l: ["reefblue1", 2260], r: ["fishery1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1300, { gold: 320, item: "hp" }]], spring: 800, signs: [[2240, "sg_anemone1"]] },
-  sharkwhirl1: { name: ["サメのいる渦潮", "Whirlpool of Sharks"], stage: 4, star: 3, theme: "sharkwhirl", weather: "storm", len: 2400, exits: { l: ["shipgrave1", 2260], r: ["tornado1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1500, { gold: 330, item: "tp" }]], spring: 1300, signs: [[2240, "sg_sharkwhirl1"]] },
-  pier1: { name: ["水平線の見える波止場とテトラポット", "Breakwater on the Horizon"], stage: 4, star: 3, theme: "pier", weather: "clear", len: 2400, exits: { l: ["town_cancer", 1460], r: ["seahill1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1700, { gold: 340, item: "cure" }]], spring: 800, signs: [[2240, "sg_pier1"]] },
-  inlet1: { name: ["入り江", "Quiet Inlet"], star: 3, theme: "inlet", weather: "clear", len: 2400, exits: { l: ["autumnslope1", 2260], r: ["halfhill1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "heavy", "heavy"]], chests: [[1300, { gold: 350, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_inlet1"]] },
-  glitter1: { name: ["キラキラ星に光る雲海流", "Starlit Current Through the Cloud Sea"], stage: 7, star: 3, theme: "glitter", weather: "night", len: 2400, exits: { l: ["crystaldesert1", 2260], r: ["mirrorlake1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "elem", "grunt"]], chests: [[1500, { gold: 360, item: "revive" }]], spring: 800, signs: [[2240, "sg_glitter1"]] },
-  octocave1: { name: ["突破不可能な海域", "The Impassable Sea"], stage: 11, star: 3, theme: "wildsea", weather: "storm", len: 2400, exits: { l: ["glacier1", 2260], r: ["pirate1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "wall", "shield"]], chests: [[1700, { gold: 370, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_octocave1"]] },
-  kraken1: { name: ["巨大クラーケンのいる魔の渦潮地帯", "Kraken's Maelstrom"], stage: 4, star: 3, theme: "kraken", weather: "under", len: 2400, exits: { l: ["seavolcano1", 2260], r: ["ghostship1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 380, item: "hp" }]], spring: 800, signs: [[2240, "sg_kraken1"]] },
+  anemone1: { name: ["イソギンチャクの浅海", "Anemone Shallows"], stage: 4, star: 3, theme: "anemone", weather: "under", len: 2400, exits: { l: ["fishery1", 2260], r: ["reefblue1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1300, { gold: 320, item: "hp" }]], spring: 800, signs: [[160, "sg_anemone1"]] },
+  sharkwhirl1: { name: ["サメのいる渦潮", "Whirlpool of Sharks"], stage: 4, star: 3, theme: "sharkwhirl", weather: "storm", len: 2400, exits: { l: ["tornado1", 2260], r: ["shipgrave1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1500, { gold: 330, item: "tp" }]], spring: 1300, signs: [[160, "sg_sharkwhirl1"]] },
+  pier1: { name: ["水平線の見える波止場とテトラポット", "Breakwater on the Horizon"], stage: 4, star: 3, theme: "pier", weather: "clear", len: 2400, exits: { l: ["seahill1", 2260], r: ["town_cancer", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1700, { gold: 340, item: "cure" }]], spring: 800, signs: [[160, "sg_pier1"]] },
+  inlet1: { name: ["入り江", "Quiet Inlet"], star: 3, theme: "inlet", weather: "clear", len: 2400, exits: { l: ["halfhill1", 2260], r: ["autumnslope1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "heavy", "heavy"]], chests: [[1300, { gold: 350, item: "hpL" }]], spring: 1300, signs: [[160, "sg_inlet1"]] },
+  glitter1: { name: ["キラキラ星に光る雲海流", "Starlit Current Through the Cloud Sea"], stage: 7, star: 3, theme: "glitter", weather: "night", len: 2400, exits: { l: ["mirrorlake1", 2260], r: ["crystaldesert1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "elem", "grunt"]], chests: [[1500, { gold: 360, item: "revive" }]], spring: 800, signs: [[160, "sg_glitter1"]] },
+  octocave1: { name: ["突破不可能な海域", "The Impassable Sea"], stage: 11, star: 3, theme: "wildsea", weather: "storm", len: 2400, exits: { l: ["pirate1", 2260], r: ["glacier1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "wall", "shield"]], chests: [[1700, { gold: 370, item: "tpL" }]], spring: 1300, signs: [[160, "sg_octocave1"]] },
+  kraken1: { name: ["巨大クラーケンのいる魔の渦潮地帯", "Kraken's Maelstrom"], stage: 4, star: 3, theme: "kraken", weather: "under", len: 2400, exits: { l: ["ghostship1", 2260], r: ["seavolcano1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 380, item: "hp" }]], spring: 800, signs: [[160, "sg_kraken1"]] },
   shroomcrag1: { name: ["きのこの生える山岳岩場", "Mushroom Crags"], botsu: true, star: 3, theme: "shroomcrag", weather: "cloud", len: 2400, exits: { l: ["lime1", 2260], r: ["autumnslope1", 140] },
     foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1500, { gold: 390, item: "tp" }]], spring: 1300, signs: [[2240, "sg_shroomcrag1"]] },
-  cactus1: { name: ["サボテン砂漠", "Cactus Desert"], stage: 5, star: 3, theme: "cactus", weather: "clear", len: 2400, exits: { l: ["town_leo", 1460], r: ["sunflower1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1700, { gold: 400, item: "cure" }]], spring: 800, signs: [[2240, "sg_cactus1"]] },
-  oasis1: { name: ["砂漠のオアシス", "Desert Oasis"], stage: 5, star: 3, theme: "oasis", weather: "clear", len: 2400, exits: { l: ["moondes1", 2260], r: ["dates1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1300, { gold: 410, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_oasis1"]] },
-  sandsew1: { name: ["砂漠の天然地下水道", "Desert's Natural Waterway"], stage: 5, star: 3, theme: "sandsew", weather: "none", len: 2400, exits: { l: ["savanna1", 2260], r: ["sandworm1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1500, { gold: 420, item: "revive" }]], spring: 800, signs: [[2240, "sg_sandsew1"]] },
+  cactus1: { name: ["サボテン砂漠", "Cactus Desert"], stage: 5, star: 3, theme: "cactus", weather: "clear", len: 2400, exits: { l: ["sunflower1", 2260], r: ["town_leo", 140] },
+    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1700, { gold: 400, item: "cure" }]], spring: 800, signs: [[160, "sg_cactus1"]] },
+  oasis1: { name: ["砂漠のオアシス", "Desert Oasis"], stage: 5, star: 3, theme: "oasis", weather: "clear", len: 2400, exits: { l: ["dates1", 2260], r: ["moondes1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1300, { gold: 410, item: "hpL" }]], spring: 1300, signs: [[160, "sg_oasis1"]] },
+  sandsew1: { name: ["砂漠の天然地下水道", "Desert's Natural Waterway"], stage: 5, star: 3, theme: "sandsew", weather: "none", len: 2400, exits: { l: ["sandworm1", 2260], r: ["savanna1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1500, { gold: 420, item: "revive" }]], spring: 800, signs: [[160, "sg_sandsew1"]] },
   sandfall1: { name: ["砂漠の砂が滝のように落ちる半岩洞窟", "Cave of Falling Sand"], botsu: true, star: 3, theme: "sandfall", weather: "clear", len: 2400, exits: { l: ["shift1", 2260], r: ["desertpeak1", 140] },
     foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1700, { gold: 430, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_sandfall1"]] },
-  colddesert1: { name: ["極寒の深夜砂漠", "Frozen Midnight Desert"], stage: 5, star: 3, theme: "colddesert", weather: "coldnight", len: 2400, exits: { l: ["sandworm1", 2260], r: ["c_sand1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1300, { gold: 440, item: "hp" }]], spring: 800, signs: [[2240, "sg_colddesert1"]] },
-  desertpeak1: { name: ["砂漠が見える高い岩山", "High Crag over the Desert"], star: 3, theme: "desertpeak", weather: "clear", len: 2400, exits: { l: ["water1", 2660], r: ["falls1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 450, item: "tp" }]], spring: 1300, signs: [[2240, "sg_desertpeak1"]] },
-  cloudpeak1: { name: ["雲と同じ高さの岩山", "Crag at Cloud Level"], stage: 7, star: 3, theme: "cloudpeak", weather: "high", len: 2400, exits: { l: ["endtower1", 2260], r: ["crystaldesert1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "elem", "grunt"]], chests: [[1700, { gold: 460, item: "cure" }]], spring: 800, signs: [[2240, "sg_cloudpeak1"]] },
-  cbrain1: { name: ["積乱雲の中", "Inside the Thunderhead"], stage: 7, star: 3, theme: "cbrain", weather: "cbrain", len: 2400, exits: { l: ["cotton1", 2260], r: ["endtower1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "wall", "shield"]], chests: [[1300, { gold: 470, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_cbrain1"]] },
-  cbheart1: { name: ["積乱雲の心臓", "Heart of the Thunderhead"], stage: 3, star: 3, theme: "cbheart", weather: "vortex", len: 2400, exits: { l: ["c_rock1", 2260], r: ["thunderegg1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 480, item: "revive" }]], spring: 800, signs: [[2240, "sg_cbheart1"]] },
-  cotton1: { name: ["綿あめ雲の中", "Inside the Cotton-Candy Clouds"], stage: 7, star: 3, theme: "cotton", weather: "dusk", len: 2400, exits: { l: ["skycastle1", 2260], r: ["cbrain1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1700, { gold: 490, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_cotton1"]] },
-  skycastle1: { name: ["雲の中のお城", "Castle in the Clouds"], stage: 7, star: 3, theme: "skycastle", weather: "high", len: 2400, exits: { l: ["rainbowfalls1", 2260], r: ["cotton1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1300, { gold: 500, item: "hp" }]], spring: 800, signs: [[2240, "sg_skycastle1"]] },
-  snowstorm1: { name: ["白銀の霊峰", "Silver Sacred Peak"], stage: 10, star: 3, theme: "snowstorm", weather: "chase", len: 2400, exits: { l: ["battle10", 2260], r: ["snowvale1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1500, { gold: 510, item: "tp" }]], spring: 1300, signs: [[2240, "sg_snowstorm1"]] },
+  colddesert1: { name: ["極寒の深夜砂漠", "Frozen Midnight Desert"], stage: 5, star: 3, theme: "colddesert", weather: "coldnight", len: 2400, exits: { l: ["c_sand1", 2260], r: ["sandworm1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1300, { gold: 440, item: "hp" }]], spring: 800, signs: [[160, "sg_colddesert1"]] },
+  desertpeak1: { name: ["砂漠が見える高い岩山", "High Crag over the Desert"], star: 3, theme: "desertpeak", weather: "clear", len: 2400, exits: { l: ["falls1", 2260], r: ["water1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 450, item: "tp" }]], spring: 1300, signs: [[160, "sg_desertpeak1"]] },
+  cloudpeak1: { name: ["雲と同じ高さの岩山", "Crag at Cloud Level"], stage: 7, star: 3, theme: "cloudpeak", weather: "high", len: 2400, exits: { l: ["crystaldesert1", 2260], r: ["endtower1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "elem", "grunt"]], chests: [[1700, { gold: 460, item: "cure" }]], spring: 800, signs: [[160, "sg_cloudpeak1"]] },
+  cbrain1: { name: ["積乱雲の中", "Inside the Thunderhead"], stage: 7, star: 3, theme: "cbrain", weather: "cbrain", len: 2400, exits: { l: ["endtower1", 2260], r: ["cotton1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "wall", "shield"]], chests: [[1300, { gold: 470, item: "hpL" }]], spring: 1300, signs: [[160, "sg_cbrain1"]] },
+  cbheart1: { name: ["積乱雲の心臓", "Heart of the Thunderhead"], stage: 3, star: 3, theme: "cbheart", weather: "vortex", len: 2400, exits: { l: ["thunderegg1", 2260], r: ["c_rock1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 480, item: "revive" }]], spring: 800, signs: [[160, "sg_cbheart1"]] },
+  cotton1: { name: ["綿あめ雲の中", "Inside the Cotton-Candy Clouds"], stage: 7, star: 3, theme: "cotton", weather: "dusk", len: 2400, exits: { l: ["cbrain1", 2260], r: ["skycastle1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "mix", "archer"]], chests: [[1700, { gold: 490, item: "tpL" }]], spring: 1300, signs: [[160, "sg_cotton1"]] },
+  skycastle1: { name: ["雲の中のお城", "Castle in the Clouds"], stage: 7, star: 3, theme: "skycastle", weather: "high", len: 2400, exits: { l: ["cotton1", 2260], r: ["rainbowfalls1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1300, { gold: 500, item: "hp" }]], spring: 800, signs: [[160, "sg_skycastle1"]] },
+  snowstorm1: { name: ["白銀の霊峰", "Silver Sacred Peak"], stage: 10, star: 3, theme: "snowstorm", weather: "chase", len: 2400, exits: { l: ["snowvale1", 2260], r: ["battle10", 140] },
+    foes: [[1700, "cast", "caster"], [900, "cast", "caster"]], chests: [[1500, { gold: 510, item: "tp" }]], spring: 1300, signs: [[160, "sg_snowstorm1"]] },
   /* ⚠️ 2026-11-28 Aki フラットアース：極地（果ての氷壁）を越えたら近未来技術。新5MAP。敵の組は消した氷河の中・氷河の中の湖のものを移し、残り2MAPは既存の型から */
-  icetent1: { name: ["極北の天幕村", "Tent Village of the Far North"], stage: 11, star: 3, theme: "t_icetent", weather: "snow", len: 1600, town: true, exits: { l: ["winterport1", 2260], r: ["tundra1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#C88A5A", say: "tw_icetent" }, { x: 900, b: 2, c: "#6A8AB8", say: "tz_icetent" }], signs: [[1460, "sg_icetent1"]] },
-  whitenight1: { name: ["白夜の氷原", "Ice Plain of the White Night"], stage: 11, star: 3, theme: "whitenight", weather: "clear", len: 2400, exits: { l: ["aurora1", 2260], r: ["glacier1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1500, { gold: 540, item: "revive" }]], spring: 800, signs: [[2240, "sg_whitenight1"]] },
-  icewall1: { name: ["果ての氷壁", "The Ice Wall at World's End"], stage: 11, star: 3, theme: "icewall", weather: "snow", len: 2400, exits: { l: ["beyondwall1", 2260], r: ["aurora1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1300, { gold: 530, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_icewall1"]] },
-  beyondwall1: { name: ["氷壁の向こう", "Beyond the Ice Wall"], stage: 11, star: 3, theme: "beyondwall", weather: "clear", len: 2400, exits: { l: ["town_aquarius", 1460], r: ["icewall1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1500, { gold: 500, item: "tp" }]], spring: 800, signs: [[2240, "sg_beyondwall1"]] },
-  skyelev1: { name: ["垂直の橋", "The Vertical Bridge"], stage: 11, star: 3, theme: "skyelev", weather: "clear", len: 2400, exits: { l: ["temple_aquarius", 1260], r: ["rocket1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "cast", "caster"]], chests: [[1300, { gold: 560, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_skyelev1"]] },
-  glacier1: { name: ["氷河の上", "Atop the Glacier"], stage: 11, star: 3, theme: "glacier", weather: "clear", len: 2400, exits: { l: ["whitenight1", 2260], r: ["octocave1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1700, { gold: 520, item: "cure" }]], spring: 800, signs: [[2240, "sg_glacier1"]] },
+  icetent1: { name: ["極北の天幕村", "Tent Village of the Far North"], stage: 11, star: 3, theme: "t_icetent", weather: "snow", len: 1600, town: true, exits: { l: ["tundra1", 2260], r: ["winterport1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 1, c: "#C88A5A", say: "tw_icetent" }, { x: 900, b: 2, c: "#6A8AB8", say: "tz_icetent" }], signs: [[140, "sg_icetent1"]] },
+  whitenight1: { name: ["白夜の氷原", "Ice Plain of the White Night"], stage: 11, star: 3, theme: "whitenight", weather: "clear", len: 2400, exits: { l: ["glacier1", 2260], r: ["aurora1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "rush", "charger"]], chests: [[1500, { gold: 540, item: "revive" }]], spring: 800, signs: [[160, "sg_whitenight1"]] },
+  icewall1: { name: ["果ての氷壁", "The Ice Wall at World's End"], stage: 11, star: 3, theme: "icewall", weather: "snow", len: 2400, exits: { l: ["aurora1", 2260], r: ["beyondwall1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "basic", "grunt"]], chests: [[1300, { gold: 530, item: "hpL" }]], spring: 1300, signs: [[160, "sg_icewall1"]] },
+  beyondwall1: { name: ["氷壁の向こう", "Beyond the Ice Wall"], stage: 11, star: 3, theme: "beyondwall", weather: "clear", len: 2400, exits: { l: ["icewall1", 2260], r: ["town_aquarius", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1500, { gold: 500, item: "tp" }]], spring: 800, signs: [[160, "sg_beyondwall1"]] },
+  skyelev1: { name: ["垂直の橋", "The Vertical Bridge"], stage: 11, star: 3, theme: "skyelev", weather: "clear", len: 2400, exits: { l: ["rocket1", 2260], r: ["temple_aquarius", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "cast", "caster"]], chests: [[1300, { gold: 560, item: "hpL" }]], spring: 1300, signs: [[160, "sg_skyelev1"]] },
+  glacier1: { name: ["氷河の上", "Atop the Glacier"], stage: 11, star: 3, theme: "glacier", weather: "clear", len: 2400, exits: { l: ["octocave1", 2260], r: ["whitenight1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "powder", "bomber"]], chests: [[1700, { gold: 520, item: "cure" }]], spring: 800, signs: [[160, "sg_glacier1"]] },
   /* ⚠️ 2026-11-20 Aki の13の土地（①蛍の森〜⑬オーロラ極地）。名前は指定どおり。場所は仮：氷河の中の左へ指定順に一列。star は3（仮） */
-  firefly1: { name: ["蛍の森", "Firefly Forest"], stage: 2, star: 3, theme: "firefly", weather: "night", len: 2400, exits: { l: ["lostwood1", 2260], r: ["town_taurus", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1300, { gold: 300, item: "hp" }]], spring: 800, sdoors: [[1100, "libra"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_firefly1"]], grass: [600, 1300, 2000] },
+  firefly1: { name: ["蛍の森", "Firefly Forest"], stage: 2, star: 3, theme: "firefly", weather: "night", len: 2400, exits: { l: ["town_taurus", 1460], r: ["lostwood1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1300, { gold: 300, item: "hp" }]], spring: 800, signs: [[160, "sg_firefly1"]], grass: [600, 1300, 2000] },
   alley1: { name: ["トタンと水たまりの雨上がりの路地裏", "Rain-Washed Back Alley"], botsu: true, star: 3, theme: "alley", weather: "afterrain", len: 2400, exits: { l: ["water1", 2660], r: ["drizzle1", 140] },
     foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 310, item: "tp" }]], spring: 1300, signs: [[2240, "sg_alley1"]] },
   stalls1: { name: ["夕暮れの屋台街", "Food Stalls at Dusk"], botsu: true, star: 3, theme: "stalls", weather: "dusk", len: 2400, exits: { l: ["pagoda1", 2260], r: ["water1", 140] },
     foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1700, { gold: 320, item: "cure" }]], spring: 800, signs: [[2240, "sg_stalls1"]] },
-  duskpyr1: { name: ["夕暮れの不気味なピラミッド", "Eerie Pyramid at Dusk"], stage: 5, star: 3, theme: "duskpyr", weather: "duskred", len: 2400, exits: { l: ["c_sand1", 2260], r: ["sandcascade1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1300, { gold: 330, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_duskpyr1"]] },
-  sunkpyr1: { name: ["紫と緑の夜の不気味な傾いて９０パーセント以上が砂に沈んだピラミッド", "Sunken Leaning Pyramid in the Violet-Green Night"], stage: 12, star: 3, theme: "sunkpyr", weather: "eerie", len: 2400, exits: { l: ["whitedesert1", 2260], r: ["seaarch1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1500, { gold: 340, item: "revive" }]], spring: 800, signs: [[2240, "sg_sunkpyr1"]] },
+  duskpyr1: { name: ["夕暮れの不気味なピラミッド", "Eerie Pyramid at Dusk"], stage: 5, star: 3, theme: "duskpyr", weather: "duskred", len: 2400, exits: { l: ["sandcascade1", 2260], r: ["c_sand1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "sky", "flyer"]], chests: [[1300, { gold: 330, item: "hpL" }]], spring: 1300, signs: [[160, "sg_duskpyr1"]] },
+  sunkpyr1: { name: ["紫と緑の夜の不気味な傾いて９０パーセント以上が砂に沈んだピラミッド", "Sunken Leaning Pyramid in the Violet-Green Night"], stage: 12, star: 3, theme: "sunkpyr", weather: "eerie", len: 2400, exits: { l: ["seaarch1", 2260], r: ["whitedesert1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "cast", "caster"]], chests: [[1500, { gold: 340, item: "revive" }]], spring: 800, signs: [[160, "sg_sunkpyr1"]] },
   /* ⚠️ 2026-11-28 Aki「退廃したサーカスの町を3番目に」「霊魂の村は削除」。魚座の町（宿・店）にした。もとの敵の組と宝箱は白百合の花園へ移した */
-  circus1: { name: ["退廃したサーカスの町", "Decaying Circus Town"], stage: 12, star: 3, theme: "circus", weather: "cloud", len: 1600, town: true, exits: { l: ["drymine1", 2260], r: ["strata1", 140] },
-    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_circus" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_circus" }], signs: [[1460, "sg_circus1"]] },
-  autumnslope1: { name: ["落ち葉と風の長い秋の坂道", "Long Autumn Slope of Wind and Leaves"], star: 3, theme: "autumnslope", weather: "leafwind", len: 2400, exits: { l: ["lime1", 2260], r: ["inlet1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1300, { gold: 360, item: "hp" }]], spring: 800, signs: [[2240, "sg_autumnslope1"]], grass: [600, 1300, 2000] },
-  barrack1: { name: ["バラック集落", "Shantytown"], stage: 12, star: 3, theme: "barrack", weather: "cloud", len: 2400, exits: { l: ["cityruin1", 2260], r: ["lostvil1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1500, { gold: 370, item: "tp" }]], spring: 1300, signs: [[2240, "sg_barrack1"]] },
-  tornado1: { name: ["竜巻がたくさんの危険海域", "Sea of Many Tornadoes"], stage: 4, star: 3, theme: "tornado", weather: "gale", len: 2400, exits: { l: ["sharkwhirl1", 2260], r: ["arctic1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 380, item: "cure" }]], spring: 800, signs: [[2240, "sg_tornado1"]] },
-  winterfarm1: { name: ["冬の過酷な農村", "Harsh Winter Village"], stage: 10, star: 3, theme: "winterfarm", weather: "blizzard", len: 2400, exits: { l: ["kingroad1", 2260], r: ["battle10", 140] },
-    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1300, { gold: 390, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_winterfarm1"]] },
-  nomad1: { name: ["遊牧民テントの馬草原", "Nomads' Horse Steppe"], stage: 9, star: 3, theme: "nomad", weather: "clear", len: 2400, exits: { l: ["fortnight1", 2260], r: ["temple_scorpio", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1500, { gold: 400, item: "revive" }]], spring: 800, signs: [[2240, "sg_nomad1"]], grass: [600, 1300, 2000] },
-  tundra1: { name: ["ツンドラ", "Tundra"], stage: 11, star: 3, theme: "tundra", weather: "cloud", len: 2400, exits: { l: ["icetent1", 1460], r: ["frozen1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1700, { gold: 410, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_tundra1"]], grass: [600, 1300, 2000] },
+  circus1: { name: ["退廃したサーカスの町", "Decaying Circus Town"], stage: 12, star: 3, theme: "circus", weather: "cloud", len: 1600, town: true, exits: { l: ["strata1", 2260], r: ["drymine1", 140] },
+    places: [{ k: "inn", x: 330 }, { k: "shop", x: 640 }], npcs: [{ x: 480, b: 2, c: "#E8A070", say: "tw_circus" }, { x: 900, b: 0, c: "#7AA0E0", say: "tz_circus" }], signs: [[140, "sg_circus1"]] },
+  autumnslope1: { name: ["落ち葉と風の長い秋の坂道", "Long Autumn Slope of Wind and Leaves"], star: 3, theme: "autumnslope", weather: "leafwind", len: 2400, exits: { l: ["inlet1", 2260], r: ["lime1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "basic", "grunt"]], chests: [[1300, { gold: 360, item: "hp" }]], spring: 800, signs: [[160, "sg_autumnslope1"]], grass: [600, 1300, 2000] },
+  barrack1: { name: ["バラック集落", "Shantytown"], stage: 12, star: 3, theme: "barrack", weather: "cloud", len: 2400, exits: { l: ["lostvil1", 2260], r: ["cityruin1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "rush", "charger"]], chests: [[1500, { gold: 370, item: "tp" }]], spring: 1300, signs: [[160, "sg_barrack1"]] },
+  tornado1: { name: ["竜巻がたくさんの危険海域", "Sea of Many Tornadoes"], stage: 4, star: 3, theme: "tornado", weather: "gale", len: 2400, exits: { l: ["arctic1", 2260], r: ["sharkwhirl1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 380, item: "cure" }]], spring: 800, signs: [[160, "sg_tornado1"]] },
+  winterfarm1: { name: ["冬の過酷な農村", "Harsh Winter Village"], stage: 10, star: 3, theme: "winterfarm", weather: "blizzard", len: 2400, exits: { l: ["battle10", 2260], r: ["kingroad1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1300, { gold: 390, item: "hpL" }]], spring: 1300, signs: [[160, "sg_winterfarm1"]] },
+  nomad1: { name: ["遊牧民テントの馬草原", "Nomads' Horse Steppe"], stage: 9, star: 3, theme: "nomad", weather: "clear", len: 2400, exits: { l: ["temple_scorpio", 1260], r: ["fortnight1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"]], chests: [[1500, { gold: 400, item: "revive" }]], spring: 800, signs: [[160, "sg_nomad1"]], grass: [600, 1300, 2000] },
+  tundra1: { name: ["ツンドラ", "Tundra"], stage: 11, star: 3, theme: "tundra", weather: "cloud", len: 2400, exits: { l: ["frozen1", 2260], r: ["icetent1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"]], chests: [[1700, { gold: 410, item: "tpL" }]], spring: 1300, signs: [[160, "sg_tundra1"]], grass: [600, 1300, 2000] },
   /* ⚠️ 2026-11-20 Aki の15の土地（①レインボーロード〜⑬洋風墓地、⑥大橋は4MAP、⑩は無し）。名前は指定どおり（⑪「火山弾MAP」だけ「火山弾の降る地」と名づけた）。場所は仮：オーロラ極地の左へ一列。star は3（仮）。戦場は敵4組 */
-  rainbow1: { name: ["虹の橋", "The Rainbow Bridge"], stage: 7, star: 3, theme: "rainbow", weather: "space", len: 2400, exits: { l: ["temple_libra", 1260], r: ["rainbowfalls1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1300, { gold: 330, item: "hp" }]], spring: 800, signs: [[2240, "sg_rainbow1"]] },
-  volcin1: { name: ["火山内部", "Inside the Volcano"], stage: 1, star: 3, theme: "volcin", weather: "none", len: 2400, exits: { l: ["bonelava1", 2260], r: ["craterlake1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "powder", "bomber"]], chests: [[1500, { gold: 340, item: "tp" }]], spring: 1300, signs: [[2240, "sg_volcin1"]] },
-  factory1: { name: ["無人工場群", "Abandoned Factories"], stage: 11, star: 3, theme: "factory", weather: "cloud", len: 2400, exits: { l: ["chemlab1", 2260], r: ["c_ice1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "basic", "grunt"]], chests: [[1700, { gold: 350, item: "cure" }]], spring: 800, signs: [[2240, "sg_factory1"]] },
-  rocket1: { name: ["ロケット発射場", "Rocket Launch Site"], stage: 11, star: 3, theme: "rocket", weather: "clear", len: 2400, exits: { l: ["skyelev1", 2260], r: ["powerline1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "rush", "charger"]], chests: [[1300, { gold: 360, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_rocket1"]] },
-  battle1: { name: ["戦場・小競り合い", "Battlefield: Skirmish"], stage: 1, volc: 0.88, star: 3, theme: "war1", weather: "ash", len: 2400, exits: { l: ["rainvol1", 2260], r: ["pumice1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 370, item: "revive" }]], spring: 800, signs: [[2240, "sg_battle1"]], grass: [600, 1300, 2000] },
-  bridgeiron1: { name: ["大橋（鉄橋）", "Great Bridge (Iron)"], stage: 6, star: 3, theme: "bridgeiron", weather: "night", len: 2400, exits: { l: ["temple_virgo", 1260], r: ["skyline1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 400, item: "tp" }]], spring: 1300, signs: [[2240, "sg_bridgeiron1"]] },
+  rainbow1: { name: ["虹の橋", "The Rainbow Bridge"], stage: 7, star: 3, theme: "rainbow", weather: "space", len: 2400, exits: { l: ["rainbowfalls1", 2260], r: ["temple_libra", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1300, { gold: 330, item: "hp" }]], spring: 800, signs: [[160, "sg_rainbow1"]] },
+  volcin1: { name: ["火山内部", "Inside the Volcano"], stage: 1, star: 3, theme: "volcin", weather: "none", len: 2400, exits: { l: ["craterlake1", 2260], r: ["bonelava1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "powder", "bomber"]], chests: [[1500, { gold: 340, item: "tp" }]], spring: 1300, signs: [[160, "sg_volcin1"]] },
+  factory1: { name: ["無人工場群", "Abandoned Factories"], stage: 11, star: 3, theme: "factory", weather: "cloud", len: 2400, exits: { l: ["c_ice1", 2260], r: ["chemlab1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "basic", "grunt"]], chests: [[1700, { gold: 350, item: "cure" }]], spring: 800, signs: [[160, "sg_factory1"]] },
+  rocket1: { name: ["ロケット発射場", "Rocket Launch Site"], stage: 11, star: 3, theme: "rocket", weather: "clear", len: 2400, exits: { l: ["powerline1", 2260], r: ["skyelev1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "rush", "charger"]], chests: [[1300, { gold: 360, item: "hpL" }]], spring: 1300, signs: [[160, "sg_rocket1"]] },
+  battle1: { name: ["戦場・小競り合い", "Battlefield: Skirmish"], stage: 1, volc: 0.88, star: 3, theme: "war1", weather: "ash", len: 2400, exits: { l: ["pumice1", 2260], r: ["rainvol1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 370, item: "revive" }]], spring: 800, signs: [[160, "sg_battle1"]], grass: [600, 1300, 2000] },
+  bridgeiron1: { name: ["大橋（鉄橋）", "Great Bridge (Iron)"], stage: 6, star: 3, theme: "bridgeiron", weather: "night", len: 2400, exits: { l: ["skyline1", 2260], r: ["temple_virgo", 140] },
+    foes: [[1700, "cast", "caster"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 400, item: "tp" }]], spring: 1300, signs: [[160, "sg_bridgeiron1"]] },
   bridgerust1: { name: ["大橋（錆びた橋）", "Great Bridge (Rusted)"], botsu: true, star: 3, theme: "bridgerust", weather: "fog", len: 2400, exits: { l: ["c_dark1", 2260], r: ["temple1", 140] },
     foes: [[1700, "swarm", "swarm"], [900, "mix", "archer"]], chests: [[1700, { gold: 410, item: "cure" }]], spring: 800, signs: [[2240, "sg_bridgerust1"]] },
-  powerplant1: { name: ["不気味な発電所群", "Eerie Power Plants"], stage: 11, star: 3, theme: "powerplant", weather: "eerie", len: 2400, exits: { l: ["powerline1", 2260], r: ["chemlab1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1300, { gold: 420, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_powerplant1"]] },
-  chemlab1: { name: ["薬品研究所内部", "Inside the Chemical Lab"], stage: 11, star: 3, theme: "chemlab", weather: "none", len: 2400, exits: { l: ["powerplant1", 2260], r: ["factory1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1500, { gold: 430, item: "revive" }]], spring: 800, signs: [[2240, "sg_chemlab1"]] },
-  powerline1: { name: ["地面の見えない送電線と雷雲", "Power Lines Above the Thunderclouds"], stage: 11, star: 3, theme: "powerline", weather: "storm", len: 2400, exits: { l: ["rocket1", 2260], r: ["powerplant1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "powder", "bomber"]], chests: [[1700, { gold: 440, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_powerline1"]] },
-  volcbomb1: { name: ["火山弾の降る地", "Land of Falling Volcanic Bombs"], stage: 1, star: 3, theme: "volcbomb", weather: "ember", len: 2400, exits: { l: ["craterlake1", 2260], r: ["volisle1", 140] },
-    foes: [[1700, "elem", "grunt"], [900, "basic", "grunt"]], chests: [[1300, { gold: 450, item: "hp" }]], spring: 800, signs: [[2240, "sg_volcbomb1"]] },
-  gravejp1: { name: ["和風墓地", "Japanese Graveyard"], stage: 8, star: 3, theme: "gravejp", weather: "dusk", len: 2400, exits: { l: ["gravewest1", 2260], r: ["c_ghost1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "rush", "charger"]], chests: [[1500, { gold: 460, item: "tp" }]], spring: 1300, signs: [[2240, "sg_gravejp1"]], grass: [600, 1300, 2000] },
+  powerplant1: { name: ["不気味な発電所群", "Eerie Power Plants"], stage: 11, star: 3, theme: "powerplant", weather: "eerie", len: 2400, exits: { l: ["chemlab1", 2260], r: ["powerline1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1300, { gold: 420, item: "hpL" }]], spring: 1300, signs: [[160, "sg_powerplant1"]] },
+  chemlab1: { name: ["薬品研究所内部", "Inside the Chemical Lab"], stage: 11, star: 3, theme: "chemlab", weather: "none", len: 2400, exits: { l: ["factory1", 2260], r: ["powerplant1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "cast", "caster"]], chests: [[1500, { gold: 430, item: "revive" }]], spring: 800, signs: [[160, "sg_chemlab1"]] },
+  powerline1: { name: ["地面の見えない送電線と雷雲", "Power Lines Above the Thunderclouds"], stage: 11, star: 3, theme: "powerline", weather: "storm", len: 2400, exits: { l: ["powerplant1", 2260], r: ["rocket1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "powder", "bomber"]], chests: [[1700, { gold: 440, item: "tpL" }]], spring: 1300, signs: [[160, "sg_powerline1"]] },
+  volcbomb1: { name: ["火山弾の降る地", "Land of Falling Volcanic Bombs"], stage: 1, star: 3, theme: "volcbomb", weather: "ember", len: 2400, exits: { l: ["volisle1", 2260], r: ["craterlake1", 140] },
+    foes: [[1700, "elem", "grunt"], [900, "basic", "grunt"]], chests: [[1300, { gold: 450, item: "hp" }]], spring: 800, signs: [[160, "sg_volcbomb1"]] },
+  gravejp1: { name: ["和風墓地", "Japanese Graveyard"], stage: 8, star: 3, theme: "gravejp", weather: "dusk", len: 2400, exits: { l: ["c_ghost1", 2260], r: ["gravewest1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "rush", "charger"]], chests: [[1500, { gold: 460, item: "tp" }]], spring: 1300, signs: [[160, "sg_gravejp1"]], grass: [600, 1300, 2000] },
   /* ⚠️ 2026-11-20 Aki「戦場を12段階に（10段階目は火器、11段階目はハイテク、12段階目は終わって亡霊だらけ）。1面から12面まで1回は戦場出したい」
      stage: N で見出しが「ステージN」になる。ステージ1は既存の battle1（ロケット発射場と大橋の間）を作り直した。2〜12は仮に洋風墓地の左へ一列。
      敵は段階が上がるほど増やした（2→3→4→5組）。star は3のまま（仮） */
-  battle2: { name: ["戦場・弓兵の野", "Battlefield: Archers' Field"], stage: 2, star: 3, theme: "war2", weather: "cloud", len: 2400, exits: { l: ["pitcher1", 2260], r: ["fangplant1", 140] },
-    foes: [[500, "mix", "archer"], [900, "mix", "archer"]], chests: [[1150, { gold: 400, item: "hp" }]], spring: 800, signs: [[2240, "sg_battle2"]], grass: [600, 1300, 2000] },
-  battle3: { name: ["戦場・騎馬の野", "Battlefield: Cavalry Field"], stage: 3, star: 3, theme: "war3", weather: "clear", len: 2400, exits: { l: ["wind1", 2260], r: ["millstorm1", 140] },
-    foes: [[500, "rush", "charger"], [900, "rush", "charger"]], chests: [[1350, { gold: 420, item: "tp" }]], spring: 1300, signs: [[2240, "sg_battle3"]] },
-  battle4: { name: ["戦場・海戦", "Battlefield: Sea Battle"], stage: 4, star: 3, theme: "war4", weather: "cloud", len: 2400, exits: { l: ["fishsea1", 2260], r: ["duskpalm1", 140] },
-    foes: [[500, "wall", "shield"], [900, "wall", "shield"], [1300, "mix", "archer"]], chests: [[1550, { gold: 440, item: "cure" }]], spring: 800, signs: [[2240, "sg_battle4"]], grass: [600, 1300, 2000] },
-  battle5: { name: ["戦場・砂漠の攻城戦", "Battlefield: Desert Siege"], stage: 5, star: 3, theme: "war5", weather: "smoke", len: 2400, exits: { l: ["desert1", 2660], r: ["weathered1", 140] },
-    foes: [[500, "heavy", "heavy"], [900, "wall", "shield"], [1300, "mix", "archer"]], chests: [[1150, { gold: 460, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_battle5"]] },
-  battle6: { name: ["戦場・燃える都市", "Battlefield: Burning City"], stage: 6, star: 3, theme: "war6", weather: "ember", len: 2400, exits: { l: ["glasscanyon1", 2260], r: ["c_mech1", 140] },
-    foes: [[500, "powder", "bomber"], [900, "rush", "charger"], [1300, "basic", "grunt"]], chests: [[1350, { gold: 480, item: "revive" }]], spring: 800, signs: [[2240, "sg_battle6"]] },
-  battle7: { name: ["戦場・魔法戦", "Battlefield: Battle of Magic"], stage: 7, star: 3, theme: "war7", weather: "eerie", len: 2400, exits: { l: ["mirrorlake1", 2260], r: ["bubbleworld1", 140] },
-    foes: [[500, "cast", "caster"], [900, "cast", "caster"], [1300, "elem", "grunt"], [1700, "sky", "flyer"]], chests: [[1550, { gold: 500, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_battle7"]] },
-  battle8: { name: ["戦場・竜の骨の野", "Battlefield: Field of Dragon Bones"], stage: 8, star: 3, theme: "war8", weather: "smoke", len: 2400, exits: { l: ["densewoods1", 2260], r: ["gravewest1", 140] },
-    foes: [[500, "heavy", "heavy"], [900, "sky", "flyer"], [1300, "heavy", "heavy"], [1700, "powder", "bomber"]], chests: [[1150, { gold: 520, item: "hp" }]], spring: 800, sdoors: [[2000, "pisces"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[2240, "sg_battle8"]] },
-  battle9: { name: ["戦場・大会戦", "Battlefield: The Great Battle"], stage: 9, star: 3, theme: "war9", weather: "dusk", len: 2400, exits: { l: ["dragonkin1", 2260], r: ["gnome1", 140] },
-    foes: [[500, "wall", "shield"], [900, "mix", "archer"], [1300, "rush", "charger"], [1700, "heavy", "heavy"]], chests: [[1350, { gold: 540, item: "tp" }]], spring: 1300, signs: [[2240, "sg_battle9"]], grass: [600, 1300, 2000] },
-  battle10: { name: ["戦場・火器", "Battlefield: Firearms"], stage: 10, star: 3, theme: "war10", weather: "smoke", len: 2400, exits: { l: ["winterfarm1", 2260], r: ["snowstorm1", 140] },
-    foes: [[500, "powder", "bomber"], [900, "mix", "archer"], [1300, "powder", "bomber"], [1700, "wall", "shield"], [2000, "heavy", "heavy"]], chests: [[1550, { gold: 560, item: "cure" }]], spring: 800, signs: [[2240, "sg_battle10"]] },
-  battle11: { name: ["戦場・ハイテク", "Battlefield: High-Tech War"], stage: 11, star: 3, theme: "war11", weather: "tech", len: 2400, exits: { l: ["c_ice1", 2260], r: ["town_aquarius", 140] },
-    foes: [[500, "cast", "caster"], [900, "sky", "flyer"], [1300, "heavy", "heavy"], [1700, "powder", "bomber"], [2000, "elem", "grunt"]], chests: [[1150, { gold: 580, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_battle11"]] },
-  battle12: { name: ["戦場・置き去りにされた異星の侵略者の被使役者", "Battlefield: Thralls Left Behind by the Invaders"], stage: 12, star: 3, theme: "alienwar", weather: "smoke", len: 2400, exits: { l: ["humanfarm1", 2260], r: ["hive1", 140] },
-    foes: [[500, "swarm", "swarm"], [900, "cast", "caster"], [1300, "sky", "flyer"], [1700, "swarm", "swarm"], [2000, "heavy", "heavy"]], chests: [[1350, { gold: 600, item: "revive" }]], spring: 800, signs: [[2240, "sg_battle12"]] },
-  gravewest1: { name: ["洋風墓地", "Western Graveyard"], stage: 8, star: 3, theme: "gravewest", weather: "nightfog", len: 2400, exits: { l: ["battle8", 2260], r: ["gravejp1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 470, item: "cure" }]], spring: 800, signs: [[2240, "sg_gravewest1"]], grass: [600, 1300, 2000] },
-  sewergallery1: { name: ["下水道の美術館", "Sewer Gallery"], stage: 8, star: 3, theme: "sewergallery", weather: "none", len: 2400, exits: { l: ["c_ghost1", 2260], r: ["sludge1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1500, { gold: 480, item: "hp" }]], spring: 1100, signs: [[2240, "sg_sewergallery1"]] },
-  densewoods1: { name: ["樹海", "Sea of Trees"], stage: 8, star: 3, theme: "densewoods", weather: "nightfog", len: 2400, exits: { l: ["concrete1", 2260], r: ["battle8", 140] },
-    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1500, { gold: 500, item: "cure" }]], spring: 1100, signs: [[2240, "sg_densewoods1"]] },
+  battle2: { name: ["戦場・弓兵の野", "Battlefield: Archers' Field"], stage: 2, star: 3, theme: "war2", weather: "cloud", len: 2400, exits: { l: ["fangplant1", 2260], r: ["pitcher1", 140] },
+    foes: [[500, "mix", "archer"], [900, "mix", "archer"]], chests: [[1150, { gold: 400, item: "hp" }]], spring: 800, signs: [[160, "sg_battle2"]], grass: [600, 1300, 2000] },
+  battle3: { name: ["戦場・騎馬の野", "Battlefield: Cavalry Field"], stage: 3, star: 3, theme: "war3", weather: "clear", len: 2400, exits: { l: ["millstorm1", 2260], r: ["wind1", 140] },
+    foes: [[500, "rush", "charger"], [900, "rush", "charger"]], chests: [[1350, { gold: 420, item: "tp" }]], spring: 1300, signs: [[160, "sg_battle3"]] },
+  battle4: { name: ["戦場・海戦", "Battlefield: Sea Battle"], stage: 4, star: 3, theme: "war4", weather: "cloud", len: 2400, exits: { l: ["duskpalm1", 2260], r: ["fishsea1", 140] },
+    foes: [[500, "wall", "shield"], [900, "wall", "shield"], [1300, "mix", "archer"]], chests: [[1550, { gold: 440, item: "cure" }]], spring: 800, signs: [[160, "sg_battle4"]], grass: [600, 1300, 2000] },
+  battle5: { name: ["戦場・砂漠の攻城戦", "Battlefield: Desert Siege"], stage: 5, star: 3, theme: "war5", weather: "smoke", len: 2400, exits: { l: ["weathered1", 2260], r: ["desert1", 140] },
+    foes: [[500, "heavy", "heavy"], [900, "wall", "shield"], [1300, "mix", "archer"]], chests: [[1150, { gold: 460, item: "hpL" }]], spring: 1300, signs: [[160, "sg_battle5"]] },
+  battle6: { name: ["戦場・燃える都市", "Battlefield: Burning City"], stage: 6, star: 3, theme: "war6", weather: "ember", len: 2400, exits: { l: ["c_mech1", 2260], r: ["glasscanyon1", 140] },
+    foes: [[500, "powder", "bomber"], [900, "rush", "charger"], [1300, "basic", "grunt"]], chests: [[1350, { gold: 480, item: "revive" }]], spring: 800, signs: [[160, "sg_battle6"]] },
+  battle7: { name: ["戦場・魔法戦", "Battlefield: Battle of Magic"], stage: 7, star: 3, theme: "war7", weather: "eerie", len: 2400, exits: { l: ["bubbleworld1", 2260], r: ["mirrorlake1", 140] },
+    foes: [[500, "cast", "caster"], [900, "cast", "caster"], [1300, "elem", "grunt"], [1700, "sky", "flyer"]], chests: [[1550, { gold: 500, item: "tpL" }]], spring: 1300, signs: [[160, "sg_battle7"]] },
+  battle8: { name: ["戦場・竜の骨の野", "Battlefield: Field of Dragon Bones"], stage: 8, star: 3, theme: "war8", weather: "smoke", len: 2400, exits: { l: ["gravewest1", 2260], r: ["densewoods1", 140] },
+    foes: [[500, "heavy", "heavy"], [900, "sky", "flyer"], [1300, "heavy", "heavy"], [1700, "powder", "bomber"]], chests: [[1150, { gold: 520, item: "hp" }]], spring: 800, sdoors: [[2000, "pisces"]], /* 2026-11-30 星座の扉：見てから開けるまでの間（SPEC_stage_zodiac.md「12の扉」） */ signs: [[160, "sg_battle8"]] },
+  battle9: { name: ["戦場・大会戦", "Battlefield: The Great Battle"], stage: 9, star: 3, theme: "war9", weather: "dusk", len: 2400, exits: { l: ["gnome1", 2260], r: ["dragonkin1", 140] },
+    foes: [[500, "wall", "shield"], [900, "mix", "archer"], [1300, "rush", "charger"], [1700, "heavy", "heavy"]], chests: [[1350, { gold: 540, item: "tp" }]], spring: 1300, signs: [[160, "sg_battle9"]], grass: [600, 1300, 2000] },
+  battle10: { name: ["戦場・火器", "Battlefield: Firearms"], stage: 10, star: 3, theme: "war10", weather: "smoke", len: 2400, exits: { l: ["snowstorm1", 2260], r: ["winterfarm1", 140] },
+    foes: [[500, "powder", "bomber"], [900, "mix", "archer"], [1300, "powder", "bomber"], [1700, "wall", "shield"], [2000, "heavy", "heavy"]], chests: [[1550, { gold: 560, item: "cure" }]], spring: 800, signs: [[160, "sg_battle10"]] },
+  battle11: { name: ["戦場・ハイテク", "Battlefield: High-Tech War"], stage: 11, star: 3, theme: "war11", weather: "tech", len: 2400, exits: { l: ["town_aquarius", 1460], r: ["c_ice1", 140] },
+    foes: [[500, "cast", "caster"], [900, "sky", "flyer"], [1300, "heavy", "heavy"], [1700, "powder", "bomber"], [2000, "elem", "grunt"]], chests: [[1150, { gold: 580, item: "hpL" }]], spring: 1300, signs: [[160, "sg_battle11"]] },
+  battle12: { name: ["戦場・置き去りにされた異星の侵略者の被使役者", "Battlefield: Thralls Left Behind by the Invaders"], stage: 12, star: 3, theme: "alienwar", weather: "smoke", len: 2400, exits: { l: ["hive1", 2260], r: ["humanfarm1", 140] },
+    foes: [[500, "swarm", "swarm"], [900, "cast", "caster"], [1300, "sky", "flyer"], [1700, "swarm", "swarm"], [2000, "heavy", "heavy"]], chests: [[1350, { gold: 600, item: "revive" }]], spring: 800, signs: [[160, "sg_battle12"]] },
+  gravewest1: { name: ["洋風墓地", "Western Graveyard"], stage: 8, star: 3, theme: "gravewest", weather: "nightfog", len: 2400, exits: { l: ["gravejp1", 2260], r: ["battle8", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "heavy", "heavy"]], chests: [[1700, { gold: 470, item: "cure" }]], spring: 800, signs: [[160, "sg_gravewest1"]], grass: [600, 1300, 2000] },
+  sewergallery1: { name: ["下水道の美術館", "Sewer Gallery"], stage: 8, star: 3, theme: "sewergallery", weather: "none", len: 2400, exits: { l: ["sludge1", 2260], r: ["c_ghost1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1500, { gold: 480, item: "hp" }]], spring: 1100, signs: [[160, "sg_sewergallery1"]] },
+  densewoods1: { name: ["樹海", "Sea of Trees"], stage: 8, star: 3, theme: "densewoods", weather: "nightfog", len: 2400, exits: { l: ["battle8", 2260], r: ["concrete1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "sky", "flyer"]], chests: [[1500, { gold: 500, item: "cure" }]], spring: 1100, signs: [[160, "sg_densewoods1"]] },
   /* ⚠️ 2026-11-28 Aki「白骨の森⇒骨の橋（白黒世界）⇒うお座神殿」「城は骨の城」。敵の組と宝箱は、通常MAPへ移した闇の城・魔王城・大橋（錆びた橋）と同じものを写した */
-  c_bone1: { name: ["骨の城", "Castle of Bones"], stage: 12, star: 3, theme: "c_bone", weather: "none", len: 2400, exits: { l: ["seaarch1", 2260], r: ["humanfarm1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"], [1300, "heavy", "heavy"]], chests: [[1300, { gold: 600, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_c_bone1"]] },
-  bonewood1: { name: ["白骨の森", "Forest of Bleached Bones"], stage: 12, star: 3, theme: "bonewood", weather: "fog", len: 2400, exits: { l: ["bonebridge1", 2260], r: ["redmaze1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "rush", "charger"]], chests: [[1500, { gold: 610, item: "revive" }]], spring: 800, signs: [[2240, "sg_bonewood1"]] },
-  bonebridge1: { name: ["骨の橋", "Bridge of Bones"], stage: 12, star: 3, theme: "bonebridge", weather: "none", len: 2400, exits: { l: ["temple_pisces", 1260], r: ["bonewood1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "mix", "archer"]], chests: [[1700, { gold: 410, item: "cure" }]], spring: 800, signs: [[2240, "sg_bonebridge1"]] },
+  c_bone1: { name: ["骨の城", "Castle of Bones"], stage: 12, star: 3, theme: "c_bone", weather: "none", len: 2400, exits: { l: ["humanfarm1", 2260], r: ["seaarch1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "wall", "shield"], [1300, "heavy", "heavy"]], chests: [[1300, { gold: 600, item: "hpL" }]], spring: 1300, signs: [[160, "sg_c_bone1"]] },
+  bonewood1: { name: ["白骨の森", "Forest of Bleached Bones"], stage: 12, star: 3, theme: "bonewood", weather: "fog", len: 2400, exits: { l: ["redmaze1", 2260], r: ["bonebridge1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "rush", "charger"]], chests: [[1500, { gold: 610, item: "revive" }]], spring: 800, signs: [[160, "sg_bonewood1"]] },
+  bonebridge1: { name: ["骨の橋", "Bridge of Bones"], stage: 12, star: 3, theme: "bonebridge", weather: "none", len: 2400, exits: { l: ["bonewood1", 2260], r: ["temple_pisces", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "mix", "archer"]], chests: [[1700, { gold: 410, item: "cure" }]], spring: 800, signs: [[160, "sg_bonebridge1"]] },
   /* ⚠️ 2026-11-28 Aki 魚座の新4MAP。敵の組は、白百合の花園＝サーカスの町から移したもの、残り3つは既存の型を仮に置いた */
-  lily1: { name: ["白百合の花園", "Garden of White Lilies"], stage: 12, star: 3, theme: "lilygarden", weather: "fog", len: 2400, exits: { l: ["strata1", 2260], r: ["temple_aquarius", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1700, { gold: 350, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_lily1"]] },
-  strata1: { name: ["文明の地層", "Strata of Civilizations"], stage: 12, star: 3, theme: "strata", weather: "cloud", len: 2400, exits: { l: ["circus1", 1460], r: ["lily1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1300, { gold: 380, item: "hp" }]], spring: 800, signs: [[2240, "sg_strata1"]] },
-  hive1: { name: ["地球外生命体の構造物", "The Alien Structure"], stage: 12, star: 3, theme: "alienhive", weather: "gloom", len: 2400, exits: { l: ["battle12", 2260], r: ["crashsite1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "sky", "flyer"]], chests: [[1500, { gold: 620, item: "hpL" }]], spring: 1300, signs: [[2240, "sg_hive1"]] },
-  humanfarm1: { name: ["廃墟となった人間牧場", "The Ruined Human Farm"], stage: 12, star: 3, theme: "humanfarm", weather: "nightfog", len: 2400, exits: { l: ["c_bone1", 2260], r: ["battle12", 140] },
-    foes: [[1700, "rush", "charger"], [900, "mix", "archer"]], chests: [[1300, { gold: 400, item: "revive" }]], spring: 800, signs: [[2240, "sg_humanfarm1"]] },
-  crashsite1: { name: ["侵略者の飛来地", "Where the Invaders Landed"], stage: 12, star: 3, theme: "crashsite", weather: "cloud", len: 2400, exits: { l: ["hive1", 2260], r: ["cityruin1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1500, { gold: 450, item: "tpL" }]], spring: 1300, signs: [[2240, "sg_crashsite1"]] },
+  lily1: { name: ["白百合の花園", "Garden of White Lilies"], stage: 12, star: 3, theme: "lilygarden", weather: "fog", len: 2400, exits: { l: ["temple_aquarius", 1260], r: ["strata1", 140] },
+    foes: [[1700, "basic", "grunt"], [900, "powder", "bomber"]], chests: [[1700, { gold: 350, item: "tpL" }]], spring: 1300, signs: [[160, "sg_lily1"]] },
+  strata1: { name: ["文明の地層", "Strata of Civilizations"], stage: 12, star: 3, theme: "strata", weather: "cloud", len: 2400, exits: { l: ["lily1", 2260], r: ["circus1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1300, { gold: 380, item: "hp" }]], spring: 800, signs: [[160, "sg_strata1"]] },
+  hive1: { name: ["地球外生命体の構造物", "The Alien Structure"], stage: 12, star: 3, theme: "alienhive", weather: "gloom", len: 2400, exits: { l: ["crashsite1", 2260], r: ["battle12", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "sky", "flyer"]], chests: [[1500, { gold: 620, item: "hpL" }]], spring: 1300, signs: [[160, "sg_hive1"]] },
+  humanfarm1: { name: ["廃墟となった人間牧場", "The Ruined Human Farm"], stage: 12, star: 3, theme: "humanfarm", weather: "nightfog", len: 2400, exits: { l: ["battle12", 2260], r: ["c_bone1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "mix", "archer"]], chests: [[1300, { gold: 400, item: "revive" }]], spring: 800, signs: [[160, "sg_humanfarm1"]] },
+  crashsite1: { name: ["侵略者の飛来地", "Where the Invaders Landed"], stage: 12, star: 3, theme: "crashsite", weather: "cloud", len: 2400, exits: { l: ["cityruin1", 2260], r: ["hive1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1500, { gold: 450, item: "tpL" }]], spring: 1300, signs: [[160, "sg_crashsite1"]] },
   /* ⚠️ 2026-11-28 Aki 最終ステージ（ステージ13）25MAP。名前・背景・敵はすべて仮（中身はあとから）。最後の MAP の先は「@wake」＝夢から覚めて終わり */
-  final1: { name: ["最後の扉の向こう（仮）1", "Beyond the Last Door (tbd) 1"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final2", 2260], r: ["temple_pisces", 1260] },
-    signs: [[2240, "sg_final1"]] },
-  final2: { name: ["最後の扉の向こう（仮）2", "Beyond the Last Door (tbd) 2"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final3", 2260], r: ["final1", 140] },
-    signs: [[2240, "sg_final2"]] },
-  final3: { name: ["最後の扉の向こう（仮）3", "Beyond the Last Door (tbd) 3"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final4", 2260], r: ["final2", 140] },
-    signs: [[2240, "sg_final3"]] },
-  final4: { name: ["最後の扉の向こう（仮）4", "Beyond the Last Door (tbd) 4"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final5", 2260], r: ["final3", 140] },
-    signs: [[2240, "sg_final4"]] },
-  final5: { name: ["最後の扉の向こう（仮）5", "Beyond the Last Door (tbd) 5"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final6", 2260], r: ["final4", 140] },
-    signs: [[2240, "sg_final5"]] },
-  final6: { name: ["最後の扉の向こう（仮）6", "Beyond the Last Door (tbd) 6"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final7", 2260], r: ["final5", 140] },
-    signs: [[2240, "sg_final6"]] },
-  final7: { name: ["最後の扉の向こう（仮）7", "Beyond the Last Door (tbd) 7"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final8", 2260], r: ["final6", 140] },
-    signs: [[2240, "sg_final7"]] },
-  final8: { name: ["最後の扉の向こう（仮）8", "Beyond the Last Door (tbd) 8"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final9", 2260], r: ["final7", 140] },
-    signs: [[2240, "sg_final8"]] },
-  final9: { name: ["最後の扉の向こう（仮）9", "Beyond the Last Door (tbd) 9"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final10", 2260], r: ["final8", 140] },
-    signs: [[2240, "sg_final9"]] },
-  final10: { name: ["最後の扉の向こう（仮）10", "Beyond the Last Door (tbd) 10"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final11", 2260], r: ["final9", 140] },
-    signs: [[2240, "sg_final10"]] },
-  final11: { name: ["最後の扉の向こう（仮）11", "Beyond the Last Door (tbd) 11"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final12", 2260], r: ["final10", 140] },
-    signs: [[2240, "sg_final11"]] },
-  final12: { name: ["最後の扉の向こう（仮）12", "Beyond the Last Door (tbd) 12"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final13", 2260], r: ["final11", 140] },
-    signs: [[2240, "sg_final12"]] },
-  final13: { name: ["最後の扉の向こう（仮）13", "Beyond the Last Door (tbd) 13"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final14", 2260], r: ["final12", 140] },
-    signs: [[2240, "sg_final13"]] },
-  final14: { name: ["最後の扉の向こう（仮）14", "Beyond the Last Door (tbd) 14"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final15", 2260], r: ["final13", 140] },
-    signs: [[2240, "sg_final14"]] },
-  final15: { name: ["最後の扉の向こう（仮）15", "Beyond the Last Door (tbd) 15"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final16", 2260], r: ["final14", 140] },
-    signs: [[2240, "sg_final15"]] },
-  final16: { name: ["最後の扉の向こう（仮）16", "Beyond the Last Door (tbd) 16"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final17", 2260], r: ["final15", 140] },
-    signs: [[2240, "sg_final16"]] },
-  final17: { name: ["最後の扉の向こう（仮）17", "Beyond the Last Door (tbd) 17"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final18", 2260], r: ["final16", 140] },
-    signs: [[2240, "sg_final17"]] },
-  final18: { name: ["最後の扉の向こう（仮）18", "Beyond the Last Door (tbd) 18"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final19", 2260], r: ["final17", 140] },
-    signs: [[2240, "sg_final18"]] },
-  final19: { name: ["最後の扉の向こう（仮）19", "Beyond the Last Door (tbd) 19"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final20", 2260], r: ["final18", 140] },
-    signs: [[2240, "sg_final19"]] },
-  final20: { name: ["最後の扉の向こう（仮）20", "Beyond the Last Door (tbd) 20"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final21", 2260], r: ["final19", 140] },
-    signs: [[2240, "sg_final20"]] },
-  final21: { name: ["最後の扉の向こう（仮）21", "Beyond the Last Door (tbd) 21"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final22", 2260], r: ["final20", 140] },
-    signs: [[2240, "sg_final21"]] },
-  final22: { name: ["最後の扉の向こう（仮）22", "Beyond the Last Door (tbd) 22"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final23", 2260], r: ["final21", 140] },
-    signs: [[2240, "sg_final22"]] },
-  final23: { name: ["最後の扉の向こう（仮）23", "Beyond the Last Door (tbd) 23"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final24", 2260], r: ["final22", 140] },
-    signs: [[2240, "sg_final23"]] },
-  final24: { name: ["最後の扉の向こう（仮）24", "Beyond the Last Door (tbd) 24"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final25", 2260], r: ["final23", 140] },
-    signs: [[2240, "sg_final24"]] },
-  final25: { name: ["最後の扉の向こう（仮）25", "Beyond the Last Door (tbd) 25"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["@wake", 0], r: ["final24", 140] },
-    signs: [[2240, "sg_final25"]] },
-  whitedesert1: { name: ["白黒の砂漠", "Monochrome Desert"], stage: 12, star: 3, theme: "whitedesert", weather: "none", len: 2400, exits: { l: ["redmaze1", 2260], r: ["sunkpyr1", 140] },
-    foes: [[1700, "mix", "archer"], [900, "wall", "shield"]], chests: [[1500, { gold: 510, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_whitedesert1"]] },
-  concrete1: { name: ["コンクリの廃墟", "Concrete Ruins"], stage: 8, star: 3, theme: "concrete", weather: "gloom", len: 2400, exits: { l: ["numberworld1", 2260], r: ["densewoods1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1500, { gold: 520, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_concrete1"]] },
-  numberworld1: { name: ["数字の世界", "World of Numbers"], stage: 8, star: 3, theme: "numberworld", weather: "none", len: 2400, exits: { l: ["candle1", 2260], r: ["concrete1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "cast", "caster"]], chests: [[1500, { gold: 530, item: "tp" }]], spring: 1100, signs: [[2240, "sg_numberworld1"]] },
-  candle1: { name: ["蝋燭の世界", "World of Candles"], stage: 8, star: 3, theme: "candleworld", weather: "none", len: 2400, exits: { l: ["eyeworld1", 2260], r: ["numberworld1", 140] },
-    foes: [[1700, "swarm", "swarm"], [1000, "rush", "charger"]], chests: [[1500, { gold: 540, item: "revive" }]], spring: 1100, signs: [[2240, "sg_candle1"]] },
-  eyeworld1: { name: ["目玉の世界", "World of Eyes"], stage: 8, star: 3, theme: "eyeworld", weather: "none", len: 2400, exits: { l: ["faceplaza1", 2260], r: ["candle1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "elem", "grunt"], [1300, "swarm", "swarm"]], chests: [[1500, { gold: 550, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_eyeworld1"]] },
-  faceplaza1: { name: ["顔の絨毯の広場", "Plaza of Face Carpets"], stage: 8, star: 3, theme: "faceplaza", weather: "none", len: 2400, exits: { l: ["guillotine1", 2260], r: ["eyeworld1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1500, { gold: 560, item: "cure" }]], spring: 1100, signs: [[2240, "sg_faceplaza1"]] },
-  redmaze1: { name: ["赤い迷宮", "Red Labyrinth"], stage: 12, star: 3, theme: "redmaze", weather: "none", len: 2400, exits: { l: ["bonewood1", 2260], r: ["whitedesert1", 140] },
-    foes: [[1700, "rush", "charger"], [900, "mix", "archer"]], chests: [[1500, { gold: 570, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_redmaze1"]] },
-  guillotine1: { name: ["処刑台の世界", "World of the Guillotine"], stage: 8, star: 3, theme: "guillotine", weather: "none", len: 2400, exits: { l: ["darkworld1", 2260], r: ["faceplaza1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1500, { gold: 580, item: "revive" }]], spring: 1100, signs: [[2240, "sg_guillotine1"]] },
-  darkworld1: { name: ["暗闇の世界", "World of Darkness"], stage: 8, star: 3, theme: "darkworld", weather: "none", len: 2400, exits: { l: ["mossbridge1", 2260], r: ["guillotine1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "powder", "bomber"], [1300, "heavy", "heavy"]], chests: [[1500, { gold: 600, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_darkworld1"]] },
-  mossbridge1: { name: ["苔の石の橋", "Mossy Stone Bridge"], stage: 8, star: 3, theme: "mossbridge", weather: "gloom", len: 2400, exits: { l: ["temple_scorpio", 1260], r: ["darkworld1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "wall", "shield"]], chests: [[1400, { gold: 610, item: "revive" }]], spring: 800, signs: [[2240, "sg_mossbridge1"]] },
-  aurora1: { name: ["オーロラ極地", "Aurora Polar Field"], stage: 11, star: 3, theme: "aurora", weather: "aurora", len: 2400, exits: { l: ["icewall1", 2260], r: ["whitenight1", 140] },
-    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1300, { gold: 420, item: "hp" }]], spring: 800, signs: [[2240, "sg_aurora1"]] },
+  final1: { name: ["最後の扉の向こう（仮）1", "Beyond the Last Door (tbd) 1"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["temple_pisces", 1260], r: ["final2", 140] },
+    signs: [[160, "sg_final1"]] },
+  final2: { name: ["最後の扉の向こう（仮）2", "Beyond the Last Door (tbd) 2"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final1", 2260], r: ["final3", 140] },
+    signs: [[160, "sg_final2"]] },
+  final3: { name: ["最後の扉の向こう（仮）3", "Beyond the Last Door (tbd) 3"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final2", 2260], r: ["final4", 140] },
+    signs: [[160, "sg_final3"]] },
+  final4: { name: ["最後の扉の向こう（仮）4", "Beyond the Last Door (tbd) 4"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final3", 2260], r: ["final5", 140] },
+    signs: [[160, "sg_final4"]] },
+  final5: { name: ["最後の扉の向こう（仮）5", "Beyond the Last Door (tbd) 5"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final4", 2260], r: ["final6", 140] },
+    signs: [[160, "sg_final5"]] },
+  final6: { name: ["最後の扉の向こう（仮）6", "Beyond the Last Door (tbd) 6"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final5", 2260], r: ["final7", 140] },
+    signs: [[160, "sg_final6"]] },
+  final7: { name: ["最後の扉の向こう（仮）7", "Beyond the Last Door (tbd) 7"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final6", 2260], r: ["final8", 140] },
+    signs: [[160, "sg_final7"]] },
+  final8: { name: ["最後の扉の向こう（仮）8", "Beyond the Last Door (tbd) 8"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final7", 2260], r: ["final9", 140] },
+    signs: [[160, "sg_final8"]] },
+  final9: { name: ["最後の扉の向こう（仮）9", "Beyond the Last Door (tbd) 9"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final8", 2260], r: ["final10", 140] },
+    signs: [[160, "sg_final9"]] },
+  final10: { name: ["最後の扉の向こう（仮）10", "Beyond the Last Door (tbd) 10"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final9", 2260], r: ["final11", 140] },
+    signs: [[160, "sg_final10"]] },
+  final11: { name: ["最後の扉の向こう（仮）11", "Beyond the Last Door (tbd) 11"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final10", 2260], r: ["final12", 140] },
+    signs: [[160, "sg_final11"]] },
+  final12: { name: ["最後の扉の向こう（仮）12", "Beyond the Last Door (tbd) 12"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final11", 2260], r: ["final13", 140] },
+    signs: [[160, "sg_final12"]] },
+  final13: { name: ["最後の扉の向こう（仮）13", "Beyond the Last Door (tbd) 13"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final12", 2260], r: ["final14", 140] },
+    signs: [[160, "sg_final13"]] },
+  final14: { name: ["最後の扉の向こう（仮）14", "Beyond the Last Door (tbd) 14"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final13", 2260], r: ["final15", 140] },
+    signs: [[160, "sg_final14"]] },
+  final15: { name: ["最後の扉の向こう（仮）15", "Beyond the Last Door (tbd) 15"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final14", 2260], r: ["final16", 140] },
+    signs: [[160, "sg_final15"]] },
+  final16: { name: ["最後の扉の向こう（仮）16", "Beyond the Last Door (tbd) 16"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final15", 2260], r: ["final17", 140] },
+    signs: [[160, "sg_final16"]] },
+  final17: { name: ["最後の扉の向こう（仮）17", "Beyond the Last Door (tbd) 17"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final16", 2260], r: ["final18", 140] },
+    signs: [[160, "sg_final17"]] },
+  final18: { name: ["最後の扉の向こう（仮）18", "Beyond the Last Door (tbd) 18"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final17", 2260], r: ["final19", 140] },
+    signs: [[160, "sg_final18"]] },
+  final19: { name: ["最後の扉の向こう（仮）19", "Beyond the Last Door (tbd) 19"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final18", 2260], r: ["final20", 140] },
+    signs: [[160, "sg_final19"]] },
+  final20: { name: ["最後の扉の向こう（仮）20", "Beyond the Last Door (tbd) 20"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final19", 2260], r: ["final21", 140] },
+    signs: [[160, "sg_final20"]] },
+  final21: { name: ["最後の扉の向こう（仮）21", "Beyond the Last Door (tbd) 21"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final20", 2260], r: ["final22", 140] },
+    signs: [[160, "sg_final21"]] },
+  final22: { name: ["最後の扉の向こう（仮）22", "Beyond the Last Door (tbd) 22"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final21", 2260], r: ["final23", 140] },
+    signs: [[160, "sg_final22"]] },
+  final23: { name: ["最後の扉の向こう（仮）23", "Beyond the Last Door (tbd) 23"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final22", 2260], r: ["final24", 140] },
+    signs: [[160, "sg_final23"]] },
+  final24: { name: ["最後の扉の向こう（仮）24", "Beyond the Last Door (tbd) 24"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final23", 2260], r: ["final25", 140] },
+    signs: [[160, "sg_final24"]] },
+  final25: { name: ["最後の扉の向こう（仮）25", "Beyond the Last Door (tbd) 25"], stage: 13, star: 3, theme: "lastvoid", weather: "none", len: 2400, exits: { l: ["final24", 2260], r: ["@wake", 0] },
+    signs: [[160, "sg_final25"]] },
+  whitedesert1: { name: ["白黒の砂漠", "Monochrome Desert"], stage: 12, star: 3, theme: "whitedesert", weather: "none", len: 2400, exits: { l: ["sunkpyr1", 2260], r: ["redmaze1", 140] },
+    foes: [[1700, "mix", "archer"], [900, "wall", "shield"]], chests: [[1500, { gold: 510, item: "tpL" }]], spring: 1100, signs: [[160, "sg_whitedesert1"]] },
+  concrete1: { name: ["コンクリの廃墟", "Concrete Ruins"], stage: 8, star: 3, theme: "concrete", weather: "gloom", len: 2400, exits: { l: ["densewoods1", 2260], r: ["numberworld1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "sky", "flyer"]], chests: [[1500, { gold: 520, item: "hpL" }]], spring: 1100, signs: [[160, "sg_concrete1"]] },
+  numberworld1: { name: ["数字の世界", "World of Numbers"], stage: 8, star: 3, theme: "numberworld", weather: "none", len: 2400, exits: { l: ["concrete1", 2260], r: ["candle1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "cast", "caster"]], chests: [[1500, { gold: 530, item: "tp" }]], spring: 1100, signs: [[160, "sg_numberworld1"]] },
+  candle1: { name: ["蝋燭の世界", "World of Candles"], stage: 8, star: 3, theme: "candleworld", weather: "none", len: 2400, exits: { l: ["numberworld1", 2260], r: ["eyeworld1", 140] },
+    foes: [[1700, "swarm", "swarm"], [1000, "rush", "charger"]], chests: [[1500, { gold: 540, item: "revive" }]], spring: 1100, signs: [[160, "sg_candle1"]] },
+  eyeworld1: { name: ["目玉の世界", "World of Eyes"], stage: 8, star: 3, theme: "eyeworld", weather: "none", len: 2400, exits: { l: ["candle1", 2260], r: ["faceplaza1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "elem", "grunt"], [1300, "swarm", "swarm"]], chests: [[1500, { gold: 550, item: "hpL" }]], spring: 1100, signs: [[160, "sg_eyeworld1"]] },
+  faceplaza1: { name: ["顔の絨毯の広場", "Plaza of Face Carpets"], stage: 8, star: 3, theme: "faceplaza", weather: "none", len: 2400, exits: { l: ["eyeworld1", 2260], r: ["guillotine1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "elem", "grunt"]], chests: [[1500, { gold: 560, item: "cure" }]], spring: 1100, signs: [[160, "sg_faceplaza1"]] },
+  redmaze1: { name: ["赤い迷宮", "Red Labyrinth"], stage: 12, star: 3, theme: "redmaze", weather: "none", len: 2400, exits: { l: ["whitedesert1", 2260], r: ["bonewood1", 140] },
+    foes: [[1700, "rush", "charger"], [900, "mix", "archer"]], chests: [[1500, { gold: 570, item: "tpL" }]], spring: 1100, signs: [[160, "sg_redmaze1"]] },
+  guillotine1: { name: ["処刑台の世界", "World of the Guillotine"], stage: 8, star: 3, theme: "guillotine", weather: "none", len: 2400, exits: { l: ["faceplaza1", 2260], r: ["darkworld1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "wall", "shield"]], chests: [[1500, { gold: 580, item: "revive" }]], spring: 1100, signs: [[160, "sg_guillotine1"]] },
+  darkworld1: { name: ["暗闇の世界", "World of Darkness"], stage: 8, star: 3, theme: "darkworld", weather: "none", len: 2400, exits: { l: ["guillotine1", 2260], r: ["mossbridge1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "powder", "bomber"], [1300, "heavy", "heavy"]], chests: [[1500, { gold: 600, item: "hpL" }]], spring: 1100, signs: [[160, "sg_darkworld1"]] },
+  mossbridge1: { name: ["苔の石の橋", "Mossy Stone Bridge"], stage: 8, star: 3, theme: "mossbridge", weather: "gloom", len: 2400, exits: { l: ["darkworld1", 2260], r: ["temple_scorpio", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "wall", "shield"]], chests: [[1400, { gold: 610, item: "revive" }]], spring: 800, signs: [[160, "sg_mossbridge1"]] },
+  aurora1: { name: ["オーロラ極地", "Aurora Polar Field"], stage: 11, star: 3, theme: "aurora", weather: "aurora", len: 2400, exits: { l: ["whitenight1", 2260], r: ["icewall1", 140] },
+    foes: [[1700, "powder", "bomber"], [900, "mix", "archer"]], chests: [[1300, { gold: 420, item: "hp" }]], spring: 800, signs: [[160, "sg_aurora1"]] },
   c_demon1: { name: ["魔王城", "Demon Lord's Castle"], botsu: true, star: 3, theme: "c_demon", weather: "none", len: 2400, exits: { l: ["night1", 2260], r: ["c_dark1", 140] },
     foes: [[1700, "heavy", "heavy"], [900, "swarm", "swarm"], [1300, "rush", "charger"]], chests: [[1500, { gold: 610, item: "revive" }]], spring: 800, signs: [[2240, "sg_c_demon1"]] },
-  moondes1: { name: ["月明かりの砂漠", "Moonlit Desert"], stage: 5, star: 3, theme: "moondes", weather: "night", len: 2400, exits: { l: ["weathered1", 2260], r: ["oasis1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1700, { gold: 380, item: "cure" }]], spring: 800, signs: [[2240, "sg_moondes1"]] },
+  moondes1: { name: ["月明かりの砂漠", "Moonlit Desert"], stage: 5, star: 3, theme: "moondes", weather: "night", len: 2400, exits: { l: ["oasis1", 2260], r: ["weathered1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "rush", "charger"]], chests: [[1700, { gold: 380, item: "cure" }]], spring: 800, signs: [[160, "sg_moondes1"]] },
   silver1: { name: ["白銀の霊峰", "Silver Sacred Peak"], botsu: true, star: 3, theme: "silver", weather: "snow", len: 2400, exits: { l: ["snowwide1", 2260], r: ["hightower1", 140] },
     foes: [[1700, "elem", "grunt"], [1000, "sky", "flyer"], [500, "swarm", "swarm"]], chests: [[1500, { gold: 290, item: "tp" }]], spring: 1300, signs: [[2240, "sg_silver1"]] },
-  coppercity1: { name: ["銅の古代都市", "Ancient Copper City"], stage: 10, star: 3, theme: "coppercity", weather: "clear", len: 2400, exits: { l: ["silvercity1", 2260], r: ["treasury1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "mix", "archer"]], chests: [[1500, { gold: 560, item: "cure" }]], spring: 1100, signs: [[2240, "sg_coppercity1"]] },
-  silvercity1: { name: ["銀の古代都市", "Ancient Silver City"], stage: 10, star: 3, theme: "silvercity", weather: "snow", len: 2400, exits: { l: ["goldcity1", 2260], r: ["coppercity1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "wall", "shield"]], chests: [[1500, { gold: 620, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_silvercity1"]] },
-  kingroad1: { name: ["王宮に臨む", "Before the Royal Castle"], stage: 10, star: 3, theme: "kingroad", weather: "clear", len: 2400, exits: { l: ["cloudpalace1", 2260], r: ["winterfarm1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 660, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_kingroad1"]] },
-  cloudpalace1: { name: ["岩山の上の王宮", "Palace on the Crag"], stage: 10, star: 3, theme: "cloudpalace", weather: "clear", len: 2400, exits: { l: ["castlegate1", 2260], r: ["kingroad1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "cast", "caster"], [1300, "mix", "archer"]], chests: [[1500, { gold: 680, item: "revive" }]], spring: 1100, signs: [[2240, "sg_cloudpalace1"]] },
-  treasury1: { name: ["王家の宝物庫", "Royal Treasury"], stage: 10, star: 3, theme: "treasury", weather: "none", len: 2400, exits: { l: ["coppercity1", 2260], r: ["goldhall1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 800, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_treasury1"]] },
-  goldcity1: { name: ["黄金の古代都市", "Ancient Golden City"], stage: 10, star: 3, theme: "goldcity", weather: "clear", len: 2400, exits: { l: ["goldbridge1", 2260], r: ["silvercity1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"], [1300, "rush", "charger"]], chests: [[1500, { gold: 720, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_goldcity1"]] },
-  goldbridge1: { name: ["黄金の橋", "Golden Bridge"], stage: 10, star: 3, theme: "goldbridge", weather: "clear", len: 2400, exits: { l: ["temple_capricorn", 1260], r: ["goldcity1", 140] },
-    foes: [[1700, "sky", "flyer"], [900, "wall", "shield"]], chests: [[1500, { gold: 740, item: "revive" }]], spring: 1100, signs: [[2240, "sg_goldbridge1"]] },
-  castlegate1: { name: ["王城の大門", "Royal Castle Gate"], stage: 10, star: 3, theme: "castlegate", weather: "clear", len: 2400, exits: { l: ["stonegarden1", 2260], r: ["cloudpalace1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "heavy", "heavy"], [1300, "mix", "archer"]], chests: [[1500, { gold: 700, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_castlegate1"]] },
-  castlehall1: { name: ["王城の回廊", "Royal Castle Gallery"], stage: 10, star: 3, theme: "castlehall", weather: "none", len: 2400, exits: { l: ["greathall1", 2260], r: ["stonegarden1", 140] },
-    foes: [[1700, "cast", "caster"], [900, "wall", "shield"]], chests: [[1500, { gold: 720, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_castlehall1"]] },
-  throne1: { name: ["王の間", "Throne Room"], stage: 10, star: 3, theme: "throne", weather: "none", len: 2400, exits: { l: ["goldhall1", 2260], r: ["greathall1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"], [1300, "wall", "shield"]], chests: [[1500, { gold: 760, item: "revive" }]], spring: 1100, signs: [[2240, "sg_throne1"]] },
-  stonegarden1: { name: ["荘厳な石庭園", "Solemn Stone Garden"], stage: 10, star: 3, theme: "stonegarden", weather: "snow", len: 2400, exits: { l: ["castlehall1", 2260], r: ["castlegate1", 140] },
-    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1500, { gold: 700, item: "tpL" }]], spring: 1100, signs: [[2240, "sg_stonegarden1"]] },
-  greathall1: { name: ["大広間", "Great Hall"], stage: 10, star: 3, theme: "greathall", weather: "none", len: 2400, exits: { l: ["throne1", 2260], r: ["castlehall1", 140] },
-    foes: [[1700, "swarm", "swarm"], [900, "heavy", "heavy"], [1300, "mix", "archer"]], chests: [[1500, { gold: 740, item: "hpL" }]], spring: 1100, signs: [[2240, "sg_greathall1"]] },
-  goldhall1: { name: ["黄金の間", "Golden Chamber"], stage: 10, star: 3, theme: "goldhall", weather: "none", len: 2400, exits: { l: ["treasury1", 2260], r: ["throne1", 140] },
-    foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"]], chests: [[1500, { gold: 780, item: "revive" }]], spring: 1100, signs: [[2240, "sg_goldhall1"]] },
-  flower1: { name: ["花の野", "Flower Fields"], stage: 2, star: 1, theme: "flower", weather: "clear", len: 2400, exits: { l: ["orchard1", 2260], r: ["temple_aries", 140] },
-    foes: [[1300, "swarm", "swarm"]], spring: 700, signs: [[2240, "signF"]], view: 400, grass: [900, 1700] },
+  coppercity1: { name: ["銅の古代都市", "Ancient Copper City"], stage: 10, star: 3, theme: "coppercity", weather: "clear", len: 2400, exits: { l: ["treasury1", 2260], r: ["silvercity1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "mix", "archer"]], chests: [[1500, { gold: 560, item: "cure" }]], spring: 1100, signs: [[160, "sg_coppercity1"]] },
+  silvercity1: { name: ["銀の古代都市", "Ancient Silver City"], stage: 10, star: 3, theme: "silvercity", weather: "snow", len: 2400, exits: { l: ["coppercity1", 2260], r: ["goldcity1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "wall", "shield"]], chests: [[1500, { gold: 620, item: "tpL" }]], spring: 1100, signs: [[160, "sg_silvercity1"]] },
+  kingroad1: { name: ["王宮に臨む", "Before the Royal Castle"], stage: 10, star: 3, theme: "kingroad", weather: "clear", len: 2400, exits: { l: ["winterfarm1", 2260], r: ["cloudpalace1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 660, item: "hpL" }]], spring: 1100, signs: [[160, "sg_kingroad1"]] },
+  cloudpalace1: { name: ["岩山の上の王宮", "Palace on the Crag"], stage: 10, star: 3, theme: "cloudpalace", weather: "clear", len: 2400, exits: { l: ["kingroad1", 2260], r: ["castlegate1", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "cast", "caster"], [1300, "mix", "archer"]], chests: [[1500, { gold: 680, item: "revive" }]], spring: 1100, signs: [[160, "sg_cloudpalace1"]] },
+  treasury1: { name: ["王家の宝物庫", "Royal Treasury"], stage: 10, star: 3, theme: "treasury", weather: "none", len: 2400, exits: { l: ["goldhall1", 2260], r: ["coppercity1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "heavy", "heavy"]], chests: [[1500, { gold: 800, item: "tpL" }]], spring: 1100, signs: [[160, "sg_treasury1"]] },
+  goldcity1: { name: ["黄金の古代都市", "Ancient Golden City"], stage: 10, star: 3, theme: "goldcity", weather: "clear", len: 2400, exits: { l: ["silvercity1", 2260], r: ["goldbridge1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"], [1300, "rush", "charger"]], chests: [[1500, { gold: 720, item: "hpL" }]], spring: 1100, signs: [[160, "sg_goldcity1"]] },
+  goldbridge1: { name: ["黄金の橋", "Golden Bridge"], stage: 10, star: 3, theme: "goldbridge", weather: "clear", len: 2400, exits: { l: ["goldcity1", 2260], r: ["temple_capricorn", 140] },
+    foes: [[1700, "sky", "flyer"], [900, "wall", "shield"]], chests: [[1500, { gold: 740, item: "revive" }]], spring: 1100, signs: [[160, "sg_goldbridge1"]] },
+  castlegate1: { name: ["王城の大門", "Royal Castle Gate"], stage: 10, star: 3, theme: "castlegate", weather: "clear", len: 2400, exits: { l: ["cloudpalace1", 2260], r: ["stonegarden1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "heavy", "heavy"], [1300, "mix", "archer"]], chests: [[1500, { gold: 700, item: "hpL" }]], spring: 1100, signs: [[160, "sg_castlegate1"]] },
+  castlehall1: { name: ["王城の回廊", "Royal Castle Gallery"], stage: 10, star: 3, theme: "castlehall", weather: "none", len: 2400, exits: { l: ["stonegarden1", 2260], r: ["greathall1", 140] },
+    foes: [[1700, "cast", "caster"], [900, "wall", "shield"]], chests: [[1500, { gold: 720, item: "tpL" }]], spring: 1100, signs: [[160, "sg_castlehall1"]] },
+  throne1: { name: ["王の間", "Throne Room"], stage: 10, star: 3, theme: "throne", weather: "none", len: 2400, exits: { l: ["greathall1", 2260], r: ["goldhall1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"], [1300, "wall", "shield"]], chests: [[1500, { gold: 760, item: "revive" }]], spring: 1100, signs: [[160, "sg_throne1"]] },
+  stonegarden1: { name: ["荘厳な石庭園", "Solemn Stone Garden"], stage: 10, star: 3, theme: "stonegarden", weather: "snow", len: 2400, exits: { l: ["castlegate1", 2260], r: ["castlehall1", 140] },
+    foes: [[1700, "wall", "shield"], [900, "cast", "caster"]], chests: [[1500, { gold: 700, item: "tpL" }]], spring: 1100, signs: [[160, "sg_stonegarden1"]] },
+  greathall1: { name: ["大広間", "Great Hall"], stage: 10, star: 3, theme: "greathall", weather: "none", len: 2400, exits: { l: ["castlehall1", 2260], r: ["throne1", 140] },
+    foes: [[1700, "swarm", "swarm"], [900, "heavy", "heavy"], [1300, "mix", "archer"]], chests: [[1500, { gold: 740, item: "hpL" }]], spring: 1100, signs: [[160, "sg_greathall1"]] },
+  goldhall1: { name: ["黄金の間", "Golden Chamber"], stage: 10, star: 3, theme: "goldhall", weather: "none", len: 2400, exits: { l: ["throne1", 2260], r: ["treasury1", 140] },
+    foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"]], chests: [[1500, { gold: 780, item: "revive" }]], spring: 1100, signs: [[160, "sg_goldhall1"]] },
+  flower1: { name: ["花の野", "Flower Fields"], stage: 2, star: 1, theme: "flower", weather: "clear", len: 2400, exits: { l: ["temple_aries", 1260], r: ["orchard1", 140] },
+    foes: [[1300, "swarm", "swarm"]], spring: 700, signs: [[160, "signF"]], view: 400, grass: [900, 1700] },
   /* ⚠️ 2026-11-19 Aki「最初の町の次は牛がいっぱいいる農場にして。ダンジョンは干し草倉庫。既存MAPは次にスライド」→ 町 → 牧場 → 森 → 浜 → 社 → 荒れ野 → 砦 */
   /* ⚠️ 2026-12-05 Aki「超致命的：前のステージのまま残っていて砦の後から先に進めない」→ 牧場の右の脇道（風見の森→潮騒の浜→古い社→荒れ野の街道→砦の跡、行き止まり）が残っていた。
      牧場の右の出口を閉じた（牧場が世界の右の端。進む道は左へ一本）。脇道の5MAPにいるセーブは牧場へ戻す（fdWorld） */
@@ -111264,37 +111921,38 @@ const FD_AREAS = {
     foes: [[620, "mix", "grunt"]], spring: 1000, signs: [[230, "sign5"], [1700, "sign5e"]] }, /* ⚠️ 2026-11-20 Aki「タロットボスはあとで配置するから今は削除」。戦車の定義（AB_BOSS.chariot・boss2）は残してある */
 };/* 2026-12-01 星座のステージは「扉」から入る（Aki「黄道神殿を抜けると、牡羊座ステージの「赤い花畑」に入ります。」意味不明）。
    ・共通の地（16MAP）は黄道神殿で行き止まり。
-   ・各ステージの最初のMAPの右の出口は、そのステージの扉の前に戻る。神殿の左の出口（次のステージへ直行）はなくす（魚座の神殿→最後の扉の向こう だけ残す）。
+   ・各ステージの最初のMAPの左の出口は、そのステージの扉の前に戻る。神殿の右の出口（次のステージへ直行）はなくす（★ 2026-12-11 旅の向きを右へそろえたので左右を入れかえた）（魚座の神殿→最後の扉の向こう だけ残す）。
    ・鍵（仮）：牡羊座の鍵は黄道神殿、ほかは「ひとつ前の星座の神殿」に着いた時に手に入る（Aki の決定待ち）。 */
+/* ★ 2026-12-11 旅の向きを右へそろえた（Aki「右に進むのが基本」。星見の町の左の石の輪の丘だけが例外）：石の輪の丘→黄道神殿、12星座の各MAP、最後の扉の向こうは、右の出口が次のMAP。rightward.py */
 const FD_STAGE_FIRST = { aries: "redflower1", taurus: "flower1", gemini: "bamboo1", cancer: "seahill1", leo: "sunflower1", virgo: "geogarden1", libra: "sakura1", scorpio: "mire1", sagittarius: "nomad1", capricorn: "autumn1", aquarius: "frozen1", pisces: "lily1" };
 const FD_SDOOR_AT = {};
 Object.entries(FD_AREAS).forEach(([id, A]) => (A.sdoors || []).forEach(([x, sg]) => { if (!A.botsu) FD_SDOOR_AT[sg] = [id, x]; }));
-Object.entries(FD_STAGE_FIRST).forEach(([sg, id]) => { const A = FD_AREAS[id], d = FD_SDOOR_AT[sg]; if (A && d) A.exits.r = [d[0], d[1] + 120]; });
-AX_STAGES.forEach((sg) => { const T = FD_AREAS["temple_" + sg]; if (T && sg !== "pisces") delete T.exits.l; });
+Object.entries(FD_STAGE_FIRST).forEach(([sg, id]) => { const A = FD_AREAS[id], d = FD_SDOOR_AT[sg]; if (A && d) A.exits.l = [d[0], d[1] + 120]; }); /* ★ 2026-12-11 旅の向きを右へそろえた：最初のMAPの左の出口が扉の前へ戻る */
+AX_STAGES.forEach((sg) => { const T = FD_AREAS["temple_" + sg]; if (T && sg !== "pisces") delete T.exits.r; });
 /* ⚠️ 2026-12-04 Aki「敵のレベルとかHPも階段になってる？」→ なっていなかった（敵は自キャラのレベルと同じ倍率 lvK で伸び、MAP の★もほぼ全部3）。
    MAP ごとに敵のレベルを決める（階段）：共通の地（16MAP）＝ Lv1〜3、星座のステージ s（1〜12）の n 番目（1〜21、神殿が21）＝ 1＋(s−1)×5＋⌊(n−1)×5/21⌋（牡羊座 Lv1〜5 … 魚座 Lv56〜60）、
    最後の扉の向こう＝ Lv60。敵の体力・攻め・守りはそのレベルの倍率（axLvK）。★（経験値・お金・評価の段）＝ステージの番号（共通の地は1）。
-   並びは、ステージの最初のMAP（FD_STAGE_FIRST）から左の出口をたどった順（神殿で終わり）。たどれない脇のMAPはそのステージのまん中のレベル */
+   並びは、ステージの最初のMAP（FD_STAGE_FIRST）から右の出口をたどった順（★ 2026-12-11 前は左。共通の地は ひだまり牧場→星見の町→石の輪の丘 のあと右の出口）（神殿で終わり）。たどれない脇のMAPはそのステージのまん中のレベル */
 const FD_LV = (() => { const L = {};
-  { let cur = "farm1", i = 0; while (cur && FD_AREAS[cur] && L[cur] == null && i < 30) { L[cur] = { lv: 1 + Math.floor((i * 3) / 16), star: 1, n: i + 1 }; cur = FD_AREAS[cur].exits && FD_AREAS[cur].exits.l && FD_AREAS[cur].exits.l[0]; i++; if (cur === "zodiac1") { L[cur] = { lv: 3, star: 1, n: i + 1 }; break; } } }
-  AX_STAGES.slice(0, 12).forEach((sg, si) => { const s = si + 1; let cur = FD_STAGE_FIRST[sg], n = 1; while (cur && FD_AREAS[cur] && FD_AREAS[cur].stage === s && L[cur] == null && n <= 30) { L[cur] = { lv: 1 + (s - 1) * 5 + Math.floor(((Math.min(n, 21) - 1) * 5) / 21), star: s, n }; if (cur === "temple_" + sg) break; cur = FD_AREAS[cur].exits && FD_AREAS[cur].exits.l && FD_AREAS[cur].exits.l[0]; n++; } });
+  { let cur = "farm1", i = 0; while (cur && FD_AREAS[cur] && L[cur] == null && i < 30) { L[cur] = { lv: 1 + Math.floor((i * 3) / 16), star: 1, n: i + 1 }; cur = cur === "farm1" ? "town1" : cur === "town1" ? "henge1" : FD_AREAS[cur].exits && FD_AREAS[cur].exits.r && FD_AREAS[cur].exits.r[0]; i++; if (cur === "zodiac1") { L[cur] = { lv: 3, star: 1, n: i + 1 }; break; } } }
+  AX_STAGES.slice(0, 12).forEach((sg, si) => { const s = si + 1; let cur = FD_STAGE_FIRST[sg], n = 1; while (cur && FD_AREAS[cur] && FD_AREAS[cur].stage === s && L[cur] == null && n <= 30) { L[cur] = { lv: 1 + (s - 1) * 5 + Math.floor(((Math.min(n, 21) - 1) * 5) / 21), star: s, n }; if (cur === "temple_" + sg) break; cur = FD_AREAS[cur].exits && FD_AREAS[cur].exits.r && FD_AREAS[cur].exits.r[0]; n++; } });
   Object.entries(FD_AREAS).forEach(([id, A]) => { if (L[id]) return; const s = A.stage || 0; L[id] = s >= 13 ? { lv: 60, star: 12, n: 0 } : s >= 1 ? { lv: 1 + (s - 1) * 5 + 2, star: s, n: 0 } : { lv: 1, star: 1, n: 0 }; });
   return L; })();
 const fdLv = (area) => FD_LV[area] || { lv: 1, star: 1, n: 0 };
 /* ★ 2026-12-07 Aki「神殿クリアしたら奥に、村までのワープ扉を開放して。あと村にワープ屋をつくっていったことある村（各星座の３番目MAP）に移動できるようにして」
-   村＝各星座の3番目のMAP（FD_STAGE_FIRST から左の出口をたどった3つ目）。水瓶座は icetent1、魚座は circus1（水瓶座の12番目の町 town_aquarius は3番目でないので入れない）。
+   村＝各星座の3番目のMAP（FD_STAGE_FIRST から右の出口をたどった3つ目）。水瓶座は icetent1、魚座は circus1（水瓶座の12番目の町 town_aquarius は3番目でないので入れない）。
    行ったことのある村＝S.vt（入った村を記録）。前からのセーブは、守り手を倒した星座の村も行ったことにする（神殿までの道は村を通る）。
-   神殿の奥（右から入って左の端）に扉。守り手を倒すまでは閉じている。開いたら、その星座の村のワープ屋の前へ。ワープ屋はお代なし */
+   神殿の奥（左から入って右の端。★ 2026-12-11 旅の向きを右へそろえた）に扉。守り手を倒すまでは閉じている。開いたら、その星座の村のワープ屋の前へ。ワープ屋はお代なし */
 const FD_VILLAGE = {};
-AX_STAGES.slice(0, 12).forEach((sg) => { let cur = FD_STAGE_FIRST[sg]; for (let n = 1; n < 3 && cur && FD_AREAS[cur]; n++) cur = FD_AREAS[cur].exits.l && FD_AREAS[cur].exits.l[0]; if (cur && FD_AREAS[cur] && FD_AREAS[cur].town) FD_VILLAGE[sg] = cur; });
-const FD_WARP_X = 150, FD_WDOOR_X = 130; /* 村は全部同じ並び（宿330・住人480・道具屋640・住人900）。ワープ屋は左の端の空き地。扉は神殿のいちばん奥 */
+AX_STAGES.slice(0, 12).forEach((sg) => { let cur = FD_STAGE_FIRST[sg]; for (let n = 1; n < 3 && cur && FD_AREAS[cur]; n++) cur = FD_AREAS[cur].exits.r && FD_AREAS[cur].exits.r[0]; if (cur && FD_AREAS[cur] && FD_AREAS[cur].town) FD_VILLAGE[sg] = cur; });
+const FD_WARP_X = 150, FD_WDOOR_X = 130; /* 村は全部同じ並び（宿330・住人480・道具屋640・住人900）。ワープ屋は左の端の空き地（村の入口の側）。扉は神殿のいちばん奥（右の端から FD_WDOOR_X） */
 Object.values(FD_VILLAGE).forEach((id) => { const A = FD_AREAS[id]; A.places = (A.places || []).concat([{ k: "warp", x: FD_WARP_X }]); });
 function fdVillageSeen(S, sg) { const id = FD_VILLAGE[sg]; return !!id && (!!(S.vt && S.vt[id]) || S.area === id || !!(S.boss && S.boss["ladies_" + sg])); }
 function fdKeyHere(area) { const m = /^temple_(\w+)$/.exec(area); if (!m) return null; const nx = AX_STAGES[AX_STAGES.indexOf(m[1]) + 1]; return nx && nx !== "final" ? nx : null; }
 
 const FD_TEXT = {
-  ja: { sg_zodiac1: "→ 神殿外苑　火・地・風・水の四つの扉と、十二の印の大扉。ここが共通の地の果て", sg_final1: "← 最後の扉の向こう（仮）2　→ 魚座の神殿　最後の扉が開いた", sg_final2: "← 最後の扉の向こう（仮）3　→ 最後の扉の向こう（仮）1　（中身はあとから）", sg_final3: "← 最後の扉の向こう（仮）4　→ 最後の扉の向こう（仮）2　（中身はあとから）", sg_final4: "← 最後の扉の向こう（仮）5　→ 最後の扉の向こう（仮）3　（中身はあとから）", sg_final5: "← 最後の扉の向こう（仮）6　→ 最後の扉の向こう（仮）4　（中身はあとから）", sg_final6: "← 最後の扉の向こう（仮）7　→ 最後の扉の向こう（仮）5　（中身はあとから）", sg_final7: "← 最後の扉の向こう（仮）8　→ 最後の扉の向こう（仮）6　（中身はあとから）", sg_final8: "← 最後の扉の向こう（仮）9　→ 最後の扉の向こう（仮）7　（中身はあとから）", sg_final9: "← 最後の扉の向こう（仮）10　→ 最後の扉の向こう（仮）8　（中身はあとから）", sg_final10: "← 最後の扉の向こう（仮）11　→ 最後の扉の向こう（仮）9　（中身はあとから）", sg_final11: "← 最後の扉の向こう（仮）12　→ 最後の扉の向こう（仮）10　（中身はあとから）", sg_final12: "← 最後の扉の向こう（仮）13　→ 最後の扉の向こう（仮）11　（中身はあとから）", sg_final13: "← 最後の扉の向こう（仮）14　→ 最後の扉の向こう（仮）12　（中身はあとから）", sg_final14: "← 最後の扉の向こう（仮）15　→ 最後の扉の向こう（仮）13　（中身はあとから）", sg_final15: "← 最後の扉の向こう（仮）16　→ 最後の扉の向こう（仮）14　（中身はあとから）", sg_final16: "← 最後の扉の向こう（仮）17　→ 最後の扉の向こう（仮）15　（中身はあとから）", sg_final17: "← 最後の扉の向こう（仮）18　→ 最後の扉の向こう（仮）16　（中身はあとから）", sg_final18: "← 最後の扉の向こう（仮）19　→ 最後の扉の向こう（仮）17　（中身はあとから）", sg_final19: "← 最後の扉の向こう（仮）20　→ 最後の扉の向こう（仮）18　（中身はあとから）", sg_final20: "← 最後の扉の向こう（仮）21　→ 最後の扉の向こう（仮）19　（中身はあとから）", sg_final21: "← 最後の扉の向こう（仮）22　→ 最後の扉の向こう（仮）20　（中身はあとから）", sg_final22: "← 最後の扉の向こう（仮）23　→ 最後の扉の向こう（仮）21　（中身はあとから）", sg_final23: "← 最後の扉の向こう（仮）24　→ 最後の扉の向こう（仮）22　（中身はあとから）", sg_final24: "← 最後の扉の向こう（仮）25　→ 最後の扉の向こう（仮）23　（中身はあとから）", sg_final25: "← 目覚め　→ 最後の扉の向こう（仮）24　この先で、夢が終わる", wake1: "……目が覚めた。長い、長い夢を見ていた気がする。", sg_crashsite1: "← 地球外生命体の構造物　→ 都市遺跡　空から来た黒い塊だけが、少しも風化していない", sg_lily1: "← 文明の地層　→ 戦場・竜の骨の野　白い百合だけが、まだ咲いている", sg_strata1: "← 退廃したサーカスの町　→ 白百合の花園　崖の断面に、いくつもの時代が埋まっている", sg_hive1: "← 戦場・置き去りにされた異星の侵略者の被使役者　→ 侵略者の飛来地　主はもういない。この星には、奪うものが残っていなかった", sg_humanfarm1: "← 骨の城　→ 戦場・置き去りにされた異星の侵略者の被使役者　割れた容器が並ぶ。搾り取る値打ちすら、なくなった", tw_circus: "団長はもういない。それでも幕は毎晩あがるんだ。", tz_circus: "宿なら空いているよ。客が来なくなって久しいからね。", sg_c_bone1: "← 雲一つない海の果てが見える古代遺跡の内部　→ 廃墟となった人間牧場　城壁も門も、骨でできている", sg_bonewood1: "← 骨の橋　→ 赤い迷宮　木も、地面も、白い骨ばかり", sg_bonebridge1: "← 魚座の神殿　→ 白骨の森　色が消えた。巨大な背骨が、谷を渡っている", sg_icetent1: "← 冬の港　→ ツンドラ　住むのは、毛皮をまとった漁師たち", sg_whitenight1: "← オーロラ極地　→ 氷河の上　日が沈まない。影だけが、どこまでものびる", sg_icewall1: "← 氷壁の向こう　→ オーロラ極地　世界の果て。氷の壁が、空まで続いている", sg_beyondwall1: "← ロボットしか住んでいない近未来村　→ 果ての氷壁　壁の向こうに、見たことのない道があった", sg_skyelev1: "← 水瓶座の神殿　→ ロケット発射場　橋は雲を突き抜け、宇宙まで続いている", tw_icetent: "ここが北の果て。この先には、氷の壁しかないよ。", tz_icetent: "海は渡れない。だからみんな、氷の上を歩いて壁を見に行く。帰ってきた者はいないけどね。", sg_stonegarden1: "← 王城の回廊　→ 王城の大門　雪の峰を借景に、石と松の庭。砂紋まで雪をかぶっている", sg_greathall1: "← 王の間　→ 王城の回廊　長い食卓に燭台が並ぶ。宴のしたくの最中らしい", sg_goldhall1: "← 王家の宝物庫　→ 王の間　柱も壁も、すべて金。王家の紋章の幕がかかる", sg_hobbit1: "← ゴブリンたちの巣窟　→ ケンタウロスの射手の里　丘に丸い扉。小さな住人たちが、庭でお茶を飲んでいる", sg_gnome1: "← 戦場・大会戦　→ ドワーフの地下工房街　大きなきのこの家。とんがり帽子の小人が、からくりをいじっている", sg_wolfvil1: "← 魔族の夜の城下町　→ 人魚の入り江の村　池に満月が映っている。岩の家の前で、狼の顔の村人がたき火を囲む", sg_castlegate1: "← 荘厳な石庭園　→ 岩山の上の王宮　紋章の旗の下、近衛兵が大門を守っている", sg_castlehall1: "← 大広間　→ 荘厳な石庭園　窓の外に雪の峰。赤い絨毯が奥へ続く", sg_throne1: "← 黄金の間　→ 大広間　玉座の後ろで、色ガラスの丸窓が光っている", sg_coppercity1: "← 銀の古代都市　→ 王家の宝物庫　緑青をふいた銅の屋根が、山肌に段々と続く", sg_silvercity1: "← 黄金の古代都市　→ 銅の古代都市　雪の中で、銀の塔が冷たく光っている", sg_kingroad1: "← 岩山の上の王宮　→ 冬の過酷な農村　三つの壁と三つの段の城下町に守られた、巨大な王城が見える", sg_cloudpalace1: "← 王城の大門　→ 王宮に臨む　切り立った岩山の上に、王宮が建っている。石段が頂まで続く", sg_treasury1: "← 銅の古代都市　→ 黄金の間　金貨の山。足を踏み入れると、きらりと光る", sg_goldcity1: "← 黄金の橋　→ 銀の古代都市　王朝が栄えた都。黄金の屋根が、夕日のように輝く", sg_goldbridge1: "← 山羊座の神殿　→ 黄金の古代都市　雲の上にかかる黄金の橋。渡った先に神殿", sg_centaur1: "← 小人たちの丘の村　→ いろいろな民族の町　馬の脚で駆けながら、的のまんなかを射抜いていく", sg_elfvil1: "← ドワーフの地下工房街　→ ゴブリンたちの祭典　大樹の上に家がある。灯りのそばを、小さな妖精が飛んでいる", sg_dwarf1: "← ノームのきのこの村　→ エルフの樹上の集落　槌の音が、地の底まで響いている", sg_dragonkin1: "← ハーピーの崖の巣の村　→ 戦場・大会戦　崖に掘られた家の前で、竜人が鍋をかき混ぜている", sg_harpy1: "← 人魚の入り江の村　→ 竜人の崖の住まい　崖の上の大きな巣から、にぎやかな歌声", sg_mercove1: "← 満月の狼人間の村　→ ハーピーの崖の巣の村　貝殻の家の前で、人魚が釣り人とおしゃべりしている", sg_demontown1: "← 魔物たちが住む屋敷　→ 満月の狼人間の村　夜にだけ開く市場。角のある店主が手招きしている", sg_tradebridge1: "← 射手座の神殿　→ 真昼の要塞　いろいろな種族が荷を担いで行き交う、大きな橋。渡った先に神殿", sg_mossbridge1: "← 蠍座の神殿　→ 暗闇の世界　暗闇を抜けると、霧の谷に苔むした石の橋。渡った先に神殿が見える", sg_sewergallery1: "← お化けの城　→ 極彩色のスライムがうごめくヘドロ地下水道　黒い水路の壁に、誰が描いたのかわからない絵が飾られている", sg_densewoods1: "← コンクリの廃墟　→ 戦場・竜の骨の野　どこまで行っても同じ木。遠くに、まっすぐな道だけが見えている", sg_whitedesert1: "← 赤い迷宮　→ 紫と緑の夜の不気味な傾いて９０パーセント以上が砂に沈んだピラミッド　色が抜け落ちた砂の上に、黒い影だけが立っている", sg_concrete1: "← 数字の世界　→ 樹海　同じ壁がどこまでも続く。何かが、静かに浮かんでいる", sg_numberworld1: "← 蝋燭の世界　→ コンクリの廃墟　床にも壁にも数字。壁のファスナーは、開けないほうがいい", sg_candle1: "← 目玉の世界　→ 数字の世界　数えきれない火が灯っているのに、物音ひとつしない", sg_eyeworld1: "← 顔の絨毯の広場　→ 蝋燭の世界　床じゅうの目が、こちらを向いた", sg_faceplaza1: "← 処刑台の世界　→ 目玉の世界　足もとの絨毯の顔が、まばたきした気がする", sg_redmaze1: "← 白骨の森　→ 白黒の砂漠　どこを曲がっても赤い壁。鳥の頭をした誰かが走っていく", sg_guillotine1: "← 暗闇の世界　→ 顔の絨毯の広場　紫の霧の中に、処刑台がいくつも並んでいる", sg_darkworld1: "← 苔の石の橋　→ 処刑台の世界　何も見えない。床の模様と、ふたつの光る目だけ", sg_skymirror1: "← 雲の上の夢の町　→ 桜の湖畔　水を張った塩の大地が、夕焼けの空をそのまま映している。空の上を歩いているみたい", sg_pinkvalley1: "← 綿あめの森　→ 巨大な天空の門　雲の斜面に花が咲き、桃色の霧がゆっくり流れていく", sg_cottonforest1: "← お菓子の国　→ 桃色の霧の花谷　ふわふわの木。ちぎると甘いにおいがする", sg_candyland1: "← シャボン玉の世界　→ 綿あめの森　ケーキの家、ぐるぐるキャンディの木。どれも食べられそう", sg_bubbleworld1: "← 戦場・魔法戦　→ お菓子の国　大きなシャボン玉の中に、小さな花の島が浮かんでいる", sg_mirrorlake1: "← キラキラ星に光る雲海流　→ 戦場・魔法戦　どの鏡にも、ちがう空が映っている", sg_crystaldesert1: "← 雲と同じ高さの岩山　→ キラキラ星に光る雲海流　星の光を受けて、水晶の砂がきらめく", sg_rainbowfalls1: "← 虹の橋　→ 雲の中のお城　雲の崖から落ちる滝のしぶきに、二重の虹がかかる", sg_morgue1: "← 廃駅・巨大鉄道駅　→ 廃病院　冷たい扉がならぶ。奥の炉には、まだ火が残っている", sg_junkyard1: "← 忘却された図書館・文書保管庫　→ 雨上がりの空が見える路地裏　こわれた機械と町のゴミが山になっている。ロボットの目が一瞬光った", sg_sameshadow1: "← 廃病院　→ 兵器保管庫　明かりのついた窓のどれにも、同じ形の人影が立っている", sg_glasscanyon1: "← 摩天楼の屋上　→ 戦場・燃える都市　燃える町をぬけると、いきなりガラスの塔がそびえていた", sg_station1: "← 人食い都市の胃袋　→ 遺体安置所・火葬場　止まった大時計の下に、もう走らない客車が眠っている", sg_opera1: "← 機械仕掛けの都市　→ 幾何学的庭園　幕の上がった舞台を、ひとすじの光だけが照らしている", sg_armory1: "← 同じ影が立つ団地　→ 管理されていない標本博物館　主のいない鎧が、ずらりと並んでこちらを向いている", sg_skyline1: "← 大橋（鉄橋）　→ 高層ビルの谷間　雲より高い屋上。夕日を映すガラスの塔が並んでいる", sg_tinalley1: "← 都市のゴミ捨て場　→ 機械仕掛けの都市　トタンの壁に錆が流れ、廃タイヤの上に雲の切れ間がのぞく", sg_geogarden1: "← 歌劇場・大劇場　→ 飛行船港　四角、まる、三角。何もかもが定規で切りそろえられている", sg_clocktower1: "← 管理されていない標本博物館　→ 忘却された図書館・文書保管庫　どの文字盤も、ちがう時刻を指している。逆に回る針もある", sg_library1: "← 変な時計塔　→ 都市のゴミ捨て場　だれにも読まれなくなった本が、ほこりの中で眠っている", sg_museum1: "← 兵器保管庫　→ 変な時計塔　割れた瓶から、にごった液がしみ出している", sg_hospital1: "← 遺体安置所・火葬場　→ 同じ影が立つ団地　消えかけの明かりが、長い廊下でまたたいている", sg_sandcascade1: "← 夕暮れの不気味なピラミッド　→ 猛烈な砂嵐　崖の切れ目から、砂の大河がごうごうと落ちていく", sg_sandworm1: "← 砂漠の天然地下水道　→ 極寒の深夜砂漠　夜が明けた。朝の砂がふくらんだら、すぐに離れること", sg_dates1: "← 砂漠のオアシス　→ 砂漠の村　ヤシの木に、デーツの実がたわわに実っている", sg_savanna1: "← 動物の群れが渡るサバンナ　→ 砂漠の天然地下水道　平たいアカシアの木の下で、キリンが葉を食べている", sg_savanna2: "← 歴代サバンナの王の墓　→ アカシアの木のサバンナ　土けむりをあげて、動物の群れが渡っていく", sg_kingtombs1: "← サバンナの橋　→ 動物の群れが渡るサバンナ　代々の王が眠る塚を、篝火が照らしている", sg_savbridge1: "← 獅子座の神殿　→ 歴代サバンナの王の墓　大河に沈む夕日を背に、丸太の橋を渡る", sg_coralbridge1: "← 蟹座の神殿　→ 竜宮城　竜宮城の先、海の底にサンゴでできた橋がつづいている", sg_shipgrave1: "← 幽霊船　→ サメのいる渦潮　霧の浅瀬に、沈みかけた船がいくつも眠っている", sg_ghostship1: "← 巨大クラーケンのいる魔の渦潮地帯　→ 船の墓場　だれもいない甲板に、緑の灯がゆれている", sg_seavolcano1: "← 竜宮城　→ 巨大クラーケンのいる魔の渦潮地帯　海の底で、火口が赤く光っている", sg_airport1: "← 雲海　→ 風の通り道　大きな飛行船が、雲の上へ向けて綱をとかれるのを待っている", sg_navelsummit1: "← 石の橋　→ 世界のへそ　一枚岩の上に立つと、地平線がぐるりと見わたせる", sg_millstorm1: "← 戦場・騎馬の野　→ 嵐の風車の丘　倒れた風車の向こうで、巨大な竜巻がうなっている", sg_erosion1: "← 世界中の風が生まれる鍾乳洞　→ 断崖の風の穴　風が削った岩の柱が、帽子をかぶって並んでいる", sg_windpass1: "← 飛行船港　→ 世界中の風が生まれる鍾乳洞　山と山のあいだを、風が吹き抜けていく", sg_birdhunt1: "← 巨大鳥の繁殖地　→ 天空の城　頭の上を、大きな影が横切っていく", sg_birdnest1: "← 世界のへそ　→ 巨大鳥の狩場　崖の棚に、人の背丈ほどの卵が並んでいる", sg_unkai1: "← 雷の卵　→ 飛行船港　足もとに、雲の海がどこまでも広がる", sg_thunderegg1: "← 積乱雲の心臓　→ 雲海　卵の形をした雷雲が、ひび割れて光っている", sg_navel1: "← 世界のへその頂上　→ 巨大鳥の繁殖地　大地のまんなかに、巨大な一枚岩が横たわる", sg_stonebridge1: "← 双子座の神殿　→ 世界のへその頂上　夕焼けの赤い谷に、砂岩の古い橋がかかっている。ふり返ると世界のへそ", sg_burnforest1: "← 蔦と樹木に覆われた古代遺跡　→ 胞子の舞うキノコの森　燃える森に、激しい雨が降りそそぐ", sg_ivyruins1: "← 古木の聖域　→ 燃えている火災森にスコールが降っている　石の壁を、蔦と木がのみこんでいる", sg_sanctuary1: "← 古代樹の巨大な根っこ　→ 蔦と樹木に覆われた古代遺跡　しめ縄の巻かれた古木に、光が差しこむ", sg_giantroots1: "← 森の城　→ 古木の聖域　根の一本一本が、山のように大きい", sg_ropebridge1: "← 牡牛座の神殿　→ 森の城　足もとの板のすきまから、はるか下の川が見える", sg_gasswamp1: "← 硫黄採掘地帯　→ 生きている現役鉱山　崖の下の沼から、黄色いガスが湧き出している", sg_obsbridge1: "← 牡羊座の神殿　→ マグマの城　火山の中の大空洞。はるか下を、溶岩の川が流れている", sg_redflower1: "← 火山麓の大穀倉地帯　→ ひだまり牧場　ガーベラ、カーネーション、ヒペリカム……赤い花がどこまでも", sg_ashfarm1: "← 温泉地帯　→ 大穀倉地帯をはぐくむ水門　畑に、灰が積もっている", sg_hotspring1: "← さびついた坑道　→ 火山灰が降る農地　湯気が、あちこちから立ちのぼる", sg_activemine1: "← 有毒ガスが湧き出す崖の下の沼地　→ さびついた坑道　トロッコが、休まず走り続けている", sg_sulfur1: "← 軽石の荒野　→ 有毒ガスが湧き出す崖の下の沼地　黄色い石と、鼻をつくにおい", sg_pumice1: "← 戦場・小競り合い　→ 硫黄採掘地帯　穴だらけの軽い石が、一面に転がる", sg_craterlake1: "← 火山内部　→ 火山弾の降る地　火口の底に、青い湖", sg_town_aries: "← 大穀倉地帯をはぐくむ水門　→ 火山麓の大穀倉地帯　黒曜石の家は、火の熱で冷えることがない", sg_temple_aries: "→ 黒曜石の橋　牡羊座のしるしが、奥の壁に刻まれている", sg_town_taurus: "← 蛍の森　→ 果樹の実る森　大きな木の上に、家が建っている", sg_temple_taurus: "→ 吊り橋　牡牛座のしるしが、奥の壁に刻まれている", sg_town_gemini: "← 嵐の風車の丘　→ 綿毛とチューリップの丘　風の向きで、町じゅうの凧が揃って動く", sg_temple_gemini: "→ 石の橋　双子座のしるしが、奥の壁に刻まれている", sg_town_cancer: "← 漁場　→ 水平線の見える波止場とテトラポット　高床の家と、灯台", sg_temple_cancer: "→ サンゴの橋　蟹座のしるしが、奥の壁に刻まれている", sg_town_leo: "← いっぱい実ったデーツの林　→ サボテン砂漠　日干し煉瓦の家と、丸屋根の塔", sg_temple_leo: "→ サバンナの橋　獅子座のしるしが、奥の壁に刻まれている", sg_town_virgo: "← 雨上がりの空が見える路地裏　→ 歌劇場・大劇場　時計塔の針に合わせて、街じゅうの歯車が回る", sg_temple_virgo: "→ 大橋（鉄橋）　乙女座のしるしが、奥の壁に刻まれている", sg_town_libra: "← 雲の間をぬけて　→ 天空の鏡　雲の上に、色とりどりの家が浮かぶ", sg_temple_libra: "→ 虹の橋　天秤座のしるしが、奥の壁に刻まれている", sg_town_scorpio: "← 瘴気の鉱山　→ 猛毒キノコの森　紫の提灯の下で、秘密が売り買いされる", sg_temple_scorpio: "→ 苔の石の橋　蠍座のしるしが、奥の壁に刻まれている", sg_town_sagittarius: "← ケンタウロスの射手の里　→ 深夜の要塞　屋根の形が、家ごとに全部ちがう", sg_temple_sagittarius: "→ 種族の交易橋　射手座のしるしが、奥の壁に刻まれている", sg_town_capricorn: "← 谷が多い雪山　→ 奈落の山峡　雪山に囲まれた、石造りの大都市", sg_temple_capricorn: "→ 黄金の橋　山羊座のしるしが、奥の壁に刻まれている", sg_town_aquarius: "← 戦場・ハイテク　→ 氷壁の向こう　住人は、ロボットだけ", sg_temple_aquarius: "→ 垂直の橋　水瓶座のしるしが、奥の壁に刻まれている", sg_temple_pisces: "← 最後の扉の向こう（仮）1　→ 骨の橋　魚座のしるしが、奥の壁に刻まれている", tw_aries: "黒曜石は、火山の火が冷えてできた石なんだよ。", tz_aries: "この先に、牡羊座の神殿があるそうだ。", tw_taurus: "木の上なら、獣も届かないのさ。", tz_taurus: "この先に、牡牛座の神殿があるそうだ。", tw_gemini: "風は気まぐれだけど、うそはつかないよ。", tz_gemini: "この先に、双子座の神殿があるそうだ。", tw_cancer: "灯台の明かりは、ひと晩も消えたことがないの。", tz_cancer: "この先に、蟹座の神殿があるそうだ。", tw_leo: "昼は日陰、夜はたき火。砂漠の暮らし方さ。", tz_leo: "この先に、獅子座の神殿があるそうだ。", tw_virgo: "この街の歯車は、一つ止まると全部止まるんだ。", tz_virgo: "この先に、乙女座の神殿があるそうだ。", tw_libra: "ここで見た夢は、ときどき本当になるのよ。", tz_libra: "この先に、天秤座の神殿があるそうだ。", tw_scorpio: "この町では、聞かれたことしか答えないものさ。", tz_scorpio: "この先に、蠍座の神殿があるそうだ。", tw_sagittarius: "言葉はちがっても、うまい飯はみんな好きだよ。", tz_sagittarius: "この先に、射手座の神殿があるそうだ。", tw_capricorn: "山に守られているから、この街は一度も落ちたことがない。", tz_capricorn: "この先に、山羊座の神殿があるそうだ。", tw_aquarius: "ピピ。ニンゲン ノ オキャクサマ ハ ヒサシブリ デス。", tz_aquarius: "この先に、水瓶座の神殿があるそうだ。", tw_pisces: "わたしたちのことが見えるの？ めずらしいね。", tz_pisces: "この先に、魚座の神殿があるそうだ。", signB: "← 綿毛とチューリップの丘　→ 神殿外苑　竹のあいだを、風が抜けていく", signW: "← 大いなる峡谷　→ 砂漠が見える高い岩山　桟橋の板を踏み外さないように", signD: "← 猛烈な砂嵐　→ 戦場・砂漠の攻城戦　空がずっと鳴っている", signF: "← 果樹の実る森　→ 火と黒曜石の村　見わたすかぎりの花", sg_battle2: "← 巨大食虫植物が多いジャングル　→ 食獣植物のふるさと　矢が、空を覆うほど飛んでくる", sg_battle3: "← 断崖の風の穴　→ 壊れて横になる風車と巨大竜巻の平原　馬防柵が、斜めに並んでいる", sg_battle4: "← さかなのうみ　→ 夕闇のヤシの木たくさん海浜　盾を並べた船が、槍をかかげて波を越えてくる", sg_battle5: "← 雷雲の砂漠　→ 巨大蟻地獄からの脱出　砂岩の城壁の前に、縞のテントの陣が張られている", sg_battle6: "← 高層ビルの谷間　→ 機械仕掛けの城　町が燃えている。窓という窓から火が噴き出す", sg_battle7: "← 鏡の世界　→ シャボン玉の世界　焦げた魔法の輪が、地面に残っている", sg_battle8: "← 樹海　→ 洋風墓地　巨大な竜の骨が、横たわっている", sg_battle9: "← 竜人の崖の住まい　→ ノームのきのこの村　見わたすかぎり、両軍の旗", sg_battle10: "← 冬の過酷な農村　→ 白銀の霊峰　塹壕と大砲。硝煙のにおい", sg_battle11: "← ロボットの城　→ ロボットしか住んでいない近未来村　壊れた機械が、まだ火花を散らしている", sg_battle12: "← 廃墟となった人間牧場　→ 地球外生命体の構造物　主に捨てられた使役の群れと、人の戦い", sg_rainbow1: "← 天秤座の神殿　→ 虹の滝　足もとは虹、まわりは星の海", sg_volcin1: "← 骨と溶岩　→ 火口湖　岩壁を、溶岩が流れ落ちる", sg_factory1: "← 薬品研究所内部　→ ロボットの城　ベルトだけが、まだ動いている", sg_rocket1: "← 垂直の橋　→ 地面の見えない送電線と雷雲　発射の時を待っている", sg_battle1: "← 雨けむる火山　→ 軽石の荒野　火山のふもとで、小さな争いが起きている", sg_bridgeiron1: "← 乙女座の神殿　→ 摩天楼の屋上　夜の摩天楼を背に、鉄のアーチがかかる", sg_bridgerust1: "← 闇の城　→ 属性神殿外苑　錆びた床に、穴があいている", sg_powerplant1: "← 地面の見えない送電線と雷雲　→ 薬品研究所内部　放電の音が、ずっと鳴っている", sg_chemlab1: "← 不気味な発電所群　→ 無人工場群　床の薬品に、触れてはいけない", sg_powerline1: "← ロケット発射場　→ 不気味な発電所群　電線の上しか、立つ場所がない", sg_volcbomb1: "← 火口湖　→ 煙る火山島　空から、燃える岩が降ってくる", sg_gravejp1: "← 洋風墓地　→ お化けの城　卒塔婆が、風にかたかた鳴る", sg_gravewest1: "← 戦場・竜の骨の野　→ 和風墓地　霧の中に、墓石が並ぶ", sg_firefly1: "← 迷いの森　→ 地とジャングルの村　夜の森に、蛍が舞っている", sg_alley1: "← あやめの水郷　→ 霧雨の湿原　トタン屋根から、まだしずくが落ちる", sg_stalls1: "← 海辺のアジア調の塔　→ あやめの水郷　いいにおいが、あちこちから", sg_duskpyr1: "← ピラミッド（太陽の城）　→ 砂の大瀑布　入口が、夕日に赤く染まっている", sg_sunkpyr1: "← 白黒の砂漠　→ 雲一つない海の果てが見える古代遺跡の内部　砂の上に、先だけが傾いて出ている", sg_circus1: "← 枯渇した鉱山　→ 文明の地層　ほつれた天幕が、風にはためく", sg_autumnslope1: "← 鍾乳洞の奥底　→ 入り江　落ち葉が、坂を舞い上がっていく", sg_barrack1: "← 都市遺跡　→ 瘴気の舞う忘却された村　寄せ集めの板と、トタンの屋根", sg_tornado1: "← サメのいる渦潮　→ 極寒の海　竜巻に、近づいてはいけない", sg_winterfarm1: "← 王宮に臨む　→ 戦場・火器　吹雪で、前がよく見えない", sg_nomad1: "← 深夜の要塞　→ 石の輪の丘　馬が、草をはんでいる", sg_tundra1: "← 極北の天幕村　→ 凍結した水門　低い草と、凍った土", sg_aurora1: "← 果ての氷壁　→ 白夜の氷原　空いっぱいに、光のカーテン", sg_seahill1: "← 水平線の見える波止場とテトラポット　→ ジャングルのみずたまり　沖に、島がひとつ見える", sg_seaarch1: "← 紫と緑の夜の不気味な傾いて９０パーセント以上が砂に沈んだピラミッド　→ 骨の城　雲ひとつない空の下、海の果てまで見える", sg_tulipwind1: "← 風車と凧の町　→ 竹林の原野　雲が、ものすごい速さで流れていく", sg_halfhill1: "← 入り江　→ 小鬼の棲む起伏のある街道　右は岩、左は草", sg_coldfield1: "← 岩場　→ 岩と草原の半々の丘　遠くに、雪山が連なっている", sg_rocky1: "← 白樺と丸太橋の森　→ 黄色と緑と黄緑の少し寒そうな草原　岩の向こうに、草原が広がる", sg_birch1: "← 高い木と切り株の林　→ 岩場　木の向こうに、湖が光っている", sg_tallstump1: "← 入り江　→ 白樺と丸太橋の森　見上げても、木のてっぺんが見えない", sg_orchard1: "← 地とジャングルの村　→ 花の野　甘い香りがただよっている", sg_duskpalm1: "← 戦場・海戦　→ 南国の海　ヤシの影が、長くのびている", sg_reefblue1: "← 南国の海　→ イソギンチャクの浅海　青い岩が、波間から顔を出す", sg_pagoda1: "← 大いなる峡谷　→ 夕暮れの屋台街　塔の屋根が、空に反りかえる", sg_anemone1: "← 岩礁地帯　→ 漁場　イソギンチャクが、ゆらゆら揺れる", sg_sharkwhirl1: "← 船の墓場　→ 竜巻がたくさんの危険海域　渦のまわりを、ヒレが回っている", sg_pier1: "← 海の村　→ 海の見える岩が少し多い丘　テトラポッドに、波が砕ける", sg_inlet1: "← 落ち葉と風の長い秋の坂道　→ 岩と草原の半々の丘　奥のほうは、緑の森", sg_glitter1: "← 水晶の砂漠　→ 鏡の世界　海流が、夜空のようにきらめく", sg_octocave1: "← 氷河の上　→ 海賊船の海　嵐と渦と大波。この海は、だれも越えられない", sg_kraken1: "← 海底火山　→ 幽霊船　渦の真下の海の底から、巨大な足がのびてくる", sg_shroomcrag1: "← 鍾乳洞の奥底　→ 落ち葉と風の長い秋の坂道　岩のすきまから、きのこが生えている", sg_cactus1: "← 砂漠の村　→ 一面のひまわり畑　サボテンに、花が咲いている", sg_oasis1: "← 月明かりの砂漠　→ いっぱい実ったデーツの林　やっと、水が飲める", sg_sandsew1: "← アカシアの木のサバンナ　→ サンドワームに注意　砂の下を、水が流れている", sg_sandfall1: "← 流転の岩窟　→ 砂漠が見える高い岩山　砂が、滝のように落ちてくる", sg_colddesert1: "← サンドワームに注意　→ ピラミッド（太陽の城）　砂の上に、霜がおりている", sg_desertpeak1: "← あやめの水郷　→ 尽きせぬ滝　眼下に、砂漠がどこまでも続く", sg_cloudpeak1: "← てっぺんの見えない塔　→ 水晶の砂漠　雲が、足もとを流れていく", sg_cbrain1: "← 綿あめ雲の中　→ てっぺんの見えない塔　雲の中なのに、雨が降っている", sg_cbheart1: "← 天空の城　→ 雷の卵　雨はない。ただ、風がうなる", sg_cotton1: "← 雲の中のお城　→ 積乱雲の中　ふわふわで、甘いにおいがする", sg_skycastle1: "← 虹の滝　→ 綿あめ雲の中　雲の上に、城が建っている", sg_snowstorm1: "← 戦場・火器　→ 谷が多い雪山　来た道から、黒い雲が迫ってくる", sg_glacier1: "← 白夜の氷原　→ 突破不可能な海域　足もとの氷が、すきとおっている", sg_sunflower1: "← サボテン砂漠　→ 軽石の荒野　背の高いひまわりが、空を向いている", sg_gale1: "← 壊れて横になる風車と巨大竜巻の平原　→ 風車と凧の町　立っているのがやっとの風", sg_jungle1: "← ジャングルのみずたまり　→ 迷いの森　つるが行く手をふさいでいる", sg_lostwood1: "← 密林のジャングル　→ 蛍の森　同じ木を、もう何度も見た気がする", sg_temple1: "← 黄道神殿　→ 雪山の広くて高いところ　四つの火が、神殿を守っている", sg_fangplant1: "← 戦場・弓兵の野　→ ジャングルのみずたまり　大きな口の植物に、近づきすぎないこと", sg_jpuddle1: "← 食獣植物のふるさと　→ 密林のジャングル　足もとが、ぬかるんでいる", sg_fossil1: "← 胞子の舞うキノコの森　→ 大蛇のいる巨大樹木の多いジャングルの奥深く　壁に、大昔の生きものが眠っている", sg_palm1: "← 夕方の海浜　→ 小鬼の棲む起伏のある街道　ヤシの実が、ころがっている", sg_dusksea1: "← 岩と草原の半々の丘　→ ヤシの木の林　夕日が、海に沈んでいく", sg_sakura1: "← 天空の鏡　→ 蛍の森　花びらが、湖に浮かんでいる", sg_golf1: "← 大いなる峡谷　→ 海辺のアジア調の塔　旗の立つ穴まで、あと少し", sg_hightower1: "← 白銀の霊峰　→ ヒヅメの岩壁　窓の外に、雲が見える", sg_bonelava1: "← マグマの城　→ 火山内部　大きな骨の上を、渡っていく", sg_sewer1: "← 迷路地下水道　→ 廃駅・巨大鉄道駅　電車だと思ったら、ここは胃袋の中だった。壁が息をしている", sg_mazesew1: "← 機械仕掛けの城　→ 人食い都市の胃袋　どの管も、同じに見える", sg_sludge1: "← 下水道の美術館　→ 大量の瘴気を含んだ水が溢れる湿原地帯　目がちかちかするほどの色", sg_midcloud1: "← 巨大な天空の門　→ 雲の上の夢の町　雲の上を、そっと歩く", sg_topcloud1: "← 桃色の霧の花谷　→ 雲の間をぬけて　雲の上に、見上げるほど大きな門がそびえている。すき間から光があふれる", sg_endtower1: "← 積乱雲の中　→ 雲と同じ高さの岩山　見上げても、塔の先が見えない", sg_snowwide1: "← 神殿外苑　→ 大いなる峡谷　まわりの雪山が、すべて見下ろせる", sg_snowvale1: "← 白銀の霊峰　→ 雪山に囲まれた巨大都市　谷を一つ越えると、また谷", sg_nano1: "← 大蛇のいる巨大樹木の多いジャングルの奥深く　→ 巨大食虫植物が多いジャングル　この家の扉は、山のように大きい", sg_serpent1: "← 化石の巣穴　→ ナノのジャングルの巨大な家　木に巻きついているのは、つるではない", sg_pitcher1: "← ナノのジャングルの巨大な家　→ 戦場・弓兵の野　つぼの中は、のぞかない方がいい", sg_jellysea1: "← 極寒の海　→ さかなのうみ　くらげが、ゆらゆら漂っている", sg_fishsea1: "← くらげのうみ　→ 戦場・海戦　魚の群れが、すぐそばを泳いでいく", sg_fishery1: "← イソギンチャクの浅海　→ 海の村　漁師の舟が、浮かんでいる", sg_tropic1: "← 夕闇のヤシの木たくさん海浜　→ 岩礁地帯　水が、すきとおるように青い", sg_arctic1: "← 竜巻がたくさんの危険海域　→ くらげのうみ　氷のかたまりが、流れていく", sg_winterport1: "← 海賊船の海　→ 極北の天幕村　船が、雪をかぶっている", sg_pirate1: "← 突破不可能な海域　→ 冬の港　黒い旗の船に、乗りこんだ", sg_c_mech1: "← 戦場・燃える都市　→ 迷路地下水道　歯車の音が、城じゅうに響く", sg_c_ghost1: "← 和風墓地　→ 下水道の美術館　誰もいないのに、ろうそくがともっている", sg_c_magma1: "← 黒曜石の橋　→ 骨と溶岩　窓の外を、溶岩が流れている", sg_c_ice1: "← 無人工場群　→ 戦場・ハイテク　城を守るのも、城に住むのも、ロボットだけ", sg_c_forest1: "← 吊り橋　→ 古代樹の巨大な根っこ　木の根が、壁を突きやぶっている", sg_c_water1: "← サンゴの橋　→ 海底火山　海の底に、朱塗りの宮殿が立っている", sg_c_rock1: "← 巨大鳥の狩場　→ 積乱雲の心臓　雲の上に、城と町をのせた島々が浮かんでいる", sg_c_sand1: "← 極寒の深夜砂漠　→ 夕暮れの不気味なピラミッド　最後の夕日を受けて、黄金のピラミッドがかがやく", sg_c_dark1: "← 魔王城　→ 大橋（錆びた橋）　紫の火が、ゆらめいている", sg_c_demon1: "← 闇夜の空洞　→ 闇の城　玉座の主は、まだ姿を見せない", sg_gobroad1: "← 岩と草原の半々の丘　→ 若葉の森　丘の向こうから、小さな足音がする", sg_autumn1: "← 奈落の山峡　→ 歴代サバンナの王の墓　番所の奥には米俵と木箱が天井まで。通る者はみな、荷を軽くして出ていく", sg_gobnest1: "← ゴブリンたちの祭典　→ 小人たちの丘の村　粗末な天幕が並んでいる", sg_gobfest1: "← エルフの樹上の集落　→ ゴブリンたちの巣窟　太鼓の音と、たき火の明かり", sg_spore1: "← 燃えている火災森にスコールが降っている　→ 化石の巣穴　胞子がふわふわと舞っている", sg_toxic1: "← 紫夜の秘密の町　→ 瀑布の沼原　息を止めて、急いで抜けよう", sg_drymine1: "← 源流の魔洞　→ 退廃したサーカスの町　もう何も掘れない、と坑夫は去った", sg_miasmine1: "← 大量の瘴気を含んだ水が溢れる湿原地帯　→ 紫夜の秘密の町　紫の石から、瘴気がにじみ出ている", sg_ruinvil1: "← 瘴気の舞う忘却された村　→ 源流の魔洞　人の気配は、もうない", sg_lostvil1: "← バラック集落　→ 滅びた廃村　この村の名前を、誰も覚えていない", sg_manor1: "← 魔物たちの館の晩餐会　→ 魔族の夜の城下町　肖像画に見られている気がする", sg_banquet1: "← 真昼の要塞　→ 魔物たちが住む屋敷　晩餐の席は、まだ温かい", sg_granary1: "← 火と黒曜石の村　→ 赤い花畑　黄金色の麦が、風に波打つ", sg_sluice1: "← 火山灰が降る農地　→ 火と黒曜石の村　この水が、麦畑をうるおしている", sg_frozen1: "← ツンドラ　→ 機械仕掛けの城　水門ごと、凍りついている", sg_rainvol1: "← 煙る火山島　→ 戦場・小競り合い　雨が溶岩に触れて、湯気が上がる", sg_volisle1: "← 火山弾の降る地　→ 雨けむる火山　島じゅうに、煙がたちこめている", sg_windcave1: "← 風の通り道　→ 風食峡谷　奥から、絶えず風が吹いてくる", sg_aocave1: "← 霧雨の湿原　→ 流転の岩窟　水面が、天井を蒼く照らしている", sg_fortnight1: "← いろいろな民族の町　→ 遊牧民テントの馬草原　がらんとした夜の要塞。見張りの兵が、鼻ちょうちんで眠っている", sg_fortday1: "← 種族の交易橋　→ 魔物たちの館の晩餐会　そろいの鎧の正規軍が、橋への道を守っている", sg_miasmarsh1: "← 極彩色のスライムがうごめくヘドロ地下水道　→ 瘴気の鉱山　紫の水が、あふれ出している", sg_drizzle1: "← トタンと水たまりの雨上がりの路地裏　→ 蒼の洞窟　細かい雨が、ずっと降っている", sg_cityruin1: "← 侵略者の飛来地　→ バラック集落　高い塔が、崩れかけている", sg_weathered1: "← 戦場・砂漠の攻城戦　→ 月明かりの砂漠　すり鉢の縁で砂がくずれていく。底の暗がりで、何かが目を光らせている", sg_antlion1: "← 砂の大瀑布　→ 雷雲の砂漠　砂の壁が押しよせ、つむじ風が走る。前がほとんど見えない", sg_moondes1: "← 巨大蟻地獄からの脱出　→ 砂漠のオアシス　月の光で、砂が青く見える", sg_green1: "← 小鬼の棲む起伏のある街道　→ 石の輪の丘　木もれ日がまぶしい", sg_mine1: "← 生きている現役鉱山　→ 温泉地帯　古い坑木がきしんでいる", sg_falls1: "← 砂漠が見える高い岩山　→ 鍾乳洞の奥底　水の音が、やむことはない", sg_lime1: "← 尽きせぬ滝　→ 落ち葉と風の長い秋の坂道　しずくの音が、遠くまで響く", sg_gorge1: "← 雪山に囲まれた巨大都市　→ もみじの関所　山の頂から頂へ、吊り橋が渡されている。下は雲で見えない", sg_grotto1: "← 落ち葉と風の長い秋の坂道　→ 入り江　ここだけ、風の音がしない", sg_brook1: "← 砂漠が見える高い岩山　→ 滝つぼの深み　浅くて冷たい水が流れている", sg_blue1: "← 尽きせぬ滝　→ 鍾乳洞の奥底　壁の石が、青く光っている", sg_mire1: "← 猛毒キノコの森　→ 船の墓場　沼の上を、青白い火がただよっている", sg_shift1: "← 蒼の洞窟　→ 砂漠の砂が滝のように落ちる半岩洞窟　来るたびに形が変わる、という", sg_canyon1: "← 雪山の広くて高いところ　→ あやめの水郷　赤い崖がどこまでも続く", sg_phantom1: "← 赤い花畑　→ 古き都の遺跡　霧の向こうの山は、本物だろうか", sg_lair1: "← 滅びた廃村　→ 枯渇した鉱山　川は、ここから始まっている", sg_pool1: "← せせらぎの谷　→ 尽きせぬ滝　滝の裏に、道が続いている", sg_mtcave1: "← ヒヅメの岩壁　→ 大いなる峡谷　山の中を抜ける近道", sg_hoof1: "← 高い塔　→ 山あいの洞窟　岩に、大きな蹄の跡が残っている", sg_night1: "← 古き都の遺跡　→ 属性神殿外苑　明かりがないと、何も見えない", sg_wind1: "← 風食峡谷　→ 戦場・騎馬の野　穴から、冷たい風が吹き出している", sg_oldcity1: "← まぼろしの深山　→ 闇夜の空洞　かつての都の石だたみ", sg_silver1: "← 雪山の広くて高いところ　→ 高い塔　頂は、雲の上にある", sign1: "→ 潮騒の浜　← ひだまり牧場", signH: "← 石の輪の丘　石の輪の向こうに、古い扉が立っている", sign0: "→ 風見の森　← 星見の町　（干し草倉庫には近づかないこと）", farmer: "変なのが倉庫に住み着いちまって困ってるんだ。おかげで干し草が森への道にあふれて、通れやしない。あの山は、ためて一気に打ちこむくらいでないと崩れんよ。", hayNo: "干し草がぎっしり積まれている。ふつうの攻撃では、びくともしない。", hayCan: "干し草の山だ。長押しでためて、一気に打ちこめば崩せそうだ。", hayBroke: "干し草の山が崩れて、森への道が開いた！", nueTeach: "鵺獣人「見事だ。ならば教えよう。足を止め、力をためて一気に放て」――長押しの溜め強攻撃を覚えた！", nue: "", milk: "うちの牛はみんな名前があるの。あの子はハナ、あっちはモモ。", moo0: "モォ〜。", moo1: "牛は草を食べるのに夢中だ。", moo2: "モ〜…（しっぽを振っている）", moo3: "牛がこちらをじっと見ている。", sign2: "→ 古い社　この先、霧が深い", sign3: "社の地下に、古い回廊が続いている", land: "町を出ると牧場。その先の森を抜けると、海が見えるよ。", hint: "盾を持った兵は、正面からだと弾かれる。投げるか、吹き飛ばすといい。", goal: "石の輪の丘の向こうにも、知らない土地が広がっているらしい。", tip: "敵に先に一撃を当てると、戦いが有利に始まるよ。", board: "いまの目的：まだ見ぬ土地を歩いてみる", board2: "いまの目的：荒れ野の先の砦で、戦車を止める", sign4: "→ 砦の跡　荒れ野には突っ込んでくる獣が出る", sign5: "砦は静まりかえっている", sign5e: "→ 石の輪の丘（本道へ合流）", needBoss: "霧の向こうへは、まだ進めない。社の主を倒してから。", view: "いい眺め…", spring: "泉の水で元気になった。", chestE: "空っぽだ。", locked: "まだ先へは行けない。", bossDone: "社は静かになった。" },
-  en: { sg_zodiac1: "→ Outer Temple Garden. Four doors of Fire, Earth, Air and Water, and a great door of the twelve signs. This is the end of the common lands.", sg_final1: "← Beyond the Last Door (tbd) 2  → Temple of Pisces. The last door has opened.", sg_final2: "← Beyond the Last Door (tbd) 3  → Beyond the Last Door (tbd) 1. (Contents to come.)", sg_final3: "← Beyond the Last Door (tbd) 4  → Beyond the Last Door (tbd) 2. (Contents to come.)", sg_final4: "← Beyond the Last Door (tbd) 5  → Beyond the Last Door (tbd) 3. (Contents to come.)", sg_final5: "← Beyond the Last Door (tbd) 6  → Beyond the Last Door (tbd) 4. (Contents to come.)", sg_final6: "← Beyond the Last Door (tbd) 7  → Beyond the Last Door (tbd) 5. (Contents to come.)", sg_final7: "← Beyond the Last Door (tbd) 8  → Beyond the Last Door (tbd) 6. (Contents to come.)", sg_final8: "← Beyond the Last Door (tbd) 9  → Beyond the Last Door (tbd) 7. (Contents to come.)", sg_final9: "← Beyond the Last Door (tbd) 10  → Beyond the Last Door (tbd) 8. (Contents to come.)", sg_final10: "← Beyond the Last Door (tbd) 11  → Beyond the Last Door (tbd) 9. (Contents to come.)", sg_final11: "← Beyond the Last Door (tbd) 12  → Beyond the Last Door (tbd) 10. (Contents to come.)", sg_final12: "← Beyond the Last Door (tbd) 13  → Beyond the Last Door (tbd) 11. (Contents to come.)", sg_final13: "← Beyond the Last Door (tbd) 14  → Beyond the Last Door (tbd) 12. (Contents to come.)", sg_final14: "← Beyond the Last Door (tbd) 15  → Beyond the Last Door (tbd) 13. (Contents to come.)", sg_final15: "← Beyond the Last Door (tbd) 16  → Beyond the Last Door (tbd) 14. (Contents to come.)", sg_final16: "← Beyond the Last Door (tbd) 17  → Beyond the Last Door (tbd) 15. (Contents to come.)", sg_final17: "← Beyond the Last Door (tbd) 18  → Beyond the Last Door (tbd) 16. (Contents to come.)", sg_final18: "← Beyond the Last Door (tbd) 19  → Beyond the Last Door (tbd) 17. (Contents to come.)", sg_final19: "← Beyond the Last Door (tbd) 20  → Beyond the Last Door (tbd) 18. (Contents to come.)", sg_final20: "← Beyond the Last Door (tbd) 21  → Beyond the Last Door (tbd) 19. (Contents to come.)", sg_final21: "← Beyond the Last Door (tbd) 22  → Beyond the Last Door (tbd) 20. (Contents to come.)", sg_final22: "← Beyond the Last Door (tbd) 23  → Beyond the Last Door (tbd) 21. (Contents to come.)", sg_final23: "← Beyond the Last Door (tbd) 24  → Beyond the Last Door (tbd) 22. (Contents to come.)", sg_final24: "← Beyond the Last Door (tbd) 25  → Beyond the Last Door (tbd) 23. (Contents to come.)", sg_final25: "← Waking  → Beyond the Last Door (tbd) 24. Beyond here, the dream ends.", wake1: "...You wake up. It feels as if you have been dreaming for a long, long time.", sg_crashsite1: "← The Alien Structure  → City Ruins. Everything around it has worn away. The black mass from the sky has not weathered at all.", sg_lily1: "← Strata of Civilizations  → Battlefield: Field of Dragon Bones. Only the white lilies still bloom.", sg_strata1: "← Decaying Circus Town  → Garden of White Lilies. Age upon age lies buried in the cliff face.", sg_hive1: "← Battlefield: Thralls Left Behind by the Invaders  → Where the Invaders Landed. Its masters are gone. Nothing was left on this world to take.", sg_humanfarm1: "← Castle of Bones  → Battlefield: Thralls Left Behind by the Invaders. Rows of broken pods. Even squeezing this world was no longer worth it.", tw_circus: "The ringmaster is long gone, but the curtain still rises every night.", tz_circus: "The inn has rooms. No guests have come in a long while.", sg_c_bone1: "← Ancient Ruins Overlooking the Sea  → The Ruined Human Farm. Its walls and gate are built of bone.", sg_bonewood1: "← Bridge of Bones  → Red Labyrinth. The trees and the ground are nothing but white bone.", sg_bonebridge1: "← Temple of Pisces  → Forest of Bleached Bones. All color is gone. A giant spine spans the chasm.", sg_icetent1: "← Winter Harbor  → Tundra. Home to fur-clad fishers.", sg_whitenight1: "← Aurora Polar Field  → Atop the Glacier. The sun never sets. Only the shadows keep stretching.", sg_icewall1: "← Beyond the Ice Wall  → Aurora Polar Field. The end of the world. A wall of ice rises into the sky.", sg_beyondwall1: "← Robot Village of Tomorrow  → The Ice Wall at World's End. Beyond the wall lies a road like none you have seen.", sg_skyelev1: "← Temple of Aquarius  → Rocket Launch Site. The bridge pierces the clouds and runs all the way to space.", tw_icetent: "This is the far north. Past here there is nothing but the wall of ice.", tz_icetent: "No one can cross the sea, so people walk over the ice to see the wall. None of them ever came back.", sg_stonegarden1: "← Royal Castle Gallery  → Royal Castle Gate. A garden of stone and pine framed by snowy peaks. Even the raked patterns wear snow.", sg_greathall1: "← Throne Room  → Royal Castle Gallery. Candelabras line a long table. A feast is being prepared.", sg_goldhall1: "← Royal Treasury  → Throne Room. Pillars and walls, all of gold. Banners of the royal crest hang between.", sg_hobbit1: "← Goblin Den  → Centaur Archers' Village. Round doors set in the hills. Little folk sip tea in their gardens.", sg_gnome1: "← Battlefield: The Great Battle  → Dwarven Forge Halls. Giant mushroom houses. Little folk in pointed hats tinker with contraptions.", sg_wolfvil1: "← Demon Night Market  → Merfolk Cove. The full moon shines in the pond. Wolf-faced villagers gather round a fire before their stone houses.", sg_castlegate1: "← Solemn Stone Garden  → Palace on the Crag. Under crested banners, the royal guard holds the great gate.", sg_castlehall1: "← Great Hall  → Solemn Stone Garden. Snowy peaks beyond the windows. The red carpet leads on.", sg_throne1: "← Golden Chamber  → Great Hall. Behind the throne, a round window of colored glass glows.", sg_coppercity1: "← Ancient Silver City  → Royal Treasury. Verdigris-green copper roofs climb the mountainside in tiers.", sg_silvercity1: "← Ancient Golden City  → Ancient Copper City. In the snow, silver towers gleam coldly.", sg_kingroad1: "← Palace on the Crag  → Harsh Winter Village. The great royal castle rises ahead, guarded by three walls and three tiers of town.", sg_cloudpalace1: "← Royal Castle Gate  → Before the Royal Castle. A royal palace stands atop a sheer crag. Stone stairs climb to the summit.", sg_treasury1: "← Ancient Copper City  → Golden Chamber. Mountains of gold coins glitter at every step.", sg_goldcity1: "← Golden Bridge  → Ancient Silver City. The capital where the dynasty flourished. Its golden roofs blaze like the setting sun.", sg_goldbridge1: "← Temple of Capricorn  → Ancient Golden City. A golden bridge spans the clouds. The temple lies beyond.", sg_centaur1: "← Halfling Hill Village  → Town of Many Peoples. Galloping on horse legs, they hit the center of the target.", sg_elfvil1: "← Dwarven Forge Halls  → Goblin Festival. Homes sit high in the great trees. Tiny fairies flit around the lanterns.", sg_dwarf1: "← Gnome Mushroom Village  → Elven Treetop Village. The ring of hammers echoes to the bottom of the earth.", sg_dragonkin1: "← Harpy Nesting Cliffs  → Battlefield: The Great Battle. Before homes carved in the cliff, dragonkin stir their pots.", sg_harpy1: "← Merfolk Cove  → Dragonkin Cliff Dwellings. Lively singing drifts from the great nests atop the cliffs.", sg_mercove1: "← Werewolf Village under the Full Moon  → Harpy Nesting Cliffs. Before the shell houses, merfolk chat with the anglers.", sg_demontown1: "← Manor of Monsters  → Werewolf Village under the Full Moon. A market that opens only at night. A horned shopkeeper beckons.", sg_tradebridge1: "← Temple of Sagittarius  → Fortress at Noon. A great bridge where many peoples come and go with their loads. The temple lies beyond.", sg_mossbridge1: "← Temple of Scorpio  → World of Darkness. Out of the dark, a moss-grown stone bridge crosses a misty gorge. The temple waits on the far side.", sg_sewergallery1: "← Haunted Castle  → Sludge Waterway of Garish Slimes. Along the black channel hang paintings no one remembers painting.", sg_densewoods1: "← Concrete Ruins  → Battlefield: Field of Dragon Bones. The same trees, however far you go. Only a straight road shows in the distance.", sg_whitedesert1: "← Red Labyrinth  → Sunken Leaning Pyramid in the Violet-Green Night. On sand drained of color, only black shapes stand.", sg_concrete1: "← World of Numbers  → Sea of Trees. The same walls go on forever. Something floats, silently.", sg_numberworld1: "← World of Candles  → Concrete Ruins. Numbers on the floor and walls. Better not open the zippers in the walls.", sg_candle1: "← World of Eyes  → World of Numbers. Countless flames burn, yet there is not a single sound.", sg_eyeworld1: "← Plaza of Face Carpets  → World of Candles. Every eye on the floor turned toward you.", sg_faceplaza1: "← World of the Guillotine  → World of Eyes. The faces in the carpet underfoot seem to blink.", sg_redmaze1: "← Forest of Bleached Bones  → Monochrome Desert. Red walls at every turn. Someone with a bird's head runs past.", sg_guillotine1: "← World of Darkness  → Plaza of Face Carpets. In the violet mist, row upon row of guillotines.", sg_darkworld1: "← Mossy Stone Bridge  → World of the Guillotine. Nothing to see. Only patterns on the floor, and two glowing eyes.", sg_skymirror1: "← Dream Town Above the Clouds  → Cherry Blossom Lakeside. A salt flat under a film of water mirrors the sunset sky. It feels like walking on the sky.", sg_pinkvalley1: "← Cotton Candy Forest  → The Great Gate of Heaven. Flowers bloom on slopes of cloud as a pink mist drifts by.", sg_cottonforest1: "← Land of Sweets  → Valley of Flowers in Pink Mist. Fluffy trees. Tear a piece off and it smells sweet.", sg_candyland1: "← World of Soap Bubbles  → Cotton Candy Forest. Cake houses and swirl-candy trees. All of it looks edible.", sg_bubbleworld1: "← Battlefield: Battle of Magic  → Land of Sweets. Tiny islands of flowers float inside giant soap bubbles.", sg_mirrorlake1: "← Starlit Current Through the Cloud Sea  → Battlefield: Battle of Magic. Every mirror shows a different sky.", sg_crystaldesert1: "← Crag at Cloud Level  → Starlit Current Through the Cloud Sea. The crystal sand sparkles in the starlight.", sg_rainbowfalls1: "← The Rainbow Bridge  → Castle in the Clouds. A double rainbow arches over the spray of falls pouring from the cloud cliffs.", sg_morgue1: "← Abandoned Grand Station  → Abandoned Hospital. Rows of cold doors. In the furnace beyond, a fire still smolders.", sg_junkyard1: "← Forgotten Library and Archive  → Back Alley Under the Clearing Sky. Broken machines and city trash are piled high. A robot's eye flickered for an instant.", sg_sameshadow1: "← Abandoned Hospital  → The Armory. In every lit window stands a shadow of the very same shape.", sg_glasscanyon1: "← Skyscraper Rooftop  → Battlefield: Burning City. Past the burning city, glass towers suddenly rise all around.", sg_station1: "← Stomach of the Man-Eating City  → Morgue and Crematorium. Beneath the stopped clock, carriages that will never run again lie sleeping.", sg_opera1: "← Clockwork City  → Geometric Garden. A single beam lights the stage behind the raised curtain.", sg_armory1: "← Blocks Where the Same Shadow Stands  → The Untended Specimen Museum. Rows of empty armor stand facing you.", sg_skyline1: "← Great Bridge (Iron)  → Canyon of Glass Towers. A rooftop above the clouds, among glass towers glowing in the sunset.", sg_tinalley1: "← The City Dump  → Clockwork City. Rust streaks the tin walls, and the sky peeks out above the old tires.", sg_geogarden1: "← Grand Opera House  → Airship Harbor. Cubes, spheres, cones. Everything here is trimmed by the ruler.", sg_clocktower1: "← The Untended Specimen Museum  → Forgotten Library and Archive. Every face shows a different time. Some hands run backward.", sg_library1: "← The Strange Clock Tower  → The City Dump. Books no one reads anymore sleep beneath the dust.", sg_museum1: "← The Armory  → The Strange Clock Tower. Murky fluid seeps from the cracked jars.", sg_hospital1: "← Morgue and Crematorium  → Blocks Where the Same Shadow Stands. A dying light flickers down the long corridor.", sg_sandcascade1: "← Eerie Pyramid at Dusk  → Raging Sandstorm. A river of sand roars over the edge of the cliff.", sg_sandworm1: "← Desert's Natural Waterway  → Frozen Midnight Desert. Dawn has come. If the morning sand swells, get away at once.", sg_dates1: "← Desert Oasis  → Desert Village. Date palms hang heavy with ripe fruit.", sg_savanna1: "← Savanna of the Great Herds  → Desert's Natural Waterway. Giraffes graze beneath the flat-topped acacias.", sg_savanna2: "← Tombs of the Savanna Kings  → Acacia Savanna. Herds cross the plain in clouds of dust.", sg_kingtombs1: "← Savanna Bridge  → Savanna of the Great Herds. Braziers light the mounds where the kings of old lie sleeping.", sg_savbridge1: "← Temple of Leo  → Tombs of the Savanna Kings. Cross the log bridge as the sun sets over the great river.", sg_coralbridge1: "← Temple of Cancer  → Palace Beneath the Waves. Beyond the palace, a bridge of living coral runs along the sea floor.", sg_shipgrave1: "← Ghost Ship  → Whirlpool of Sharks. Half-sunken ships sleep in the foggy shallows.", sg_ghostship1: "← Kraken's Maelstrom  → Graveyard of Ships. Green lights sway above an empty deck.", sg_seavolcano1: "← Palace Beneath the Waves  → Kraken's Maelstrom. At the bottom of the sea, the craters glow red.", sg_airport1: "← Sea of Clouds  → Path of the Wind. Great airships wait to be cast off toward the sky above the clouds.", sg_navelsummit1: "← Stone Bridge  → Navel of the World. From the top of the great rock, the horizon circles all around you.", sg_millstorm1: "← Battlefield: Cavalry Field  → Gale of the Windmills. Beyond the fallen windmills, a great tornado roars.", sg_erosion1: "← Cave Where the Winds Are Born  → Windhole Cliffs. Pillars of rock, carved by the wind, stand wearing stone caps.", sg_windpass1: "← Airship Harbor  → Cave Where the Winds Are Born. The wind rushes through the narrow gap between the mountains.", sg_birdhunt1: "← Rookery of the Giant Birds  → Castle in the Sky. A huge shadow sweeps across the ground overhead.", sg_birdnest1: "← Navel of the World  → Hunting Grounds of the Giant Birds. Eggs as tall as a person rest on the cliff ledges.", sg_unkai1: "← Thunder Egg  → Airship Harbor. A sea of clouds stretches endlessly below your feet.", sg_thunderegg1: "← Heart of the Thunderhead  → Sea of Clouds. An egg-shaped thundercloud glows through its cracks.", sg_navel1: "← Summit of the Navel of the World  → Rookery of the Giant Birds. A single vast rock lies at the center of the land.", sg_stonebridge1: "← Temple of Gemini  → Summit of the Navel of the World. An old sandstone bridge spans the red valley at sunset. Behind you stands the Navel of the World.", sg_burnforest1: "← Ruins Overgrown with Ivy and Trees  → Forest of Drifting Spores. A fierce squall pours down on the burning forest.", sg_ivyruins1: "← Sanctuary of the Ancient Trees  → Burning Forest in a Squall. Ivy and trees are swallowing the stone walls.", sg_sanctuary1: "← Roots of the Ancient Tree  → Ruins Overgrown with Ivy and Trees. Light falls on ancient trees bound with sacred rope.", sg_giantroots1: "← Forest Castle  → Sanctuary of the Ancient Trees. Each root is as big as a hill.", sg_ropebridge1: "← Temple of Taurus  → Forest Castle. Through the gaps in the planks, a river far below.", sg_gasswamp1: "← Sulfur Diggings  → Working Mine. Yellow gas bubbles up from the marsh below the cliffs.", sg_obsbridge1: "← Temple of Aries  → Magma Castle. A vast cavern inside the volcano. A river of lava flows far below.", sg_redflower1: "← Granary at the Volcano's Foot  → Sunpatch Farm. Gerberas, carnations, hypericum... red blooms as far as you can see.", sg_ashfarm1: "← Hot Spring Valley  → Sluice of the Granary. Ash has settled over the fields.", sg_hotspring1: "← Rusted Mine  → Farmland Under Falling Ash. Steam rises from everywhere.", sg_activemine1: "← Toxic Marsh Below the Cliffs  → Rusted Mine. The mine carts never stop running.", sg_sulfur1: "← Pumice Wastes  → Toxic Marsh Below the Cliffs. Yellow stone and a stinging smell.", sg_pumice1: "← Battlefield: Skirmish  → Sulfur Diggings. Light, hole-riddled stones cover the ground.", sg_craterlake1: "← Inside the Volcano  → Land of Falling Volcanic Bombs. A blue lake at the bottom of the crater.", sg_town_aries: "← Sluice of the Granary  → Granary at the Volcano's Foot. Obsidian houses that never cool in the fire's heat.", sg_temple_aries: "→ Obsidian Bridge. The sign of Aries is carved into the far wall.", sg_town_taurus: "← Firefly Forest  → Orchard Woods. Houses built high in the great trees.", sg_temple_taurus: "→ Rope Bridge. The sign of Taurus is carved into the far wall.", sg_town_gemini: "← Gale of the Windmills  → Hill of Fluff and Tulips. Every kite in town turns with the wind.", sg_temple_gemini: "→ Stone Bridge. The sign of Gemini is carved into the far wall.", sg_town_cancer: "← Fishing Grounds  → Breakwater on the Horizon. Stilt houses and a lighthouse.", sg_temple_cancer: "→ Coral Bridge. The sign of Cancer is carved into the far wall.", sg_town_leo: "← Grove of Ripe Dates  → Cactus Desert. Mud-brick houses and a domed tower.", sg_temple_leo: "→ Savanna Bridge. The sign of Leo is carved into the far wall.", sg_town_virgo: "← Back Alley Under the Clearing Sky  → Grand Opera House. Every gear in the city turns with the clock tower.", sg_temple_virgo: "→ Great Bridge (Iron). The sign of Virgo is carved into the far wall.", sg_town_libra: "← Through the Clouds  → Mirror of the Sky. Colorful houses float on the clouds.", sg_temple_libra: "→ The Rainbow Bridge. The sign of Libra is carved into the far wall.", sg_town_scorpio: "← Miasma Mine  → Venomcap Forest. Secrets are traded under violet lanterns.", sg_temple_scorpio: "→ Mossy Stone Bridge. The sign of Scorpio is carved into the far wall.", sg_town_sagittarius: "← Centaur Archers' Village  → Fortress at Midnight. Every house has a different kind of roof.", sg_temple_sagittarius: "→ Bridge of Many Peoples. The sign of Sagittarius is carved into the far wall.", sg_town_capricorn: "← Snowy Mountains of Many Valleys  → Abyssal Gorge. A great stone city ringed by snowy peaks.", sg_temple_capricorn: "→ Golden Bridge. The sign of Capricorn is carved into the far wall.", sg_town_aquarius: "← Battlefield: High-Tech War  → Beyond the Ice Wall. Its only residents are robots.", sg_temple_aquarius: "→ The Vertical Bridge. The sign of Aquarius is carved into the far wall.", sg_temple_pisces: "← Beyond the Last Door (tbd) 1  → Bridge of Bones. The sign of Pisces is carved into the far wall.", tw_aries: "Obsidian is the volcano's fire, cooled into stone.", tz_aries: "They say the Temple of Aries lies ahead.", tw_taurus: "Up in the trees, the beasts can't reach us.", tz_taurus: "They say the Temple of Taurus lies ahead.", tw_gemini: "The wind is fickle, but it never lies.", tz_gemini: "They say the Temple of Gemini lies ahead.", tw_cancer: "The lighthouse has never once gone dark.", tz_cancer: "They say the Temple of Cancer lies ahead.", tw_leo: "Shade by day, fire by night. That's desert life.", tz_leo: "They say the Temple of Leo lies ahead.", tw_virgo: "If one gear in this city stops, they all stop.", tz_virgo: "They say the Temple of Virgo lies ahead.", tw_libra: "Dreams dreamt here sometimes come true.", tz_libra: "They say the Temple of Libra lies ahead.", tw_scorpio: "In this town, you only answer what you're asked.", tz_scorpio: "They say the Temple of Scorpio lies ahead.", tw_sagittarius: "We speak different tongues, but everyone loves good food.", tz_sagittarius: "They say the Temple of Sagittarius lies ahead.", tw_capricorn: "Guarded by the mountains, this city has never fallen.", tz_capricorn: "They say the Temple of Capricorn lies ahead.", tw_aquarius: "Beep. It has been a long time since a human visitor.", tz_aquarius: "They say the Temple of Aquarius lies ahead.", tw_pisces: "You can see us? How unusual.", tz_pisces: "They say the Temple of Pisces lies ahead.", signB: "← Hill of Fluff and Tulips  → Outer Temple Garden. Wind slips between the bamboo.", signW: "← Great Canyon  → High Crag over the Desert. Mind your step on the boards.", signD: "← Raging Sandstorm  → Battlefield: Desert Siege. The sky never stops rumbling.", signF: "← Orchard Woods  → Village of Fire and Obsidian. Flowers as far as the eye can see.", sg_battle2: "← Jungle of Giant Pitcher Plants  → Homeland of the Beast-Eating Plants. Arrows darken the sky.", sg_battle3: "← Windhole Cliffs  → Plain of Fallen Windmills and the Great Tornado. Anti-cavalry stakes stand in rows.", sg_battle4: "← Sea of Fish  → Palm Beach at Twilight. Ships lined with shields come over the waves, spears raised.", sg_battle5: "← Thunder Desert  → Escape from the Great Antlion. Striped tents of the besiegers stand before the sandstone walls.", sg_battle6: "← Canyon of Glass Towers  → Clockwork Castle. The city is burning. Fire pours from every window.", sg_battle7: "← The World of Mirrors  → World of Soap Bubbles. Scorched magic circles mark the ground.", sg_battle8: "← Sea of Trees  → Western Graveyard. Giant dragon bones lie across the field.", sg_battle9: "← Dragonkin Cliff Dwellings  → Gnome Mushroom Village. Banners of both armies as far as you can see.", sg_battle10: "← Harsh Winter Village  → Silver Sacred Peak. Trenches and cannons. The smell of gunpowder.", sg_battle11: "← Robot Castle  → Robot Village of Tomorrow. Wrecked machines still throw sparks.", sg_battle12: "← The Ruined Human Farm  → The Alien Structure. Humans against the thralls their masters abandoned.", sg_rainbow1: "← Temple of Libra  → Rainbow Falls. A rainbow underfoot, a sea of stars around.", sg_volcin1: "← Bones and Lava  → Crater Lake. Lava pours down the rock walls.", sg_factory1: "← Inside the Chemical Lab  → Robot Castle. Only the conveyors still run.", sg_rocket1: "← The Vertical Bridge  → Power Lines Above the Thunderclouds. Waiting for liftoff.", sg_battle1: "← Rain-Veiled Volcano  → Pumice Wastes. A small skirmish at the foot of the volcano.", sg_bridgeiron1: "← Temple of Virgo  → Skyscraper Rooftop. An iron arch spans the night, skyscrapers glittering behind it.", sg_bridgerust1: "← Castle of Darkness  → Outer Garden of the Elemental Temple. Holes gape in the rusted deck.", sg_powerplant1: "← Power Lines Above the Thunderclouds  → Inside the Chemical Lab. The crackle of discharge never stops.", sg_chemlab1: "← Eerie Power Plants  → Abandoned Factories. Do not touch the chemicals on the floor.", sg_powerline1: "← Rocket Launch Site  → Eerie Power Plants. The only footing is the cable.", sg_volcbomb1: "← Crater Lake  → Smoking Volcano Isle. Burning rocks rain from the sky.", sg_gravejp1: "← Western Graveyard  → Haunted Castle. The grave tablets rattle in the wind.", sg_gravewest1: "← Battlefield: Field of Dragon Bones  → Japanese Graveyard. Headstones line up in the fog.", sg_firefly1: "← Lost Woods  → Village of Earth and Jungle. Fireflies dance in the night forest.", sg_alley1: "← Iris Waterways  → Drizzling Marsh. Drops still fall from the tin roofs.", sg_stalls1: "← Seaside Pagoda  → Iris Waterways. Good smells drift from every stall.", sg_duskpyr1: "← Pyramid, Castle of the Sun  → The Great Sandfall. The entrance glows red in the setting sun.", sg_sunkpyr1: "← Monochrome Desert  → Ancient Ruins Overlooking the Sea. Only the tilted tip juts from the sand.", sg_circus1: "← Exhausted Mine  → Strata of Civilizations. Frayed tents flap in the wind.", sg_autumnslope1: "← Limestone Depths  → Quiet Inlet. Leaves whirl up the slope.", sg_barrack1: "← City Ruins  → Forgotten Village in the Miasma. Scrap boards and tin roofs.", sg_tornado1: "← Whirlpool of Sharks  → Frigid Sea. Do not go near the tornadoes.", sg_winterfarm1: "← Before the Royal Castle  → Battlefield: Firearms. You can barely see through the blizzard.", sg_nomad1: "← Fortress at Midnight  → Stone Ring Hill. Horses graze on the grass.", sg_tundra1: "← Tent Village of the Far North  → Frozen Sluice. Low shrubs and frozen ground.", sg_aurora1: "← The Ice Wall at World's End  → Ice Plain of the White Night. Curtains of light fill the sky.", sg_seahill1: "← Breakwater on the Horizon  → Jungle Puddles. An island floats offshore.", sg_seaarch1: "← Sunken Leaning Pyramid in the Violet-Green Night  → Castle of Bones. Under a cloudless sky, you can see to the edge of the sea.", sg_tulipwind1: "← Town of Windmills and Kites  → Bamboo Wilds. Clouds race across the sky.", sg_halfhill1: "← Quiet Inlet  → Rolling Road of the Imps. Rock on one side, grass on the other.", sg_coldfield1: "← Rocky Ground  → Half-Rock, Half-Meadow Hill. Snowy peaks line the horizon.", sg_rocky1: "← Birch Woods and Log Bridges  → Chilly Meadow. A meadow spreads beyond the rocks.", sg_birch1: "← Grove of Tall Trees and Stumps  → Rocky Ground. A lake glints beyond the trees.", sg_tallstump1: "← Quiet Inlet  → Birch Woods and Log Bridges. You can't see the treetops.", sg_orchard1: "← Village of Earth and Jungle  → Flower Fields. A sweet scent fills the air.", sg_duskpalm1: "← Battlefield: Sea Battle  → Tropical Sea. The palms cast long shadows.", sg_reefblue1: "← Tropical Sea  → Anemone Shallows. Blue rocks peek from the waves.", sg_pagoda1: "← Great Canyon  → Food Stalls at Dusk. The pagoda's eaves curve toward the sky.", sg_anemone1: "← Reef Shallows  → Fishing Grounds. Anemones sway gently.", sg_sharkwhirl1: "← Graveyard of Ships  → Sea of Many Tornadoes. Fins circle the whirlpool.", sg_pier1: "← Seaside Village  → Rocky Hill by the Sea. Waves break on the tetrapods.", sg_inlet1: "← Long Autumn Slope of Wind and Leaves  → Half-Rock, Half-Meadow Hill. Green woods line the far shore.", sg_glitter1: "← Desert of Crystal  → The World of Mirrors. The current glitters like the night sky.", sg_octocave1: "← Atop the Glacier  → Sea of the Pirate Ship. Storms, whirlpools and great waves. No one crosses this sea.", sg_kraken1: "← Undersea Volcano  → Ghost Ship. From the deep beneath the whirlpool, giant arms reach upward.", sg_shroomcrag1: "← Limestone Depths  → Long Autumn Slope of Wind and Leaves. Mushrooms sprout between the rocks.", sg_cactus1: "← Desert Village  → Sea of Sunflowers. The cacti are in bloom.", sg_oasis1: "← Moonlit Desert  → Grove of Ripe Dates. Water at last.", sg_sandsew1: "← Acacia Savanna  → Beware the Sandworm. Water runs beneath the sand.", sg_sandfall1: "← Shifting Grotto  → High Crag over the Desert. Sand pours down like a waterfall.", sg_colddesert1: "← Beware the Sandworm  → Pyramid, Castle of the Sun. Frost covers the sand.", sg_desertpeak1: "← Iris Waterways  → Ceaseless Falls. The desert stretches endlessly below.", sg_cloudpeak1: "← Tower Without a Top  → Desert of Crystal. Clouds drift past your feet.", sg_cbrain1: "← Inside the Cotton-Candy Clouds  → Tower Without a Top. It's raining, even inside the cloud.", sg_cbheart1: "← Castle in the Sky  → Thunder Egg. No rain. Only the howling wind.", sg_cotton1: "← Castle in the Clouds  → Inside the Thunderhead. Fluffy, and it smells sweet.", sg_skycastle1: "← Rainbow Falls  → Inside the Cotton-Candy Clouds. A castle stands upon the clouds.", sg_snowstorm1: "← Battlefield: Firearms  → Snowy Mountains of Many Valleys. Dark clouds close in from the way you came.", sg_glacier1: "← Ice Plain of the White Night  → The Impassable Sea. The ice underfoot is crystal clear.", sg_sunflower1: "← Cactus Desert  → Pumice Wastes. Tall sunflowers turn toward the sky.", sg_gale1: "← Plain of Fallen Windmills and the Great Tornado  → Town of Windmills and Kites. The wind nearly knocks you off your feet.", sg_jungle1: "← Jungle Puddles  → Lost Woods. Vines block the way.", sg_lostwood1: "← Dense Jungle  → Firefly Forest. You feel you've passed this tree before.", sg_temple1: "← Zodiac Temple  → High Snowfield. Four flames guard the temple.", sg_fangplant1: "← Battlefield: Archers' Field  → Jungle Puddles. Don't get too close to the big-mouthed plants.", sg_jpuddle1: "← Homeland of the Beast-Eating Plants  → Dense Jungle. The ground is soggy underfoot.", sg_fossil1: "← Forest of Drifting Spores  → Deep Jungle of Giant Trees and the Great Serpent. Ancient creatures sleep in the walls.", sg_palm1: "← Beach at Dusk  → Rolling Road of the Imps. Coconuts lie scattered about.", sg_dusksea1: "← Half-Rock, Half-Meadow Hill  → Palm Grove. The sun sinks into the sea.", sg_sakura1: "← Mirror of the Sky  → Firefly Forest. Petals float on the lake.", sg_golf1: "← Great Canyon  → Seaside Pagoda. The flag isn't far now.", sg_hightower1: "← Silver Sacred Peak  → Hoofprint Cliffs. Clouds drift past the window.", sg_bonelava1: "← Magma Castle  → Inside the Volcano. You cross over enormous bones.", sg_sewer1: "← Labyrinth Waterway  → Abandoned Grand Station. You thought it was a train, but this is the inside of a stomach. The walls are breathing.", sg_mazesew1: "← Clockwork Castle  → Stomach of the Man-Eating City. Every pipe looks the same.", sg_sludge1: "← Sewer Gallery  → Miasma-Flooded Marshlands. Colors bright enough to hurt your eyes.", sg_midcloud1: "← The Great Gate of Heaven  → Dream Town Above the Clouds. You tread softly across the clouds.", sg_topcloud1: "← Valley of Flowers in Pink Mist  → Through the Clouds. A gate too tall to see the top of towers over the clouds. Light spills through the gap.", sg_endtower1: "← Inside the Thunderhead  → Crag at Cloud Level. Look up all you like; the top is out of sight.", sg_snowwide1: "← Outer Temple Garden  → Great Canyon. Every snowy peak around lies below you.", sg_snowvale1: "← Silver Sacred Peak  → Great City Among Snow Peaks. Cross one valley and there's another.", sg_nano1: "← Deep Jungle of Giant Trees and the Great Serpent  → Jungle of Giant Pitcher Plants. This house's door is as big as a mountain.", sg_serpent1: "← Fossil Burrow  → Giant House in the Nano Jungle. That's no vine wrapped around the tree.", sg_pitcher1: "← Giant House in the Nano Jungle  → Battlefield: Archers' Field. Better not peek inside the pitchers.", sg_jellysea1: "← Frigid Sea  → Sea of Fish. Jellyfish drift and sway.", sg_fishsea1: "← Sea of Jellyfish  → Battlefield: Sea Battle. Schools of fish swim right past you.", sg_fishery1: "← Anemone Shallows  → Seaside Village. Fishing boats bob on the water.", sg_tropic1: "← Palm Beach at Twilight  → Reef Shallows. The water is clear, bright blue.", sg_arctic1: "← Sea of Many Tornadoes  → Sea of Jellyfish. Chunks of ice drift by.", sg_winterport1: "← Sea of the Pirate Ship  → Tent Village of the Far North. The ships are covered in snow.", sg_pirate1: "← The Impassable Sea  → Winter Harbor. You've boarded the ship with the black flag.", sg_c_mech1: "← Battlefield: Burning City  → Labyrinth Waterway. The whir of gears fills the castle.", sg_c_ghost1: "← Japanese Graveyard  → Sewer Gallery. Candles burn, though no one is here.", sg_c_magma1: "← Obsidian Bridge  → Bones and Lava. Lava flows past the windows.", sg_c_ice1: "← Abandoned Factories  → Battlefield: High-Tech War. Robots guard the castle, and robots live in it.", sg_c_forest1: "← Rope Bridge  → Roots of the Ancient Tree. Tree roots have burst through the walls.", sg_c_water1: "← Coral Bridge  → Undersea Volcano. A vermilion palace stands on the bottom of the sea.", sg_c_rock1: "← Hunting Grounds of the Giant Birds  → Heart of the Thunderhead. Islands carrying a castle and a town float above the clouds.", sg_c_sand1: "← Frozen Midnight Desert  → Eerie Pyramid at Dusk. The golden pyramid glows in the last light of the setting sun.", sg_c_dark1: "← Demon Lord's Castle  → Great Bridge (Rusted). Purple flames flicker.", sg_c_demon1: "← Night Hollow  → Castle of Darkness. The throne's master has yet to appear.", sg_gobroad1: "← Half-Rock, Half-Meadow Hill  → Young Leaf Woods. Small footsteps patter beyond the hills.", sg_autumn1: "← Abyssal Gorge  → Tombs of the Savanna Kings. Rice bales and crates are stacked to the rafters of the guardhouse. Everyone who passes leaves with a lighter load.", sg_gobnest1: "← Goblin Festival  → Halfling Hill Village. Shabby tents stand in rows.", sg_gobfest1: "← Elven Treetop Village  → Goblin Den. Drums, and the glow of bonfires.", sg_spore1: "← Burning Forest in a Squall  → Fossil Burrow. Spores drift lazily through the air.", sg_toxic1: "← Secret Town of Violet Night  → Cascade Mire. Hold your breath and hurry through.", sg_drymine1: "← Wellspring Lair  → Decaying Circus Town. Nothing left to dig, the miners said, and left.", sg_miasmine1: "← Miasma-Flooded Marshlands  → Secret Town of Violet Night. Miasma seeps from the purple stones.", sg_ruinvil1: "← Forgotten Village in the Miasma  → Wellspring Lair. No one lives here anymore.", sg_lostvil1: "← Shantytown  → Fallen Village. No one remembers this village's name.", sg_manor1: "← Monsters' Banquet Hall  → Demon Night Market. You feel the portraits watching you.", sg_banquet1: "← Fortress at Noon  → Manor of Monsters. The banquet seats are still warm.", sg_granary1: "← Village of Fire and Obsidian  → Red Flower Fields. Golden wheat ripples in the wind.", sg_sluice1: "← Farmland Under Falling Ash  → Village of Fire and Obsidian. This water feeds the wheat fields.", sg_frozen1: "← Tundra  → Clockwork Castle. The whole sluice is frozen solid.", sg_rainvol1: "← Smoking Volcano Isle  → Battlefield: Skirmish. Rain hisses into steam on the lava.", sg_volisle1: "← Land of Falling Volcanic Bombs  → Rain-Veiled Volcano. Smoke hangs over the whole island.", sg_windcave1: "← Path of the Wind  → Wind-Carved Canyon. Wind blows endlessly from deep within.", sg_aocave1: "← Drizzling Marsh  → Shifting Grotto. The water lights the ceiling azure.", sg_fortnight1: "← Town of Many Peoples  → Nomads' Horse Steppe. The fortress lies empty at night. The few guards on watch are fast asleep.", sg_fortday1: "← Bridge of Many Peoples  → Monsters' Banquet Hall. Regular troops in matching armor guard the road to the bridge.", sg_miasmarsh1: "← Sludge Waterway of Garish Slimes  → Miasma Mine. Purple water spills over everything.", sg_drizzle1: "← Rain-Washed Back Alley  → Azure Cave. A fine rain never stops falling.", sg_cityruin1: "← Where the Invaders Landed  → Shantytown. Tall towers are crumbling.", sg_weathered1: "← Battlefield: Desert Siege  → Moonlit Desert. Sand slides away at the rim of the great pit. Something watches from the dark below.", sg_antlion1: "← The Great Sandfall  → Thunder Desert. Walls of sand roll in and whirlwinds race by. You can barely see ahead.", sg_moondes1: "← Escape from the Great Antlion  → Desert Oasis. The sand looks blue in the moonlight.", sg_green1: "← Rolling Road of the Imps  → Stone Ring Hill. Sunlight spills through the leaves.", sg_mine1: "← Working Mine  → Hot Spring Valley. The old timbers creak.", sg_falls1: "← High Crag over the Desert  → Limestone Depths. The roar of water never stops.", sg_lime1: "← Ceaseless Falls  → Long Autumn Slope of Wind and Leaves. Drips echo far into the dark.", sg_gorge1: "← Great City Among Snow Peaks  → Maple Checkpoint. Rope bridges link peak to peak. Below, only cloud.", sg_grotto1: "← Long Autumn Slope of Wind and Leaves  → Quiet Inlet. Here alone, the wind falls silent.", sg_brook1: "← High Crag over the Desert  → Plunge Pool Depths. Shallow, cold water runs by.", sg_blue1: "← Ceaseless Falls  → Limestone Depths. The stones in the walls glow blue.", sg_mire1: "← Venomcap Forest  → Graveyard of Ships. Pale lights drift over the mire.", sg_shift1: "← Azure Cave  → Cave of Falling Sand. They say it changes shape each time you come.", sg_canyon1: "← High Snowfield  → Iris Waterways. Red cliffs stretch on and on.", sg_phantom1: "← Red Flower Fields  → Ruins of the Old Capital. Are those peaks beyond the mist real?", sg_lair1: "← Fallen Village  → Exhausted Mine. The river begins here.", sg_pool1: "← Babbling Vale  → Ceaseless Falls. A path runs behind the falls.", sg_mtcave1: "← Hoofprint Cliffs  → Great Canyon. A shortcut through the mountain.", sg_hoof1: "← High Tower  → Mountainside Cave. Huge hoofprints are pressed into the rock.", sg_night1: "← Ruins of the Old Capital  → Outer Garden of the Elemental Temple. Without a light, you can see nothing.", sg_wind1: "← Wind-Carved Canyon  → Battlefield: Cavalry Field. Cold wind blows out of the hole.", sg_oldcity1: "← Phantom Highlands  → Night Hollow. The paving stones of a long-gone capital.", sg_silver1: "← High Snowfield  → High Tower. The summit lies above the clouds.", sign1: "→ Surfsong Shore  ← Sunpatch Farm", signH: "← Stone Ring Hill. An old door stands beyond the ring of stones.", sign0: "→ Windwatch Woods  ← Starwatch Town  (Keep away from the hay barn)", farmer: "Something strange has moved into the barn. Hay's spilled all over the road to the woods. That pile won't budge unless you charge up and hit it all at once.", hayNo: "The hay is packed solid. Normal attacks won't budge it.", hayCan: "A pile of hay. Hold to charge, then strike all at once to break it.", hayBroke: "The hay pile collapses, opening the road to the woods!", nueTeach: "Nue Beastman: \"Well fought. Then I'll teach you: plant your feet, gather your strength, release it in one blow.\" You learned the charged attack (hold)!", nue: "", milk: "Every cow here has a name. That's Hana, and that one's Momo.", moo0: "Moooo.", moo1: "The cow is busy munching grass.", moo2: "Moo... (it swishes its tail)", moo3: "The cow stares at you.", sign2: "→ Old Shrine. Thick fog ahead.", sign3: "An old corridor runs beneath the shrine.", land: "Past the farm and through the woods, you'll see the sea.", hint: "Shield soldiers block from the front. Throw them or knock them back.", goal: "They say unknown lands stretch beyond Stone Ring Hill, too.", tip: "Land the first hit and the battle starts in your favor.", board: "Goal: explore the lands you haven't seen yet", board2: "Goal: stop the Chariot at the fort past the wasteland", sign4: "→ Fallen Fort. Beasts charge across the wasteland.", sign5: "The fort is silent.", sign5e: "→ Stone Ring Hill (back to the main road)", needBoss: "You can't get through the fog yet. Defeat the shrine's master first.", view: "What a view…", spring: "The spring restored everyone.", chestE: "It's empty.", locked: "You can't go further yet.", bossDone: "The shrine is quiet now." },
+  ja: { sg_zodiac1: "← 神殿外苑　火・地・風・水の四つの扉と、十二の印の大扉。ここが共通の地の果て", sg_final1: "← 魚座の神殿　→ 最後の扉の向こう（仮）2　最後の扉が開いた", sg_final2: "← 最後の扉の向こう（仮）1　→ 最後の扉の向こう（仮）3　（中身はあとから）", sg_final3: "← 最後の扉の向こう（仮）2　→ 最後の扉の向こう（仮）4　（中身はあとから）", sg_final4: "← 最後の扉の向こう（仮）3　→ 最後の扉の向こう（仮）5　（中身はあとから）", sg_final5: "← 最後の扉の向こう（仮）4　→ 最後の扉の向こう（仮）6　（中身はあとから）", sg_final6: "← 最後の扉の向こう（仮）5　→ 最後の扉の向こう（仮）7　（中身はあとから）", sg_final7: "← 最後の扉の向こう（仮）6　→ 最後の扉の向こう（仮）8　（中身はあとから）", sg_final8: "← 最後の扉の向こう（仮）7　→ 最後の扉の向こう（仮）9　（中身はあとから）", sg_final9: "← 最後の扉の向こう（仮）8　→ 最後の扉の向こう（仮）10　（中身はあとから）", sg_final10: "← 最後の扉の向こう（仮）9　→ 最後の扉の向こう（仮）11　（中身はあとから）", sg_final11: "← 最後の扉の向こう（仮）10　→ 最後の扉の向こう（仮）12　（中身はあとから）", sg_final12: "← 最後の扉の向こう（仮）11　→ 最後の扉の向こう（仮）13　（中身はあとから）", sg_final13: "← 最後の扉の向こう（仮）12　→ 最後の扉の向こう（仮）14　（中身はあとから）", sg_final14: "← 最後の扉の向こう（仮）13　→ 最後の扉の向こう（仮）15　（中身はあとから）", sg_final15: "← 最後の扉の向こう（仮）14　→ 最後の扉の向こう（仮）16　（中身はあとから）", sg_final16: "← 最後の扉の向こう（仮）15　→ 最後の扉の向こう（仮）17　（中身はあとから）", sg_final17: "← 最後の扉の向こう（仮）16　→ 最後の扉の向こう（仮）18　（中身はあとから）", sg_final18: "← 最後の扉の向こう（仮）17　→ 最後の扉の向こう（仮）19　（中身はあとから）", sg_final19: "← 最後の扉の向こう（仮）18　→ 最後の扉の向こう（仮）20　（中身はあとから）", sg_final20: "← 最後の扉の向こう（仮）19　→ 最後の扉の向こう（仮）21　（中身はあとから）", sg_final21: "← 最後の扉の向こう（仮）20　→ 最後の扉の向こう（仮）22　（中身はあとから）", sg_final22: "← 最後の扉の向こう（仮）21　→ 最後の扉の向こう（仮）23　（中身はあとから）", sg_final23: "← 最後の扉の向こう（仮）22　→ 最後の扉の向こう（仮）24　（中身はあとから）", sg_final24: "← 最後の扉の向こう（仮）23　→ 最後の扉の向こう（仮）25　（中身はあとから）", sg_final25: "← 最後の扉の向こう（仮）24　→ 目覚め　この先で、夢が終わる", wake1: "……目が覚めた。長い、長い夢を見ていた気がする。", sg_crashsite1: "← 都市遺跡　→ 地球外生命体の構造物　空から来た黒い塊だけが、少しも風化していない", sg_lily1: "← 戦場・竜の骨の野　→ 文明の地層　白い百合だけが、まだ咲いている", sg_strata1: "← 白百合の花園　→ 退廃したサーカスの町　崖の断面に、いくつもの時代が埋まっている", sg_hive1: "← 侵略者の飛来地　→ 戦場・置き去りにされた異星の侵略者の被使役者　主はもういない。この星には、奪うものが残っていなかった", sg_humanfarm1: "← 戦場・置き去りにされた異星の侵略者の被使役者　→ 骨の城　割れた容器が並ぶ。搾り取る値打ちすら、なくなった", tw_circus: "団長はもういない。それでも幕は毎晩あがるんだ。", tz_circus: "宿なら空いているよ。客が来なくなって久しいからね。", sg_c_bone1: "← 廃墟となった人間牧場　→ 雲一つない海の果てが見える古代遺跡の内部　城壁も門も、骨でできている", sg_bonewood1: "← 赤い迷宮　→ 骨の橋　木も、地面も、白い骨ばかり", sg_bonebridge1: "← 白骨の森　→ 魚座の神殿　色が消えた。巨大な背骨が、谷を渡っている", sg_icetent1: "← ツンドラ　→ 冬の港　住むのは、毛皮をまとった漁師たち", sg_whitenight1: "← 氷河の上　→ オーロラ極地　日が沈まない。影だけが、どこまでものびる", sg_icewall1: "← オーロラ極地　→ 氷壁の向こう　世界の果て。氷の壁が、空まで続いている", sg_beyondwall1: "← 果ての氷壁　→ ロボットしか住んでいない近未来村　壁の向こうに、見たことのない道があった", sg_skyelev1: "← ロケット発射場　→ 水瓶座の神殿　橋は雲を突き抜け、宇宙まで続いている", tw_icetent: "ここが北の果て。この先には、氷の壁しかないよ。", tz_icetent: "海は渡れない。だからみんな、氷の上を歩いて壁を見に行く。帰ってきた者はいないけどね。", sg_stonegarden1: "← 王城の大門　→ 王城の回廊　雪の峰を借景に、石と松の庭。砂紋まで雪をかぶっている", sg_greathall1: "← 王城の回廊　→ 王の間　長い食卓に燭台が並ぶ。宴のしたくの最中らしい", sg_goldhall1: "← 王の間　→ 王家の宝物庫　柱も壁も、すべて金。王家の紋章の幕がかかる", sg_hobbit1: "← ケンタウロスの射手の里　→ ゴブリンたちの巣窟　丘に丸い扉。小さな住人たちが、庭でお茶を飲んでいる", sg_gnome1: "← ドワーフの地下工房街　→ 戦場・大会戦　大きなきのこの家。とんがり帽子の小人が、からくりをいじっている", sg_wolfvil1: "← 人魚の入り江の村　→ 魔族の夜の城下町　池に満月が映っている。岩の家の前で、狼の顔の村人がたき火を囲む", sg_castlegate1: "← 岩山の上の王宮　→ 荘厳な石庭園　紋章の旗の下、近衛兵が大門を守っている", sg_castlehall1: "← 荘厳な石庭園　→ 大広間　窓の外に雪の峰。赤い絨毯が奥へ続く", sg_throne1: "← 大広間　→ 黄金の間　玉座の後ろで、色ガラスの丸窓が光っている", sg_coppercity1: "← 王家の宝物庫　→ 銀の古代都市　緑青をふいた銅の屋根が、山肌に段々と続く", sg_silvercity1: "← 銅の古代都市　→ 黄金の古代都市　雪の中で、銀の塔が冷たく光っている", sg_kingroad1: "← 冬の過酷な農村　→ 岩山の上の王宮　三つの壁と三つの段の城下町に守られた、巨大な王城が見える", sg_cloudpalace1: "← 王宮に臨む　→ 王城の大門　切り立った岩山の上に、王宮が建っている。石段が頂まで続く", sg_treasury1: "← 黄金の間　→ 銅の古代都市　金貨の山。足を踏み入れると、きらりと光る", sg_goldcity1: "← 銀の古代都市　→ 黄金の橋　王朝が栄えた都。黄金の屋根が、夕日のように輝く", sg_goldbridge1: "← 黄金の古代都市　→ 山羊座の神殿　雲の上にかかる黄金の橋。渡った先に神殿", sg_centaur1: "← いろいろな民族の町　→ 小人たちの丘の村　馬の脚で駆けながら、的のまんなかを射抜いていく", sg_elfvil1: "← ゴブリンたちの祭典　→ ドワーフの地下工房街　大樹の上に家がある。灯りのそばを、小さな妖精が飛んでいる", sg_dwarf1: "← エルフの樹上の集落　→ ノームのきのこの村　槌の音が、地の底まで響いている", sg_dragonkin1: "← 戦場・大会戦　→ ハーピーの崖の巣の村　崖に掘られた家の前で、竜人が鍋をかき混ぜている", sg_harpy1: "← 竜人の崖の住まい　→ 人魚の入り江の村　崖の上の大きな巣から、にぎやかな歌声", sg_mercove1: "← ハーピーの崖の巣の村　→ 満月の狼人間の村　貝殻の家の前で、人魚が釣り人とおしゃべりしている", sg_demontown1: "← 満月の狼人間の村　→ 魔物たちが住む屋敷　夜にだけ開く市場。角のある店主が手招きしている", sg_tradebridge1: "← 真昼の要塞　→ 射手座の神殿　いろいろな種族が荷を担いで行き交う、大きな橋。渡った先に神殿", sg_mossbridge1: "← 暗闇の世界　→ 蠍座の神殿　暗闇を抜けると、霧の谷に苔むした石の橋。渡った先に神殿が見える", sg_sewergallery1: "← 極彩色のスライムがうごめくヘドロ地下水道　→ お化けの城　黒い水路の壁に、誰が描いたのかわからない絵が飾られている", sg_densewoods1: "← 戦場・竜の骨の野　→ コンクリの廃墟　どこまで行っても同じ木。遠くに、まっすぐな道だけが見えている", sg_whitedesert1: "← 紫と緑の夜の不気味な傾いて９０パーセント以上が砂に沈んだピラミッド　→ 赤い迷宮　色が抜け落ちた砂の上に、黒い影だけが立っている", sg_concrete1: "← 樹海　→ 数字の世界　同じ壁がどこまでも続く。何かが、静かに浮かんでいる", sg_numberworld1: "← コンクリの廃墟　→ 蝋燭の世界　床にも壁にも数字。壁のファスナーは、開けないほうがいい", sg_candle1: "← 数字の世界　→ 目玉の世界　数えきれない火が灯っているのに、物音ひとつしない", sg_eyeworld1: "← 蝋燭の世界　→ 顔の絨毯の広場　床じゅうの目が、こちらを向いた", sg_faceplaza1: "← 目玉の世界　→ 処刑台の世界　足もとの絨毯の顔が、まばたきした気がする", sg_redmaze1: "← 白黒の砂漠　→ 白骨の森　どこを曲がっても赤い壁。鳥の頭をした誰かが走っていく", sg_guillotine1: "← 顔の絨毯の広場　→ 暗闇の世界　紫の霧の中に、処刑台がいくつも並んでいる", sg_darkworld1: "← 処刑台の世界　→ 苔の石の橋　何も見えない。床の模様と、ふたつの光る目だけ", sg_skymirror1: "← 桜の湖畔　→ 雲の上の夢の町　水を張った塩の大地が、夕焼けの空をそのまま映している。空の上を歩いているみたい", sg_pinkvalley1: "← 巨大な天空の門　→ 綿あめの森　雲の斜面に花が咲き、桃色の霧がゆっくり流れていく", sg_cottonforest1: "← 桃色の霧の花谷　→ お菓子の国　ふわふわの木。ちぎると甘いにおいがする", sg_candyland1: "← 綿あめの森　→ シャボン玉の世界　ケーキの家、ぐるぐるキャンディの木。どれも食べられそう", sg_bubbleworld1: "← お菓子の国　→ 戦場・魔法戦　大きなシャボン玉の中に、小さな花の島が浮かんでいる", sg_mirrorlake1: "← 戦場・魔法戦　→ キラキラ星に光る雲海流　どの鏡にも、ちがう空が映っている", sg_crystaldesert1: "← キラキラ星に光る雲海流　→ 雲と同じ高さの岩山　星の光を受けて、水晶の砂がきらめく", sg_rainbowfalls1: "← 雲の中のお城　→ 虹の橋　雲の崖から落ちる滝のしぶきに、二重の虹がかかる", sg_morgue1: "← 廃病院　→ 廃駅・巨大鉄道駅　冷たい扉がならぶ。奥の炉には、まだ火が残っている", sg_junkyard1: "← 雨上がりの空が見える路地裏　→ 忘却された図書館・文書保管庫　こわれた機械と町のゴミが山になっている。ロボットの目が一瞬光った", sg_sameshadow1: "← 兵器保管庫　→ 廃病院　明かりのついた窓のどれにも、同じ形の人影が立っている", sg_glasscanyon1: "← 戦場・燃える都市　→ 摩天楼の屋上　燃える町をぬけると、いきなりガラスの塔がそびえていた", sg_station1: "← 遺体安置所・火葬場　→ 人食い都市の胃袋　止まった大時計の下に、もう走らない客車が眠っている", sg_opera1: "← 幾何学的庭園　→ 機械仕掛けの都市　幕の上がった舞台を、ひとすじの光だけが照らしている", sg_armory1: "← 管理されていない標本博物館　→ 同じ影が立つ団地　主のいない鎧が、ずらりと並んでこちらを向いている", sg_skyline1: "← 高層ビルの谷間　→ 大橋（鉄橋）　雲より高い屋上。夕日を映すガラスの塔が並んでいる", sg_tinalley1: "← 機械仕掛けの都市　→ 都市のゴミ捨て場　トタンの壁に錆が流れ、廃タイヤの上に雲の切れ間がのぞく", sg_geogarden1: "← 飛行船港　→ 歌劇場・大劇場　四角、まる、三角。何もかもが定規で切りそろえられている", sg_clocktower1: "← 忘却された図書館・文書保管庫　→ 管理されていない標本博物館　どの文字盤も、ちがう時刻を指している。逆に回る針もある", sg_library1: "← 都市のゴミ捨て場　→ 変な時計塔　だれにも読まれなくなった本が、ほこりの中で眠っている", sg_museum1: "← 変な時計塔　→ 兵器保管庫　割れた瓶から、にごった液がしみ出している", sg_hospital1: "← 同じ影が立つ団地　→ 遺体安置所・火葬場　消えかけの明かりが、長い廊下でまたたいている", sg_sandcascade1: "← 猛烈な砂嵐　→ 夕暮れの不気味なピラミッド　崖の切れ目から、砂の大河がごうごうと落ちていく", sg_sandworm1: "← 極寒の深夜砂漠　→ 砂漠の天然地下水道　夜が明けた。朝の砂がふくらんだら、すぐに離れること", sg_dates1: "← 砂漠の村　→ 砂漠のオアシス　ヤシの木に、デーツの実がたわわに実っている", sg_savanna1: "← 砂漠の天然地下水道　→ 動物の群れが渡るサバンナ　平たいアカシアの木の下で、キリンが葉を食べている", sg_savanna2: "← アカシアの木のサバンナ　→ 歴代サバンナの王の墓　土けむりをあげて、動物の群れが渡っていく", sg_kingtombs1: "← 動物の群れが渡るサバンナ　→ サバンナの橋　代々の王が眠る塚を、篝火が照らしている", sg_savbridge1: "← 歴代サバンナの王の墓　→ 獅子座の神殿　大河に沈む夕日を背に、丸太の橋を渡る", sg_coralbridge1: "← 竜宮城　→ 蟹座の神殿　竜宮城の先、海の底にサンゴでできた橋がつづいている", sg_shipgrave1: "← サメのいる渦潮　→ 幽霊船　霧の浅瀬に、沈みかけた船がいくつも眠っている", sg_ghostship1: "← 船の墓場　→ 巨大クラーケンのいる魔の渦潮地帯　だれもいない甲板に、緑の灯がゆれている", sg_seavolcano1: "← 巨大クラーケンのいる魔の渦潮地帯　→ 竜宮城　海の底で、火口が赤く光っている", sg_airport1: "← 風の通り道　→ 雲海　大きな飛行船が、雲の上へ向けて綱をとかれるのを待っている", sg_navelsummit1: "← 世界のへそ　→ 石の橋　一枚岩の上に立つと、地平線がぐるりと見わたせる", sg_millstorm1: "← 嵐の風車の丘　→ 戦場・騎馬の野　倒れた風車の向こうで、巨大な竜巻がうなっている", sg_erosion1: "← 断崖の風の穴　→ 世界中の風が生まれる鍾乳洞　風が削った岩の柱が、帽子をかぶって並んでいる", sg_windpass1: "← 世界中の風が生まれる鍾乳洞　→ 飛行船港　山と山のあいだを、風が吹き抜けていく", sg_birdhunt1: "← 天空の城　→ 巨大鳥の繁殖地　頭の上を、大きな影が横切っていく", sg_birdnest1: "← 巨大鳥の狩場　→ 世界のへそ　崖の棚に、人の背丈ほどの卵が並んでいる", sg_unkai1: "← 飛行船港　→ 雷の卵　足もとに、雲の海がどこまでも広がる", sg_thunderegg1: "← 雲海　→ 積乱雲の心臓　卵の形をした雷雲が、ひび割れて光っている", sg_navel1: "← 巨大鳥の繁殖地　→ 世界のへその頂上　大地のまんなかに、巨大な一枚岩が横たわる", sg_stonebridge1: "← 世界のへその頂上　→ 双子座の神殿　夕焼けの赤い谷に、砂岩の古い橋がかかっている。ふり返ると世界のへそ", sg_burnforest1: "← 胞子の舞うキノコの森　→ 蔦と樹木に覆われた古代遺跡　燃える森に、激しい雨が降りそそぐ", sg_ivyruins1: "← 燃えている火災森にスコールが降っている　→ 古木の聖域　石の壁を、蔦と木がのみこんでいる", sg_sanctuary1: "← 蔦と樹木に覆われた古代遺跡　→ 古代樹の巨大な根っこ　しめ縄の巻かれた古木に、光が差しこむ", sg_giantroots1: "← 古木の聖域　→ 森の城　根の一本一本が、山のように大きい", sg_ropebridge1: "← 森の城　→ 牡牛座の神殿　足もとの板のすきまから、はるか下の川が見える", sg_gasswamp1: "← 生きている現役鉱山　→ 硫黄採掘地帯　崖の下の沼から、黄色いガスが湧き出している", sg_obsbridge1: "← マグマの城　→ 牡羊座の神殿　火山の中の大空洞。はるか下を、溶岩の川が流れている", sg_redflower1: "← ひだまり牧場　→ 火山麓の大穀倉地帯　ガーベラ、カーネーション、ヒペリカム……赤い花がどこまでも", sg_ashfarm1: "← 大穀倉地帯をはぐくむ水門　→ 温泉地帯　畑に、灰が積もっている", sg_hotspring1: "← 火山灰が降る農地　→ さびついた坑道　湯気が、あちこちから立ちのぼる", sg_activemine1: "← さびついた坑道　→ 有毒ガスが湧き出す崖の下の沼地　トロッコが、休まず走り続けている", sg_sulfur1: "← 有毒ガスが湧き出す崖の下の沼地　→ 軽石の荒野　黄色い石と、鼻をつくにおい", sg_pumice1: "← 硫黄採掘地帯　→ 戦場・小競り合い　穴だらけの軽い石が、一面に転がる", sg_craterlake1: "← 火山弾の降る地　→ 火山内部　火口の底に、青い湖", sg_town_aries: "← 火山麓の大穀倉地帯　→ 大穀倉地帯をはぐくむ水門　黒曜石の家は、火の熱で冷えることがない", sg_temple_aries: "← 黒曜石の橋　牡羊座のしるしが、奥の壁に刻まれている", sg_town_taurus: "← 果樹の実る森　→ 蛍の森　大きな木の上に、家が建っている", sg_temple_taurus: "← 吊り橋　牡牛座のしるしが、奥の壁に刻まれている", sg_town_gemini: "← 綿毛とチューリップの丘　→ 嵐の風車の丘　風の向きで、町じゅうの凧が揃って動く", sg_temple_gemini: "← 石の橋　双子座のしるしが、奥の壁に刻まれている", sg_town_cancer: "← 水平線の見える波止場とテトラポット　→ 漁場　高床の家と、灯台", sg_temple_cancer: "← サンゴの橋　蟹座のしるしが、奥の壁に刻まれている", sg_town_leo: "← サボテン砂漠　→ いっぱい実ったデーツの林　日干し煉瓦の家と、丸屋根の塔", sg_temple_leo: "← サバンナの橋　獅子座のしるしが、奥の壁に刻まれている", sg_town_virgo: "← 歌劇場・大劇場　→ 雨上がりの空が見える路地裏　時計塔の針に合わせて、街じゅうの歯車が回る", sg_temple_virgo: "← 大橋（鉄橋）　乙女座のしるしが、奥の壁に刻まれている", sg_town_libra: "← 天空の鏡　→ 雲の間をぬけて　雲の上に、色とりどりの家が浮かぶ", sg_temple_libra: "← 虹の橋　天秤座のしるしが、奥の壁に刻まれている", sg_town_scorpio: "← 猛毒キノコの森　→ 瘴気の鉱山　紫の提灯の下で、秘密が売り買いされる", sg_temple_scorpio: "← 苔の石の橋　蠍座のしるしが、奥の壁に刻まれている", sg_town_sagittarius: "← 深夜の要塞　→ ケンタウロスの射手の里　屋根の形が、家ごとに全部ちがう", sg_temple_sagittarius: "← 種族の交易橋　射手座のしるしが、奥の壁に刻まれている", sg_town_capricorn: "← 奈落の山峡　→ 谷が多い雪山　雪山に囲まれた、石造りの大都市", sg_temple_capricorn: "← 黄金の橋　山羊座のしるしが、奥の壁に刻まれている", sg_town_aquarius: "← 氷壁の向こう　→ 戦場・ハイテク　住人は、ロボットだけ", sg_temple_aquarius: "← 垂直の橋　水瓶座のしるしが、奥の壁に刻まれている", sg_temple_pisces: "← 骨の橋　→ 最後の扉の向こう（仮）1　魚座のしるしが、奥の壁に刻まれている", tw_aries: "黒曜石は、火山の火が冷えてできた石なんだよ。", tz_aries: "この先に、牡羊座の神殿があるそうだ。", tw_taurus: "木の上なら、獣も届かないのさ。", tz_taurus: "この先に、牡牛座の神殿があるそうだ。", tw_gemini: "風は気まぐれだけど、うそはつかないよ。", tz_gemini: "この先に、双子座の神殿があるそうだ。", tw_cancer: "灯台の明かりは、ひと晩も消えたことがないの。", tz_cancer: "この先に、蟹座の神殿があるそうだ。", tw_leo: "昼は日陰、夜はたき火。砂漠の暮らし方さ。", tz_leo: "この先に、獅子座の神殿があるそうだ。", tw_virgo: "この街の歯車は、一つ止まると全部止まるんだ。", tz_virgo: "この先に、乙女座の神殿があるそうだ。", tw_libra: "ここで見た夢は、ときどき本当になるのよ。", tz_libra: "この先に、天秤座の神殿があるそうだ。", tw_scorpio: "この町では、聞かれたことしか答えないものさ。", tz_scorpio: "この先に、蠍座の神殿があるそうだ。", tw_sagittarius: "言葉はちがっても、うまい飯はみんな好きだよ。", tz_sagittarius: "この先に、射手座の神殿があるそうだ。", tw_capricorn: "山に守られているから、この街は一度も落ちたことがない。", tz_capricorn: "この先に、山羊座の神殿があるそうだ。", tw_aquarius: "ピピ。ニンゲン ノ オキャクサマ ハ ヒサシブリ デス。", tz_aquarius: "この先に、水瓶座の神殿があるそうだ。", tw_pisces: "わたしたちのことが見えるの？ めずらしいね。", tz_pisces: "この先に、魚座の神殿があるそうだ。", signB: "← 神殿外苑　→ 綿毛とチューリップの丘　竹のあいだを、風が抜けていく", signW: "← 砂漠が見える高い岩山　→ 大いなる峡谷　桟橋の板を踏み外さないように", signD: "← 戦場・砂漠の攻城戦　→ 猛烈な砂嵐　空がずっと鳴っている", signF: "← 火口湖　→ 果樹の実る森　見わたすかぎりの花", sg_battle2: "← 食獣植物のふるさと　→ 巨大食虫植物が多いジャングル　矢が、空を覆うほど飛んでくる", sg_battle3: "← 壊れて横になる風車と巨大竜巻の平原　→ 断崖の風の穴　馬防柵が、斜めに並んでいる", sg_battle4: "← 夕闇のヤシの木たくさん海浜　→ さかなのうみ　盾を並べた船が、槍をかかげて波を越えてくる", sg_battle5: "← 巨大蟻地獄からの脱出　→ 雷雲の砂漠　砂岩の城壁の前に、縞のテントの陣が張られている", sg_battle6: "← 機械仕掛けの城　→ 高層ビルの谷間　町が燃えている。窓という窓から火が噴き出す", sg_battle7: "← シャボン玉の世界　→ 鏡の世界　焦げた魔法の輪が、地面に残っている", sg_battle8: "← 洋風墓地　→ 樹海　巨大な竜の骨が、横たわっている", sg_battle9: "← ノームのきのこの村　→ 竜人の崖の住まい　見わたすかぎり、両軍の旗", sg_battle10: "← 白銀の霊峰　→ 冬の過酷な農村　塹壕と大砲。硝煙のにおい", sg_battle11: "← ロボットしか住んでいない近未来村　→ ロボットの城　壊れた機械が、まだ火花を散らしている", sg_battle12: "← 地球外生命体の構造物　→ 廃墟となった人間牧場　主に捨てられた使役の群れと、人の戦い", sg_rainbow1: "← 虹の滝　→ 天秤座の神殿　足もとは虹、まわりは星の海", sg_volcin1: "← 火口湖　→ 骨と溶岩　岩壁を、溶岩が流れ落ちる", sg_factory1: "← ロボットの城　→ 薬品研究所内部　ベルトだけが、まだ動いている", sg_rocket1: "← 地面の見えない送電線と雷雲　→ 垂直の橋　発射の時を待っている", sg_battle1: "← 軽石の荒野　→ 雨けむる火山　火山のふもとで、小さな争いが起きている", sg_bridgeiron1: "← 摩天楼の屋上　→ 乙女座の神殿　夜の摩天楼を背に、鉄のアーチがかかる", sg_bridgerust1: "← 闇の城　→ 属性神殿外苑　錆びた床に、穴があいている", sg_powerplant1: "← 薬品研究所内部　→ 地面の見えない送電線と雷雲　放電の音が、ずっと鳴っている", sg_chemlab1: "← 無人工場群　→ 不気味な発電所群　床の薬品に、触れてはいけない", sg_powerline1: "← 不気味な発電所群　→ ロケット発射場　電線の上しか、立つ場所がない", sg_volcbomb1: "← 煙る火山島　→ 火口湖　空から、燃える岩が降ってくる", sg_gravejp1: "← お化けの城　→ 洋風墓地　卒塔婆が、風にかたかた鳴る", sg_gravewest1: "← 和風墓地　→ 戦場・竜の骨の野　霧の中に、墓石が並ぶ", sg_firefly1: "← 地とジャングルの村　→ 迷いの森　夜の森に、蛍が舞っている", sg_alley1: "← あやめの水郷　→ 霧雨の湿原　トタン屋根から、まだしずくが落ちる", sg_stalls1: "← 海辺のアジア調の塔　→ あやめの水郷　いいにおいが、あちこちから", sg_duskpyr1: "← 砂の大瀑布　→ ピラミッド（太陽の城）　入口が、夕日に赤く染まっている", sg_sunkpyr1: "← 雲一つない海の果てが見える古代遺跡の内部　→ 白黒の砂漠　砂の上に、先だけが傾いて出ている", sg_circus1: "← 文明の地層　→ 枯渇した鉱山　ほつれた天幕が、風にはためく", sg_autumnslope1: "← 入り江　→ 鍾乳洞の奥底　落ち葉が、坂を舞い上がっていく", sg_barrack1: "← 瘴気の舞う忘却された村　→ 都市遺跡　寄せ集めの板と、トタンの屋根", sg_tornado1: "← 極寒の海　→ サメのいる渦潮　竜巻に、近づいてはいけない", sg_winterfarm1: "← 戦場・火器　→ 王宮に臨む　吹雪で、前がよく見えない", sg_nomad1: "← 石の輪の丘　→ 深夜の要塞　馬が、草をはんでいる", sg_tundra1: "← 凍結した水門　→ 極北の天幕村　低い草と、凍った土", sg_aurora1: "← 白夜の氷原　→ 果ての氷壁　空いっぱいに、光のカーテン", sg_seahill1: "← 蔦と樹木に覆われた古代遺跡　→ 水平線の見える波止場とテトラポット　沖に、島がひとつ見える", sg_seaarch1: "← 骨の城　→ 紫と緑の夜の不気味な傾いて９０パーセント以上が砂に沈んだピラミッド　雲ひとつない空の下、海の果てまで見える", sg_tulipwind1: "← 竹林の原野　→ 風車と凧の町　雲が、ものすごい速さで流れていく", sg_halfhill1: "← 小鬼の棲む起伏のある街道　→ 入り江　右は岩、左は草", sg_coldfield1: "← 岩場　→ 岩と草原の半々の丘　遠くに、雪山が連なっている", sg_rocky1: "← 白樺と丸太橋の森　→ 黄色と緑と黄緑の少し寒そうな草原　岩の向こうに、草原が広がる", sg_birch1: "← 高い木と切り株の林　→ 岩場　木の向こうに、湖が光っている", sg_tallstump1: "← 入り江　→ 白樺と丸太橋の森　見上げても、木のてっぺんが見えない", sg_orchard1: "← 花の野　→ 地とジャングルの村　甘い香りがただよっている", sg_duskpalm1: "← 南国の海　→ 戦場・海戦　ヤシの影が、長くのびている", sg_reefblue1: "← イソギンチャクの浅海　→ 南国の海　青い岩が、波間から顔を出す", sg_pagoda1: "← 大いなる峡谷　→ 夕暮れの屋台街　塔の屋根が、空に反りかえる", sg_anemone1: "← 漁場　→ 岩礁地帯　イソギンチャクが、ゆらゆら揺れる", sg_sharkwhirl1: "← 竜巻がたくさんの危険海域　→ 船の墓場　渦のまわりを、ヒレが回っている", sg_pier1: "← 海の見える岩が少し多い丘　→ 海の村　テトラポッドに、波が砕ける", sg_inlet1: "← 岩と草原の半々の丘　→ 落ち葉と風の長い秋の坂道　奥のほうは、緑の森", sg_glitter1: "← 鏡の世界　→ 水晶の砂漠　海流が、夜空のようにきらめく", sg_octocave1: "← 海賊船の海　→ 氷河の上　嵐と渦と大波。この海は、だれも越えられない", sg_kraken1: "← 幽霊船　→ 海底火山　渦の真下の海の底から、巨大な足がのびてくる", sg_shroomcrag1: "← 鍾乳洞の奥底　→ 落ち葉と風の長い秋の坂道　岩のすきまから、きのこが生えている", sg_cactus1: "← 一面のひまわり畑　→ 砂漠の村　サボテンに、花が咲いている", sg_oasis1: "← いっぱい実ったデーツの林　→ 月明かりの砂漠　やっと、水が飲める", sg_sandsew1: "← サンドワームに注意　→ アカシアの木のサバンナ　砂の下を、水が流れている", sg_sandfall1: "← 流転の岩窟　→ 砂漠が見える高い岩山　砂が、滝のように落ちてくる", sg_colddesert1: "← ピラミッド（太陽の城）　→ サンドワームに注意　砂の上に、霜がおりている", sg_desertpeak1: "← 尽きせぬ滝　→ あやめの水郷　眼下に、砂漠がどこまでも続く", sg_cloudpeak1: "← 水晶の砂漠　→ てっぺんの見えない塔　雲が、足もとを流れていく", sg_cbrain1: "← てっぺんの見えない塔　→ 綿あめ雲の中　雲の中なのに、雨が降っている", sg_cbheart1: "← 雷の卵　→ 天空の城　雨はない。ただ、風がうなる", sg_cotton1: "← 積乱雲の中　→ 雲の中のお城　ふわふわで、甘いにおいがする", sg_skycastle1: "← 綿あめ雲の中　→ 虹の滝　雲の上に、城が建っている", sg_snowstorm1: "← 谷が多い雪山　→ 戦場・火器　来た道から、黒い雲が迫ってくる", sg_glacier1: "← 突破不可能な海域　→ 白夜の氷原　足もとの氷が、すきとおっている", sg_sunflower1: "← 軽石の荒野　→ サボテン砂漠　背の高いひまわりが、空を向いている", sg_gale1: "← 風車と凧の町　→ 壊れて横になる風車と巨大竜巻の平原　立っているのがやっとの風", sg_jungle1: "← 迷いの森　→ ジャングルのみずたまり　つるが行く手をふさいでいる", sg_lostwood1: "← 蛍の森　→ 密林のジャングル　同じ木を、もう何度も見た気がする", sg_temple1: "← 雪山の広くて高いところ　→ 黄道神殿　四つの火が、神殿を守っている", sg_fangplant1: "← ジャングルのみずたまり　→ 戦場・弓兵の野　大きな口の植物に、近づきすぎないこと", sg_jpuddle1: "← 密林のジャングル　→ 食獣植物のふるさと　足もとが、ぬかるんでいる", sg_fossil1: "← 大蛇のいる巨大樹木の多いジャングルの奥深く　→ 胞子の舞うキノコの森　壁に、大昔の生きものが眠っている", sg_palm1: "← 夕方の海浜　→ 小鬼の棲む起伏のある街道　ヤシの実が、ころがっている", sg_dusksea1: "← 岩と草原の半々の丘　→ ヤシの木の林　夕日が、海に沈んでいく", sg_sakura1: "← 胞子の舞うキノコの森　→ 天空の鏡　花びらが、湖に浮かんでいる", sg_golf1: "← 大いなる峡谷　→ 海辺のアジア調の塔　旗の立つ穴まで、あと少し", sg_hightower1: "← 白銀の霊峰　→ ヒヅメの岩壁　窓の外に、雲が見える", sg_bonelava1: "← 火山内部　→ マグマの城　大きな骨の上を、渡っていく", sg_sewer1: "← 廃駅・巨大鉄道駅　→ 迷路地下水道　電車だと思ったら、ここは胃袋の中だった。壁が息をしている", sg_mazesew1: "← 人食い都市の胃袋　→ 機械仕掛けの城　どの管も、同じに見える", sg_sludge1: "← 大量の瘴気を含んだ水が溢れる湿原地帯　→ 下水道の美術館　目がちかちかするほどの色", sg_midcloud1: "← 雲の上の夢の町　→ 巨大な天空の門　雲の上を、そっと歩く", sg_topcloud1: "← 雲の間をぬけて　→ 桃色の霧の花谷　雲の上に、見上げるほど大きな門がそびえている。すき間から光があふれる", sg_endtower1: "← 雲と同じ高さの岩山　→ 積乱雲の中　見上げても、塔の先が見えない", sg_snowwide1: "← 大いなる峡谷　→ 神殿外苑　まわりの雪山が、すべて見下ろせる", sg_snowvale1: "← 雪山に囲まれた巨大都市　→ 白銀の霊峰　谷を一つ越えると、また谷", sg_nano1: "← 巨大食虫植物が多いジャングル　→ 大蛇のいる巨大樹木の多いジャングルの奥深く　この家の扉は、山のように大きい", sg_serpent1: "← ナノのジャングルの巨大な家　→ 化石の巣穴　木に巻きついているのは、つるではない", sg_pitcher1: "← 戦場・弓兵の野　→ ナノのジャングルの巨大な家　つぼの中は、のぞかない方がいい", sg_jellysea1: "← さかなのうみ　→ 極寒の海　くらげが、ゆらゆら漂っている", sg_fishsea1: "← 戦場・海戦　→ くらげのうみ　魚の群れが、すぐそばを泳いでいく", sg_fishery1: "← 海の村　→ イソギンチャクの浅海　漁師の舟が、浮かんでいる", sg_tropic1: "← 岩礁地帯　→ 夕闇のヤシの木たくさん海浜　水が、すきとおるように青い", sg_arctic1: "← くらげのうみ　→ 竜巻がたくさんの危険海域　氷のかたまりが、流れていく", sg_winterport1: "← 極北の天幕村　→ 海賊船の海　船が、雪をかぶっている", sg_pirate1: "← 冬の港　→ 突破不可能な海域　黒い旗の船に、乗りこんだ", sg_c_mech1: "← 迷路地下水道　→ 戦場・燃える都市　歯車の音が、城じゅうに響く", sg_c_ghost1: "← 下水道の美術館　→ 和風墓地　誰もいないのに、ろうそくがともっている", sg_c_magma1: "← 骨と溶岩　→ 黒曜石の橋　窓の外を、溶岩が流れている", sg_c_ice1: "← 戦場・ハイテク　→ 無人工場群　城を守るのも、城に住むのも、ロボットだけ", sg_c_forest1: "← 古代樹の巨大な根っこ　→ 吊り橋　木の根が、壁を突きやぶっている", sg_c_water1: "← 海底火山　→ サンゴの橋　海の底に、朱塗りの宮殿が立っている", sg_c_rock1: "← 積乱雲の心臓　→ 巨大鳥の狩場　雲の上に、城と町をのせた島々が浮かんでいる", sg_c_sand1: "← 夕暮れの不気味なピラミッド　→ 極寒の深夜砂漠　最後の夕日を受けて、黄金のピラミッドがかがやく", sg_c_dark1: "← 魔王城　→ 大橋（錆びた橋）　紫の火が、ゆらめいている", sg_c_demon1: "← 闇夜の空洞　→ 闇の城　玉座の主は、まだ姿を見せない", sg_gobroad1: "← 若葉の森　→ 岩と草原の半々の丘　丘の向こうから、小さな足音がする", sg_autumn1: "← 歴代サバンナの王の墓　→ 奈落の山峡　番所の奥には米俵と木箱が天井まで。通る者はみな、荷を軽くして出ていく", sg_gobnest1: "← 小人たちの丘の村　→ ゴブリンたちの祭典　粗末な天幕が並んでいる", sg_gobfest1: "← ゴブリンたちの巣窟　→ エルフの樹上の集落　太鼓の音と、たき火の明かり", sg_spore1: "← 化石の巣穴　→ 燃えている火災森にスコールが降っている　胞子がふわふわと舞っている", sg_toxic1: "← 瀑布の沼原　→ 紫夜の秘密の町　息を止めて、急いで抜けよう", sg_drymine1: "← 退廃したサーカスの町　→ 源流の魔洞　もう何も掘れない、と坑夫は去った", sg_miasmine1: "← 紫夜の秘密の町　→ 大量の瘴気を含んだ水が溢れる湿原地帯　紫の石から、瘴気がにじみ出ている", sg_ruinvil1: "← 源流の魔洞　→ 瘴気の舞う忘却された村　人の気配は、もうない", sg_lostvil1: "← 滅びた廃村　→ バラック集落　この村の名前を、誰も覚えていない", sg_manor1: "← 魔族の夜の城下町　→ 魔物たちの館の晩餐会　肖像画に見られている気がする", sg_banquet1: "← 魔物たちが住む屋敷　→ 真昼の要塞　晩餐の席は、まだ温かい", sg_granary1: "← 赤い花畑　→ 火と黒曜石の村　黄金色の麦が、風に波打つ", sg_sluice1: "← 火と黒曜石の村　→ 火山灰が降る農地　この水が、麦畑をうるおしている", sg_frozen1: "← 機械仕掛けの城　→ ツンドラ　水門ごと、凍りついている", sg_rainvol1: "← 戦場・小競り合い　→ 煙る火山島　雨が溶岩に触れて、湯気が上がる", sg_volisle1: "← 雨けむる火山　→ 火山弾の降る地　島じゅうに、煙がたちこめている", sg_windcave1: "← 風食峡谷　→ 風の通り道　奥から、絶えず風が吹いてくる", sg_aocave1: "← 霧雨の湿原　→ 流転の岩窟　水面が、天井を蒼く照らしている", sg_fortnight1: "← 遊牧民テントの馬草原　→ いろいろな民族の町　がらんとした夜の要塞。見張りの兵が、鼻ちょうちんで眠っている", sg_fortday1: "← 魔物たちの館の晩餐会　→ 種族の交易橋　そろいの鎧の正規軍が、橋への道を守っている", sg_miasmarsh1: "← 瘴気の鉱山　→ 極彩色のスライムがうごめくヘドロ地下水道　紫の水が、あふれ出している", sg_drizzle1: "← トタンと水たまりの雨上がりの路地裏　→ 蒼の洞窟　細かい雨が、ずっと降っている", sg_cityruin1: "← バラック集落　→ 侵略者の飛来地　高い塔が、崩れかけている", sg_weathered1: "← 月明かりの砂漠　→ 戦場・砂漠の攻城戦　すり鉢の縁で砂がくずれていく。底の暗がりで、何かが目を光らせている", sg_antlion1: "← 雷雲の砂漠　→ 砂の大瀑布　砂の壁が押しよせ、つむじ風が走る。前がほとんど見えない", sg_moondes1: "← 砂漠のオアシス　→ 巨大蟻地獄からの脱出　月の光で、砂が青く見える", sg_green1: "← 石の輪の丘　→ 小鬼の棲む起伏のある街道　木もれ日がまぶしい", sg_mine1: "← 温泉地帯　→ 生きている現役鉱山　古い坑木がきしんでいる", sg_falls1: "← 鍾乳洞の奥底　→ 砂漠が見える高い岩山　水の音が、やむことはない", sg_lime1: "← 落ち葉と風の長い秋の坂道　→ 尽きせぬ滝　しずくの音が、遠くまで響く", sg_gorge1: "← もみじの関所　→ 雪山に囲まれた巨大都市　山の頂から頂へ、吊り橋が渡されている。下は雲で見えない", sg_grotto1: "← 落ち葉と風の長い秋の坂道　→ 入り江　ここだけ、風の音がしない", sg_brook1: "← 砂漠が見える高い岩山　→ 滝つぼの深み　浅くて冷たい水が流れている", sg_blue1: "← 尽きせぬ滝　→ 鍾乳洞の奥底　壁の石が、青く光っている", sg_mire1: "← 船の墓場　→ 猛毒キノコの森　沼の上を、青白い火がただよっている", sg_shift1: "← 蒼の洞窟　→ 砂漠の砂が滝のように落ちる半岩洞窟　来るたびに形が変わる、という", sg_canyon1: "← あやめの水郷　→ 雪山の広くて高いところ　赤い崖がどこまでも続く", sg_phantom1: "← 赤い花畑　→ 古き都の遺跡　霧の向こうの山は、本物だろうか", sg_lair1: "← 枯渇した鉱山　→ 滅びた廃村　川は、ここから始まっている", sg_pool1: "← せせらぎの谷　→ 尽きせぬ滝　滝の裏に、道が続いている", sg_mtcave1: "← ヒヅメの岩壁　→ 大いなる峡谷　山の中を抜ける近道", sg_hoof1: "← 高い塔　→ 山あいの洞窟　岩に、大きな蹄の跡が残っている", sg_night1: "← 古き都の遺跡　→ 属性神殿外苑　明かりがないと、何も見えない", sg_wind1: "← 戦場・騎馬の野　→ 風食峡谷　穴から、冷たい風が吹き出している", sg_oldcity1: "← まぼろしの深山　→ 闇夜の空洞　かつての都の石だたみ", sg_silver1: "← 雪山の広くて高いところ　→ 高い塔　頂は、雲の上にある", sign1: "→ 潮騒の浜　← ひだまり牧場", signH: "← 星見の町　→ 若葉の森　石の輪の向こうに、古い扉が立っている", sign0: "→ 風見の森　← 星見の町　（干し草倉庫には近づかないこと）", farmer: "変なのが倉庫に住み着いちまって困ってるんだ。おかげで干し草が森への道にあふれて、通れやしない。あの山は、ためて一気に打ちこむくらいでないと崩れんよ。", hayNo: "干し草がぎっしり積まれている。ふつうの攻撃では、びくともしない。", hayCan: "干し草の山だ。長押しでためて、一気に打ちこめば崩せそうだ。", hayBroke: "干し草の山が崩れて、森への道が開いた！", nueTeach: "鵺獣人「見事だ。ならば教えよう。足を止め、力をためて一気に放て」――長押しの溜め強攻撃を覚えた！", nue: "", milk: "うちの牛はみんな名前があるの。あの子はハナ、あっちはモモ。", moo0: "モォ〜。", moo1: "牛は草を食べるのに夢中だ。", moo2: "モ〜…（しっぽを振っている）", moo3: "牛がこちらをじっと見ている。", sign2: "→ 古い社　この先、霧が深い", sign3: "社の地下に、古い回廊が続いている", land: "町を出ると牧場。その先の森を抜けると、海が見えるよ。", hint: "盾を持った兵は、正面からだと弾かれる。投げるか、吹き飛ばすといい。", goal: "石の輪の丘の向こうにも、知らない土地が広がっているらしい。", tip: "敵に先に一撃を当てると、戦いが有利に始まるよ。", board: "いまの目的：まだ見ぬ土地を歩いてみる", board2: "いまの目的：荒れ野の先の砦で、戦車を止める", sign4: "→ 砦の跡　荒れ野には突っ込んでくる獣が出る", sign5: "砦は静まりかえっている", sign5e: "→ 石の輪の丘（本道へ合流）", needBoss: "霧の向こうへは、まだ進めない。社の主を倒してから。", view: "いい眺め…", spring: "泉の水で元気になった。", chestE: "空っぽだ。", locked: "まだ先へは行けない。", bossDone: "社は静かになった。" },
+  en: { sg_zodiac1: "← Outer Temple Garden. Four doors of Fire, Earth, Air and Water, and a great door of the twelve signs. This is the end of the common lands.", sg_final1: "← Temple of Pisces  → Beyond the Last Door (tbd) 2. The last door has opened.", sg_final2: "← Beyond the Last Door (tbd) 1  → Beyond the Last Door (tbd) 3. (Contents to come.)", sg_final3: "← Beyond the Last Door (tbd) 2  → Beyond the Last Door (tbd) 4. (Contents to come.)", sg_final4: "← Beyond the Last Door (tbd) 3  → Beyond the Last Door (tbd) 5. (Contents to come.)", sg_final5: "← Beyond the Last Door (tbd) 4  → Beyond the Last Door (tbd) 6. (Contents to come.)", sg_final6: "← Beyond the Last Door (tbd) 5  → Beyond the Last Door (tbd) 7. (Contents to come.)", sg_final7: "← Beyond the Last Door (tbd) 6  → Beyond the Last Door (tbd) 8. (Contents to come.)", sg_final8: "← Beyond the Last Door (tbd) 7  → Beyond the Last Door (tbd) 9. (Contents to come.)", sg_final9: "← Beyond the Last Door (tbd) 8  → Beyond the Last Door (tbd) 10. (Contents to come.)", sg_final10: "← Beyond the Last Door (tbd) 9  → Beyond the Last Door (tbd) 11. (Contents to come.)", sg_final11: "← Beyond the Last Door (tbd) 10  → Beyond the Last Door (tbd) 12. (Contents to come.)", sg_final12: "← Beyond the Last Door (tbd) 11  → Beyond the Last Door (tbd) 13. (Contents to come.)", sg_final13: "← Beyond the Last Door (tbd) 12  → Beyond the Last Door (tbd) 14. (Contents to come.)", sg_final14: "← Beyond the Last Door (tbd) 13  → Beyond the Last Door (tbd) 15. (Contents to come.)", sg_final15: "← Beyond the Last Door (tbd) 14  → Beyond the Last Door (tbd) 16. (Contents to come.)", sg_final16: "← Beyond the Last Door (tbd) 15  → Beyond the Last Door (tbd) 17. (Contents to come.)", sg_final17: "← Beyond the Last Door (tbd) 16  → Beyond the Last Door (tbd) 18. (Contents to come.)", sg_final18: "← Beyond the Last Door (tbd) 17  → Beyond the Last Door (tbd) 19. (Contents to come.)", sg_final19: "← Beyond the Last Door (tbd) 18  → Beyond the Last Door (tbd) 20. (Contents to come.)", sg_final20: "← Beyond the Last Door (tbd) 19  → Beyond the Last Door (tbd) 21. (Contents to come.)", sg_final21: "← Beyond the Last Door (tbd) 20  → Beyond the Last Door (tbd) 22. (Contents to come.)", sg_final22: "← Beyond the Last Door (tbd) 21  → Beyond the Last Door (tbd) 23. (Contents to come.)", sg_final23: "← Beyond the Last Door (tbd) 22  → Beyond the Last Door (tbd) 24. (Contents to come.)", sg_final24: "← Beyond the Last Door (tbd) 23  → Beyond the Last Door (tbd) 25. (Contents to come.)", sg_final25: "← Beyond the Last Door (tbd) 24  → Waking. Beyond here, the dream ends.", wake1: "...You wake up. It feels as if you have been dreaming for a long, long time.", sg_crashsite1: "← City Ruins  → The Alien Structure. Everything around it has worn away. The black mass from the sky has not weathered at all.", sg_lily1: "← Battlefield: Field of Dragon Bones  → Strata of Civilizations. Only the white lilies still bloom.", sg_strata1: "← Garden of White Lilies  → Decaying Circus Town. Age upon age lies buried in the cliff face.", sg_hive1: "← Where the Invaders Landed  → Battlefield: Thralls Left Behind by the Invaders. Its masters are gone. Nothing was left on this world to take.", sg_humanfarm1: "← Battlefield: Thralls Left Behind by the Invaders  → Castle of Bones. Rows of broken pods. Even squeezing this world was no longer worth it.", tw_circus: "The ringmaster is long gone, but the curtain still rises every night.", tz_circus: "The inn has rooms. No guests have come in a long while.", sg_c_bone1: "← The Ruined Human Farm  → Ancient Ruins Overlooking the Sea. Its walls and gate are built of bone.", sg_bonewood1: "← Red Labyrinth  → Bridge of Bones. The trees and the ground are nothing but white bone.", sg_bonebridge1: "← Forest of Bleached Bones  → Temple of Pisces. All color is gone. A giant spine spans the chasm.", sg_icetent1: "← Tundra  → Winter Harbor. Home to fur-clad fishers.", sg_whitenight1: "← Atop the Glacier  → Aurora Polar Field. The sun never sets. Only the shadows keep stretching.", sg_icewall1: "← Aurora Polar Field  → Beyond the Ice Wall. The end of the world. A wall of ice rises into the sky.", sg_beyondwall1: "← The Ice Wall at World's End  → Robot Village of Tomorrow. Beyond the wall lies a road like none you have seen.", sg_skyelev1: "← Rocket Launch Site  → Temple of Aquarius. The bridge pierces the clouds and runs all the way to space.", tw_icetent: "This is the far north. Past here there is nothing but the wall of ice.", tz_icetent: "No one can cross the sea, so people walk over the ice to see the wall. None of them ever came back.", sg_stonegarden1: "← Royal Castle Gate  → Royal Castle Gallery. A garden of stone and pine framed by snowy peaks. Even the raked patterns wear snow.", sg_greathall1: "← Royal Castle Gallery  → Throne Room. Candelabras line a long table. A feast is being prepared.", sg_goldhall1: "← Throne Room  → Royal Treasury. Pillars and walls, all of gold. Banners of the royal crest hang between.", sg_hobbit1: "← Centaur Archers' Village  → Goblin Den. Round doors set in the hills. Little folk sip tea in their gardens.", sg_gnome1: "← Dwarven Forge Halls  → Battlefield: The Great Battle. Giant mushroom houses. Little folk in pointed hats tinker with contraptions.", sg_wolfvil1: "← Merfolk Cove  → Demon Night Market. The full moon shines in the pond. Wolf-faced villagers gather round a fire before their stone houses.", sg_castlegate1: "← Palace on the Crag  → Solemn Stone Garden. Under crested banners, the royal guard holds the great gate.", sg_castlehall1: "← Solemn Stone Garden  → Great Hall. Snowy peaks beyond the windows. The red carpet leads on.", sg_throne1: "← Great Hall  → Golden Chamber. Behind the throne, a round window of colored glass glows.", sg_coppercity1: "← Royal Treasury  → Ancient Silver City. Verdigris-green copper roofs climb the mountainside in tiers.", sg_silvercity1: "← Ancient Copper City  → Ancient Golden City. In the snow, silver towers gleam coldly.", sg_kingroad1: "← Harsh Winter Village  → Palace on the Crag. The great royal castle rises ahead, guarded by three walls and three tiers of town.", sg_cloudpalace1: "← Before the Royal Castle  → Royal Castle Gate. A royal palace stands atop a sheer crag. Stone stairs climb to the summit.", sg_treasury1: "← Golden Chamber  → Ancient Copper City. Mountains of gold coins glitter at every step.", sg_goldcity1: "← Ancient Silver City  → Golden Bridge. The capital where the dynasty flourished. Its golden roofs blaze like the setting sun.", sg_goldbridge1: "← Ancient Golden City  → Temple of Capricorn. A golden bridge spans the clouds. The temple lies beyond.", sg_centaur1: "← Town of Many Peoples  → Halfling Hill Village. Galloping on horse legs, they hit the center of the target.", sg_elfvil1: "← Goblin Festival  → Dwarven Forge Halls. Homes sit high in the great trees. Tiny fairies flit around the lanterns.", sg_dwarf1: "← Elven Treetop Village  → Gnome Mushroom Village. The ring of hammers echoes to the bottom of the earth.", sg_dragonkin1: "← Battlefield: The Great Battle  → Harpy Nesting Cliffs. Before homes carved in the cliff, dragonkin stir their pots.", sg_harpy1: "← Dragonkin Cliff Dwellings  → Merfolk Cove. Lively singing drifts from the great nests atop the cliffs.", sg_mercove1: "← Harpy Nesting Cliffs  → Werewolf Village under the Full Moon. Before the shell houses, merfolk chat with the anglers.", sg_demontown1: "← Werewolf Village under the Full Moon  → Manor of Monsters. A market that opens only at night. A horned shopkeeper beckons.", sg_tradebridge1: "← Fortress at Noon  → Temple of Sagittarius. A great bridge where many peoples come and go with their loads. The temple lies beyond.", sg_mossbridge1: "← World of Darkness  → Temple of Scorpio. Out of the dark, a moss-grown stone bridge crosses a misty gorge. The temple waits on the far side.", sg_sewergallery1: "← Sludge Waterway of Garish Slimes  → Haunted Castle. Along the black channel hang paintings no one remembers painting.", sg_densewoods1: "← Battlefield: Field of Dragon Bones  → Concrete Ruins. The same trees, however far you go. Only a straight road shows in the distance.", sg_whitedesert1: "← Sunken Leaning Pyramid in the Violet-Green Night  → Red Labyrinth. On sand drained of color, only black shapes stand.", sg_concrete1: "← Sea of Trees  → World of Numbers. The same walls go on forever. Something floats, silently.", sg_numberworld1: "← Concrete Ruins  → World of Candles. Numbers on the floor and walls. Better not open the zippers in the walls.", sg_candle1: "← World of Numbers  → World of Eyes. Countless flames burn, yet there is not a single sound.", sg_eyeworld1: "← World of Candles  → Plaza of Face Carpets. Every eye on the floor turned toward you.", sg_faceplaza1: "← World of Eyes  → World of the Guillotine. The faces in the carpet underfoot seem to blink.", sg_redmaze1: "← Monochrome Desert  → Forest of Bleached Bones. Red walls at every turn. Someone with a bird's head runs past.", sg_guillotine1: "← Plaza of Face Carpets  → World of Darkness. In the violet mist, row upon row of guillotines.", sg_darkworld1: "← World of the Guillotine  → Mossy Stone Bridge. Nothing to see. Only patterns on the floor, and two glowing eyes.", sg_skymirror1: "← Cherry Blossom Lakeside  → Dream Town Above the Clouds. A salt flat under a film of water mirrors the sunset sky. It feels like walking on the sky.", sg_pinkvalley1: "← The Great Gate of Heaven  → Cotton Candy Forest. Flowers bloom on slopes of cloud as a pink mist drifts by.", sg_cottonforest1: "← Valley of Flowers in Pink Mist  → Land of Sweets. Fluffy trees. Tear a piece off and it smells sweet.", sg_candyland1: "← Cotton Candy Forest  → World of Soap Bubbles. Cake houses and swirl-candy trees. All of it looks edible.", sg_bubbleworld1: "← Land of Sweets  → Battlefield: Battle of Magic. Tiny islands of flowers float inside giant soap bubbles.", sg_mirrorlake1: "← Battlefield: Battle of Magic  → Starlit Current Through the Cloud Sea. Every mirror shows a different sky.", sg_crystaldesert1: "← Starlit Current Through the Cloud Sea  → Crag at Cloud Level. The crystal sand sparkles in the starlight.", sg_rainbowfalls1: "← Castle in the Clouds  → The Rainbow Bridge. A double rainbow arches over the spray of falls pouring from the cloud cliffs.", sg_morgue1: "← Abandoned Hospital  → Abandoned Grand Station. Rows of cold doors. In the furnace beyond, a fire still smolders.", sg_junkyard1: "← Back Alley Under the Clearing Sky  → Forgotten Library and Archive. Broken machines and city trash are piled high. A robot's eye flickered for an instant.", sg_sameshadow1: "← The Armory  → Abandoned Hospital. In every lit window stands a shadow of the very same shape.", sg_glasscanyon1: "← Battlefield: Burning City  → Skyscraper Rooftop. Past the burning city, glass towers suddenly rise all around.", sg_station1: "← Morgue and Crematorium  → Stomach of the Man-Eating City. Beneath the stopped clock, carriages that will never run again lie sleeping.", sg_opera1: "← Geometric Garden  → Clockwork City. A single beam lights the stage behind the raised curtain.", sg_armory1: "← The Untended Specimen Museum  → Blocks Where the Same Shadow Stands. Rows of empty armor stand facing you.", sg_skyline1: "← Canyon of Glass Towers  → Great Bridge (Iron). A rooftop above the clouds, among glass towers glowing in the sunset.", sg_tinalley1: "← Clockwork City  → The City Dump. Rust streaks the tin walls, and the sky peeks out above the old tires.", sg_geogarden1: "← Airship Harbor  → Grand Opera House. Cubes, spheres, cones. Everything here is trimmed by the ruler.", sg_clocktower1: "← Forgotten Library and Archive  → The Untended Specimen Museum. Every face shows a different time. Some hands run backward.", sg_library1: "← The City Dump  → The Strange Clock Tower. Books no one reads anymore sleep beneath the dust.", sg_museum1: "← The Strange Clock Tower  → The Armory. Murky fluid seeps from the cracked jars.", sg_hospital1: "← Blocks Where the Same Shadow Stands  → Morgue and Crematorium. A dying light flickers down the long corridor.", sg_sandcascade1: "← Raging Sandstorm  → Eerie Pyramid at Dusk. A river of sand roars over the edge of the cliff.", sg_sandworm1: "← Frozen Midnight Desert  → Desert's Natural Waterway. Dawn has come. If the morning sand swells, get away at once.", sg_dates1: "← Desert Village  → Desert Oasis. Date palms hang heavy with ripe fruit.", sg_savanna1: "← Desert's Natural Waterway  → Savanna of the Great Herds. Giraffes graze beneath the flat-topped acacias.", sg_savanna2: "← Acacia Savanna  → Tombs of the Savanna Kings. Herds cross the plain in clouds of dust.", sg_kingtombs1: "← Savanna of the Great Herds  → Savanna Bridge. Braziers light the mounds where the kings of old lie sleeping.", sg_savbridge1: "← Tombs of the Savanna Kings  → Temple of Leo. Cross the log bridge as the sun sets over the great river.", sg_coralbridge1: "← Palace Beneath the Waves  → Temple of Cancer. Beyond the palace, a bridge of living coral runs along the sea floor.", sg_shipgrave1: "← Whirlpool of Sharks  → Ghost Ship. Half-sunken ships sleep in the foggy shallows.", sg_ghostship1: "← Graveyard of Ships  → Kraken's Maelstrom. Green lights sway above an empty deck.", sg_seavolcano1: "← Kraken's Maelstrom  → Palace Beneath the Waves. At the bottom of the sea, the craters glow red.", sg_airport1: "← Path of the Wind  → Sea of Clouds. Great airships wait to be cast off toward the sky above the clouds.", sg_navelsummit1: "← Navel of the World  → Stone Bridge. From the top of the great rock, the horizon circles all around you.", sg_millstorm1: "← Gale of the Windmills  → Battlefield: Cavalry Field. Beyond the fallen windmills, a great tornado roars.", sg_erosion1: "← Windhole Cliffs  → Cave Where the Winds Are Born. Pillars of rock, carved by the wind, stand wearing stone caps.", sg_windpass1: "← Cave Where the Winds Are Born  → Airship Harbor. The wind rushes through the narrow gap between the mountains.", sg_birdhunt1: "← Castle in the Sky  → Rookery of the Giant Birds. A huge shadow sweeps across the ground overhead.", sg_birdnest1: "← Hunting Grounds of the Giant Birds  → Navel of the World. Eggs as tall as a person rest on the cliff ledges.", sg_unkai1: "← Airship Harbor  → Thunder Egg. A sea of clouds stretches endlessly below your feet.", sg_thunderegg1: "← Sea of Clouds  → Heart of the Thunderhead. An egg-shaped thundercloud glows through its cracks.", sg_navel1: "← Rookery of the Giant Birds  → Summit of the Navel of the World. A single vast rock lies at the center of the land.", sg_stonebridge1: "← Summit of the Navel of the World  → Temple of Gemini. An old sandstone bridge spans the red valley at sunset. Behind you stands the Navel of the World.", sg_burnforest1: "← Forest of Drifting Spores  → Ruins Overgrown with Ivy and Trees. A fierce squall pours down on the burning forest.", sg_ivyruins1: "← Burning Forest in a Squall  → Sanctuary of the Ancient Trees. Ivy and trees are swallowing the stone walls.", sg_sanctuary1: "← Ruins Overgrown with Ivy and Trees  → Roots of the Ancient Tree. Light falls on ancient trees bound with sacred rope.", sg_giantroots1: "← Sanctuary of the Ancient Trees  → Forest Castle. Each root is as big as a hill.", sg_ropebridge1: "← Forest Castle  → Temple of Taurus. Through the gaps in the planks, a river far below.", sg_gasswamp1: "← Working Mine  → Sulfur Diggings. Yellow gas bubbles up from the marsh below the cliffs.", sg_obsbridge1: "← Magma Castle  → Temple of Aries. A vast cavern inside the volcano. A river of lava flows far below.", sg_redflower1: "← Sunpatch Farm  → Granary at the Volcano's Foot. Gerberas, carnations, hypericum... red blooms as far as you can see.", sg_ashfarm1: "← Sluice of the Granary  → Hot Spring Valley. Ash has settled over the fields.", sg_hotspring1: "← Farmland Under Falling Ash  → Rusted Mine. Steam rises from everywhere.", sg_activemine1: "← Rusted Mine  → Toxic Marsh Below the Cliffs. The mine carts never stop running.", sg_sulfur1: "← Toxic Marsh Below the Cliffs  → Pumice Wastes. Yellow stone and a stinging smell.", sg_pumice1: "← Sulfur Diggings  → Battlefield: Skirmish. Light, hole-riddled stones cover the ground.", sg_craterlake1: "← Land of Falling Volcanic Bombs  → Inside the Volcano. A blue lake at the bottom of the crater.", sg_town_aries: "← Granary at the Volcano's Foot  → Sluice of the Granary. Obsidian houses that never cool in the fire's heat.", sg_temple_aries: "← Obsidian Bridge. The sign of Aries is carved into the far wall.", sg_town_taurus: "← Orchard Woods  → Firefly Forest. Houses built high in the great trees.", sg_temple_taurus: "← Rope Bridge. The sign of Taurus is carved into the far wall.", sg_town_gemini: "← Hill of Fluff and Tulips  → Gale of the Windmills. Every kite in town turns with the wind.", sg_temple_gemini: "← Stone Bridge. The sign of Gemini is carved into the far wall.", sg_town_cancer: "← Breakwater on the Horizon  → Fishing Grounds. Stilt houses and a lighthouse.", sg_temple_cancer: "← Coral Bridge. The sign of Cancer is carved into the far wall.", sg_town_leo: "← Cactus Desert  → Grove of Ripe Dates. Mud-brick houses and a domed tower.", sg_temple_leo: "← Savanna Bridge. The sign of Leo is carved into the far wall.", sg_town_virgo: "← Grand Opera House  → Back Alley Under the Clearing Sky. Every gear in the city turns with the clock tower.", sg_temple_virgo: "← Great Bridge (Iron). The sign of Virgo is carved into the far wall.", sg_town_libra: "← Mirror of the Sky  → Through the Clouds. Colorful houses float on the clouds.", sg_temple_libra: "← The Rainbow Bridge. The sign of Libra is carved into the far wall.", sg_town_scorpio: "← Venomcap Forest  → Miasma Mine. Secrets are traded under violet lanterns.", sg_temple_scorpio: "← Mossy Stone Bridge. The sign of Scorpio is carved into the far wall.", sg_town_sagittarius: "← Fortress at Midnight  → Centaur Archers' Village. Every house has a different kind of roof.", sg_temple_sagittarius: "← Bridge of Many Peoples. The sign of Sagittarius is carved into the far wall.", sg_town_capricorn: "← Abyssal Gorge  → Snowy Mountains of Many Valleys. A great stone city ringed by snowy peaks.", sg_temple_capricorn: "← Golden Bridge. The sign of Capricorn is carved into the far wall.", sg_town_aquarius: "← Beyond the Ice Wall  → Battlefield: High-Tech War. Its only residents are robots.", sg_temple_aquarius: "← The Vertical Bridge. The sign of Aquarius is carved into the far wall.", sg_temple_pisces: "← Bridge of Bones  → Beyond the Last Door (tbd) 1. The sign of Pisces is carved into the far wall.", tw_aries: "Obsidian is the volcano's fire, cooled into stone.", tz_aries: "They say the Temple of Aries lies ahead.", tw_taurus: "Up in the trees, the beasts can't reach us.", tz_taurus: "They say the Temple of Taurus lies ahead.", tw_gemini: "The wind is fickle, but it never lies.", tz_gemini: "They say the Temple of Gemini lies ahead.", tw_cancer: "The lighthouse has never once gone dark.", tz_cancer: "They say the Temple of Cancer lies ahead.", tw_leo: "Shade by day, fire by night. That's desert life.", tz_leo: "They say the Temple of Leo lies ahead.", tw_virgo: "If one gear in this city stops, they all stop.", tz_virgo: "They say the Temple of Virgo lies ahead.", tw_libra: "Dreams dreamt here sometimes come true.", tz_libra: "They say the Temple of Libra lies ahead.", tw_scorpio: "In this town, you only answer what you're asked.", tz_scorpio: "They say the Temple of Scorpio lies ahead.", tw_sagittarius: "We speak different tongues, but everyone loves good food.", tz_sagittarius: "They say the Temple of Sagittarius lies ahead.", tw_capricorn: "Guarded by the mountains, this city has never fallen.", tz_capricorn: "They say the Temple of Capricorn lies ahead.", tw_aquarius: "Beep. It has been a long time since a human visitor.", tz_aquarius: "They say the Temple of Aquarius lies ahead.", tw_pisces: "You can see us? How unusual.", tz_pisces: "They say the Temple of Pisces lies ahead.", signB: "← Outer Temple Garden  → Hill of Fluff and Tulips. Wind slips between the bamboo.", signW: "← High Crag over the Desert  → Great Canyon. Mind your step on the boards.", signD: "← Battlefield: Desert Siege  → Raging Sandstorm. The sky never stops rumbling.", signF: "← Crater Lake  → Orchard Woods. Flowers as far as the eye can see.", sg_battle2: "← Homeland of the Beast-Eating Plants  → Jungle of Giant Pitcher Plants. Arrows darken the sky.", sg_battle3: "← Plain of Fallen Windmills and the Great Tornado  → Windhole Cliffs. Anti-cavalry stakes stand in rows.", sg_battle4: "← Palm Beach at Twilight  → Sea of Fish. Ships lined with shields come over the waves, spears raised.", sg_battle5: "← Escape from the Great Antlion  → Thunder Desert. Striped tents of the besiegers stand before the sandstone walls.", sg_battle6: "← Clockwork Castle  → Canyon of Glass Towers. The city is burning. Fire pours from every window.", sg_battle7: "← World of Soap Bubbles  → The World of Mirrors. Scorched magic circles mark the ground.", sg_battle8: "← Western Graveyard  → Sea of Trees. Giant dragon bones lie across the field.", sg_battle9: "← Gnome Mushroom Village  → Dragonkin Cliff Dwellings. Banners of both armies as far as you can see.", sg_battle10: "← Silver Sacred Peak  → Harsh Winter Village. Trenches and cannons. The smell of gunpowder.", sg_battle11: "← Robot Village of Tomorrow  → Robot Castle. Wrecked machines still throw sparks.", sg_battle12: "← The Alien Structure  → The Ruined Human Farm. Humans against the thralls their masters abandoned.", sg_rainbow1: "← Rainbow Falls  → Temple of Libra. A rainbow underfoot, a sea of stars around.", sg_volcin1: "← Crater Lake  → Bones and Lava. Lava pours down the rock walls.", sg_factory1: "← Robot Castle  → Inside the Chemical Lab. Only the conveyors still run.", sg_rocket1: "← Power Lines Above the Thunderclouds  → The Vertical Bridge. Waiting for liftoff.", sg_battle1: "← Pumice Wastes  → Rain-Veiled Volcano. A small skirmish at the foot of the volcano.", sg_bridgeiron1: "← Skyscraper Rooftop  → Temple of Virgo. An iron arch spans the night, skyscrapers glittering behind it.", sg_bridgerust1: "← Castle of Darkness  → Outer Garden of the Elemental Temple. Holes gape in the rusted deck.", sg_powerplant1: "← Inside the Chemical Lab  → Power Lines Above the Thunderclouds. The crackle of discharge never stops.", sg_chemlab1: "← Abandoned Factories  → Eerie Power Plants. Do not touch the chemicals on the floor.", sg_powerline1: "← Eerie Power Plants  → Rocket Launch Site. The only footing is the cable.", sg_volcbomb1: "← Smoking Volcano Isle  → Crater Lake. Burning rocks rain from the sky.", sg_gravejp1: "← Haunted Castle  → Western Graveyard. The grave tablets rattle in the wind.", sg_gravewest1: "← Japanese Graveyard  → Battlefield: Field of Dragon Bones. Headstones line up in the fog.", sg_firefly1: "← Village of Earth and Jungle  → Lost Woods. Fireflies dance in the night forest.", sg_alley1: "← Iris Waterways  → Drizzling Marsh. Drops still fall from the tin roofs.", sg_stalls1: "← Seaside Pagoda  → Iris Waterways. Good smells drift from every stall.", sg_duskpyr1: "← The Great Sandfall  → Pyramid, Castle of the Sun. The entrance glows red in the setting sun.", sg_sunkpyr1: "← Ancient Ruins Overlooking the Sea  → Monochrome Desert. Only the tilted tip juts from the sand.", sg_circus1: "← Strata of Civilizations  → Exhausted Mine. Frayed tents flap in the wind.", sg_autumnslope1: "← Quiet Inlet  → Limestone Depths. Leaves whirl up the slope.", sg_barrack1: "← Forgotten Village in the Miasma  → City Ruins. Scrap boards and tin roofs.", sg_tornado1: "← Frigid Sea  → Whirlpool of Sharks. Do not go near the tornadoes.", sg_winterfarm1: "← Battlefield: Firearms  → Before the Royal Castle. You can barely see through the blizzard.", sg_nomad1: "← Stone Ring Hill  → Fortress at Midnight. Horses graze on the grass.", sg_tundra1: "← Frozen Sluice  → Tent Village of the Far North. Low shrubs and frozen ground.", sg_aurora1: "← Ice Plain of the White Night  → The Ice Wall at World's End. Curtains of light fill the sky.", sg_seahill1: "← Ruins Overgrown with Ivy and Trees  → Breakwater on the Horizon. An island floats offshore.", sg_seaarch1: "← Castle of Bones  → Sunken Leaning Pyramid in the Violet-Green Night. Under a cloudless sky, you can see to the edge of the sea.", sg_tulipwind1: "← Bamboo Wilds  → Town of Windmills and Kites. Clouds race across the sky.", sg_halfhill1: "← Rolling Road of the Imps  → Quiet Inlet. Rock on one side, grass on the other.", sg_coldfield1: "← Rocky Ground  → Half-Rock, Half-Meadow Hill. Snowy peaks line the horizon.", sg_rocky1: "← Birch Woods and Log Bridges  → Chilly Meadow. A meadow spreads beyond the rocks.", sg_birch1: "← Grove of Tall Trees and Stumps  → Rocky Ground. A lake glints beyond the trees.", sg_tallstump1: "← Quiet Inlet  → Birch Woods and Log Bridges. You can't see the treetops.", sg_orchard1: "← Flower Fields  → Village of Earth and Jungle. A sweet scent fills the air.", sg_duskpalm1: "← Tropical Sea  → Battlefield: Sea Battle. The palms cast long shadows.", sg_reefblue1: "← Anemone Shallows  → Tropical Sea. Blue rocks peek from the waves.", sg_pagoda1: "← Great Canyon  → Food Stalls at Dusk. The pagoda's eaves curve toward the sky.", sg_anemone1: "← Fishing Grounds  → Reef Shallows. Anemones sway gently.", sg_sharkwhirl1: "← Sea of Many Tornadoes  → Graveyard of Ships. Fins circle the whirlpool.", sg_pier1: "← Rocky Hill by the Sea  → Seaside Village. Waves break on the tetrapods.", sg_inlet1: "← Half-Rock, Half-Meadow Hill  → Long Autumn Slope of Wind and Leaves. Green woods line the far shore.", sg_glitter1: "← The World of Mirrors  → Desert of Crystal. The current glitters like the night sky.", sg_octocave1: "← Sea of the Pirate Ship  → Atop the Glacier. Storms, whirlpools and great waves. No one crosses this sea.", sg_kraken1: "← Ghost Ship  → Undersea Volcano. From the deep beneath the whirlpool, giant arms reach upward.", sg_shroomcrag1: "← Limestone Depths  → Long Autumn Slope of Wind and Leaves. Mushrooms sprout between the rocks.", sg_cactus1: "← Sea of Sunflowers  → Desert Village. The cacti are in bloom.", sg_oasis1: "← Grove of Ripe Dates  → Moonlit Desert. Water at last.", sg_sandsew1: "← Beware the Sandworm  → Acacia Savanna. Water runs beneath the sand.", sg_sandfall1: "← Shifting Grotto  → High Crag over the Desert. Sand pours down like a waterfall.", sg_colddesert1: "← Pyramid, Castle of the Sun  → Beware the Sandworm. Frost covers the sand.", sg_desertpeak1: "← Ceaseless Falls  → Iris Waterways. The desert stretches endlessly below.", sg_cloudpeak1: "← Desert of Crystal  → Tower Without a Top. Clouds drift past your feet.", sg_cbrain1: "← Tower Without a Top  → Inside the Cotton-Candy Clouds. It's raining, even inside the cloud.", sg_cbheart1: "← Thunder Egg  → Castle in the Sky. No rain. Only the howling wind.", sg_cotton1: "← Inside the Thunderhead  → Castle in the Clouds. Fluffy, and it smells sweet.", sg_skycastle1: "← Inside the Cotton-Candy Clouds  → Rainbow Falls. A castle stands upon the clouds.", sg_snowstorm1: "← Snowy Mountains of Many Valleys  → Battlefield: Firearms. Dark clouds close in from the way you came.", sg_glacier1: "← The Impassable Sea  → Ice Plain of the White Night. The ice underfoot is crystal clear.", sg_sunflower1: "← Pumice Wastes  → Cactus Desert. Tall sunflowers turn toward the sky.", sg_gale1: "← Town of Windmills and Kites  → Plain of Fallen Windmills and the Great Tornado. The wind nearly knocks you off your feet.", sg_jungle1: "← Lost Woods  → Jungle Puddles. Vines block the way.", sg_lostwood1: "← Firefly Forest  → Dense Jungle. You feel you've passed this tree before.", sg_temple1: "← High Snowfield  → Zodiac Temple. Four flames guard the temple.", sg_fangplant1: "← Jungle Puddles  → Battlefield: Archers' Field. Don't get too close to the big-mouthed plants.", sg_jpuddle1: "← Dense Jungle  → Homeland of the Beast-Eating Plants. The ground is soggy underfoot.", sg_fossil1: "← Deep Jungle of Giant Trees and the Great Serpent  → Forest of Drifting Spores. Ancient creatures sleep in the walls.", sg_palm1: "← Beach at Dusk  → Rolling Road of the Imps. Coconuts lie scattered about.", sg_dusksea1: "← Half-Rock, Half-Meadow Hill  → Palm Grove. The sun sinks into the sea.", sg_sakura1: "← Forest of Drifting Spores  → Mirror of the Sky. Petals float on the lake.", sg_golf1: "← Great Canyon  → Seaside Pagoda. The flag isn't far now.", sg_hightower1: "← Silver Sacred Peak  → Hoofprint Cliffs. Clouds drift past the window.", sg_bonelava1: "← Inside the Volcano  → Magma Castle. You cross over enormous bones.", sg_sewer1: "← Abandoned Grand Station  → Labyrinth Waterway. You thought it was a train, but this is the inside of a stomach. The walls are breathing.", sg_mazesew1: "← Stomach of the Man-Eating City  → Clockwork Castle. Every pipe looks the same.", sg_sludge1: "← Miasma-Flooded Marshlands  → Sewer Gallery. Colors bright enough to hurt your eyes.", sg_midcloud1: "← Dream Town Above the Clouds  → The Great Gate of Heaven. You tread softly across the clouds.", sg_topcloud1: "← Through the Clouds  → Valley of Flowers in Pink Mist. A gate too tall to see the top of towers over the clouds. Light spills through the gap.", sg_endtower1: "← Crag at Cloud Level  → Inside the Thunderhead. Look up all you like; the top is out of sight.", sg_snowwide1: "← Great Canyon  → Outer Temple Garden. Every snowy peak around lies below you.", sg_snowvale1: "← Great City Among Snow Peaks  → Silver Sacred Peak. Cross one valley and there's another.", sg_nano1: "← Jungle of Giant Pitcher Plants  → Deep Jungle of Giant Trees and the Great Serpent. This house's door is as big as a mountain.", sg_serpent1: "← Giant House in the Nano Jungle  → Fossil Burrow. That's no vine wrapped around the tree.", sg_pitcher1: "← Battlefield: Archers' Field  → Giant House in the Nano Jungle. Better not peek inside the pitchers.", sg_jellysea1: "← Sea of Fish  → Frigid Sea. Jellyfish drift and sway.", sg_fishsea1: "← Battlefield: Sea Battle  → Sea of Jellyfish. Schools of fish swim right past you.", sg_fishery1: "← Seaside Village  → Anemone Shallows. Fishing boats bob on the water.", sg_tropic1: "← Reef Shallows  → Palm Beach at Twilight. The water is clear, bright blue.", sg_arctic1: "← Sea of Jellyfish  → Sea of Many Tornadoes. Chunks of ice drift by.", sg_winterport1: "← Tent Village of the Far North  → Sea of the Pirate Ship. The ships are covered in snow.", sg_pirate1: "← Winter Harbor  → The Impassable Sea. You've boarded the ship with the black flag.", sg_c_mech1: "← Labyrinth Waterway  → Battlefield: Burning City. The whir of gears fills the castle.", sg_c_ghost1: "← Sewer Gallery  → Japanese Graveyard. Candles burn, though no one is here.", sg_c_magma1: "← Bones and Lava  → Obsidian Bridge. Lava flows past the windows.", sg_c_ice1: "← Battlefield: High-Tech War  → Abandoned Factories. Robots guard the castle, and robots live in it.", sg_c_forest1: "← Roots of the Ancient Tree  → Rope Bridge. Tree roots have burst through the walls.", sg_c_water1: "← Undersea Volcano  → Coral Bridge. A vermilion palace stands on the bottom of the sea.", sg_c_rock1: "← Heart of the Thunderhead  → Hunting Grounds of the Giant Birds. Islands carrying a castle and a town float above the clouds.", sg_c_sand1: "← Eerie Pyramid at Dusk  → Frozen Midnight Desert. The golden pyramid glows in the last light of the setting sun.", sg_c_dark1: "← Demon Lord's Castle  → Great Bridge (Rusted). Purple flames flicker.", sg_c_demon1: "← Night Hollow  → Castle of Darkness. The throne's master has yet to appear.", sg_gobroad1: "← Young Leaf Woods  → Half-Rock, Half-Meadow Hill. Small footsteps patter beyond the hills.", sg_autumn1: "← Tombs of the Savanna Kings  → Abyssal Gorge. Rice bales and crates are stacked to the rafters of the guardhouse. Everyone who passes leaves with a lighter load.", sg_gobnest1: "← Halfling Hill Village  → Goblin Festival. Shabby tents stand in rows.", sg_gobfest1: "← Goblin Den  → Elven Treetop Village. Drums, and the glow of bonfires.", sg_spore1: "← Fossil Burrow  → Burning Forest in a Squall. Spores drift lazily through the air.", sg_toxic1: "← Cascade Mire  → Secret Town of Violet Night. Hold your breath and hurry through.", sg_drymine1: "← Decaying Circus Town  → Wellspring Lair. Nothing left to dig, the miners said, and left.", sg_miasmine1: "← Secret Town of Violet Night  → Miasma-Flooded Marshlands. Miasma seeps from the purple stones.", sg_ruinvil1: "← Wellspring Lair  → Forgotten Village in the Miasma. No one lives here anymore.", sg_lostvil1: "← Fallen Village  → Shantytown. No one remembers this village's name.", sg_manor1: "← Demon Night Market  → Monsters' Banquet Hall. You feel the portraits watching you.", sg_banquet1: "← Manor of Monsters  → Fortress at Noon. The banquet seats are still warm.", sg_granary1: "← Red Flower Fields  → Village of Fire and Obsidian. Golden wheat ripples in the wind.", sg_sluice1: "← Village of Fire and Obsidian  → Farmland Under Falling Ash. This water feeds the wheat fields.", sg_frozen1: "← Clockwork Castle  → Tundra. The whole sluice is frozen solid.", sg_rainvol1: "← Battlefield: Skirmish  → Smoking Volcano Isle. Rain hisses into steam on the lava.", sg_volisle1: "← Rain-Veiled Volcano  → Land of Falling Volcanic Bombs. Smoke hangs over the whole island.", sg_windcave1: "← Wind-Carved Canyon  → Path of the Wind. Wind blows endlessly from deep within.", sg_aocave1: "← Drizzling Marsh  → Shifting Grotto. The water lights the ceiling azure.", sg_fortnight1: "← Nomads' Horse Steppe  → Town of Many Peoples. The fortress lies empty at night. The few guards on watch are fast asleep.", sg_fortday1: "← Monsters' Banquet Hall  → Bridge of Many Peoples. Regular troops in matching armor guard the road to the bridge.", sg_miasmarsh1: "← Miasma Mine  → Sludge Waterway of Garish Slimes. Purple water spills over everything.", sg_drizzle1: "← Rain-Washed Back Alley  → Azure Cave. A fine rain never stops falling.", sg_cityruin1: "← Shantytown  → Where the Invaders Landed. Tall towers are crumbling.", sg_weathered1: "← Moonlit Desert  → Battlefield: Desert Siege. Sand slides away at the rim of the great pit. Something watches from the dark below.", sg_antlion1: "← Thunder Desert  → The Great Sandfall. Walls of sand roll in and whirlwinds race by. You can barely see ahead.", sg_moondes1: "← Desert Oasis  → Escape from the Great Antlion. The sand looks blue in the moonlight.", sg_green1: "← Stone Ring Hill  → Rolling Road of the Imps. Sunlight spills through the leaves.", sg_mine1: "← Hot Spring Valley  → Working Mine. The old timbers creak.", sg_falls1: "← Limestone Depths  → High Crag over the Desert. The roar of water never stops.", sg_lime1: "← Long Autumn Slope of Wind and Leaves  → Ceaseless Falls. Drips echo far into the dark.", sg_gorge1: "← Maple Checkpoint  → Great City Among Snow Peaks. Rope bridges link peak to peak. Below, only cloud.", sg_grotto1: "← Long Autumn Slope of Wind and Leaves  → Quiet Inlet. Here alone, the wind falls silent.", sg_brook1: "← High Crag over the Desert  → Plunge Pool Depths. Shallow, cold water runs by.", sg_blue1: "← Ceaseless Falls  → Limestone Depths. The stones in the walls glow blue.", sg_mire1: "← Graveyard of Ships  → Venomcap Forest. Pale lights drift over the mire.", sg_shift1: "← Azure Cave  → Cave of Falling Sand. They say it changes shape each time you come.", sg_canyon1: "← Iris Waterways  → High Snowfield. Red cliffs stretch on and on.", sg_phantom1: "← Red Flower Fields  → Ruins of the Old Capital. Are those peaks beyond the mist real?", sg_lair1: "← Exhausted Mine  → Fallen Village. The river begins here.", sg_pool1: "← Babbling Vale  → Ceaseless Falls. A path runs behind the falls.", sg_mtcave1: "← Hoofprint Cliffs  → Great Canyon. A shortcut through the mountain.", sg_hoof1: "← High Tower  → Mountainside Cave. Huge hoofprints are pressed into the rock.", sg_night1: "← Ruins of the Old Capital  → Outer Garden of the Elemental Temple. Without a light, you can see nothing.", sg_wind1: "← Battlefield: Cavalry Field  → Wind-Carved Canyon. Cold wind blows out of the hole.", sg_oldcity1: "← Phantom Highlands  → Night Hollow. The paving stones of a long-gone capital.", sg_silver1: "← High Snowfield  → High Tower. The summit lies above the clouds.", sign1: "→ Surfsong Shore  ← Sunpatch Farm", signH: "← Starwatch Town  → Young Leaf Woods. An old door stands beyond the ring of stones.", sign0: "→ Windwatch Woods  ← Starwatch Town  (Keep away from the hay barn)", farmer: "Something strange has moved into the barn. Hay's spilled all over the road to the woods. That pile won't budge unless you charge up and hit it all at once.", hayNo: "The hay is packed solid. Normal attacks won't budge it.", hayCan: "A pile of hay. Hold to charge, then strike all at once to break it.", hayBroke: "The hay pile collapses, opening the road to the woods!", nueTeach: "Nue Beastman: \"Well fought. Then I'll teach you: plant your feet, gather your strength, release it in one blow.\" You learned the charged attack (hold)!", nue: "", milk: "Every cow here has a name. That's Hana, and that one's Momo.", moo0: "Moooo.", moo1: "The cow is busy munching grass.", moo2: "Moo... (it swishes its tail)", moo3: "The cow stares at you.", sign2: "→ Old Shrine. Thick fog ahead.", sign3: "An old corridor runs beneath the shrine.", land: "Past the farm and through the woods, you'll see the sea.", hint: "Shield soldiers block from the front. Throw them or knock them back.", goal: "They say unknown lands stretch beyond Stone Ring Hill, too.", tip: "Land the first hit and the battle starts in your favor.", board: "Goal: explore the lands you haven't seen yet", board2: "Goal: stop the Chariot at the fort past the wasteland", sign4: "→ Fallen Fort. Beasts charge across the wasteland.", sign5: "The fort is silent.", sign5e: "→ Stone Ring Hill (back to the main road)", needBoss: "You can't get through the fog yet. Defeat the shrine's master first.", view: "What a view…", spring: "The spring restored everyone.", chestE: "It's empty.", locked: "You can't go further yet.", bossDone: "The shrine is quiet now." },
 };
 /* お金と値段（SPEC_growth_economy_difficulty.md §4.4 の物差し：雑魚の戦い1回のお金 ＝ 1 ＝ 20。仮） */
 const AX_GOLD_UNIT = 20;
@@ -111328,8 +111986,9 @@ function fdWorld(S, frs) {
   (A.grass || []).forEach((x, i) => add({ k: "grass", x, i }));
   if (A.boss && !S.boss[A.boss[1]]) add({ k: "boss", x: A.boss[0], form: A.boss[1], dir: -1 });
   /* 2026-12-04 星座の神殿の守り手（その星座の姫・女神・聖女・お嬢）。通り道をふさがないよう、近づいて「調べる」と戦い。倒すともう出ない（S.boss） */
-  if (/^temple_/.test(S.area) && AX_SIGN_ELS[S.area.slice(7)] && !S.boss["ladies_" + S.area.slice(7)]) add({ k: "guard4", x: Math.round(A.len * 0.62), form: "ladies_" + S.area.slice(7), sg: S.area.slice(7) });
-  { const m = /^temple_(\w+)$/.exec(S.area); if (m && FD_VILLAGE[m[1]]) add({ k: "wdoor", x: FD_WDOOR_X, sg: m[1], c: m[1], open: !!S.boss["ladies_" + m[1]] }); } /* 神殿の奥の、村へのワープ扉 */
+  if (/^temple_/.test(S.area) && AX_SIGN_ELS[S.area.slice(7)] && !S.boss["ladies_" + S.area.slice(7)]) add({ k: "guard4", x: Math.round(A.len * 0.38), form: "ladies_" + S.area.slice(7), sg: S.area.slice(7) });
+  { const m = /^temple_(\w+)$/.exec(S.area); if (m && FD_VILLAGE[m[1]]) add({ k: "wdoor", x: A.len - FD_WDOOR_X, sg: m[1], c: m[1], open: !!S.boss["ladies_" + m[1]] }); } /* 神殿の奥（右の端）の、村へのワープ扉 */
+  if (S.area === "ztr_fire" && S.skey && S.skey.aries && !S.homeW) add({ k: "wdoor", x: 160, sg: "aries", c: "aries", open: true, home: 1 }); /* ★ 2026-12-11 Aki「初期MAPの黄道神殿で牡羊座のカギ取ったら１度だけ初期村にワープできるようにして」 */
   if (A.hay && !S.hay) add({ k: "hay", x: A.hay });
   if (A.henge) add({ k: "henge", x: A.henge });
   (A.sdoors || []).forEach(([x, sg]) => add({ k: "sdoor", x, sg, c: sg }));
@@ -111343,7 +112002,7 @@ function fdWorld(S, frs) {
   if (A.R) dgObjs(F, add);
   F.banner = A.R && A.room !== "a" ? null : { text: A.name, t: 0 };
   /* 2026-12-04 Aki「オーブは回収して扉をどんどんあけてくかんじ」→ 神殿に着いただけでは鍵は入らない。守り手の4人を倒すと、そこにオーブが現れ、手に取ると次の星座の鍵 */
-  { const nk = fdKeyHere(S.area), sg0 = S.area.slice(7); if (nk && S.boss["ladies_" + sg0] && !(S.skey && S.skey[nk])) add({ k: "orb", x: Math.round(A.len * 0.62), sg: nk, c: nk }); }
+  { const nk = fdKeyHere(S.area), sg0 = S.area.slice(7); if (nk && S.boss["ladies_" + sg0] && !(S.skey && S.skey[nk])) add({ k: "orb", x: Math.round(A.len * 0.38), sg: nk, c: nk }); }
   if (false) { const nk = fdKeyHere(S.area); if (nk) { S.skey = S.skey || {}; if (!S.skey[nk]) { S.skey[nk] = 1; const nm = AX_STAGE_NAME[nk]; F.msg = { text: [`${nm[0]}の鍵を手に入れた。${nm[0]}の印の扉で使える。`, `You got the ${nm[1]} key. It opens the door marked with ${nm[1]}.`], t: 0 }; } } }
   return F;
 }
@@ -111363,11 +112022,12 @@ function fdInteract(F, ja) {
   if (o.k === "edoor") { const to = "ztr_" + o.el; if (FD_AREAS[to]) F.go = [to, FD_AREAS[to].len - 200]; }
   if (o.k === "bigdoor") say(L2 === "ja" ? "十二の印が輪になって刻まれた、大きな扉。びくともしない。光っている印は、鍵を手にした星座。" : "A great door ringed with the twelve signs. It will not budge. The glowing signs are those whose keys you hold.");
   if (o.k === "pedestal") { const nm = AX_STAGE_NAME[o.sg][L2 === "ja" ? 0 : 1];
-    if (o.sg === "aries" && !(F.S.skey && F.S.skey.aries)) { F.S.skey = F.S.skey || {}; F.S.skey.aries = 1; o.c = "aries"; fdSave(F.S); F.fx.push({ id: ++F.n, k: "ring", x: o.x, r: 90, t: 0, life: 0.6, col: FD_SIGN_COL.aries }); say(L2 === "ja" ? "牡羊座の台座の上で光るオーブを手に取った。……これが牡羊座の鍵だ。ひだまり牧場の、牡羊座の印の扉で使える。" : "You take the glowing orb from the Aries pedestal... This is the Aries key. It opens the door marked with Aries at Sunpatch Farm."); }
+    if (o.sg === "aries" && !(F.S.skey && F.S.skey.aries)) { F.S.skey = F.S.skey || {}; F.S.skey.aries = 1; o.c = "aries"; fdSave(F.S); F.fx.push({ id: ++F.n, k: "ring", x: o.x, r: 90, t: 0, life: 0.6, col: FD_SIGN_COL.aries }); if (!F.objs.some((q) => q.k === "wdoor" && q.home)) F.objs.push({ id: ++F.n, k: "wdoor", x: 160, sg: "aries", c: "aries", open: true, home: 1 }); say(L2 === "ja" ? "牡羊座の台座の上で光るオーブを手に取った。……これが牡羊座の鍵だ。ひだまり牧場の、牡羊座の印の扉で使える。奥に、星見の町へ1度だけ戻れるワープ扉が開いた。" : "You take the glowing orb from the Aries pedestal... This is the Aries key. It opens the door marked with Aries at Sunpatch Farm. At the back, a warp door to Starwatch Town has opened. It works only once."); }
     else say(L2 === "ja" ? `${nm}の印の台座。${o.sg === "aries" ? "オーブはもう手にしている。" : "何も載っていない。"}` : `A pedestal marked with ${nm}. ${o.sg === "aries" ? "You already hold its orb." : "Nothing rests on it."}`); }
   if (o.k === "sdoor") { const n = AX_STAGES.indexOf(o.sg) + 1, nm = AX_STAGE_NAME[o.sg][L2 === "ja" ? 0 : 1], to = FD_STAGE_FIRST[o.sg];
-    if (F.S.skey && F.S.skey[o.sg] && to && FD_AREAS[to]) { F.go = [to, FD_AREAS[to].len - 200]; say(L2 === "ja" ? `${nm}の鍵で、扉が開いた。` : `The ${nm} key turns. The door opens.`); }
+    if (F.S.skey && F.S.skey[o.sg] && to && FD_AREAS[to]) { F.go = [to, 200]; say(L2 === "ja" ? `${nm}の鍵で、扉が開いた。` : `The ${nm} key turns. The door opens.`); }
     else say(L2 === "ja" ? `${nm}の印が刻まれた扉（ステージ${n}）。鍵穴がある。鍵がないと開かない。` : `A door carved with the mark of ${nm} (Stage ${n}). There's a keyhole. It won't open without a key.`); }
+  if (o.k === "wdoor" && o.home) { F.S.homeW = 1; o.gone = true; fdSave(F.S); F.go = ["town1", 750]; F.pfPass = true; F.toastNext = L2 === "ja" ? "ワープ扉で 星見の町 へ（この扉はもう使えない）" : "Warped to Starwatch Town (the door is gone now)"; MG_SND.good(); return null; } /* 1度だけ */
   if (o.k === "wdoor") { const id = FD_VILLAGE[o.sg], V = FD_AREAS[id];
     if (!F.S.boss["ladies_" + o.sg]) { say(L2 === "ja" ? "固く閉ざされた扉。うっすらと村の景色が透けて見える。神殿の守り手を倒すと開きそうだ。" : "A sealed door. A faint view of a village shows through. It may open once the temple's guardians fall."); F.msg.wd = true; }
     else if (V) { F.S.vt = F.S.vt || {}; F.S.vt[id] = 1; F.go = [id, FD_WARP_X + 80]; F.pfPass = true; F.toastNext = L2 === "ja" ? `ワープ扉で ${V.name[0]} へ` : `Warped to ${V.name[1]}`; MG_SND.good(); } return null; }
@@ -111453,9 +112113,10 @@ function fdStep(F, dt, ja) {
   F.spots = F.spots.filter((q) => q.i < q.fr.length);
   F.shots.forEach((q) => { q.t += dt; if (q.side !== "e") { const a = (q.a || 0) * Math.PI / 180, bx = q.x + Math.cos(a) * q.v * q.t, by = q.y + Math.sin(a) * q.v * q.t + (q.wob ? Math.sin(q.t * 22) * 10 * q.wob : 0); q.sx = q.P + q.dir * (bx - 100); q.sy = by + 60 + (AX.GY - 310); q.by = by; } });
   F.shots = F.shots.filter((q) => q.side !== "e" && !(q.life && q.t * 1000 > q.life) && !(q.stopY != null && q.by > q.stopY) && q.sx > -80 && q.sx < A.len + 80 && q.sy < AX.H + 20 && q.t < 1.6);
+  axHBitStep(F, dt); /* 2026-12-13 水瓶のビット（フィールドでは前へ飛んで消える） */
   F.pops.forEach((p) => { p.t += dt; }); F.pops = F.pops.filter((p) => p.t < 0.9);
   F.fx.forEach((p) => { p.t += dt; }); F.fx = F.fx.filter((p) => p.t < p.life);
-  const tg = Math.max(0, Math.min(A.len - AX.W, L.x + L.dir * 90 - AX.W / 2)); F.cam += (tg - F.cam) * Math.min(1, dt * 6);
+  const tg = Math.max(0, Math.min(A.len - AX.W, L.mete ? axMeteCam(F.cam, L.x, AX.W) : L.x + L.dir * 90 - AX.W / 2)); F.cam += (tg - F.cam) * Math.min(1, dt * 6); /* 天駆のあいだは止める */
 }
 /* 背景の層（SPEC_field_town.md §5）。土地の種類ごとの部品で、横にくり返す1枚の絵を作って持つ。十字に見える形は描かない（窓は縦の桟だけ・柵は縦だけ） */
 const FD_SKY = { none: ["#14141E", "#34343F"], clear: ["#5AA0E8", "#CFEAFF"], cloud: ["#7A8AA0", "#CAD2DE"], rain: ["#4A5668", "#8A96A8"], snow: ["#9AA8BC", "#E8EEF4"], fog: ["#A8B0BC", "#E2E6EA"], storm: ["#1E2030", "#4A4858"], gloom: ["#2E2638", "#5E5068"], phantom: ["#6A6A9A", "#D0C8E8"], night: ["#0A1030", "#28305A"], miasma: ["#2A1E36", "#5A4068"], drizzle: ["#5A6470", "#9AA4AE"], dusk: ["#3A2A5A", "#E8906A"], gale: ["#262C34", "#56606C"], under: ["#0A2A48", "#2A7AA8"], high: ["#2A6AD8", "#CFE8FF"], windy: ["#3A8AE0", "#D0ECFF"], coldnight: ["#08102A", "#24345A"], cbrain: ["#3A4048", "#6A7078"], vortex: ["#22262E", "#4A4E58"], cotton: ["#F8C8E0", "#D8E8FF"], chase: ["#7A90B0", "#D8E4F0"], afterrain: ["#5E7290", "#D0DAE0"], duskred: ["#2E1428", "#D8683A"], eerie: ["#140C28", "#2E5A44"], leafwind: ["#6A9AD8", "#F0D8B0"], blizzard: ["#8A98AA", "#D8E0E8"], aurora: ["#040A20", "#16284A"], space: ["#05040F", "#1A1440"], smoke: ["#4A403C", "#9A8676"], ember: ["#2A0E0A", "#8A2E1A"], nightfog: ["#0A1020", "#2A3048"], tech: ["#060A1A", "#1A2440"], ash: ["#5A5250", "#B0A098"], steam: ["#7A7880", "#CCC8C4"], firerain: ["#3A2A28", "#A85A3A"], gas: ["#4A4A34", "#A8A878"], sandstorm: ["#8A5A30", "#D0A060"] };
@@ -113960,7 +114621,7 @@ function axLocked(W, z) { if (AX_DEBUG_ALL) return false; if (!W || !W.lockLv) r
 const LS_AX_DIFF = "oo_ax_diff", LS_AX_ASSIST = "oo_ax_assist";
 const AX_DIFF_NAME = { story: ["ものがたり", "Story"], normal: ["ふつう", "Normal"], hard: ["てごわい", "Hard"] };
 function axDiffKey() { try { const v = localStorage.getItem(LS_AX_DIFF); return AX_DIFF[v] ? v : "normal"; } catch (e) { return "normal"; } }
-const AX_ASSIST0 = { guard: 0, combo: false, slow: 1, signs: false, calm: false };
+const AX_ASSIST0 = { guard: 0, mguard: 0, combo: false, slow: 1, signs: false, calm: false };
 function axAssist() { try { return { ...AX_ASSIST0, ...(JSON.parse(localStorage.getItem(LS_AX_ASSIST) || "{}") || {}) }; } catch (e) { return { ...AX_ASSIST0 }; } }
 function AxSettings({ ja, onChange }) {
   const [d, setD] = useState(axDiffKey()), [a, setA] = useState(axAssist());
@@ -113971,6 +114632,8 @@ function AxSettings({ ja, onChange }) {
     <div className="ax-row"><span>{ja ? "難易度" : "Difficulty"}</span>{Object.keys(AX_DIFF_NAME).map((k) => B(d === k, ja ? AX_DIFF_NAME[k][0] : AX_DIFF_NAME[k][1], () => setDiff(k), k))}</div>
     <div className="ax-note">{ja ? "いつでも変えられます。経験値・お金・宝箱は変わりません。" : "Change anytime. EXP, gold and chests stay the same."}</div>
     <div className="ax-row"><span>{ja ? "自動ガード" : "Auto guard"}</span>{[0, 30, 60].map((v) => B(a.guard === v, v ? v + "%" : (ja ? "切" : "Off"), () => setAs({ guard: v }), v))}</div>
+    <div className="ax-row"><span>{ja ? "自動マジックガード" : "Auto magic guard"}</span>{[0, 30, 60].map((v) => B((a.mguard || 0) === v, v ? v + "%" : (ja ? "切" : "Off"), () => setAs({ mguard: v }), "m" + v))}</div>
+    <div className="ax-note">{ja ? "自動マジックガードは、ガードできない術だけを防ぎます（TP は戻りません）。" : "Auto magic guard only stops spells you cannot guard (no TP)."}</div>
     <div className="ax-row"><span>{ja ? "ゆっくり" : "Speed"}</span>{[1, 0.8, 0.6].map((v) => B(a.slow === v, Math.round(v * 100) + "%", () => setAs({ slow: v }), v))}</div>
     <div className="ax-row">{B(a.combo, ja ? "押し続けで連続技" : "Hold for combo", () => setAs({ combo: !a.combo }), "c")}{B(a.signs, ja ? "合図を大きく" : "Big signals", () => setAs({ signs: !a.signs }), "s")}{B(a.calm, ja ? "揺れを減らす" : "Less shake", () => setAs({ calm: !a.calm }), "q")}</div>
   </div>;
@@ -114048,7 +114711,7 @@ const AX_FREE = { idle: 1, walk: 1, crouch: 1, guard: 1, chg: 1 };
 const axFree = (e) => !!AX_FREE[e.st];
 /* 2026-12-03 打ち上げ（lift）：お嬢の儀式の技・投げで、こちらの体を H まで放物線で浮かせる（dur 秒）。高さは跳びと足し合わせる */
 const axLiftY = (e) => { if (!e.lift) return 0; const q = Math.max(0, Math.min(1, e.lift.t / e.lift.dur)); return 4 * e.lift.H * q * (1 - q); };
-function axJy(e) { if (e.pfY != null) return e.pfY; /* 足場ステージ：足の高さそのもの */ const L = axLiftY(e); if (e.st !== "jump") return L; const d = e.jd || 1, q = Math.max(0, Math.min(1, (e.jt - 70 * d) / (560 * d))); return L + 118 * (e.jh || 1) * 4 * q * (1 - q); } /* 2026-12-06 溜めジャンプ：jh 高さ・jd 長さの倍率 */
+function axJy(e) { if (e.pfY != null) return e.pfY; /* 足場ステージ：足の高さそのもの */ const L = axLiftY(e); if (e.mete) return L + Math.max(0, e.mete.h); if (e.st !== "jump") return L; const d = e.jd || 1, q = Math.max(0, Math.min(1, (e.jt - 70 * d) / (560 * d))); return L + 118 * (e.jh || 1) * 4 * q * (1 - q); } /* 2026-12-06 溜めジャンプ：jh 高さ・jd 長さの倍率 */
 /* ⚠️ 2026-11-17 Aki「森の途中から見えない壁に阻まれて進めない」→ 動ける範囲をいつも戦いの舞台の幅（1900）で止めていた。森は2400ある。
    いま動かしている場所の長さ（_axWW）で止める。フィールドは fdStep、戦いは axStep の始めに入れ替える */
 let _axWW = AX.WW;
@@ -114068,6 +114731,7 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (tgt.side === "p" && (tgt.inv > 0 || tgt.st === "ko")) { if (tgt.inv > 0 && tgt.st !== "ko") axfJustDodge(W, tgt, att); return 0; }
   if (tgt.side === "e" && tgt.lctr > W.t && att && att.side === "p" && axFoeAlive(tgt)) { axHimeCounter(W, tgt, att); return 0; } /* 姫のカウンター構え：受けた攻撃は無効、すぐ突き返す */
   if (att && att.side === "e" && att.blindT > W.t && Math.random() < 0.5) { axPop(W, tgt.x, 200, W.ja === false ? "Miss" : "はずれ", "#C8C8C8"); return 0; }
+  if (tgt.side === "p" && o.spell && att && att.side === "e" && o.fixed == null) { if (tgt.mgOn && tgt.st === "guard") return axMgCatch(W, tgt, att, o); if (o.unblock && W.as && W.as.mguard && tgt.idx === W.lead && !W.auto && Math.random() * 100 < W.as.mguard) return axMgAuto(W, tgt, o); } /* 2026-12-13 マジックガード（案B）：術だけ・ガードできない術も・どの向きからでも */
   if (W.fun && att && att.side === "p" && W.fun.buf.kb && W.t < W.fun.buf.kb.until && !o.kb) o = { ...o, kb: true };
   if (tgt.side === "e" && (tgt.st === "spawn" || tgt.st === "die" || tgt.st === "up" || tgt.st === "intro" || tgt.st === "phase")) return 0;
   if (tgt.side === "e" && att && att.side === "p" && tgt.ev > 0 && o.fixed == null && !o.unblock && axEvade(W, att, tgt, o)) return 0; /* 2026-12-06 回避率 */
@@ -114075,7 +114739,7 @@ function axDamage0(W, att, tgt, val, o = {}) {
   let dmg = (val / 16) * A * A / (A + D);
   const sk = att.st8.skill, crit = Math.random() < Math.min(0.3, 0.05 + 0.25 * sk / (sk + tgt.st8.luck)) + (W.gim && att.side !== "x" && W.gim.zones.some((z) => z.k === "moon" && axgIn(z, att.x)) ? 0.15 : 0);
   if (crit) dmg *= 1.5;
-  if (att.spellZ && att.st === "atk" && att.z === att.spellZ) dmg *= 1.5; /* 星の術 */
+  if (att.spellZ && att.st === "atk" && att.z === att.spellZ) dmg *= 1.5 * axMagePow(att); /* 星の術（水瓶・天秤は1.3倍。2026-12-12） */
   if (tgt.type === "boss" && tgt.st === "stag") dmg *= 1.5; /* よろけ中は胸の核が開く（弱点） */
   if (tgt.side === "p") dmg *= W.D.dmg;
   if (att.side === "e" && att.buffT > W.t) dmg *= AZ_TYPE.support.buff; /* 支援に強められた敵 */
@@ -114085,7 +114749,8 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (att.side === "p") dmg *= o.hk != null ? o.hk : att.st === "atk" ? att.heatK || 1 : 1; /* オーバーヒートで威力が下がる */
   const from = Math.sign((o.x != null ? o.x : att.x) - tgt.x) || -tgt.dir;
   let blocked = false;
-  if (tgt.side === "p" && tgt.st === "guard" && tgt.dir === from && !o.unblock) blocked = true;
+  if (tgt.side === "p" && tgt.st === "guard" && (tgt.mgOn || tgt.dir === from) && !o.unblock) blocked = true; /* 2026-12-13 Aki「マジックガードって全方位だと思った」→ マジックガードは物理も、どの向きからでも防ぐ（ガードできない物理は通る）。ふつうのガードは前だけ */
+  if (blocked && tgt.mgOn) (tgt.mgFx = (tgt.mgFx || []).filter((q) => W.t - q.t0 < 900)).push({ t0: W.t, n: 0, col: "#FFFFFF", just: false, big: false, sd: from }); /* 物理を受けた所に波紋 */
   if (tgt.side === "p" && !blocked && !o.unblock && W.as && W.as.guard && tgt.idx === W.lead && !W.auto && Math.random() * 100 < W.as.guard) { blocked = true; tgt.dir = from; } /* 補助：自動ガード */
   if (tgt.side === "e" && !o.spot && tgt.st !== "broken" && tgt.st !== "fly" && tgt.st !== "down" && (tgt.st !== "hurt" || tgt.lady === "hime") && (tgt.dir === from || (tgt.lady === "hime" && tgt.st === "hurt")) && (AZ_TYPE[tgt.type].guard || axHimeGuard(W, tgt, from))) {
     if (o.brk) { tgt.st = "broken"; tgt.t = 0; axTokFree(W, tgt); dmg *= 1.2; axPop(W, tgt.x, tgt.h + 20, "崩れた！", "#FFD84A", true); MG_SND.boom(); }
@@ -114100,7 +114765,7 @@ function axDamage0(W, att, tgt, val, o = {}) {
     if (me && att.type === "boss" && AXF_PARRY[att.mvk] && tgt.st === "atk" && W.t - (tgt.atkT0 || -1e9) < 220 && tgt.dir === (Math.sign(att.x - tgt.x) || tgt.dir)) {
       att.stg += 6; att.stop = Math.max(att.stop || 0, 0.25); axPop(W, tgt.x, 250, W.ja === false ? "Parried!" : "はじいた！", "#FFC83A", true); axfSty(W, 30); axfMeg(W, 10); axfCard(W, 15); W.parryN = (W.parryN || 0) + 1;
       W.fx.push({ id: ++W.n, k: "afx", kind: "parry", x: tgt.x + tgt.dir * 40, h: 120, r: 120, t: 0, life: 0.5 }); MG_SND.good(); if (att.stg >= AB_BOSS[att.bk].stagger.max * (att.stgK || 1)) abStagger(W, att, AB_BOSS[att.bk].stagger.down); return 0; }
-    if (me && blocked && tgt.st === "guard" && W.t - (tgt.grdT0 || -1e9) < js) {
+    if (me && blocked && tgt.st === "guard" && !tgt.mgOn && W.t - (tgt.grdT0 || -1e9) < js) { /* ジャストガードはふつうのガードだけ（マジックガードのジャストは術の TP） */
       if (Math.abs(att.x - tgt.x) < 320) { att.stop = Math.max(att.stop || 0, 0.3); axfPos(W, att, 35); }
       tgt.tp = Math.min(tgt.tpMax, tgt.tp + (axfB(W, "jgtp") ? 30 : 10)); if (axfB(W, "breath")) axfMeg(W, 15); axPop(W, tgt.x, 240, W.ja === false ? "Just guard!" : "ジャスト！", "#FFE070", true); axfSty(W, 25); axfMeg(W, 8); axfCard(W, 12); W.jgN = (W.jgN || 0) + 1;
       W.fx.push({ id: ++W.n, k: "afx", kind: "jg", x: tgt.x + tgt.dir * 26, h: 110, r: 120, t: 0, life: 0.55 }); MG_SND.good(); return 0; }
@@ -114128,10 +114793,10 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (qf) axfAfterHit(W, att, tgt, o, dmg, qf, blocked);
   if (pierce && stg0 > 0) axPop(W, tgt.x, h + 58, W.ja === false ? "Pierce" : "貫通", "#9AE8FF");
   if (o.melee) { att.stop = Math.max(att.stop || 0, o.heavy ? 0.06 : 0.04); tgt.stop = Math.max(tgt.stop || 0, o.heavy ? 0.06 : 0.04); }
-  if (att.side === "p" && att.tp != null && !blocked) att.tp = Math.min(att.tpMax, att.tp + AX_TP.HIT);
+  if (att.side === "p" && att.tp != null && !blocked && !o.noTp) att.tp = Math.min(att.tpMax, att.tp + AX_TP.HIT); /* noTp：精霊のまといは TP を戻さない（20秒当たり続けるため） */
   if (tgt.side === "p" && !blocked && att.elem && AZ_ELEM[att.elem] && AZ_ELEM[att.elem].on && Math.random() < 0.35) axGiveStat(W, tgt, AZ_ELEM[att.elem].on);
   if (tgt.side === "e") {
-    if (!o.env) { W.dealt += dmg; W.combo = W.t - W.comboT < 1200 ? W.combo + 1 : 1; } W.comboT = W.t; W.maxCombo = Math.max(W.maxCombo, W.combo); W.hitT = W.t;
+    if (!o.env) { W.dealt += dmg; if (att && att.side === "p") att.dealt = (att.dealt || 0) + dmg; /* キャラごとの与えた痛さ（強さを測る用。2026-12-12） */ W.combo = W.t - W.comboT < 1200 ? W.combo + 1 : 1; } W.comboT = W.t; W.maxCombo = Math.max(W.maxCombo, W.combo); W.hitT = W.t;
     tgt.shake = 0.2; tgt.flash = 0.08;
     if (crit && (att.z === "cha" || att.spellZ) && att.side === "p") btEvent(W, "big", att);
     if (!blocked || tgt.hp <= 0) axFoeHurt(W, tgt, { ...o, front: tgt.dir === from, dmgv: dmg, att }, -from); else { MG_SND.tick(); if (tgt.lady === "hime" && W.t - (tgt.grdPop || 0) > 500) { tgt.grdPop = W.t; axPop(W, tgt.x, tgt.h + 40, W.ja === false ? "Guard" : "ガード", "#C8E8FF"); } }
@@ -114209,6 +114874,7 @@ function azAltAct(W, f) {
   if (f.alt === "rally") { W.ents.filter((o) => axFoeAlive(o)).forEach((o) => { const v = Math.round(o.hpMax * 0.08); o.hp = Math.min(o.hpMax, o.hp + v); axPop(W, o.x, (o.h || 90) + 30, "+" + v, "#8AF0A8"); }); W.fx.push({ id: ++W.n, k: "ring", x: f.x, r: 160, t: 0, life: 0.5, col: "#9AF0B0" }); MG_SND.ping(); return; }
 }
 function axFoeHurt(W, f, o, dir) {
+  if (o.stun && f.type !== "boss" && f.hp > 0) { f.stop = Math.max(f.stop || 0, o.stun); if (!(f.stunPopT > W.t - 800)) { f.stunPopT = W.t; axPop(W, f.x, (f.h || 90) + 40, W.ja === false ? "Stun" : "スタン", "#FFE070"); } } /* 2026-12-12 スタン（敵が止まる） */
   if (f.type === "boss") { abHurt(W, f, o, o.dmgv || 0); return; }
   const T = AZ_TYPE[f.type];
   if (f.hp <= 0) { axFoeSet(W, f, "die"); axfDie(W, f); W.kills += 1; (W.killed = W.killed || []).push("zako"); W.killG = (W.killG || 0) + AX_GOLD_UNIT * (AX_FOE_GOLD[f.size] || 0.3) * (f.rkK ? f.rkK.rew : 1); if (f.rkK) W.rkExp = (W.rkExp || 0) + (f.rkK.rew - 1); MG_SND.pop(); if (o.att && o.att.side === "p") btEvent(W, "fin", o.att); for (let i = 0; i < 8; i++) W.fx.push({ id: ++W.n, k: "bit", x: f.x, h: f.y + f.h * 0.5, a: (i / 8) * Math.PI * 2, col: i % 2 ? "#FFFFFF" : "#FFE070", t: 0, life: 0.45 }); return; }
@@ -114231,6 +114897,7 @@ function axFoeHurt(W, f, o, dir) {
   if (flinch && f.st !== "broken") { axFoeSet(W, f, "hurt"); f.hurtT = (f.size === "sm" ? 0.28 : 0.32) * (f.lady === "sei" ? AXL.sei.hurtK : 1); f.x = axClampX(f.x + dir * (f.size === "sm" ? 22 : 12)); }
 }
 function axHeroHurt(W, h, o, dir) {
+  if (h.hp > 0 && h.buff && h.buff.armor && W.t < h.buff.until) { h.flash = 0.15; return; } /* スーパーアーマー：ひるまない（痛さは入る） */
   h.held = false; h.queue = false; h.air = null; h.ai.relAt = 0; h.castK = null; h.itemK = null; h.spellZ = null;
   if (h.stat.slp > 0) { h.stat.slp = 0; } /* 睡眠は殴られると起きる */
   if (h.hp <= 0) { h.st = "ko"; h.pz = h.fr && h.fr.ko ? "ko" : "hit"; h.fi = 0; h.ft = 0; h.kv = dir * 120; if (W.lead === h.idx) axNextLead(W); btEvent(W, "down", null, h); return; }
@@ -114253,7 +114920,17 @@ function axCutShots(W, e, a, b) {
 function axMeleeOK(e, f, up) { const jy = axJy(e); if (e.st === "jump") return Math.abs(f.y - jy) < 150; return f.y < (up ? 270 : 120); }
 function axEnter(W, e, f) {
   if (f.gTry || f.gk || f.gWhiff) { axGrabStep(W, e, f); if (f.gTry || f.gk) return; }
+  if (f.sTry && !axSlowTry(W, e, f)) return; /* 2026-12-12 虹必殺：スローモーションを当てる（外れたら空振り） */
+  if (f.sHit) axRbHitChk(W, e, f.sHit); /* 虹必殺の動きが敵に届いたらスロー（痛さ0） */
+  if (f.sGate) e.gateT0 = W.t;
+  if (f.ougi && e.rbOk) axOugiStart(W, e, f.ougi); /* 秘奥義 */
   if (f.tp) e.x = axClampX(e.x + e.dir * f.tp); if (f.quake) W.quake = Math.max(W.quake, 0.16 + 0.1 * f.quake);
+  if (f.slowmo && !f.gTry && !f.sTry) W.slowmo = { t0: W.t, life: f.slowmo };
+  if (f.suck) { e.suck = { ...f.suck, x: axClampX(e.x + e.dir * f.suck.off), until: W.t + f.suck.ms, t0: W.t, nx: W.t + 150, got: 0 }; axPop(W, e.x, 250, W.ja === false ? "Vacuum" : "吸い込み", "#7AD8F0"); } /* 2026-12-12 蟹の溜め下 */
+  if (f.buff) { e.buff = { ...f.buff, until: W.t + f.buff.ms, t0: W.t }; axPop(W, e.x, 240, f.buff.kind === "armor" ? (W.ja === false ? "Super armor" : "スーパーアーマー") : W.ja === false ? "Power up" : "強化！", f.buff.kind === "armor" ? "#C8E8FF" : "#FFB02A"); MG_SND.ping(); } /* 2026-12-12 獅子の溜め下・牡牛と乙女の溜め止のあと */
+  if (f.hbits) axHBitSpawn(W, e, f.hbits); /* 2026-12-13 水瓶の溜め上 */
+  if (f.back && e.atkX0 != null && !(f.keepFwd && e.inp && e.inp.mv && e.inp.mv === e.dir)) { e.x = e.atkX0; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.35, col: "#FFFFFF" }); } /* 2026-12-12 終わったら元の位置へ */
+  if (f.spirit) { e.spirit = { until: W.t + f.spirit.ms, t0: W.t, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: W.t + 200 }; axPop(W, e.x, 240, W.ja === false ? "Spirits" : "精霊のまとい", "#FFE070"); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
   const oy = axJy(e) + (f.up || 0);
   (f.shots || []).forEach((s) => W.shots.push({ ...s, y: s.y - oy, kind: s.t, id: ++W.n, t: 0, P: e.x, dir: e.dir, own: e.id, side: "p", hit: {}, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }));
   if (f.shots && f.shots.length) MG_SND.swish();
@@ -114261,7 +114938,7 @@ function axEnter(W, e, f) {
     const F = e.fr[e.z] || [], last = F.length && f === F[F.reduce((a, q, i) => (q.hit ? i : a), -1)];
     let got = 0;
     if (W.shots && e.z !== "thr") axCutShots(W, e, -25, f.rch || AX.REACH);
-    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; if (e.z === "thr" && t.id !== e.grab) return; const d = (t.x - e.x) * e.dir; if (d > -25 && d < (f.rch || AX.REACH) + t.w / 2 && axMeleeOK(e, t, e.z === "lu")) { got++; axDamage(W, e, t, f.dm || e.dmg, { melee: true, kb: f.kb || (e.z === "thr" && last), kbK: (f.kbR ? 0.9 + Math.random() * 1.5 : 1) * (f.kbX || 1), heavy: e.z === "m" || e.z[0] === "l" || e.z[0] === "x" || e.z[0] === "c" || e.z === "thr", brk: f.kb || e.z[0] === "c" || e.z === "thr", launch: !!f.launch || (e.st === "atk" && (e.z === "lu" || e.z === "xu") && e.idx === W.lead), air: e.st === "jump" }); } });
+    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; if (e.z === "thr" && t.id !== e.grab) return; const d = (t.x - e.x) * e.dir; if (d > -25 && d < (f.rch || AX.REACH) + t.w / 2 && axMeleeOK(e, t, e.z === "lu")) { got++; axDamage(W, e, t, f.dm || e.dmg, { melee: true, stun: f.stun, kb: f.kb || (e.z === "thr" && last), kbK: (f.kbR ? 0.9 + Math.random() * 1.5 : 1) * (f.kbX || 1), heavy: e.z === "m" || e.z[0] === "l" || e.z[0] === "x" || e.z[0] === "c" || e.z === "thr", brk: f.kb || e.z[0] === "c" || e.z === "thr", launch: !!f.launch || (e.st === "atk" && (e.z === "lu" || e.z === "xu") && e.idx === W.lead), air: e.st === "jump" }); } });
     if (W.gim) axgHitObj(W, e, f.rch || AX.REACH);
     if (!got) MG_SND.swish();
     if (got && e.st === "jump" && W.fun && !e.bounce) { e.bounce = true; e.jt = Math.min(e.jt, 200); e.air = null; if (axfB(W, "quake")) { W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 140, t: 0, life: 0.35, col: "#C8A050" }); W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < 140) { axDamage(W, e, t, 6, { mag: true, noEl: true, spot: true }); if (axfB(W, "rumble") && t.size === "sm") axfPos(W, t, 999); } }); } axPop(W, e.x, 260, W.ja === false ? "Bounce" : "踏み台", "#C8E8FF"); }
@@ -114269,7 +114946,7 @@ function axEnter(W, e, f) {
   const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
   if (sp) {
     let tx = e.x + e.dir * 190, bd = 1e9; W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const d = (t.x - e.x) * e.dir; if (d > 30 && d < 440 && d < bd) { bd = d; tx = t.x; } });
-    sp.forEach((q) => { const lane = q.at === "lane"; W.spots.push({ id: ++W.n, lane, kb: !!q.kb, kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : tx, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); });
+    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; W.spots.push({ id: ++W.n, lane, sigil: !!q.sigil, sHit: !!q.sHit, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
     MG_SND.swish();
   }
 }
@@ -114278,7 +114955,7 @@ function axStartAtk(W, e, z) {
   const nh = Math.max(1, fr[z].filter((f) => f.hit).length);
   e.dmg = z === "cha" ? AX.CHA : /^c[usdn]2$/.test(z) ? Math.round(AX.CHA * 1.5) : /^c[usd]$/.test(z) ? AX.CHA : z[0] === "x" ? AX.DMG.l : z === "thr" ? Math.round(AX.THR / nh) : AX.DMG[z[0]] || 8;
   if (!e.rushAgain) e.rushBack = false; e.rushAgain = false;
-  e.st = "atk"; e.z = z; e.fi = 0; e.ft = 0; e.queue = false; e.hbDone = {}; e.spellZ = null; e.atkT0 = W.t;
+  e.st = "atk"; e.z = z; e.fi = 0; e.ft = 0; e.queue = false; e.hbDone = {}; e.rbOk = false; e.rbFoe = null; e.rbFoes = []; e.spellZ = null; e.atkT0 = W.t; e.atkX0 = e.x; e.tnN = 0;
   e.heatK = 1;
   if (z[0] === "l") { const h0 = e.heat || 0; e.heatK = 1 - AX_HEAT.DROP * Math.min(100, h0) / 100; e.heat = Math.min(100, h0 + AX_HEAT.ADD); e.heatT = W.t;
     if (W.phase === "fight" && fr[z].some((f) => (f.shots && f.shots.length) || f.spots || f.spotsAlt) && axNearFoeD(W, e) >= AX_BOMB.FAR) e.far = (e.far || 0) + 1; /* 遠距離の3段目を使った回数（爆弾の合図）。近くの敵から FAR 以上離れて撃ったときだけ */ if (e.heat >= 100 && !e.oh) { e.oh = true; axPop(W, e.x, 230, W.ja === false ? "Overheat!" : "オーバーヒート！", "#FF6A3A", true); } }
@@ -114290,11 +114967,84 @@ const axDirOf = (e) => (e.inp.vy < 0 ? "u" : e.inp.vy > 0 ? "d" : e.inp.mv ? "s"
 const axZOf = (e, z, W) => { if (z !== "l") return z; const aw = W && e.awkT > W.t; if (e.oh && !aw) return null; const dd = axDirOf(e), d = "l" + dd; if (aw && e.fr && e.fr["x" + dd]) return "x" + dd; /* 覚醒中は上位互換（オーバーヒートしない） */ return W && axLocked(W, d) ? "ln" : d; };
 function axOhSay(W, e) { if (W.t - (e.ohSay || -9999) < 700) return; e.ohSay = W.t; axPop(W, e.x, 230, W.ja === false ? "Overheated" : "オーバーヒート中", "#FF8A5A"); MG_SND.tick(); }
 function axAttack(W, e) { if (e.st === "atk") { e.queue = true; return; } const z = W.t < e.chainT ? axZOf(e, e.chainZ, W) : "s"; if (!z) { axOhSay(W, e); return; } axStartAtk(W, e, z); }
-function axPress(W, e) {
+/* ★ 2026-12-12 Aki「全員空中で３回コンボできるように（その時だけ空中にとどまれる）３回目は斜め下に流れ星のように攻撃して４５度斜め下の地面に着地（攻撃しながら前方移動）」
+   1・2回目＝いつもの空中攻撃（その間と終わってから HOLD ms は落ちない）。3回目＝流れ星：45°斜め下へ V px/秒で進みながら当て、着地で周りに一撃。数値は仮 */
+/* 2026-12-12 Aki「ジャンプ３段の３段目：斜め方向に自分の武器で突進して滑る（敵の後ろをとりたい場合に使用するのが一般的）」
+   Aki（続き）「なぜ斜めに突進しない？突進の途中で地面に着地して斜めから真横に突進方向が変わるんじゃないの？突進って文字がかっこ悪いから「天駆」じゃない？」（出る言葉は「天駆」）
+   Aki（続き）「なんで軌道が斜め４５度じゃないの？地面にぶつからなきゃ」
+   → 3回目＝①今の高さから、画面の上で斜め45°下へ自分の武器で突進（横 V px/秒）→ ②地面にぶつかったら、横の速さ V のまま真横へ向きが変わって SL 進み、STOP 秒で止まる。
+     敵はすり抜ける。当たりは①②を通して1体1回（DM）。
+     ⚠️ 前の版（App_1934）の「低いときは MINH まで真上へ跳ね上がる」はやめた（真上に上がるので 45° の線にならず、地面へ向かわない）。
+     ⚠️ 戦いの画面は世界（960×480）を縦長の枠（520:322）に描くので、縦が W.kyx（約1.24）倍に伸びて見える。縦の速さを V / W.kyx にして、画面の上で 45° にそろえる。
+     ⚠️ カメラが追いかけると、画面の上では横の動きが消えて「ほぼ真下に落ちて、その場で止まる」ように見えた（実測：画面の角度 64°→88°、滑りは画面で 7px）。
+        天駆のあいだはカメラを止める（axMeteCam：画面の 25〜75% を出そうなときだけ動かす）。
+     尾は通った道そのもの（始まり→地面にぶつかった所→今）を描き、ぶつかった所に土けむりと光。
+   前の「着地で周りに一撃（LAND）と輪」はやめた。絵は air3（[0]突進・[1]地をはう突進）。当たりは重い一撃にしない（敵を前へ押し出すと後ろへ回れないため）。数値は仮
+   2026-12-13 Aki「やっぱり４５度ではなく３０度で」→ 斜めの角度は ANG（画面の上で、水平から下へ 30°）。45° から変えた理由は Aki の指示。
+     横の速さ V はそのまま（地面にぶつかったあとの真横と同じ速さで、速さが切り替わらない）。そのぶん斜めの部分は横に長く・時間も長くなる
+     （ジャンプの頂点 高さ118 から：横 約146→約253、時間 約0.22→約0.39秒）。 */
+const AX_AIRC = { HOLD: 380, V: 650, R: 70, DM: 18, LAND: 14, SL: 220, STOP: 0.12, Y0: 34, TRL: 360, FADE: 320, ANG: 30 };
+/* 天駆のあいだはカメラを止める（追いかけると、画面の上では真下に落ちて見え、滑りも止まって見える）。画面の 25〜75% を出そうなときだけ動かす */
+function axMeteCam(cam, x, w) { return Math.max(x - w * 0.75, Math.min(x - w * 0.25, cam)); }
+function axAirPress(W, e) {
+  if (!e.fr || !e.fr.air || axLocked(W, "air") || e.mete) return;
+  const n = e.airN || 0;
+  if (e.air && !e.air.done) { if (n < 3) e.airQ = true; return; }
+  if (n === 0 && !(e.jt > 70 && e.jt < 600 * (e.jd || 1))) return;
+  if (n >= 2) { axMeteor(W, e); return; }
+  e.airN = n + 1; e.airQ = false; e.dmg = AX.AIR; e.air = { fi: 0, ft: 0, done: false, t0: W.t }; e.airHold = W.t + AX_AIRC.HOLD + 400; axEnter(W, e, e.fr.air[0]); MG_SND.swish();
+}
+function axMeteor(W, e) { const A = e.fr.air; const lf0 = axLiftY(e), h0 = Math.max(0, axJy(e) - lf0); e.mete = { h: h0, hit: {}, ph: "dive", d: 0, t: 0 }; e.mtr = { x0: e.x, h0, lift: lf0, xl: null, tl: 0, end: 0, xe: 0 }; e.airN = 3; e.airQ = false; e.dmg = AX.AIR; e.air = { fi: A.length - 1, ft: 0, done: false, hold: true, t0: W.t }; axPop(W, e.x, 200 + e.mete.h, W.ja === false ? "Sky Dash" : "天駆", "#FFF6C0"); /* 2026-12-12 Aki「突進って文字がかっこ悪いから「天駆」」 */ MG_SND.swish(); }
+function axMeteorStep(W, e, dt) {
+  const M = e.mete, C = AX_AIRC, hit = (h) => W.ents.forEach((t) => { if (!axFoeAlive(t) || M.hit[t.id]) return; if (Math.abs(t.x - e.x) < C.R + t.w / 2 && t.y < h + 150 && t.y + (t.h || 90) > h - 30) { M.hit[t.id] = 1; axDamage(W, e, t, C.DM, { melee: true, air: true }); } });
+  if (M.ph === "slide") { /* 地面に着いたら真横へ（横の速さはそのまま）。SL 進んだら STOP 秒で止まる。敵はすり抜ける */
+    if (M.d < C.SL) { const d = Math.min(C.V * dt, C.SL - M.d); M.d += d; e.x = axClampX(e.x + e.dir * d); }
+    else { M.t += dt; e.x = axClampX(e.x + e.dir * C.V * Math.max(0, 1 - M.t / C.STOP) * dt); }
+    hit(0);
+    if (W.t >= (M.dustT || 0)) { M.dustT = W.t + 70; W.fx.push({ id: ++W.n, k: "dust", x: e.x - e.dir * 30, h: 0, t: 0, life: 0.35 }); }
+    if (M.t >= C.STOP) { if (e.mtr) { e.mtr.end = W.t; e.mtr.xe = e.x; } e.mete = null; e.st = "idle"; e.jt = 0; e.air = null; e.airN = 0; e.jh = 1; e.jd = 1; }
+    return; }
+  const ar = Math.max(0.8, Math.min(1.6, W.kyx || 1)), d = C.V * dt; M.h -= d * Math.tan(C.ANG * Math.PI / 180) / ar; e.x = axClampX(e.x + e.dir * d); hit(Math.max(0, M.h)); /* 画面の上で斜め ANG°（30°）下へ（縦は画面の伸びの分だけゆっくり） */
+  if (M.h > 0) return;
+  M.h = 0; M.ph = "slide"; M.d = 0; M.t = 0; if (e.mtr) { e.mtr.xl = e.x; e.mtr.tl = W.t; } W.quake = Math.max(W.quake, 0.18); /* 地面にぶつかる */
+  W.fx.push({ id: ++W.n, k: "dust", x: e.x, h: 0, t: 0, life: 0.45 }, { id: ++W.n, k: "dust", x: e.x + e.dir * 40, h: 0, t: 0, life: 0.4 }, { id: ++W.n, k: "dust", x: e.x - e.dir * 40, h: 0, t: 0, life: 0.4 }); MG_SND.thud();
+}
+/* 天駆の尾：通った道そのもの（始まり→地面にぶつかった所→今）。頭はぼかした光、ぶつかった所は地面に沿って広がる光（2026-12-12） */
+function axDrawMeteor(g, W, h, kx, ky) { const T = h.mtr; if (!T) return; const M = h.mete, C = AX_AIRC;
+  if (!M && !T.end) { T.end = W.t; T.xe = h.x; } /* ほかの動きで打ち切られた */
+  const fa = M ? 1 : 1 - (W.t - T.end) / C.FADE; if (fa <= 0) { h.mtr = null; return; }
+  const col = HA_COL[HF_SIGN(h.key)] || "#FFF6C0", S = (x, hh) => [(x - W.cam) * kx, (AX.GY - C.Y0 - T.lift - hh) * ky];
+  const P = [S(T.x0, T.h0)]; if (T.xl != null) P.push(S(T.xl, 0)); P.push(M ? S(h.x, Math.max(0, M.h)) : S(T.xe, 0));
+  let left = C.TRL * kx; const Q = [P[P.length - 1]]; /* 尾の長さを TRL までに（頭から逆にたどる） */
+  for (let i = P.length - 2; i >= 0 && left > 0; i--) { const a = P[i], b = Q[Q.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L <= left) { Q.push(a); left -= L; } else { const u = left / L; Q.push([b[0] + (a[0] - b[0]) * u, b[1] + (a[1] - b[1]) * u]); left = 0; } }
+  Q.reverse(); const t0 = Q[0], t1 = Q[Q.length - 1];
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  if (Q.length >= 2 && Math.hypot(t1[0] - t0[0], t1[1] - t0[1]) >= 2) { const line = () => { g.beginPath(); g.moveTo(t0[0], t0[1]); Q.slice(1).forEach((q) => g.lineTo(q[0], q[1])); g.stroke(); };
+    const gr = g.createLinearGradient(t0[0], t0[1], t1[0], t1[1]); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(1, col);
+    const gw = g.createLinearGradient(t0[0], t0[1], t1[0], t1[1]); gw.addColorStop(0, "rgba(255,255,255,0)"); gw.addColorStop(0.2, "rgba(255,255,255,0.55)"); gw.addColorStop(1, "#FFFFFF");
+    try { g.filter = `blur(${Math.max(1, Math.round(4 * kx))}px)`; } catch (e) {} g.globalAlpha = 0.85 * fa; g.strokeStyle = gr; g.lineWidth = 36 * kx; line(); try { g.filter = "none"; } catch (e) {}
+    g.globalAlpha = 0.95 * fa; g.strokeStyle = gw; g.lineWidth = 9 * kx; line(); }
+  if (T.xl != null && W.t - T.tl < 450) { const u = (W.t - T.tl) / 450, px = (T.xl - W.cam) * kx, cy = (AX.GY - T.lift) * ky, R = (40 + 110 * u) * kx; g.save(); g.translate(px, cy); g.scale(1, 0.3); const rg = g.createRadialGradient(0, 0, 0, 0, 0, R); rg.addColorStop(0, "#FFFFFF"); rg.addColorStop(0.4, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = 0.8 * (1 - u) * fa; g.fillStyle = rg; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill(); g.restore(); } /* 地面にぶつかった所 */
+  if (M) { const rg = g.createRadialGradient(t1[0], t1[1], 0, t1[0], t1[1], 40 * kx); rg.addColorStop(0, "#FFFFFF"); rg.addColorStop(0.35, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = 0.8; g.fillStyle = rg; g.beginPath(); g.arc(t1[0], t1[1], 40 * kx, 0, Math.PI * 2); g.fill(); }
+  g.restore(); }
+/* 自己強化のオーラ：ぼかした光と、のぼっていく炎のしずく（とがらせない） */
+function axDrawBuff(g, W, h, kx, ky) { const B = h.buff; if (!B || W.t >= B.until) return; const fade = Math.min(1, (B.until - W.t) / 800) * Math.min(1, (W.t - B.t0) / 300), col = HA_COL[HF_SIGN(h.key)] || "#FFB02A", jy = axJy(h), cx = (h.x - W.cam) * kx, cy = (AX.GY - 110 - jy) * ky, R = (78 + Math.sin(W.t / 420) * 6) * kx;
+  g.save(); g.globalAlpha = 0.75 * fade; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); gr.addColorStop(0, B.kind === "armor" ? "rgba(235,248,255,0.5)" : "rgba(255,240,180,0.45)"); gr.addColorStop(0.5, col + "66"); gr.addColorStop(1, col + "00"); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, R, R * 1.5, 0, 0, Math.PI * 2); g.fill();
+  if (B.kind !== "armor") for (let j = 0; j < 7; j++) { const ph = (W.t / 900 + j / 7) % 1, /* スーパーアーマーだけのときは、ぼかした光だけ */ x = cx + Math.sin(j * 2.3 + W.t / 500) * 44 * kx, y = (AX.GY - 20 - jy - ph * 190) * ky, s = (1 - ph) * 1.1 * kx, a = Math.sin(ph * Math.PI); g.globalAlpha = 0.6 * a * fade; g.fillStyle = j % 2 ? "#FFE070" : col; g.beginPath(); g.moveTo(x, y - 16 * s); g.bezierCurveTo(x + 8 * s, y - 6 * s, x + 9 * s, y + 4 * s, x, y + 10 * s); g.bezierCurveTo(x - 9 * s, y + 4 * s, x - 8 * s, y - 6 * s, x, y - 16 * s); g.fill(); }
+  g.restore(); }
+/* 吸い込みの絵：地面に範囲のうすい輪、まわりから真ん中へ流れこむ光の粒、真ん中の暗い渦（ぼかし） */
+function axDrawSuck(g, W, h, kx, ky) { const S = h.suck; if (!S || W.t >= S.until) return; const fade = Math.min(1, (S.until - W.t) / 400) * Math.min(1, (W.t - S.t0) / 250), cx = (S.x - W.cam) * kx, cy = (AX.GY - 70) * ky, col = "#7AD8F0";
+  g.save(); g.globalAlpha = 0.35 * fade; g.strokeStyle = col; g.lineWidth = 3 * kx; g.beginPath(); g.ellipse(cx, AX.GY * ky, S.r * kx, 26 * ky, 0, 0, Math.PI * 2); g.stroke();
+  const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 110 * kx); gr.addColorStop(0, "rgba(20,10,40,0.85)"); gr.addColorStop(0.45, "rgba(90,60,160,0.45)"); gr.addColorStop(1, "rgba(122,216,240,0)"); g.globalAlpha = 0.9 * fade; g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, 110 * kx, 90 * ky, 0, 0, Math.PI * 2); g.fill();
+  for (let j = 0; j < 30; j++) { const a = (j * 12 * Math.PI) / 180, ph = (W.t / 650 + j * 0.37) % 1, rr = S.r * (1 - ph), x = cx + Math.cos(a) * rr * kx, y = cy + Math.sin(a) * rr * 0.32 * ky, s = (2 + 4 * (1 - ph)) * kx; g.globalAlpha = 0.75 * fade * Math.sin(ph * Math.PI); g.fillStyle = j % 3 ? col : "#FFFFFF"; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill(); }
+  g.restore(); }
+/* 2026-12-12 射手の光の矢の雨・水瓶のビット：近く（±1000）の敵からばらばらに1体を選び、そこから左右に rnd ずらした所。敵がいなければ前のどこか */
+function axRndFoeX(W, e, rnd) { const F = W.ents.filter((t) => axFoeAlive(t) && Math.abs(t.x - e.x) < 1000), t = F.length ? F[Math.floor(Math.random() * F.length)] : null; return axClampX((t ? t.x : e.x + e.dir * (180 + Math.random() * 320)) + (Math.random() * 2 - 1) * rnd); }
+function axPress(W, e) { if (e) e.bsc = 0; /* 2026-12-13 下の溜め中に攻撃＝溜めは消えて下の技 */
   if (!e.fr || !axAble(e) || (W.phase !== "fight" && W.phase !== "field")) return;
   if (W.as && W.as.combo && e.idx === W.lead && !W.auto && W.phase === "fight") { e.autoHold = true; if (e.st === "atk") { e.queue = true; return; } if (axFree(e) && e.st !== "chg") { axAttack(W, e); return; } } /* 補助：押し続けで連続技 */
   if (e.st === "jump" && axDiveOk(W, e)) { if (e.oh && !(e.awkT > W.t)) axOhSay(W, e); else { axDiveStart(W, e); return; } } /* 2026-12-06 溜めジャンプのあとの攻撃＝真下へスフィア */
-  if (e.st === "jump") { if (e.fr.air && !axLocked(W, "air") && !e.air && e.jt > 70 && e.jt < 600 * (e.jd || 1)) { e.dmg = AX.AIR; e.air = { fi: 0, ft: 0, done: false, t0: W.t }; axEnter(W, e, e.fr.air[0]); MG_SND.swish(); } return; }
+  if (e.st === "jump") { axAirPress(W, e); return; } /* 2026-12-12 空中3連 */
   if (e.st === "atk" && axfCancel(W, e)) return;
   if (e.st === "atk") { e.queue = true; return; }
   if (e.st === "play") return;
@@ -114322,6 +115072,9 @@ const AX_KS = {}; /* いま押している矢印キー（操作キャラを切�
    上を押したまま溜めを放しても、残っていた「横へ歩く」が勝って横の溜め技になっていた。交代した瞬間に、いま押しているキーで上書きする */
 function axApplyKs(W) { const e = W.ents[W.lead]; if (!e || W.auto) return; e.inp.mv = (AX_KS.ArrowRight ? 1 : 0) - (AX_KS.ArrowLeft ? 1 : 0); e.inp.vy = (AX_KS.ArrowDown ? 1 : 0) - (AX_KS.ArrowUp ? 1 : 0); }
 /* 軽いカットイン：画面が一瞬暗くなり、星座の色の斜めの帯が横切って、帯の中に技を出したキャラの顔（立ち絵の上半分）。0.2秒で入って、0.25秒で抜ける。前にも後ろにも1.1秒 */
+/* 2026-12-12 星の獄のスロー：画面の縁に虹色の光（ゆっくり色が回る）。敵の動きは 0.3 倍 */
+function AxSlow({ u }) { const a = Math.max(0, Math.min(1, u / 0.1, (1 - u) / 0.15)), h = Math.round(u * 540) % 360;
+  return <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 6, boxShadow: `inset 0 0 70px 18px hsla(${h},90%,62%,${0.5 * a}), inset 0 0 26px 6px hsla(${(h + 120) % 360},90%,70%,${0.45 * a})`, background: `rgba(10,6,30,${0.16 * a})` }} />; }
 function AxCutin({ c, u }) {
   const inn = Math.min(1, u / 0.18), out = u > 0.75 ? 1 - (u - 0.75) / 0.25 : 1, a = Math.max(0, Math.min(inn, out)), sx = (1 - inn) * 120 - (u > 0.75 ? (u - 0.75) * 400 : 0);
   const sg = HF_SIGN(c.key || ""), src = axSvgUrl("cutin|" + sg, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="80" fill="${c.col}" opacity="0.35"/>${haMot(sg, 100, 100, 4, 0)}${haMot(sg, 50, 60, 2, 1)}${haMot(sg, 150, 140, 2, 2)}</svg>`);
@@ -114330,13 +115083,25 @@ function AxCutin({ c, u }) {
     <div style={{ position: "absolute", left: "-20%", right: "-20%", top: "34%", height: "26%", transform: `translateX(${sx}%) skewY(-8deg)`, background: `linear-gradient(90deg, transparent 0%, ${c.col} 18%, #FFFFFF 50%, ${c.col} 82%, transparent 100%)`, opacity: 0.85 * a, boxShadow: `0 0 40px ${c.col}` }} />
     <div style={{ position: "absolute", left: "-20%", right: "-20%", top: "37%", height: "20%", transform: `translateX(${-sx}%) skewY(-8deg)`, background: "#12081E", opacity: 0.8 * a }} />
     {src && <img alt="" src={src} style={{ position: "absolute", left: `${30 + sx * 0.5}%`, top: "28%", height: "40%", opacity: a, filter: `drop-shadow(0 0 12px ${c.col})` }} />}
-    <div style={{ position: "absolute", width: "100%", top: "43%", textAlign: "center", color: "#FFFFFF", fontWeight: 900, fontSize: "clamp(18px, 5vw, 40px)", letterSpacing: "0.3em", opacity: a, textShadow: `0 0 12px ${c.col}, 0 0 4px #000` }}>{c.ja === false ? "Star Prison" : "星の獄"}</div>
+    <div style={{ position: "absolute", width: "100%", top: "43%", textAlign: "center", color: "#FFFFFF", fontWeight: 900, fontSize: "clamp(18px, 5vw, 40px)", letterSpacing: "0.3em", opacity: a, textShadow: `0 0 12px ${c.col}, 0 0 4px #000` }}>{c.name ? (c.ja === false ? c.name[1] : c.name[0]) : c.ja === false ? "Star Prison" : "星の獄"}</div>
+    {c.name && <div style={{ position: "absolute", width: "100%", top: "36%", textAlign: "center", color: "#FFE9A8", fontWeight: 900, fontSize: "clamp(11px, 2.6vw, 18px)", letterSpacing: "0.5em", opacity: a, textShadow: "0 0 6px #000" }}>{c.ja === false ? "SECRET ART" : "秘奥義"}</div>}
   </div>;
 }
+/* 2026-12-12 Aki「虹必殺それ自体がダメージじゃなくって、スローモーションを当てたからすごい技が発動する」：sTry＝[手前, 奥]（向き基準）。
+   そこに敵がいれば世界をゆっくり（slowmo）にして続き（大技）へ。当たった敵は一瞬ひるむ（主は除く）。いなければ最後のコマ（空振り）へ飛ぶ。痛さは無い */
+function axSlowTry(W, e, f) { const [a, b] = f.sTry, hit = W.ents.filter((o) => { if (!axFoeAlive(o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > a - w && d < b + w; });
+  if (!hit.length) { const F = e.fr[e.z]; e.fi = F.length - 1; e.ft = 0; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); MG_SND.swish(); return false; }
+  W.slowmo = { t0: W.t, life: f.slowmo || 3400 }; hit.forEach((o) => { if (o.type !== "boss" && o.st !== "fly") { o.st = "hurt"; o.t = 0; o.hurtT = Math.max(o.hurtT || 0, 0.5); } }); axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); return true; }
+/* 2026-12-12 虹必殺→秘奥義。axRbTrig＝スローを当てた（最初の1回だけ「スロー！」、当てた敵を覚える）。axOugiStart＝秘奥義の始め（カットインに名前、世界をゆっくり、当てた敵を③の手前まで止める） */
+function axRbTrig(W, e, list) { if (!e || !list.length) return; if (!e.rbOk) { e.rbOk = true; e.rbFoe = list[0].id; W.slowmo = { t0: W.t, life: 4000 }; axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); }
+  list.forEach((o) => { if (!(e.rbFoes || (e.rbFoes = [])).includes(o.id)) e.rbFoes.push(o.id); if (o.type !== "boss" && o.st !== "fly") { o.st = "hurt"; o.t = 0; o.hurtT = Math.max(o.hurtT || 0, 0.5); } }); }
+function axRbHitChk(W, e, r) { axRbTrig(W, e, W.ents.filter((o) => { if (!axFoeAlive(o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > r[0] - w && d < r[1] + w; })); }
+function axOugiStart(W, e, O) { W.cutin = { t0: W.t, life: 1300, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja, name: O.name }; W.slowmo = { t0: W.t, life: O.slow }; (e.rbFoes || []).forEach((id) => { const t = W.ents.find((o) => o.id === id); if (t && axFoeAlive(t)) t.gHeld = W.t + O.hold; }); MG_SND.boom(); }
+const axRbX = (W, e, tx) => { const t = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (t) return t.x; let bx = tx, bb = 1e9; W.ents.forEach((o) => { if (axFoeAlive(o) && Math.abs(o.x - e.x) < bb) { bb = Math.abs(o.x - e.x); bx = o.x; } }); return bx; };
 function axGrabStep(W, e, f) {
   if (f.gTry) { let t = null, bd = 1e9; W.ents.forEach((o) => { if (!axFoeAlive(o) || (o.y || 0) > 40) return; const d = (o.x - e.x) * e.dir; if (d > -20 && d < f.gTry + (o.w || 60) / 2 && d < bd) { bd = d; t = o; } });
     if (!t) { const F = e.fr[e.z]; e.fi = F.length - 1; e.ft = 0; e.grab = null; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); return; }
-    e.grab = t.id; e.x = axClampX(t.x - e.dir * Math.max(50, (t.w || 60) / 2 + 30)); t.gHeld = W.t + 2000; if (t.type !== "boss") { t.st = "hurt"; t.t = 0; t.hurtT = 9; } W.cutin = { t0: W.t, life: 1100, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja }; W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); return; }
+    e.grab = t.id; if (f.gPull) { if (t.type !== "boss" && t.size !== "xl") t.x = axClampX(e.x + e.dir * Math.max(60, (t.w || 60) / 2 + 40)); } else e.x = axClampX(t.x - e.dir * Math.max(50, (t.w || 60) / 2 + 30)); t.gHeld = W.t + (f.gHold || 2000); if (t.type !== "boss") { t.st = "hurt"; t.t = 0; t.hurtT = 9; } if (!f.gPull) W.cutin = { t0: W.t, life: 1100, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja }; if (f.slowmo) W.slowmo = { t0: W.t, life: f.slowmo }; W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); return; } /* gPull＝蔓で引き寄せる（2026-12-12） */
   const t = W.ents.find((o) => o.id === e.grab);
   if (f.gk && t && axFoeAlive(t)) { axDamage(W, e, t, f.gk, { melee: true, heavy: true, unblock: true, brk: true, kb: !!f.gEnd, kbK: f.gEnd ? 1.8 : 1, x: e.x }); W.flash = { t: 0, life: 0.08, a: f.gEnd ? 0.6 : 0.25, col: "#FFFFFF" }; if (f.gEnd) { t.gHeld = 0; if (t.st === "hurt" && t.type !== "boss") t.hurtT = 0.3; e.grab = null; } }
   if (f.gWhiff && t) { t.gHeld = 0; e.grab = null; }
@@ -114351,7 +115116,7 @@ function axRelease(W, e) {
   if (e.st === "atk" || e.st === "jump" || e.st === "play" || !axAble(e)) return;
   axAttack(W, e);
 }
-function axJump(W, e) { if (e.fr && e.fr.jump && !axLocked(W, "jump") && (axFree(e) || axfJumpCancel(W, e)) && (W.phase === "fight" || W.phase === "field")) { e.held = false; e.air = null; e.st = "jump"; e.jt = 0; e.jh = AX_JUMP.H; e.jd = AX_JUMP.D; e.jcK = 0; e.dive = null; e.diveUsed = false; e.bounce = false; MG_SND.swish(); } }
+function axJump(W, e) { if (e.fr && e.fr.jump && !axLocked(W, "jump") && (axFree(e) || axfJumpCancel(W, e)) && (W.phase === "fight" || W.phase === "field")) { e.held = false; e.air = null; e.airN = 0; e.airQ = false; e.mete = null; e.st = "jump"; e.jt = 0; e.jh = AX_JUMP.H; e.jd = AX_JUMP.D; e.jcK = 0; e.dive = null; e.diveUsed = false; e.bounce = false; MG_SND.swish(); } }
 /* ⚠️ 2026-12-06 Aki「ジャンプも長押しでチャージジャンプ」：ジャンプのボタンは離したときに跳ぶ（攻撃と同じ）。
    短く押す（HOLD ms 未満）＝いつものジャンプ。長く押すとしゃがんで溜め（水色の帯）、FULL ms で満タン（輪・「大ジャンプ」）。
    溜めた分だけ高く（最大 1+H 倍）・長く（最大 1+D 倍）跳ぶ。満タンで跳んだ瞬間だけ少し無敵（inv 秒）。
@@ -114536,6 +115301,11 @@ function axDodge(W, e) { if (!e.fr || !axFree(e) || (W.phase !== "fight" && W.ph
 /* ---- 主人公を1コマ進める（トレーニングと同じ動き。入力は e.inp。CPU も人も同じ入口） ---- */
 function axHeroStep(W, e, dt) {
   const fr = e.fr; if (!fr) return;
+  if (e.buff && (W.t >= e.buff.until || e.st === "ko")) e.buff = null;
+  if (e.suck) { const S = e.suck; if (W.t >= S.until || e.st === "ko") { if (S.got >= 1) axPop(W, e.x, 260, "+" + Math.round(S.got), "#6AE07A"); e.suck = null; } /* 吸い込み：引き寄せと、体力を吸う */
+    else { W.ents.forEach((t) => { if (!axFoeAlive(t) || t.type === "boss" || t.size === "xl" || t.gHeld > W.t || t.st === "fly") return; const d = S.x - t.x; if (Math.abs(d) < S.r && Math.abs(d) > 24) t.x = axClampX(t.x + Math.sign(d) * Math.min(Math.abs(d) - 20, S.v * dt)); });
+      if (W.t >= S.nx) { S.nx = W.t + S.tick; let sum = 0; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(S.x - t.x) < S.r && t.y < 300) { axDamage(W, e, t, S.dmg, { mag: true, spot: true, noTp: true, noEl: true, x: S.x }); sum += S.dmg; } }); if (sum > 0 && e.hp > 0) { const h = sum * S.heal; e.hp = Math.min(e.hpMax, e.hp + h); S.got += h; } } } }
+  if (e.spirit) { const P = e.spirit; if (W.t >= P.until || e.st === "ko") e.spirit = null; else if (W.t >= P.nx) { P.nx = W.t + P.tick; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < P.r + (t.w || 60) / 2 && t.y < 200) axDamage(W, e, t, P.dm, { spot: true, noEl: true, noTp: true, x: e.x }); }); } } /* 精霊のまとい：体のまわりの敵に当たり続ける */
   e.inv = Math.max(0, e.inv - dt); e.gst = Math.max(0, e.gst - dt); e.flash = Math.max(0, e.flash - dt);
   axStatStep(W, e, dt);
   if (e.heat > 0 && e.st !== "atk" && e.st !== "chg" && e.st !== "cast" && W.t - (e.heatT || 0) > AX_HEAT.WAIT) { e.heat = Math.max(0, e.heat - AX_HEAT.COOL * dt); if (e.oh && e.heat <= AX_HEAT.CLEAR) e.oh = false; }
@@ -114549,7 +115319,7 @@ function axHeroStep(W, e, dt) {
   if (e.stop > 0) { e.stop -= dt; return; }
   if (e.st === "stun") return;
   if (e.chgWait) { const w = e.chgWait; if (e.st !== "chg" || e.st === "hurt" || e.st === "ko") e.chgWait = null; else { const r = axChargeGo(W, e, w); if (r === "wait") return; e.chgWait = null; if (!r) e.st = "idle"; return; } } /* 溜めを離した技の絵を待っている */
-  if (e.st === "cast") { e.castT += dt; e.ft += dt * 1000; const C = fr.cast; if (C) while (e.ft >= C[e.fi].ms) { e.ft -= C[e.fi].ms; e.fi = (e.fi + 1) % C.length; } if (e.castT >= AX_SPELL[e.castK].time) axCastDone(W, e); return; }
+  if (e.st === "cast") { e.castT += dt; e.ft += dt * 1000; const C = fr.cast; if (C) while (e.ft >= C[e.fi].ms) { e.ft -= C[e.fi].ms; e.fi = (e.fi + 1) % C.length; } if (e.castT >= (e.castTime || AX_SPELL[e.castK].time)) axCastDone(W, e); return; }
   const ms = dt * 1000, inp = e.stat && e.stat.cnf > 0 && W.phase === "fight" ? { ...e.inp, mv: -(e.inp.mv || 0), face: -(e.inp.face || 0) } : e.inp; /* 混乱：左右が逆 */
   if (e.kv) { e.x = axClampX(e.x + e.kv * dt); e.kv *= Math.pow(0.02, dt); if (Math.abs(e.kv) < 5) e.kv = 0; }
   if (e.st === "ko" || e.st === "hurt" || e.st === "win") {
@@ -114560,14 +115330,16 @@ function axHeroStep(W, e, dt) {
   }
   if (e.st === "atk") {
     if (e.autoHold) e.queue = true;
-    const F = fr[e.z]; let rest = ms;
+    const F = fr[e.z]; let rest = ms * (e.buff ? e.buff.aspd : 1); /* 自己強化：攻撃が速く */
     while (e.st === "atk" && rest > 0 && e.stop <= 0) {
       const f = F[e.fi];
+      if (f.sGate && !e.rbOk) { if (W.t - (e.gateT0 || 0) < f.sGate) { rest = 0; break; } e.fi = F.length - 1; e.ft = 0; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); MG_SND.swish(); continue; } /* 虹必殺：当たっていなければ空振り（秘奥義は出ない） */
       if (f.brk && (inp.mv === -e.dir || e.queue || inp.grd)) { const k = F.findIndex((q) => q.end); if (k > e.fi) { e.fi = k; e.ft = 0; e.queue = false; axEnter(W, e, F[k]); continue; } }
+      if (f.tn && e.idx === W.lead && !W.auto && inp.mv === -e.dir && (e.tnN || 0) < f.tn[1]) { e.dir = -e.dir; e.tnN = (e.tnN || 0) + 1; e.fi = f.tn[0]; e.ft = 0; e.hbDone = {}; axPop(W, e.x, 230, W.ja === false ? "Turn" : "切り返し", "#FFE070"); axEnter(W, e, F[e.fi]); continue; } /* 2026-12-12 居合の切り返し */
       const step = Math.min(rest, f.ms - e.ft); rest -= step; e.ft += step;
       if (f.mv) e.x = axClampX(e.x + e.dir * (f.ctl ? (inp.vy > 0 ? 0 : inp.mv === -e.dir ? -1 : 1) : 1) * f.mv * step / 1000);
       if (f.hb && W.shots) axCutShots(W, e, f.hb[0], f.hb[1]);
-      if (f.hb) W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const k = e.fi + "|" + t.id; if (e.hbDone[k]) return; const d = (t.x - e.x) * e.dir; if (d >= f.hb[0] - t.w / 2 && d <= f.hb[1] + t.w / 2 && t.y < 200) { e.hbDone[k] = 1; axDamage(W, e, t, f.dm || e.dmg, { melee: true, heavy: true, brk: true, kb: f.kb }); } });
+      if (f.hb) W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const k = e.fi + "|" + t.id; if (e.hbDone[k]) return; const d = (t.x - e.x) * e.dir; if (d >= f.hb[0] - t.w / 2 && d <= f.hb[1] + t.w / 2 && t.y < 200) { e.hbDone[k] = 1; axDamage(W, e, t, f.dm || e.dmg, { melee: true, heavy: true, brk: true, kb: f.kb, stun: f.stun }); } });
       if (e.ft >= f.ms - 0.001) {
         e.ft = 0; e.fi += 1;
         if (e.fi >= F.length && !e.rushBack && e.idx === W.lead && !W.auto && e.inp.mv && F.some((q) => (q.mv || 0) >= 400)) { const back = e.inp.mv === -e.dir; e.rushBack = true; e.rushAgain = true; e.dir = e.inp.mv; const zz = e.z; axStartAtk(W, e, zz); e.rushBack = true; axPop(W, e.x, 220, W.ja === false ? (back ? "Turn!" : "Again!") : back ? "折り返し！" : "もう一度！", "#FFE070"); continue; } /* ⚠️ 2026-12-05 Aki「切り返しだけでなく進行方向だともう一度同じ方向に発動」 */ /* 2026-12-04 突撃の往復：終わりぎわに逆を押していたら、逆向きにもう一度（1回だけ・TP なし） */
@@ -114576,26 +115348,30 @@ function axHeroStep(W, e, dt) {
       }
     }
   } else if (e.st === "jump") {
-    if (e.dive && !e.dive.done) { const t = W.t - e.dive.t0; if (!e.dive.fired && t >= AX_DIVE.FIRE) { e.dive.fired = true; axDiveFire(W, e); } if (t >= AX_DIVE.HOLD) e.dive.done = true; } /* 宙で止まって真下へ放つ（その間は落ちない・動かない） */
-    else { e.jt += ms * (W.gim && W.gim.lowg ? W.gim.lowg : 1); if (inp.mv) e.x = axClampX(e.x + inp.mv * AX.SPD * dt); }
-    if (e.air && !e.air.done && fr.air) { const A = fr.air, q = e.air; q.ft += ms; while (!q.done && q.ft >= A[q.fi].ms) { q.ft -= A[q.fi].ms; q.fi += 1; if (q.fi >= A.length) q.done = true; else axEnter(W, e, A[q.fi]); } }
-    if (e.jt >= 720 * (e.jd || 1)) { e.st = "idle"; e.jt = 0; e.air = null; e.jh = 1; e.jd = 1; }
+    if (e.mete) axMeteorStep(W, e, dt); /* 2026-12-12 空中3連の3回目：流れ星 */
+    else if (e.dive && !e.dive.done) { const t = W.t - e.dive.t0; if (!e.dive.fired && t >= AX_DIVE.FIRE) { e.dive.fired = true; axDiveFire(W, e); } if (t >= AX_DIVE.HOLD) e.dive.done = true; } /* 宙で止まって真下へ放つ（その間は落ちない・動かない） */
+    else if (e.airN && ((e.air && !e.air.done) || W.t < (e.airHold || 0))) { if (inp.mv) e.dir = inp.mv; } /* 空中3連の間は宙にとどまる */
+    else { e.jt += ms * (W.gim && W.gim.lowg ? W.gim.lowg : 1); if (inp.mv) e.x = axClampX(e.x + inp.mv * AX.SPD * (e.buff ? e.buff.spd : 1) * dt); }
+    if (e.st === "jump" && e.air && !e.air.done && !e.air.hold && fr.air) { const A = fr.air, q = e.air; q.ft += ms; while (!q.done && q.ft >= A[q.fi].ms) { q.ft -= A[q.fi].ms; q.fi += 1; if (q.fi >= A.length) q.done = true; else axEnter(W, e, A[q.fi]); }
+      if (q.done && e.airN) { e.airHold = W.t + AX_AIRC.HOLD; if (e.airQ) { e.airQ = false; axAirPress(W, e); } } }
+    if (e.st === "jump" && !e.mete && e.jt >= 720 * (e.jd || 1)) { e.st = "idle"; e.jt = 0; e.air = null; e.jh = 1; e.jd = 1; e.airN = 0; }
   } else if (e.st === "jchg") { /* 溜めジャンプの溜め：しゃがんで止まる。向きだけ変えられる。ガードを押したらやめる */
     if (inp.face) e.dir = inp.face; else if (inp.mv) e.dir = inp.mv;
     if (!e.jcFull && W.t - e.jcT >= AX_JC.FULL) { e.jcFull = true; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.4, col: "#9FE0FF" }); axPop(W, e.x, 230, W.ja === false ? "High jump" : "大ジャンプ", "#9FE0FF"); MG_SND.ping(); }
-    if (inp.grd || e.idx !== W.lead || W.auto) e.st = "idle";
+    if (inp.grd || inp.mg || e.idx !== W.lead || W.auto) e.st = "idle";
   } else if (e.st === "play") {
     const F = fr[e.pz]; e.ft += ms; if (e.pmove && e.fi === 1) e.x = axClampX(e.x + e.pmove * dt);
     if (e.itemK && W.t >= e.itemAt) axItemApply(W, e);
     while (e.st === "play" && e.ft >= F[e.fi].ms) { e.ft -= F[e.fi].ms; e.fi += 1; if (e.fi >= F.length) e.st = "idle"; }
-  } else if (e.held && !inp.grd && !axLocked(W, "chg") && !(e.stat && e.stat.nch > 0) && W.t - e.hT > AX.HOLD) { e.st = "chg"; if (!fr.chg) axFrameNow(e, "chg"); if (!fr.cha) axFrameNow(e, "cha"); /* 溜めの絵がまだ無くても溜める（絵はすぐ作らせる。無い間は立ち姿） */
-  } else if (inp.grd && fr.guard) { if (e.st !== "guard") { e.grdT0 = W.t; e.gcArm = false; e.gcNo = false; } e.st = "guard";
-    if (!e.gcArm && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM && e.tp < AX_GC.TP) { if (!e.gcNo) { e.gcNo = true; axPop(W, e.x, 235, W.ja === false ? "Not enough TP" : "TPが足りない", "#B8B8C8"); } }
-    else if (!e.gcArm && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM) { e.gcArm = true; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 80, t: 0, life: 0.45, col: "#FFD040" }); axPop(W, e.x, 235, W.ja === false ? "Counter stance" : "カウンター構え", "#FFD040"); MG_SND.ping(); } /* 2026-12-06 押し続けでカウンター構え */ if (inp.face) e.dir = inp.face;
+  } else if (e.held && !inp.grd && !inp.mg && !axLocked(W, "chg") && !(e.stat && e.stat.nch > 0) && W.t - e.hT > AX.HOLD) { e.st = "chg"; if (!fr.chg) axFrameNow(e, "chg"); if (!fr.cha) axFrameNow(e, "cha"); /* 溜めの絵がまだ無くても溜める（絵はすぐ作らせる。無い間は立ち姿） */
+  } else if ((inp.grd || (inp.mg && W.phase === "fight")) && fr.guard) { if (e.st !== "guard") { e.grdT0 = W.t; e.gcArm = false; e.gcNo = false; } e.st = "guard"; e.bsc = 0;
+    if (!e.gcArm && !inp.mg && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM && e.tp < AX_GC.TP) { if (!e.gcNo) { e.gcNo = true; axPop(W, e.x, 235, W.ja === false ? "Not enough TP" : "TPが足りない", "#B8B8C8"); } }
+    else if (!e.gcArm && !inp.mg && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM) { e.gcArm = true; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 80, t: 0, life: 0.45, col: "#FFD040" }); axPop(W, e.x, 235, W.ja === false ? "Counter stance" : "カウンター構え", "#FFD040"); MG_SND.ping(); } /* 2026-12-06 押し続けでカウンター構え */ if (inp.face) e.dir = inp.face;
   } else if (inp.vy > 0 && fr.crouch && !inp.mv) { e.st = "crouch";
-  } else if (inp.mv) { e.st = "walk"; e.dir = inp.mv; e.runT += ms; e.x = axClampX(e.x + inp.mv * (e.runT > 400 && fr.run ? AX.RUN : AX.SPD) * dt); e.wt += ms;
+  } else if (inp.mv) { e.st = "walk"; e.dir = inp.mv; e.runT += ms; e.x = axClampX(e.x + inp.mv * (e.runT > 400 && fr.run ? AX.RUN : AX.SPD) * (e.buff ? e.buff.spd : 1) * dt); e.wt += ms;
   } else { e.st = "idle"; e.wt = 0; e.runT = 0; if (inp.face) e.dir = inp.face; }
   if (!inp.mv) e.runT = 0;
+  { const mgo = e.st === "guard" && !!inp.mg && W.phase === "fight"; if (mgo && !e.mgOn) e.mgT0 = W.t; e.mgOn = mgo; } axBsStep(W, e); /* 2026-12-13 マジックガードの構え・下の溜め */
 }
 const axIdle = (fn) => (typeof window !== "undefined" && window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
 /* 技の効果の絵（敵の所に生じる絵・飛ぶ物）。⚠️ 2026-11-17 Aki「味方の技のエフェクトが表示されないことが時々あった」→
@@ -114682,14 +115458,61 @@ function axDrawHoldBar(g, W, h, kx, ky) {
   g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(x - 1, y - 1, w + 2, hh + 2); const no = !J && h.tp < AX_GC.TP && !h.gcArm; g.fillStyle = J ? "#7FD0FF" : no ? "#8A8A9A" : "#FFC840"; g.fillRect(x, y, w * q, hh); if (no) return;
   if (q >= 1) { const a = 0.5 + 0.5 * Math.sin(W.t / 400); g.save(); g.shadowColor = J ? "#BFE8FF" : "#FFE890"; g.shadowBlur = (6 + 10 * a) * kx; g.strokeStyle = "#FFFFFF"; g.lineWidth = 2; g.strokeRect(x - 1, y - 1, w + 2, hh + 2); g.restore(); }
 }
+/* 精霊のまといを描く（双子の溜め止、2026-12-12）。ぼかした光の玉が6つ、体のまわりの楕円を回る。奥は薄く小さい。最後の3秒でゆっくり消える */
+const AX_EL6C = ["#FF5A3A", "#3A9AE8", "#8AE0A8", "#A88A58", "#7A3AD8", "#FFF2A0"];
+function axDrawSpirit(g, W, h, kx, ky, front) {
+  const P = h.spirit; if (!P || W.t >= P.until) return; const left = P.until - W.t, fade = Math.min(1, left / 1500) * Math.min(1, (W.t - P.t0) / 300), jy = axJy(h);
+  const cx = (h.x - W.cam) * kx, cy = (AX.GY - 120 - jy) * ky, rx = (P.r - 30) * kx, ry = 44 * ky;
+  if (!front) { g.globalAlpha = 0.28 * fade; g.strokeStyle = "#FFF2C0"; g.lineWidth = Math.max(1, 3 * kx); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.stroke(); } /* 回る道（うすい輪） */
+  AX_EL6C.forEach((col, j) => { const a = W.t / 260 + j * 1.0472, s = Math.sin(a); if ((s >= 0) !== front) return; const x = cx + Math.cos(a) * rx, y = cy + s * ry, d = 0.7 + 0.3 * (s + 1) / 2, R = 40 * kx * d;
+    const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(0.18, "#FFFFFF"); gr.addColorStop(0.4, col); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalAlpha = fade * (0.7 + 0.3 * d); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill(); });
+  g.globalAlpha = 1;
+}
+/* 2026-12-13 水瓶の溜め上のビット（追いかける）。
+   出る：絵の扇と同じ位置に全部並ぶ → GO 秒後から STAG 秒ずつずらして一機ずつ飛ぶ。最初は外向きに OUT で飛び出し、近い敵へ向きを変える（曲がって向かう）。
+   速さは ACC で VMAX まで上がる。曲がる強さは時間とともに強くなる（敵のまわりを回り続けない）。当たったら弾けて消える。LIFE 秒で消える。
+   狙い：出した時に RANGE 以内の生きている敵を近い順に並べ、ビットごとに順に振り分ける。狙った敵が倒れたら、ビットの近く（SEEK）の敵へ。敵がいなければ前へ飛び、LOST 秒で弾けて消える。
+   尾は点（ぼかした光の粒）だけで、線は引かない（交わる線を作らない） */
+const AX_HB = { GO: 0.06, STAG: 0.045, OUT: 380, VMAX: 1150, ACC: 2600, TURN: 6, LIFE: 2.4, RANGE: 1100, SEEK: 600, LOST: 0.7, TR: 6 }; /* SEEK：狙いが倒れたとき、ビットから SEEK 以内の敵を狙い直す。LOST：狙いが無いまま LOST 秒で弾けて消える（画面の外の敵まで飛んで行かない） */
+function axHBitSpawn(W, e, H) { if (W.pf) return; const jy = axJy(e) + 0, col = HA_COL[HF_SIGN(e.key)] || "#2EE0E0";
+  const foes = (W.ents || []).filter((t) => t.side === "e" && axFoeAlive(t) && Math.abs(t.x - e.x) < AX_HB.RANGE).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x));
+  W.hbit = W.hbit || [];
+  for (let j = 0; j < H.n; j++) { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85;
+    W.hbit.push({ id: ++W.n, own: e.id, x: e.x + e.dir * (bx - 100), h: 250 - by + jy, vx: e.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, tg: foes.length ? foes[j % foes.length].id : null, dmg: H.dmg, col, tr: [], hk: e.heatK || 1, dir: e.dir }); }
+  MG_SND.swish(); }
+function axHBitStep(W, dt) { if (!W.hbit || !W.hbit.length) return;
+  W.hbit = W.hbit.filter((s) => { s.t += dt;
+    if (s.dead != null) return s.t - s.dead < 0.28;
+    if (s.t < s.go) return true;
+    let tg = s.tg != null ? W.ents.find((x) => x.id === s.tg) : null;
+    if (!tg || !axFoeAlive(tg)) { tg = W.ents.filter((t) => t.side === "e" && axFoeAlive(t) && Math.abs(t.x - s.x) < AX_HB.SEEK).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0] || null; s.tg = tg ? tg.id : null; }
+    if (!tg) { if (s.lostT == null) s.lostT = s.t; if (s.t - s.lostT > AX_HB.LOST) { s.dead = s.t; return true; } } else s.lostT = null;
+    const u = s.t - s.go, sp = Math.min(AX_HB.VMAX, AX_HB.OUT + AX_HB.ACC * u);
+    if (tg) { const dx = tg.x - s.x, dh = (tg.y || 0) + (tg.h || 120) * 0.55 - s.h, L = Math.hypot(dx, dh) || 1, k = Math.min(1, dt * AX_HB.TURN * (1 + u * 2)); s.vx += ((dx / L) * sp - s.vx) * k; s.vh += ((dh / L) * sp - s.vh) * k; }
+    else { s.vx += (s.dir * sp - s.vx) * Math.min(1, dt * 3); s.vh *= Math.exp(-3 * dt); }
+    s.tr.push([s.x, s.h]); if (s.tr.length > AX_HB.TR) s.tr.shift();
+    s.x += s.vx * dt; s.h += s.vh * dt;
+    if (tg && Math.abs(tg.x - s.x) < (tg.w || 60) / 2 + 10 && s.h > (tg.y || 0) - 10 && s.h < (tg.y || 0) + (tg.h || 120) + 10) { const own = W.ents.find((x) => x.id === s.own); if (own) axDamage(W, own, tg, s.dmg, { mag: true, x: s.x - (Math.sign(s.vx) || s.dir), evk: "hb" + s.id, hk: s.hk, evz: AZ_EV.big }); W.hbitHit = (W.hbitHit || 0) + 1; s.dead = s.t; return true; }
+    return u < AX_HB.LIFE && s.h > -40 && s.h < 900; }); }
+function axDrawHBits(g, W, kx, ky) { const L = W.hbit; if (!L || !L.length) return; const X = (x) => (x - W.cam) * kx, Y = (h) => (AX.GY - h) * ky, blob = (x, y, r, a, c) => { g.globalAlpha = a; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, "#FFFFFF"); rg.addColorStop(0.45, c); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  g.save(); g.globalCompositeOperation = "lighter";
+  L.forEach((s) => { if (s.dead != null) { const u = Math.min(1, (s.t - s.dead) / 0.28), r = (12 + 44 * u) * kx; blob(X(s.x), Y(s.h), r, (1 - u) * 0.9, s.col); g.globalAlpha = 1 - u; g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(1.5, 3 * kx); g.beginPath(); g.ellipse(X(s.x), Y(s.h), r * 0.8, r * 0.65, 0, 0, Math.PI * 2); g.stroke(); return; }
+    s.tr.forEach(([x, h], i) => { const q = (i + 1) / (s.tr.length + 1); blob(X(x), Y(h), (5 + 9 * q) * kx, 0.55 * q, s.col); });
+    blob(X(s.x), Y(s.h), 20 * kx, 0.55, s.col); });
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  L.forEach((s) => { if (s.dead != null) return; g.save(); g.translate(X(s.x), Y(s.h)); g.rotate(Math.atan2(-s.vh * ky, s.vx * kx)); g.scale(kx * 1.15, kx * 1.15);
+    g.fillStyle = "#E8F4F8"; g.strokeStyle = "#1A4A5A"; g.lineWidth = 1.4; g.lineJoin = "round"; g.beginPath(); g.moveTo(-12, 0); g.lineTo(-2, -7); g.lineTo(12, 0); g.lineTo(-2, 7); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = s.col; g.beginPath(); g.moveTo(-6, 0); g.lineTo(2, -3); g.lineTo(2, 3); g.closePath(); g.fill(); g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(9, 0, 2.4, 0, Math.PI * 2); g.fill(); g.restore(); });
+  g.restore(); }
 function axDrawHeroes(cv, W) {
   if (!cv || !W) return; const now = typeof performance !== "undefined" ? performance.now() : 0;
-  if (!cv._r || now - cv._rt > 1000) { cv._r = cv.getBoundingClientRect(); cv._rt = now; } /* 毎コマ読むと、そのたびに画面の組み直しが起きて重い */
+  if (!cv._r || now - cv._rt > 1000) { cv._r = { width: cv.offsetWidth, height: cv.offsetHeight }; cv._rt = now; } /* 毎コマ読むと、そのたびに画面の組み直しが起きて重い */
   const r = cv._r; if (!r.width) return;
   const dpr = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
   const g = cv.getContext("2d"); g.clearRect(0, 0, cw, ch);
-  const kx = cw / AX.W, ky = ch / AX.H, H = W.ents.filter((e) => e.side === "p"), lead = H.find((h) => h.idx === W.lead);
+  const kx = cw / AX.W, ky = ch / AX.H, H = W.ents.filter((e) => e.side === "p"), lead = H.find((h) => h.idx === W.lead); W.kyx = ky / kx; /* 2026-12-12 戦いの画面は縦が約1.24倍に伸びて見える（天駆の45°を画面の上で合わせるのに使う） */
   const cy0 = (W.camY || 0) * ky; if (cy0) { g.save(); g.translate(0, cy0); } /* 2026-12-06 高いジャンプで画面を少し上へ（W.camY） */
   W.ents.forEach((f) => {
     if (f.side !== "e" || f.type === "boss" || f.gone) return;
@@ -114713,12 +115536,21 @@ function axDrawHeroes(cv, W) {
     const jy = axJy(h), up = h.st === "atk" ? cur.up || 0 : 0, x = (h.x - 170 - W.cam) * kx, y = (AX.GY - 310 - jy - up) * ky, w = 420 * kx, hh = 322 * ky;
     if (x > cw || x + w < 0) return;
     if (h.awkT > W.t) { /* 覚醒の後光（星座の色）。呼吸くらいの速さでゆらぐ */ const cx = (h.x - W.cam) * kx, cy = (AX.GY - 120 - jy) * ky, R = (95 + Math.sin(W.t / 500) * 8) * kx, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.4), col = HA_COL[HF_SIGN(h.key)] || "#FFE070"; gr.addColorStop(0, "rgba(255,255,255,0.35)"); gr.addColorStop(0.45, col + "88"); gr.addColorStop(1, col + "00"); g.save(); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, R, R * 1.4, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+    if (h.buff) axDrawBuff(g, W, h, kx, ky);
+    if (h.suck) axDrawSuck(g, W, h, kx, ky);
+    if (h.mete || h.mtr) axDrawMeteor(g, W, h, kx, ky);
+    if (h.bsc) axDrawBsc(g, W, h, kx, ky);
+    if (h.spirit) axDrawSpirit(g, W, h, kx, ky, false);
+    if (h.bsFarT && W.t - h.bsFarT < 380 && h.bsX0 != null) { const u = (W.t - h.bsFarT) / 380, gx = (h.bsX0 - 170 - W.cam) * kx; try { g.filter = `blur(${Math.max(1, Math.round(2 * kx))}px)`; } catch (er) { /* なし */ } [0, 0.35, 0.7].forEach((m, i) => { g.globalAlpha = (0.22 + 0.14 * i) * (1 - u); const xx = gx + (x - gx) * m; if (h.dir < 0) { g.save(); g.translate(xx + 170 * kx, 0); g.scale(-1, 1); g.drawImage(cur.im, -170 * kx, y, w, hh); g.restore(); } else g.drawImage(cur.im, xx, y, w, hh); }); try { g.filter = "none"; } catch (er) { /* なし */ } } /* 2026-12-13 遠めのバックステップの残像（ふつうの回避と見分ける） */
     g.globalAlpha = h.st === "ko" ? 0.75 : h.inv > 0 && h.st !== "hurt" && Math.floor(W.t / 60) % 2 ? 0.55 : 1;
     if (h.dir < 0) { g.save(); g.translate(x + 170 * kx, 0); g.scale(-1, 1); g.drawImage(cur.im, -170 * kx, y, w, hh); g.restore(); } else g.drawImage(cur.im, x, y, w, hh);
+    if (h.spirit) axDrawSpirit(g, W, h, kx, ky, true);
+    if (h.mgOn || (h.mgFlash && W.t - h.mgFlash < 350)) axDrawMg(g, W, h, kx, ky, h.mgOn ? 1 : 1 - (W.t - h.mgFlash) / 350); if (h.mgFx && h.mgFx.length) axDrawMgFx(g, W, h, kx, ky); /* 2026-12-13 マジックガードの膜・受け止めた瞬間 */
   });
   g.globalAlpha = 1;
-  H.forEach((h) => { if (h.st === "chg") axDrawChgBar(g, W, h, kx, ky); else if (h.st === "jchg" || (h.st === "guard" && !W.field && h.idx === W.lead && !W.auto)) axDrawHoldBar(g, W, h, kx, ky); });
+  H.forEach((h) => { if (h.st === "chg") axDrawChgBar(g, W, h, kx, ky); else if (h.st === "jchg" || (h.st === "guard" && !h.mgOn && !W.field && h.idx === W.lead && !W.auto)) axDrawHoldBar(g, W, h, kx, ky); else if (h.bsc) axDrawBscBar(g, W, h, kx, ky); });
   if (W.spots && W.shots) axDrawFx(g, W, kx, ky, cw);
+  if (W.hbit && W.hbit.length) axDrawHBits(g, W, kx, ky); /* 2026-12-13 水瓶のビット */
   if (W.bombs && W.bombs.length) axDrawBombs(g, W, kx, ky);
   if (cy0) g.restore();
   if (W.field) dgDrawDark(g, W, kx, ky, cw, ch);
@@ -114729,6 +115561,7 @@ function axCur(W, e) {
   const at = (z, i) => { const F = fr[z] || fr.i; return F[Math.max(0, Math.min(i, F.length - 1))]; };
   if (e.st === "atk") return at(e.z, e.fi);
   if (e.st === "jump" && e.dive && !e.dive.done) return fr.air ? at("air", e.dive.fired ? fr.air.length - 1 : Math.min(1, fr.air.length - 1)) : at("jump", 2);
+  if (e.st === "jump" && e.mete && fr.air3) return at("air3", e.mete.ph === "slide" ? 1 : 0); /* ジャンプ3段の3段目：突進・地をはう突進 */
   if (e.st === "jump") { if (e.air && !e.air.done && fr.air) return at("air", e.air.fi); const d = e.jd || 1, q = Math.max(0, Math.min(1, (e.jt - 70 * d) / (560 * d))); return at("jump", e.jt < 70 * d ? 0 : e.jt >= 630 * d ? 4 : q < 0.34 ? 1 : q < 0.64 ? 2 : 3); }
   if (e.st === "jchg") return fr.crouch ? at("crouch", 1) : at("i", 0);
   if (e.st === "chg") return fr.chg ? at("chg", Math.floor((W.t - e.hT) / 120) % fr.chg.length) : at("i", 0);
@@ -114769,7 +115602,7 @@ function axStunHero(W, h, sec) {
 function axEZoneStep(W, dt) {
   if (!W.ezones || !W.ezones.length) return;
   W.ezones.forEach((z) => { z.t += dt; z.acc += dt; const f = W.ents.find((e) => e.id === z.fid) || z.f;
-    while (z.acc >= z.tick) { z.acc -= z.tick; axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - z.x) < z.r && axJy(h) < 120) axDamage(W, f, h, z.val, { x: z.x }); }); } });
+    while (z.acc >= z.tick) { z.acc -= z.tick; axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - z.x) < z.r && axJy(h) < 120) axDamage(W, f, h, z.val, { x: z.x, spell: "s", mgKey: z, sc: z.col }); }); } });
   W.ezones = W.ezones.filter((z) => z.t < z.life);
 }
 /* ===== 演習「女神・姫・聖女・お嬢」の4人の動き（2026-12-03 Aki） =====
@@ -114917,9 +115750,9 @@ function axLadyAct(W, f) {
   if (f.mv2 === "dash") { f.ldsh = { hit: {} }; f.dir = Math.sign(f.mark - f.x) || f.dir; MG_SND.swish(); return; }
   if (f.mv2 === "fan" || f.mv2 === "gust") { const sp = f.mv2 === "gust", M = sp ? K.sp : K.nrm, g = sp ? axLadyGod(W) : null;
     W.fx.push({ id: ++W.n, k: "arc", x: f.x + f.dir * (sp ? 70 : 110), h: 90, dir: f.dir, t: 0, life: sp ? 0.25 : 0.2, col: sp ? "#C8F0FF" : "#FFFFFF", big: sp });
-    H.forEach((h) => { const d = (h.x - f.x) * f.dir; if (d > -15 && d < M.reach + 20 && axJy(h) < 110) { const v = axDamage(W, f, h, val * M.k, sp ? { kb: true, heavy: true, unblock: true, x: g ? g.x : f.x } : {});
+    H.forEach((h) => { const d = (h.x - f.x) * f.dir; if (d > -15 && d < M.reach + 20 && axJy(h) < 110) { const v = axDamage(W, f, h, val * M.k, sp ? { kb: true, heavy: true, unblock: true, x: g ? g.x : f.x, spell: "b", sc: "#C8F0FF" } : {});
       if (sp && v > 0 && h.st !== "ko") { h.kv = 0; h.lift = { t: 0, dur: K.rise.dur, H: K.rise.H }; axPop(W, h.x, 260, W.ja === false ? "Launched" : "打ち上げ", "#C8F0FF"); } } }); /* 儀式の技＝打ち上げ（axLiftY） */
-    if (sp) H.forEach((h) => { const d = (h.x - f.x) * f.dir; if (d <= -15 && d > -K.rise.back && axJy(h) < 110 && !h.lift) { const v = axDamage(W, f, h, val * M.k, { heavy: true, unblock: true }); if (v > 0 && h.st !== "ko") { h.kv = 0; h.lift = { t: 0, dur: K.rise.dur, H: K.rise.H }; } } });
+    if (sp) H.forEach((h) => { const d = (h.x - f.x) * f.dir; if (d <= -15 && d > -K.rise.back && axJy(h) < 110 && !h.lift) { const v = axDamage(W, f, h, val * M.k, { heavy: true, unblock: true, spell: "b", sc: "#C8F0FF" }); if (v > 0 && h.st !== "ko") { h.kv = 0; h.lift = { t: 0, dur: K.rise.dur, H: K.rise.H }; } } });
     if (sp) for (let i = 0; i < 10; i++) W.fx.push({ id: ++W.n, k: "bit", x: f.x + (i - 4.5) * 22, h: 30 + (i % 3) * 30, a: -Math.PI / 2 + (i - 4.5) * 0.08, col: i % 2 ? "#FFFFFF" : "#C8F0FF", t: 0, life: 0.8 });
     if (sp) for (let i = 0; i < 8; i++) W.fx.push({ id: ++W.n, k: "bit", x: f.x + f.dir * 40, h: 60 + i * 12, a: (f.dir > 0 ? 0 : Math.PI) + (i - 3.5) * 0.12, col: i % 2 ? "#FFFFFF" : "#C8F0FF", t: 0, life: 0.6 });
     if (sp) W.quake = Math.max(W.quake, 0.1); MG_SND.swish(); return; }
@@ -114927,14 +115760,14 @@ function axLadyAct(W, f) {
     if (h && Math.abs(h.x - f.x) <= K.thr.reach + 30 && axJy(h) < 110) { const v = axDamage(W, f, h, val * K.thr.k, { heavy: true, unblock: true });
       if (v > 0 && h.st !== "ko") { const away = Math.sign(h.x - (g ? g.x : f.x)) || f.dir; h.kv = 0; h.blow = away * K.thr.dist; h.blowX0 = h.x; h.lift = { t: 0, dur: K.thr.dur, H: K.thr.H }; axPop(W, h.x, 230, W.ja === false ? "Thrown" : "投げ飛ばされた", "#C8F0FF"); } }
     MG_SND.swish(); return; } /* 投げ：特技・通常攻撃の数には入れない（下の nrmN を戻す） */
-  if (f.mv2 === "bolt") { W.shots.push({ id: ++W.n, side: "e", own: f.id, ex: f.x + f.dir * 30, eh: 96, vx: f.dir * K.nrm.shot, t: 0, val: val * K.nrm.k, att: f, lt: col }); MG_SND.ping(); return; }
+  if (f.mv2 === "bolt") { W.shots.push({ id: ++W.n, side: "e", own: f.id, ex: f.x + f.dir * 30, eh: 96, vx: f.dir * K.nrm.shot, t: 0, val: val * K.nrm.k, att: f, lt: col, sp: "s" }); MG_SND.ping(); return; }
   if (f.mv2 === "cast") { const t = W.ents.find((o) => o.id === f.mark);
     if (t && axFoeAlive(t)) { if (f.sk === "heal") { const v = Math.round(t.hpMax * K.sp.heal); t.hp = Math.min(t.hpMax, t.hp + v); axPop(W, t.x, t.h + 30, "+" + v, "#8AF0A8"); }
       else { t.bar = Math.round(t.hpMax * K.sp.bar); t.barMax = t.bar; t.barT = W.t + K.sp.barT * 1000; axPop(W, t.x, t.h + 40, W.ja === false ? "Barrier" : "バリア", "#C8F0FF"); } }
     MG_SND.ping(); return; }
   if (f.mv2 === "smite") { const t = W.ents.find((o) => o.id === f.ltgt), x = t && axHeroAlive(t) ? t.x : f.mark;
     W.fx.push({ id: ++W.n, k: "spark", kind: "h", x, h: 60, col, t: 0, life: 0.35 }); W.fx.push({ id: ++W.n, k: "ring", x, r: K.nrm.r, t: 0, life: 0.35, col });
-    H.forEach((h) => { if (Math.abs(h.x - x) < K.nrm.r && axJy(h) < 140) axDamage(W, f, h, val * K.nrm.k, { mag: true, x }); }); MG_SND.ping(); return; }
+    H.forEach((h) => { if (Math.abs(h.x - x) < K.nrm.r && axJy(h) < 140) axDamage(W, f, h, val * K.nrm.k, { mag: true, x, spell: "n", sc: col }); }); MG_SND.ping(); return; }
   if (f.mv2 === "zone") { const Z = { life: 4, tick: 0.5, k: 0.4, rK: 1.3 }, r = (AZ_TYPE.caster.r || 120) * Z.rK;
     (W.ezones = W.ezones || []).push({ id: ++W.n, fid: f.id, f, x: f.mark, r, val: AZ_TYPE.caster.val * Z.k, tick: Z.tick, acc: Z.tick * 0.9, t: 0, life: Z.life, col }); W.quake = Math.max(W.quake, 0.14); MG_SND.boom(); return; }
 }
@@ -114955,7 +115788,7 @@ function axFoeAct(W, f) {
   if (f.type === "caster" && f.zoneSpell) { const Z = f.zoneSpell, sk = AZ_SKIN[f.skin]; (W.ezones = W.ezones || []).push({ id: ++W.n, fid: f.id, f, x: f.mark, r: T.r * Z.rK, val: T.val * Z.k, tick: Z.tick, acc: Z.tick * 0.9, t: 0, life: Z.life, col: (sk && sk.castCol) || "#C8F0A0" }); W.quake = Math.max(W.quake, 0.12); MG_SND.boom(); return; }
   if (f.type === "caster" && f.artK && AX_ARTS[f.artK]) { axArtFire(W, f, f.artK); f.artK = null; MG_SND.boom(); return; } /* 2026-12-04 雑魚の術士も派手な術（axFoeArt）。ために入るときに選んである */
   if (f.type === "caster") { W.fx.push({ id: ++W.n, k: "ring", x: f.mark, r: T.r, t: 0, life: 0.45, col: "#C8F0A0" }); W.quake = Math.max(W.quake, 0.12);
-    axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - f.mark) < T.r) axDamage(W, f, h, T.val, { heavy: true, x: f.mark }); }); MG_SND.boom(); return; }
+    axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - f.mark) < T.r) axDamage(W, f, h, T.val, { heavy: true, x: f.mark, spell: "n", sc: "#C8F0A0" }); }); MG_SND.boom(); return; }
   if (f.type === "bomber") { azBlow(W, f); return; }
   if (f.type === "support") {
     const t = W.ents.find((o) => o.id === f.mark);
@@ -115242,7 +116075,7 @@ function axCpu(W, e, dt) {
     const els = AX_SIGN_ELS[e.key] || ["light"], tp = e.tp / (e.tpMax || AX_TP.MAX), k = Math.random() < 0.7 ? axPickArt(els, tp > 0.7 && Math.random() < 0.3 ? [3] : [1, 2]) : null;
     axCast(W, e, k && axCanCast(e, k, W) ? k : "atk"); return; }
   /* 溜め強攻撃：中距離で、敵が攻撃していないとき（派手好きほど使う） */
-  if (ad > 230 && ad < 450 && t.st !== "wind" && t.st !== "act" && !e.held && Math.random() < (W.req && W.req.k === "now" && W.t < W.req.until ? 1 : 0.15 + 0.35 * e.pers[3]) && e.fr.cha && e.tp >= AX_TP.CHA + 30 && !(t.hp / t.hpMax < 0.15 && L !== e && !W.auto)) { axPress(W, e); ai.relAt = W.t + AX.FULL + 80; return; }
+  if (ad > 230 && ad < 450 && t.st !== "wind" && t.st !== "act" && !e.held && Math.random() < (W.req && W.req.k === "now" && W.t < W.req.until ? 1 : 0.15 + 0.35 * e.pers[3]) && e.fr.cha && e.tp >= AX_TP.CHA + 30 && !(e.spirit && W.t < e.spirit.until) && !(t.hp / t.hpMax < 0.15 && L !== e && !W.auto)) { axPress(W, e); ai.relAt = W.t + AX.FULL + 80; return; }
   if (ad <= reach || far) { if (!e.held) { axPress(W, e); ai.relAt = W.t + 60; } return; }
   if (holdEdge) { inp.mv = 0; return; } /* 溶岩の縁で待つ */
   go(sg);
@@ -117977,13 +118810,13 @@ function pfTitle(c, ja) { const L2 = (a) => (ja ? a[0] : a[1]); if (!ja) return 
   return `足場ステージ ${c.idx}／${c.n}　${nm}`; }
 const PF_LOG_KEY = "oo_pf_log"; /* やり直した場所の記録（仕様書「人が遊ぶときの目標」：やり直しが集まる部品を見つけて直す） */
 const _pfConns = {};
-/* 星座ステージのMAPどうしのつなぎ（神殿・ダンジョンの前後には置かない）。並びは進む向き（exits.l）の順。
+/* 星座ステージのMAPどうしのつなぎ（神殿・ダンジョンの前後には置かない）。並びは進む向き（exits.r。★ 2026-12-11 旅の向きを右へそろえた。前は exits.l）の順。
    ⚠️ 2026-12-06 Aki「街の間の２MAPも作って」→ 町（村）の前後にも置く（牡羊座は17本→19本） */
 function pfConns(sg) {
   if (_pfConns[sg]) return _pfConns[sg];
   const A = FD_AREAS, bat = (k) => A[k] && ((A[k].foes || []).length > 0 || A[k].town) && !/^temple_/.test(k) && !A[k].R && !A[k].boss;
   /* ⚠️ 2026-12-06 Aki「神殿の前にも置いていいんじゃないの？」→ 神殿に入る手前（最後の戦闘MAP→神殿）にも置く。神殿から次の星座ステージへ出る所には置かない */
-  let cur = FD_STAGE_FIRST[sg]; const ch = [cur]; while (cur && A[cur] && A[cur].exits.l && !/^temple_/.test(cur) && ch.length < 40) { cur = A[cur].exits.l[0]; ch.push(cur); }
+  let cur = FD_STAGE_FIRST[sg]; const ch = [cur]; while (cur && A[cur] && A[cur].exits.r && !/^temple_/.test(cur) && ch.length < 40) { cur = A[cur].exits.r[0]; ch.push(cur); }
   const out = []; for (let i = 0; i + 1 < ch.length; i++) if (bat(ch[i]) && (bat(ch[i + 1]) || /^temple_/.test(ch[i + 1]))) out.push({ id: ch[i] + ">" + ch[i + 1], from: ch[i], to: ch[i + 1], sg });
   out.forEach((c, i) => { c.idx = i + 1; c.n = out.length; });
   return (_pfConns[sg] = out);
@@ -119332,13 +120165,14 @@ function axStep(W, dt) {
   H.forEach((e) => { if (e.idx !== W.lead || W.auto) axCpu(W, e, dt); });
   H.forEach((e) => axHeroStep(W, e, dt));
   const fdt = axfFoeDt(W, dt);
-  W.ents.forEach((f) => { if (f.side === "e" && !f.gone) axFoeStep(W, f, f.slowT > W.t ? fdt * f.slowK : fdt); }); /* 鈍りの霧（f.slowT/slowK） */
+  const smK = W.slowmo && W.t - W.slowmo.t0 < W.slowmo.life ? 0.3 : 1; /* 星の獄のスロー */
+  W.ents.forEach((f) => { if (f.side === "e" && !f.gone) axFoeStep(W, f, (f.slowT > W.t ? fdt * f.slowK : fdt) * smK); }); /* 鈍りの霧（f.slowT/slowK） */
   axBombStep(W, fdt);
   axcStep(W, dt); axbStep(W); axfStep(W, dt); axfStageStep(W, dt); axfEdgeStep(W, dt); axgStep(W, dt);
   /* 敵の所に生じる絵 */
-  const spHit = (q, st) => { if (!st.hit) return; const own = W.ents.find((x) => x.id === q.own) || H[0];
-    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const ok = q.lane ? (() => { const d = (t.x - q.x) * q.dir; return st.hx && d >= st.hx[0] - t.w / 2 && d <= st.hx[1] + t.w / 2; })() : Math.abs(t.x - q.x) < (q.hw || 50) + t.w / 2; if (ok && t.y < 300) axDamage(W, own, t, q.dmg, { mag: true, spot: true, evk: "s" + q.id, evz: q.evz, kb: q.kb, kbK: (q.kbR ? 0.9 + Math.random() * 1.5 : 1) * (q.kbX || 1), launch: q.launch && st.hit, brk: q.kb, hk: q.hk }); }); };
-  W.spots.forEach((q) => { if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
+  const spHit = (q, st) => { if (!st.hit) return; const fin = q.lh == null || q.lh < 0 || q.i === q.lh; /* 2026-12-12 吹き飛ばし・打ち上げは最後の当たりだけ（宙に浮いたまま当たり続けないように） */ const own = W.ents.find((x) => x.id === q.own) || H[0];
+    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const ok = q.lane ? (() => { const d = (t.x - q.x) * q.dir; return st.hx && d >= st.hx[0] - t.w / 2 && d <= st.hx[1] + t.w / 2; })() : Math.abs(t.x - q.x) < (q.hw || 50) + t.w / 2; if (ok && t.y < 300 && q.sHit) { if (own && own.side === "p") axRbTrig(W, own, [t]); return; } /* 虹必殺：設置が触れたらスロー（痛さ0） */ if (ok && t.y < 300) { if (q.vx && !fin && t.type !== "boss" && t.size !== "xl") t.x = axClampX(t.x + q.dir * 36); /* 進む波は敵を前へ運ぶ */ axDamage(W, own, t, q.dmg * (st.dk || 1), { mag: true, spot: true, evk: "s" + q.id, evz: q.evz, kb: q.kb && fin, kbK: (q.kbR ? 0.9 + Math.random() * 1.5 : 1) * (q.kbX || 1), launch: q.launch && fin, brk: q.kb && fin, hk: q.hk, stun: q.stun }); } }); };
+  W.spots.forEach((q) => { if (q.vx) q.x = axClampX(q.x + q.dir * q.vx * dt); /* 前へ進む設置（魚の大波） */ if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
   W.spots = W.spots.filter((q) => q.i < q.fr.length);
   /* 飛ぶ物 */
   W.shots.forEach((s) => { s.t += dt; });
@@ -119348,7 +120182,7 @@ function axStep(W, dt) {
       s.ex += s.vx * fdt;
       if (mir && (ex0 - mir.x) * (s.ex - mir.x) <= 0) { const sh = s.att; if (sh && axFoeAlive(sh)) axgHurt(W, sh, 0.15, { x: mir.x }); axPop(W, mir.x, 180, W.ja === false ? "Reflected" : "はね返した", "#C8E8FF"); return false; } /* 鏡は敵の飛び道具を返す */
       const hit = H.find((h) => axHeroAlive(h) && Math.abs(h.x - s.ex) < 24 && axJy(h) < s.eh + 20 && axJy(h) + 170 > s.eh);
-      if (hit) { if (hit.inv <= 0) axDamage(W, s.att, hit, s.val, { x: s.ex - Math.sign(s.vx) }); else axfJustDodge(W, hit, s.att || { side: "e" }); return hit.inv > 0; }
+      if (hit) { if (hit.inv <= 0) axDamage(W, s.att, hit, s.val, { x: s.ex - Math.sign(s.vx), spell: s.sp, sc: s.lt || (s.sp ? "#9AD8FF" : undefined) }); else axfJustDodge(W, hit, s.att || { side: "e" }); return hit.inv > 0; }
       return s.ex > 0 && s.ex < AX.WW && s.t < 3;
     }
     const own = W.ents.find((x) => x.id === s.own) || H[0];
@@ -119358,7 +120192,7 @@ function axStep(W, dt) {
     if (s.life && s.t * 1000 > s.life) return false;
     if (s.stopY != null && by > s.stopY) { W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(sx - t.x) < 44 + t.w / 2 && t.y < 60) axDamage(W, own, t, AX.SHOT, { mag: true, hk: s.hk, evk: "h" + s.id, evz: s.evz }); }); return false; }
     if (s.stopY == null && s.v > 0) {
-      for (const t of W.ents) { if (!axFoeAlive(t) || s.hit[t.id]) continue; if (Math.abs(sx - t.x) < t.w / 2 + 8 && hh > t.y - 14 && hh < t.y + t.h + 14) { s.hit[t.id] = 1; axDamage(W, own, t, s.dmg || AX.SHOT, { mag: true, evk: "h" + s.id, evz: s.evz, kb: s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear), kbK: (s.kbR ? 0.9 + Math.random() * 1.5 : 1) * (s.kbX || 1), brk: s.kb, hk: s.hk }); if (!s.pierce && !(t.evM && t.evM["h" + s.id])) return false; } } /* かわされた弾はそのまま飛ぶ */
+      for (const t of W.ents) { if (!axFoeAlive(t) || s.hit[t.id]) continue; if (Math.abs(sx - t.x) < t.w / 2 + 8 && hh > t.y - 14 && hh < t.y + t.h + 14) { s.hit[t.id] = 1; axDamage(W, own, t, s.dmg || AX.SHOT, { mag: true, evk: "h" + s.id, evz: s.evz, kb: s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear), kbK: (s.kbR ? 0.9 + Math.random() * 1.5 : 1) * (s.kbX || 1), brk: s.kb, hk: s.hk, stun: s.stun }); if (!s.pierce && !(t.evM && t.evM["h" + s.id])) return false; } } /* かわされた弾はそのまま飛ぶ */
     }
     return sx > -80 && sx < AX.WW + 80 && sy < AX.H + 20 && s.t < (s.maxT || 1.6);
   });
@@ -119366,7 +120200,7 @@ function axStep(W, dt) {
   (W.bw || []).forEach((q) => { q.t += fdt; q.x += q.dir * 430 * fdt; H.forEach((h) => { if (!axHeroAlive(h) || q.hit[h.id]) return; if (Math.abs(h.x - q.x) < 34 && axJy(h) < 40) { q.hit[h.id] = 1; axDamage(W, q.own, h, q.val || AB_DMG.heavy, { heavy: true, x: q.x - q.dir }); } }); });
   W.bw = (W.bw || []).filter((q) => q.t < 1.4 && q.x > 0 && q.x < AX.WW);
   W.pops.forEach((p) => { p.t += dt; }); W.pops = W.pops.filter((p) => p.t < 0.9);
-  W.fx.forEach((p) => { p.t += dt; }); W.fx = W.fx.filter((p) => p.t < p.life); axEZoneStep(W, dt); axArtStep(W, dt);
+  W.fx.forEach((p) => { p.t += dt; }); W.fx = W.fx.filter((p) => p.t < p.life); axEZoneStep(W, dt); axArtStep(W, dt); axHBitStep(W, dt);
   W.ents = W.ents.filter((e) => !e.gone);
   /* 波と勝ち負け */
   if (W.phase === "fight") {
@@ -119382,7 +120216,7 @@ function axStep(W, dt) {
   btStep(W, W.ja !== false);
   /* カメラは操作キャラを追う */
   const L = W.ents[W.lead] || H[0];
-  if (L) { const tg = Math.max(0, Math.min(AX.WW - AX.W, L.x + L.dir * 70 - AX.W / 2)); W.cam += (tg - W.cam) * Math.min(1, dt * 7); }
+  if (L) { const tg = Math.max(0, Math.min(AX.WW - AX.W, L.mete ? axMeteCam(W.cam, L.x, AX.W) : L.x + L.dir * 70 - AX.W / 2)); W.cam += (tg - W.cam) * Math.min(1, dt * 7); /* 天駆のあいだは止める */ }
 }
 /* 評価（SPEC_growth_economy_difficulty.md §2.4 の5段。M1 は速さと受けた痛さだけ。仮） */
 function axGrade(W) {
@@ -119550,6 +120384,204 @@ function AxFunHud({ W, ja, X, Y, pc }) {
         {p && <small>{ja ? `${nm(HF_SIGN(p.key))}との合わせ技（${L2(F.hi.asp.name)}）×${F.hi.mul}` : `Joined by ${nm(HF_SIGN(p.key))} (${L2(F.hi.asp.name)}) ×${F.hi.mul}`}</small>}</div>; })()}
   </>;
 }
+/* ★ 2026-12-12 スマホ操作（仕様書「スマホ操作の仕様書」）。Aki「人にプレイしてもらうからスマホでも操作しやすく」「つづきから・はじめからの直後に大きい2択で スマホ／PC」「スマホは横で両手」「十字操作がばぐりやすい→傾けるスティック」
+   ・はじめる前の2択（前に選んだ方を光らせる。最初は指で触る端末ならスマホ）。保存は oo_ax_dev
+   ・スマホ：ゲーム以外を隠した横持ちの「遊ぶ画面」（position: fixed）。iPhone は向きを固定できないので、縦なら「横にしてください」で止めて待つ。
+     縦向きのロックで回らないときは「このまま遊ぶ」で、縦の画面の中に90°回して出す（スティックの向きも回して読む）。Android は全画面にして横に固定を試す
+   ・左半分のどこでもスティック（2026-12-12 Aki「画面の左側に操作系がないけど」→ 触る前から左下に薄く見せておく。見えている台の上で触れば台の真ん中が基準、ほかの所で触ればそこに出る。8方向。真上・真下は±30°、遊びは半径の25%、指が台の外へ出たら台が追う）。上に2回はじく＝ジャンプ、上に倒したまま＝溜めジャンプ（ジャンプボタンと同じ時間・高さ）
+   ・足場ステージではスティックの上はジャンプにしない（斜めの誤ジャンプを防ぐ）。キーボードはこれまでどおり
+   ⚠️ 数値（AX_STK）は仮。実機で合わせる */
+const LS_AX_DEV = "oo_ax_dev";
+function axDevGet() { try { const v = localStorage.getItem(LS_AX_DEV); return v === "phone" || v === "pc" ? v : null; } catch (e) { return null; } }
+function axDevSet(v) { try { localStorage.setItem(LS_AX_DEV, v); } catch (e) { /* なし */ } }
+function axTouchDev() { try { return !!((typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0)); } catch (e) { return false; } }
+const AX_STK = { R: 60, KNOB: 26, IDLE: 14, DEAD: 0.25, UP: 30, DIAG: 60, DBL: 250, HOLD: 180 }; /* 台の半径・つまみの半径・触っていないときに見せる位置（左下の角からの間）・遊び（半径に対する割合）・真上の範囲（°）・斜めの境（°）・2回はじく間隔（ms）・倒したままで溜めに入る（ms。ジャンプボタンの AX_JC.HOLD と同じ） */
+/* Android の Chrome：全画面にして横に固定（iPhone は固定できない・全画面もない。どちらも失敗しても何もしない） */
+function axPhoneFull(on) {
+  try {
+    if (typeof document === "undefined") return; const d = document, so = typeof screen !== "undefined" ? screen.orientation : null;
+    if (on) { if (!axTouchDev()) return; const lock = () => { try { if (so && so.lock) so.lock("landscape").catch(() => {}); } catch (e) { /* なし */ } };
+      const el = d.documentElement; if (el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().then(lock).catch(() => {}); else lock(); return; }
+    try { if (so && so.unlock) so.unlock(); } catch (e) { /* なし */ }
+    if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {});
+  } catch (e) { /* なし */ }
+}
+const AXP_HINTED = {}; /* 操作の説明を出した場面（足場・フィールド・戦い）。1回の起動で1度だけ */
+const AXP_HINT = {
+  pf: ["左半分のどこかに指を置くとスティックが出ます。倒した向きに歩き、倒し続けると走ります。ジャンプは短く押すと遠くへ、長く押して溜めると高く。赤く縁の光るものに触れると、最後の旗からやりなおし。左の端まで戻ると前のMAPへ。",
+    "Put a thumb anywhere on the left half for the stick. Tilt to walk, keep tilting to run. Jump: tap to go far, hold to charge for height. Touch anything glowing red and you restart from the last flag. Walk off the left edge to go back."],
+  field: ["スティックで歩く（倒し続けると走る）。上に1回倒すと調べる・入る・話す。上に2回はじくとジャンプ、上に倒したままで溜めて高く跳ぶ。下に倒したまま溜めて戻すと遠めのバックステップ。攻撃を押しながら上で上の技。敵に先に攻撃を当てると先手。",
+    "Stick to walk (keep tilting to run). Tilt up once to check, enter or talk. Flick up twice to jump, hold up to charge a high jump. Hold down and let go for a long back step. Hold up while attacking for the up move. Hit an enemy first for a first strike."],
+  battle: ["スティックで動く。上に2回はじくとジャンプ、上に倒したままで溜めジャンプ。下に倒すとしゃがみ、倒したまま溜めて戻すと遠めのバックステップ。下に2回はじくとマジックガード（どの向きからの攻撃も防ぐ。術を受け止めると TP が戻る）。攻撃は押し続けると溜め、ガードは押し続けるとカウンター構え。術・覚醒・秘・札・道具は右上、ほかは ≡ の中。",
+    "Stick to move. Flick up twice to jump, hold up to charge. Tilt down to crouch; hold down and let go for a long back step. Flick down twice for Magic Guard (blocks from every side; catching a spell gives TP). Hold Attack to charge, hold Guard for a counter stance. Arts, Awaken, Secret, Card and Items are top right; the rest is in ≡."],
+};
+/* スマホの操作の層：スティック（左半分）・右のボタン・≡。api＝{ move(mv, vy), upEnter(), attackHeld(), jumpDown(戻す ms), jumpUp() } */
+/* ==== 2026-12-13 上下の動き（スマホのスティック・キーボード・トレーニングで共通）================================
+   仕様書「スマホ操作の仕様書」3. 上下の2回と長押し。Aki 2026-12-13「B案で、トレーニングに半分実装がされていない」
+   上：1回目＝upEnter（フィールドなら調べる）／0.25秒以内の2回目＝ジャンプボタンを押したのと同じ（すぐ戻せばふつう・倒したままなら溜め）
+       ／倒したまま 0.18秒＝溜めジャンプ（攻撃を押している間は溜めない）
+   下：倒している間しゃがむ（vy は呼ぶ側が入れる）。倒したまま＝溜め bs(1)、戻したら bs(0)（満タンなら遠めのバックステップ。満タン前・満タンから1秒過ぎは立つだけ）
+       0.25秒以内の2回目＝倒している間マジックガード mg(true)／mg(false)。構えている間はしゃがまず、溜めもしない
+   api＝{ upEnter, attackHeld, jumpDown(戻す ms), jumpUp, bs(1|0|-1)?, mg(on)? }（bs・mg が無い場面では下の溜め・マジックガードは出ない） */
+function axGes() { return { up: false, upT: 0, upExit: -1e9, jump: false, tmr: 0, dn: false, dnT: 0, dnExit: -1e9, mg: false, bs: false, api: null }; }
+function axGesUp(s, on, api) { s.api = api; const now = performance.now();
+  if (!on) { if (!s.up && !s.jump) return; clearTimeout(s.tmr); if (s.jump) { s.jump = false; api.jumpUp(); s.upExit = -1e9; } else s.upExit = now - s.upT < AX_STK.HOLD ? now : -1e9; s.up = false; return; }
+  if (s.up) return; s.up = true; s.upT = now;
+  if (now - s.upExit <= AX_STK.DBL && !api.attackHeld()) { s.upExit = -1e9; s.jump = true; api.jumpDown(0); return; }
+  api.upEnter();
+  clearTimeout(s.tmr); s.tmr = setTimeout(() => { const a = s.api; if (s.up && !s.jump && a && !a.attackHeld()) { s.jump = true; a.jumpDown(performance.now() - s.upT); } }, AX_STK.HOLD); }
+function axGesDn(s, on, api) { s.api = api; const now = performance.now();
+  if (!on) { if (!s.dn) return; s.dn = false;
+    if (s.mg) { s.mg = false; s.dnExit = -1e9; if (api.mg) api.mg(false); return; }
+    s.dnExit = now - s.dnT < AX_STK.HOLD ? now : -1e9;
+    if (s.bs) { s.bs = false; if (api.bs) api.bs(0); } return; }
+  if (s.dn) return; s.dn = true; s.dnT = now;
+  if (api.mg && now - s.dnExit <= AX_STK.DBL && !api.attackHeld()) { s.dnExit = -1e9; s.mg = true; if (s.bs) { s.bs = false; if (api.bs) api.bs(-1); } api.mg(true); return; }
+  if (api.bs && !api.attackHeld()) { s.bs = true; api.bs(1); } }
+function axGesReset(s) { const a = s.api; clearTimeout(s.tmr); if (a) { if (s.jump) a.jumpUp(); if (s.mg && a.mg) a.mg(false); if (s.bs && a.bs) a.bs(-1); } s.up = false; s.jump = false; s.dn = false; s.mg = false; s.bs = false; }
+/* スティックの向き：遊び（DEAD）の外で、真上・真下（±UP°）なら pu・pd。斜め（DIAG°まで）は上下も横も */
+function axStkDir(dx, dy) { if (Math.hypot(dx, dy) / AX_STK.R < AX_STK.DEAD) return { mv: 0, vy: 0, pu: false, pd: false };
+  const a = Math.abs((Math.atan2(dx, -dy) * 180) / Math.PI); /* 0＝真上・180＝真下 */
+  return { mv: a > AX_STK.UP && a < 180 - AX_STK.UP ? Math.sign(dx) : 0, vy: a < AX_STK.DIAG ? -1 : a > 180 - AX_STK.DIAG ? 1 : 0, pu: a <= AX_STK.UP, pd: a >= 180 - AX_STK.UP }; }
+
+/* ==== 遠めのバックステップ（下を倒したまま溜めて戻す）。仕様書：満タン 0.56秒（ジャンプの溜めと同じ）・距離は回避の1.5倍・無敵は回避と同じ。
+   満タンから KEEP（1秒）倒し続けたら溜めは消える（決めてほしいこと 9 の案：しゃがんで避けたあと勝手に下がらないように）。数値は仮 */
+const AX_BS = { FULL: 560, KEEP: 1000, D: 240, T: 300, COL: "#C8A8FF" }; /* 2026-12-13 Aki「バックステップの距離が短い」→ 回避の1.5倍（実測 74）をやめ、決まった距離 D を T ミリ秒で下がる。240＝敵の手の届く 215（AX.REACH）の外まで。数値は仮 */
+function axEaseOut(u) { return 1 - (1 - u) * (1 - u); }
+/* 遠めのバックステップの動き：はじめ速く、最後はゆっくり止まる。コマの区切りに左右されない。やられ・掴まれなどで止める */
+function axBsMove(W, e) { const B = e.bsFar, ok = (e.st === "play" && e.pz === "dodgeb") || e.st === "idle" || e.st === "walk" || e.st === "run" || e.st === "guard" || e.st === "crouch";
+  if (!ok) { e.bsFar = null; return; } const q = axEaseOut(Math.min(1, (W.t - B.t0) / AX_BS.T)); e.x = axClampX(e.x + B.d * AX_BS.D * (q - B.q)); B.q = q; if (q >= 1) e.bsFar = null; }
+function axDodgeFar(W, e) { if (!e.fr || !axFree(e) || !e.fr.dodgeb || axLocked(W, "dodgeb") || (W.phase !== "fight" && W.phase !== "field")) return;
+  e.held = false; e.bsc = 0; e.st = "play"; e.pz = "dodgeb"; e.fi = 0; e.ft = 0; e.pmove = 0; e.inv = Math.max(e.inv, 0.34); e.dodgeT0 = W.t; e.bsFarT = W.t; e.bsX0 = e.x; e.bsFar = { t0: W.t, x0: e.x, d: -e.dir, q: 0 }; MG_SND.swish(); }
+function axBsCtl(W, e, v) { if (!e || !e.fr) return;
+  if (v > 0) { if (e.fr.crouch && e.fr.dodgeb && axFree(e) && e.st !== "chg" && (W.phase === "fight" || W.phase === "field")) { e.bsc = W.t; e.bscFull = false; } return; }
+  const t = e.bsc ? W.t - e.bsc : -1; e.bsc = 0;
+  if (v === 0 && t >= AX_BS.FULL && t <= AX_BS.FULL + AX_BS.KEEP) axDodgeFar(W, e); }
+/* 毎コマ：しゃがみをやめたら溜めは消える。満タンで知らせる。満タンから KEEP 過ぎたら消える */
+function axBsStep(W, e) { if (e.bsFar) axBsMove(W, e); if (!e.bsc) return; const t = W.t - e.bsc;
+  if ((e.st !== "crouch" && t > 90) || t > AX_BS.FULL + AX_BS.KEEP) { e.bsc = 0; return; }
+  if (!e.bscFull && t >= AX_BS.FULL) { e.bscFull = true; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.4, col: AX_BS.COL }); axPop(W, e.x, 230, W.ja === false ? "Back step" : "バックステップ", AX_BS.COL); MG_SND.ping(); } }
+
+/* ==== マジックガード（案B。Aki 2026-12-13「B案で」）==========================================================
+   ふつうのガードは今どおり（前からの攻撃を防ぐ。術も前からなら防ぐ）。マジックガードは、どの向きからの攻撃も防ぐ。術はガードできない術も含めて受け止める。
+   2026-12-13 Aki「マジックガードって全方位だと思った。下二段は操作しやすいガードだよね」→ 物理も、どの向きからでも防ぐ（ガードできない物理は通る。前の版は「物理は防がない」＝Claude の決め方だった）。
+   ふつうのガードとの違い：ふつうのガードは前だけだが、ジャストガードとカウンターがある。マジックガードには無い（Claude の決め方）
+   受け止めると TP が戻る（人が操作しているキャラだけ）：小 +6・ふつう +10・大 +20／構えて 0.3秒以内＝ジャスト（1.5倍・金の縁）／構えて 3秒過ぎ＝半分。
+   同じ術（毎秒当たる陣など）で戻るのは1回だけ（mgKey）。自動マジックガード（設定の補助。切・30・60%）は「ガードできない術」だけを防ぎ、TP は戻らない。数値は仮 */
+const AX_MG = { TP: { s: 6, n: 10, b: 20 }, JUST: 300, JK: 1.5, LONG: 3000, LK: 0.5, N: { s: 6, n: 10, b: 16 } };
+function axMgCatch(W, e, att, o) {
+  const sz = AX_MG.TP[o.spell] ? o.spell : "n", got = e.mgGot || (e.mgGot = []), dup = !!(o.mgKey && got.includes(o.mgKey));
+  if (o.mgKey && !dup) { got.push(o.mgKey); if (got.length > 24) got.shift(); }
+  const sd = Math.sign((o.x != null ? o.x : att.x) - e.x) || e.dir; /* 全方位なので向きは変えない。波紋は来た側に出す */
+  if (dup) return 0;
+  const held = W.t - (e.mgT0 || W.t), just = held <= AX_MG.JUST, k = just ? AX_MG.JK : held > AX_MG.LONG ? AX_MG.LK : 1, me = e.idx === W.lead && !W.auto, gain = me ? Math.round(AX_MG.TP[sz] * k) : 0;
+  if (gain) e.tp = Math.min(e.tpMax || AX_TP.MAX, (e.tp || 0) + gain);
+  (e.mgFx = (e.mgFx || []).filter((q) => W.t - q.t0 < 900)).push({ t0: W.t, n: AX_MG.N[sz], col: o.sc || "#BFE4FF", just, big: sz === "b", sd });
+  axPop(W, e.x, 250, gain ? (just ? (W.ja === false ? "Just! TP +" : "ジャスト TP +") + gain : "TP +" + gain) : (W.ja === false ? "Blocked" : "防いだ"), just ? "#FFD040" : "#BFE4FF");
+  if (sz === "b") W.quake = Math.max(W.quake, 0.15);
+  MG_SND.ping(); return 0; }
+function axMgAuto(W, e, o) { e.mgFlash = W.t; (e.mgFx = (e.mgFx || []).filter((q) => W.t - q.t0 < 900)).push({ t0: W.t, n: 0, col: o.sc || "#BFE4FF", just: false, big: false, sd: Math.sign((o.x != null ? o.x : e.x + e.dir) - e.x) || e.dir });
+  axPop(W, e.x, 250, W.ja === false ? "Auto magic guard" : "自動マジックガード", "#BFE4FF"); MG_SND.ping(); return 0; }
+/* 2026-12-13 全方位に見えるように：体を包むぼかした光の球。縁ほど明るく、中は透ける（光は左上から）。光の粒が左右の縁を下から上へ流れる（2.4秒で一巡）。
+   球全体はゆっくり息をする（2.4秒）。足元にぼかした光だまり。色は星座の術の色 */
+const AX_MGB = { CY: 135, RX: 92, RY: 150 };
+function axDrawMg(g, W, h, kx, ky, a) { if (a <= 0) return;
+  const col = HA_COL[HF_SIGN(h.key)] || "#BFE4FF", jy = axJy(h), cx = (h.x - W.cam) * kx, cy = (AX.GY - AX_MGB.CY - jy) * ky, rx = AX_MGB.RX * kx, ry = AX_MGB.RY * ky, ph = (W.t % 2400) / 2400, br = 0.85 + 0.15 * Math.sin((W.t / 2400) * Math.PI * 2);
+  g.save(); g.globalCompositeOperation = "lighter"; try { g.filter = `blur(${Math.max(2, Math.round(4 * kx))}px)`; } catch (er) { /* なし */ }
+  g.globalAlpha = 0.5 * a; const fy = (AX.GY - 2) * ky, pr = g.createRadialGradient(cx, fy, 0, cx, fy, 100 * kx); pr.addColorStop(0, "#FFFFFF"); pr.addColorStop(0.35, col + "AA"); pr.addColorStop(1, col + "00");
+  g.fillStyle = pr; g.beginPath(); g.ellipse(cx, fy, 100 * kx, 20 * ky, 0, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(cx, cy); g.scale(1, ry / rx); const sg = g.createRadialGradient(-rx * 0.25, -rx * 0.3, rx * 0.1, 0, 0, rx); sg.addColorStop(0, col + "10"); sg.addColorStop(0.6, col + "26"); sg.addColorStop(0.84, col + "B0"); sg.addColorStop(0.94, "#FFFFFF"); sg.addColorStop(1, col + "00");
+  g.globalAlpha = 0.7 * a * br; g.fillStyle = sg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+  g.globalAlpha = 0.4 * a; g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(cx - rx * 0.42, cy - ry * 0.56, rx * 0.2, ry * 0.1, -0.6, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 6; i++) { const u = (ph + i / 6) % 1, sd = i % 2 ? -1 : 1, th = Math.PI / 2 - Math.PI * u, x = cx + sd * rx * 0.93 * Math.cos(th), y = cy + ry * 0.93 * Math.sin(th);
+    g.globalAlpha = a * 0.9 * Math.sin(Math.PI * u); g.fillStyle = "#FFFFFF"; g.beginPath(); g.ellipse(x, y, 9 * kx, 14 * ky, 0, 0, Math.PI * 2); g.fill(); }
+  try { g.filter = "none"; } catch (er) { /* なし */ } g.restore(); }
+/* 受け止めた瞬間：球の、攻撃が来た側の縁に波紋（ジャストは金の縁）。術の色の粒が縁から体を通って上（TP の帯の方）へ飛ぶ。物理は波紋だけ */
+function axDrawMgFx(g, W, h, kx, ky) { const L = h.mgFx; if (!L || !L.length) return; const jy = axJy(h);
+  g.save(); g.globalCompositeOperation = "lighter";
+  L.forEach((q) => { const t = W.t - q.t0; if (t < 0 || t > 900) return; const sd = q.sd || h.dir, mx = h.x + sd * AX_MGB.RX * 0.95, my = AX_MGB.CY + jy;
+    if (t < 450) { const u = t / 450, R = (24 + 90 * u) * (q.big ? 1.3 : 1); g.globalAlpha = 1 - u; g.lineWidth = Math.max(2, 5 * kx); g.strokeStyle = "#FFFFFF"; g.beginPath(); g.ellipse((mx - W.cam) * kx, (AX.GY - my) * ky, R * 0.45 * kx, R * ky, 0, 0, Math.PI * 2); g.stroke();
+      if (q.just) { g.strokeStyle = "#FFD040"; g.lineWidth = Math.max(2, 3 * kx); g.beginPath(); g.ellipse((mx - W.cam) * kx, (AX.GY - my) * ky, (R * 0.45 + 8) * kx, (R + 8) * ky, 0, 0, Math.PI * 2); g.stroke(); } }
+    for (let i = 0; i < q.n; i++) { const u = Math.min(1, t / 800 - (i % 4) * 0.04); if (u <= 0) continue; const sx = mx + sd * (10 + ((i * 37) % 30)), sy = my + (((i * 53) % 120) - 60), ex = h.x + (((i * 29) % 60) - 30), ey = 420 + jy, bx = h.x, by = 140 + jy, w1 = (1 - u) * (1 - u), w2 = 2 * u * (1 - u), w3 = u * u;
+      const x = w1 * sx + w2 * bx + w3 * ex, y = w1 * sy + w2 * by + w3 * ey, r = 7 * kx; g.globalAlpha = Math.min(1, (1 - u) * 1.6);
+      const rg = g.createRadialGradient((x - W.cam) * kx, (AX.GY - y) * ky, 0, (x - W.cam) * kx, (AX.GY - y) * ky, r * 2); rg.addColorStop(0, "#FFFFFF"); rg.addColorStop(0.4, q.col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.beginPath(); g.arc((x - W.cam) * kx, (AX.GY - y) * ky, r * 2, 0, Math.PI * 2); g.fill(); } });
+  g.restore(); h.mgFx = L.filter((q) => W.t - q.t0 < 900); }
+/* 下の溜め：足元から後ろへ流れる光（上の溜め＝青い輪とは色と動きを変える）。満タンで太く明るく */
+function axDrawBsc(g, W, h, kx, ky) { if (!h.bsc) return; const t = W.t - h.bsc; if (t < AX_JC.HOLD) return; const full = t >= AX_BS.FULL, q = Math.min(1, t / AX_BS.FULL), L = (60 + 110 * q) * kx, x0 = (h.x - W.cam) * kx, y0 = (AX.GY - 8) * ky, x1 = x0 - h.dir * L, ph = (W.t % 500) / 500;
+  g.save(); g.globalCompositeOperation = "lighter"; try { g.filter = `blur(${Math.max(1, Math.round(2 * kx))}px)`; } catch (er) { /* なし */ }
+  const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(0.3, AX_BS.COL); gr.addColorStop(1, "rgba(200,168,255,0)"); g.globalAlpha = full ? 0.95 : 0.6; g.fillStyle = gr; g.beginPath(); g.ellipse((x0 + x1) / 2, y0, Math.abs(x1 - x0) / 2, (full ? 9 : 6) * ky, 0, 0, Math.PI * 2); g.fill();
+  const bx = x0 + (x1 - x0) * ph, rg = g.createRadialGradient(bx, y0, 0, bx, y0, 16 * kx); rg.addColorStop(0, "#FFFFFF"); rg.addColorStop(1, "rgba(200,168,255,0)"); g.globalAlpha = 1 - ph; g.fillStyle = rg; g.beginPath(); g.arc(bx, y0, 16 * kx, 0, Math.PI * 2); g.fill();
+  try { g.filter = "none"; } catch (er) { /* なし */ } g.restore(); }
+function axDrawBscBar(g, W, h, kx, ky) { const t = W.t - h.bsc; if (t < AX_JC.HOLD) return; const q = Math.min(1, t / AX_BS.FULL), w = 70 * kx, hh = Math.max(3, 6 * ky), x = (h.x - 35 - W.cam) * kx, y = (AX.GY - 292 - axJy(h)) * ky;
+  g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(x - 1, y - 1, w + 2, hh + 2); g.fillStyle = AX_BS.COL; g.fillRect(x, y, w * q, hh);
+  if (q >= 1) { const a = 0.5 + 0.5 * Math.sin(W.t / 400); g.save(); g.shadowColor = "#E8D8FF"; g.shadowBlur = (6 + 10 * a) * kx; g.strokeStyle = "#FFFFFF"; g.lineWidth = 2; g.strokeRect(x - 1, y - 1, w + 2, hh + 2); g.restore(); } }
+/* マジックガードのボタンの印：光の幕と、吸い込まれる3つの粒（交差する線は使わない） */
+const AXP_MG_IC = <svg viewBox="-20 -20 40 40" width="30" height="30" aria-hidden="true"><defs><radialGradient id="axpMgG"><stop offset="0" stopColor="#A8D0FF" stopOpacity="0.08" /><stop offset="0.7" stopColor="#A8D0FF" stopOpacity="0.4" /><stop offset="0.88" stopColor="#FFFFFF" stopOpacity="0.95" /><stop offset="1" stopColor="#A8D0FF" stopOpacity="0" /></radialGradient></defs><circle r="18" fill="url(#axpMgG)" /><circle r="13.5" fill="none" stroke="#FFFFFF" strokeWidth="2.6" /><path d="M-9.5,-5 A10.5,10.5 0 0 1 -4,-9.8" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.85" /><circle cx="9.6" cy="9.6" r="2.4" fill="#E8F4FF" /></svg>;
+
+/* ==== トレーニングのスティック（スマホ）：台は真ん中に固定、つまみが指を追う。上下の動きは axGes と同じ ==== */
+function AxStickPad({ api }) {
+  const zr = useRef(null), ar = useRef(api), [, rr] = useState(0), sk = useRef(null);
+  if (!sk.current) sk.current = { id: null, kx: 0, ky: 0, ...axGes() };
+  ar.current = api; if (typeof window !== "undefined") window.__ooStk = sk.current; /* 確かめ用 */
+  useEffect(() => () => { axGesReset(sk.current); }, []);
+  const at = (e) => { const r = zr.current.getBoundingClientRect(); return [e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)]; };
+  const apply = (dx, dy) => { const s = sk.current, R = AX_STK.R, d = Math.hypot(dx, dy); if (d > R) { dx = (dx * R) / d; dy = (dy * R) / d; } s.kx = dx; s.ky = dy; const D = axStkDir(dx, dy);
+    ar.current.move(D.mv, D.vy); if (D.pu !== s.up) axGesUp(s, D.pu, ar.current); if (D.pd !== s.dn) axGesDn(s, D.pd, ar.current); rr((v) => v + 1); };
+  const down = (e) => { const s = sk.current; if (s.id != null || !zr.current) return; e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* なし */ } s.id = e.pointerId; const [x, y] = at(e); apply(x, y); };
+  const move = (e) => { const s = sk.current; if (e.pointerId !== s.id) return; e.preventDefault(); const [x, y] = at(e); apply(x, y); };
+  const up = (e) => { const s = sk.current; if (e.pointerId !== s.id) return; s.id = null; s.kx = 0; s.ky = 0; axGesUp(s, false, ar.current); axGesDn(s, false, ar.current); ar.current.move(0, 0); rr((v) => v + 1); };
+  const s = sk.current;
+  return <div className={`tr-stk${s.id != null ? " on" : ""}`} ref={zr} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} aria-label="stick">
+    <i className="tr-stk-base" /><i className="tr-stk-knob" style={{ transform: `translate(${s.kx.toFixed(1)}px, ${s.ky.toFixed(1)}px)` }} /></div>;
+}
+function AxTouch({ kind, ja, rot, hide, idle, api, btns, items, onPause, onPc }) {
+  const zr = useRef(null), ar = useRef(api), [, rr] = useState(0), [menu, setMenu] = useState(null), [hint, setHint] = useState(() => !AXP_HINTED[kind]);
+  const sk = useRef({ id: null, bx: 0, by: 0, kx: 0, ky: 0, ...axGes() }); /* 2026-12-13 上下の動きは axGes（キーボード・トレーニングと共通） */
+  ar.current = api;
+  useEffect(() => { AXP_HINTED[kind] = 1; const t = setTimeout(() => setHint(false), 6000); return () => clearTimeout(t); }, [kind]);
+  const reset = () => { const s = sk.current; try { axGesReset(s); } catch (e) { /* なし */ } if (s.id != null) { s.id = null; try { ar.current.move(0, 0); } catch (e) { /* なし */ } } };
+  useEffect(() => { if (hide || idle || menu) { reset(); rr((v) => v + 1); } }, [hide, idle, !!menu]);
+  useEffect(() => { onPause(!!menu); }, [!!menu]);
+  useEffect(() => () => { reset(); onPause(false); }, []);
+  /* 指の位置（遊ぶ画面の中の座標）。90°回しているときは、画面の縦が遊ぶ画面の横 */
+  const loc = (e) => { const r = zr.current.getBoundingClientRect(); return rot ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top]; };
+  /* 2026-12-13 上：2回はじく＝ジャンプ・倒したまま＝溜め。下：倒したまま溜めて戻す＝遠めのバックステップ・2回はじく＝マジックガード（axGesUp・axGesDn） */
+  const upOff = (s) => { axGesUp(s, false, ar.current); axGesDn(s, false, ar.current); };
+  const apply = (dx, dy) => { const s = sk.current, D = axStkDir(dx, dy);
+    ar.current.move(D.mv, kind === "pf" ? 0 : D.vy);
+    if (kind !== "pf") { if (D.pu !== s.up) axGesUp(s, D.pu, ar.current); if (D.pd !== s.dn) axGesDn(s, D.pd, ar.current); } };
+  const down = (e) => { const s = sk.current; if (s.id != null || !zr.current) return; e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* なし */ }
+    const [x, y] = loc(e), z = zr.current, icx = AX_STK.IDLE + AX_STK.R, icy = z.offsetHeight - AX_STK.IDLE - AX_STK.R; s.id = e.pointerId;
+    if (Math.hypot(x - icx, y - icy) <= AX_STK.R) { s.bx = icx; s.by = icy; s.kx = x; s.ky = y; apply(x - icx, y - icy); } /* 見えている台の上で触った：台の真ん中が基準 */
+    else { s.bx = x; s.by = y; s.kx = x; s.ky = y; } rr((v) => v + 1); };
+  const move = (e) => { const s = sk.current; if (e.pointerId !== s.id) return; e.preventDefault(); const [x, y] = loc(e), R = AX_STK.R; let dx = x - s.bx, dy = y - s.by; const d = Math.hypot(dx, dy);
+    if (d > R) { const k = (d - R) / d; s.bx += dx * k; s.by += dy * k; dx = x - s.bx; dy = y - s.by; } /* 指が台の外へ出たら、台が指を追いかける */
+    s.kx = x; s.ky = y; apply(dx, dy); rr((v) => v + 1); };
+  const up = (e) => { const s = sk.current; if (e.pointerId !== s.id) return; s.id = null; upOff(s); ar.current.move(0, 0); rr((v) => v + 1); };
+  const cap = (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) { /* なし */ } };
+  const s = sk.current, R = AX_STK.R, K = AX_STK.KNOB;
+  const all = (items || []).concat([{ k: "help", label: ja ? "操作の説明" : "How to play", run: () => setMenu("help"), keep: true }, { k: "pc", label: ja ? "PCの画面で遊ぶ" : "Play on the PC layout", run: onPc }]);
+  const pick = (it) => { if (it.disabled) return; if (it.ask && menu !== it.k) { setMenu(it.k); return; } if (!it.keep) setMenu(null); it.run(); };
+  return <div className={`axp-touch axp-${kind}`}>
+    {!hide && !idle && !menu && <div className="axp-zone" ref={zr} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}>
+      {s.id != null ? <><i className="axp-base" style={{ left: s.bx - R, top: s.by - R, width: 2 * R, height: 2 * R }} /><i className="axp-knob" style={{ left: s.kx - K, top: s.ky - K, width: 2 * K, height: 2 * K }} /></>
+        : <><i className="axp-base idle" style={{ left: AX_STK.IDLE, bottom: AX_STK.IDLE, width: 2 * R, height: 2 * R }} /><i className="axp-knob idle" style={{ left: AX_STK.IDLE + R - K, bottom: AX_STK.IDLE + R - K, width: 2 * K, height: 2 * K }} /></>}
+    </div>}
+    {!hide && !idle && !menu && btns.map((b) => <button key={b.k} type="button" className={`axp-b axp-${b.k}${b.on ? " on" : ""}`} aria-label={b.k}
+      onPointerDown={(e) => { cap(e); if (b.down) b.down(); }} onPointerUp={() => b.up && b.up()} onPointerCancel={() => b.up && b.up()}>{b.label}</button>)}
+    {!hide && !menu && <button type="button" className="axp-menu-b" aria-label="menu" onPointerDown={(e) => { e.preventDefault(); setMenu("main"); }}>≡</button>}
+    {hint && !hide && !menu && <div className="axp-hint" onPointerDown={() => setHint(false)}>{AXP_HINT[kind][ja ? 0 : 1]}</div>}
+    {menu && <div className="axp-menu">
+      <div className="axp-menu-in">
+        {menu === "help" ? <><div className="axp-menu-h">{ja ? "操作の説明" : "How to play"}</div><div className="axp-help">{AXP_HINT[kind][ja ? 0 : 1]}</div></>
+          : all.find((it) => it.k === menu && it.ask) ? (() => { const it = all.find((q) => q.k === menu); return <><div className="axp-menu-h">{it.ask}</div><div className="axp-menu-l">
+            <button type="button" className="axp-mi go" onClick={() => { setMenu(null); it.run(); }}>{it.label}</button><button type="button" className="axp-mi" onClick={() => setMenu("main")}>{ja ? "やめる" : "Cancel"}</button></div></>; })()
+          : <div className="axp-menu-l">{all.map((it) => <button key={it.k} type="button" className={`axp-mi${it.on ? " on" : ""}`} disabled={!!it.disabled} onClick={() => pick(it)}>{it.label}</button>)}</div>}
+        <button type="button" className="axp-mi close" onClick={() => setMenu(menu === "main" ? null : "main")}>{menu === "main" ? (ja ? "閉じる（つづける）" : "Close (resume)") : (ja ? "もどる" : "Back")}</button>
+      </div>
+    </div>}
+  </div>;
+}
 function ActionMode({ lang }) {
   const ja = lang === "ja", L2 = (p) => (ja ? p[0] : p[1]);
   const [scr, setScr] = useState("prep");
@@ -119559,6 +120591,28 @@ function ActionMode({ lang }) {
   const [, tick] = useState(0);
   const [menu, setMenu] = useState(null);
   const [newAsk, setNewAsk] = useState(false);
+  /* ★ 2026-12-12 スマホ操作：dev＝"phone"／"pc"（はじめる前の2択）。rot＝縦向きロックのとき90°回して出す。PHP＝横にするのを待つ・≡ を開いている間は止める */
+  const [dev, setDevS] = useState(() => axDevGet());
+  const [devAsk, setDevAsk] = useState(null);
+  const [rot, setRot] = useState(false);
+  const [vp, setVp] = useState(() => (typeof window !== "undefined" ? { w: window.innerWidth, h: window.innerHeight } : { w: 800, h: 600 }));
+  const PHP = useRef({ wait: false, menu: false });
+  useEffect(() => { if (typeof window === "undefined") return undefined; const f = () => setVp({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener("resize", f); window.addEventListener("orientationchange", f); return () => { window.removeEventListener("resize", f); window.removeEventListener("orientationchange", f); }; }, []);
+  const phOn = dev === "phone" && (scr === "field" || scr === "battle"), phPort = vp.h > vp.w, phWait = phOn && phPort && !rot, phRot = phOn && phPort && rot;
+  PHP.current.wait = phWait;
+  useEffect(() => { if (!phOn || typeof document === "undefined") return undefined; const h = document.documentElement; h.classList.add("axp-lock"); return () => { h.classList.remove("axp-lock"); axPhoneFull(false); }; }, [phOn]);
+  const phLW = phRot ? vp.h : vp.w, phLH = phRot ? vp.w : vp.h, phSH = Math.min(phLH, phLW / (520 / 322)), phSW = (phSH * 520) / 322;
+  const phSt = phOn ? { "--lw": `${phLW}px`, "--lh": `${phLH}px`, "--stw": `${phSW}px`, "--sth": `${phSH}px`, "--stl": `${(phLW - phSW) / 2}px`, "--stt": `${(phLH - phSH) / 2}px` } : undefined;
+  const phCls = phOn ? ` ax-ph${phRot ? " ax-rot" : ""}` : "";
+  const toPc = () => { axDevSet("pc"); setDevS("pc"); axPhoneFull(false); };
+  /* スマホの層（スティック・ボタン・≡）と「横にしてください」 */
+  const phLayer = (kind, o) => (!phOn ? null : <>
+    <AxTouch kind={kind} ja={ja} rot={phRot} hide={o.hide || phWait} idle={o.idle} api={o.api} btns={o.btns} items={o.items} onPause={(v) => { PHP.current.menu = v; }} onPc={toPc} />
+    {phWait && <div className="axp-rotate"><div className="axp-rot-ic"><i /></div><b>{ja ? "スマホを横にしてください" : "Turn your phone sideways"}</b>
+      <small>{ja ? "画面が回らないときは、コントロールセンターの「画面縦向きのロック」を切ってください。" : "If the screen does not rotate, turn off Portrait Orientation Lock in Control Center."}</small>
+      <div className="axp-rot-b"><button type="button" className="ax-go sm" onClick={() => setRot(true)}>{ja ? "このまま遊ぶ（画面を回して表示）" : "Play anyway (rotate the picture)"}</button><button type="button" className="ax-go sm alt" onClick={toPc}>{ja ? "PCの画面で遊ぶ" : "Use the PC layout"}</button></div></div>}
+  </>);
+  const pickDev = (v) => { const a = devAsk; axDevSet(v); setDevS(v); setDevAsk(null); if (v === "phone") axPhoneFull(true); if (a) travel(a.cont); };
   const [hpPct, setHpPct] = useState(() => Math.round(axHpMul() * 100)); /* 術・アイテムの選ぶ画面（開いている間は止まる） */
   const Wr = useRef(null), Fr = useRef(null), FRS = useRef(null), CV = useRef(null), FRK = useRef({}), PCV = useRef(null);
   /* ⚠️ 2026-12-05 Aki「ゲームがすごい重い、ロードがすごい長い」→ 実測：フィールドに出たあと、後ろで「12星座×3つの見た目＝36組」全部の技の絵（約7,500コマ）を作り続けていた。
@@ -119666,7 +120720,8 @@ function ActionMode({ lang }) {
     const loop = (now) => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; const W = Wr.current;
       /* ⚠️ 1コマの中でエラーが出ても、次のコマを止めない（止まると画面が固まる） */
       try {
-        if (W && W.field && W.pf) { pfGameStep(W, dt, ja); if (W.go) goArea(W); }
+        if (PHP.current.wait || PHP.current.menu) { /* スマホ：横にするのを待つ・≡ を開いている間は止める */ }
+        else if (W && W.field && W.pf) { pfGameStep(W, dt, ja); if (W.go) goArea(W); }
         else if (W && W.field) { if (!W.menu && !W.ending) fdStep(W, dt, ja); if (W.dirty) { W.dirty = false; fdKeep(W); fdSave(W.S); } if (W.enc) toBattle(W); else if (W.go) goArea(W); }
         else if (W && !W.pause) axStep(W, dt);
         axCamStep(Wr.current, dt); if (Wr.current && Wr.current.pf) pfDraw(PCV.current, Wr.current); axDrawHeroes(CV.current, Wr.current);
@@ -119677,16 +120732,17 @@ function ActionMode({ lang }) {
   }, [scr]);
   useEffect(() => {
     if (scr !== "battle" && scr !== "field") return undefined;
-    const ks = AX_KS; Object.keys(ks).forEach((k) => { ks[k] = false; });
+    const ks = AX_KS; Object.keys(ks).forEach((k) => { ks[k] = false; }); const KG = axGes(); /* 2026-12-13 ↑↓ の2回・倒したまま */
     const lead = () => { const W = Wr.current; return W && W.ents[W.lead]; };
     const upd = () => { const W = Wr.current; if (W) axApplyKs(W); };
+    const kapi = () => { const W = Wr.current, p = lead(); return { upEnter: () => { if (W && W.field && p && !p.held) doInteract(); }, attackHeld: () => !!(p && p.held), jumpDown: (back) => { if (!W || !p || W.auto) return; axJumpDown(W, p); if (back && p.st === "jchg") p.jcT -= back; }, jumpUp: () => { if (W && p) axJumpUp(W, p); }, bs: (v) => { if (W && p && !W.auto) axBsCtl(W, p, v); }, mg: W && !W.field ? (on) => { if (p) p.inp.mg = !!on && !W.auto; } : null }; };
     const WASD = { a: "ArrowLeft", d: "ArrowRight", w: "ArrowUp", s: "ArrowDown" };
     const nk = (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; return WASD[k] || k; };
     const typing = (e) => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
     const PFJ = { x: 1, k: 1, " ": 1, z: 1, j: 1, ArrowUp: 1, Enter: 1 }; /* 足場ステージ：攻撃は無いので、跳ぶ（↑・X・Space・Z） */
     const kd = (e) => { if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = nk(e), W = Wr.current, p = lead(); if (!W || !p) return;
       if (W.pf) { if (PFJ[k]) { e.preventDefault(); if (!e.repeat) W.pf.jh = true; } else if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); } else if (k === "Escape" && W.pf.menu === "set") W.pf.menu = null; return; }
-      if (W.field && k === "ArrowUp") { e.preventDefault(); ks[k] = true; upd(); if (!p.held && !e.repeat) doInteract(); return; } /* ↑は調べる＋溜めの向き（上）。攻撃を押している間は調べない */
+      if ((k === "ArrowUp" || k === "ArrowDown") && !W.auto) { e.preventDefault(); ks[k] = true; upd(); if (!e.repeat) (k === "ArrowUp" ? axGesUp : axGesDn)(KG, true, kapi()); return; } /* 2026-12-13 ↑：1回目は調べる（フィールド）・2回でジャンプ・押したままで溜め。↓：押したまま溜めて離す＝遠めのバックステップ・2回＝マジックガード（戦いだけ） */
       if (W.field && (k === "q" || k === "Tab" || k === "u" || k === "o")) return;
       if (k === "q" || k === "Tab") { e.preventDefault(); if (!e.repeat) switchLead(); return; }
       if ((k === "u" || k === "o") && !e.repeat) { openMenu(k === "u" ? "spell" : "item"); return; }
@@ -119695,12 +120751,12 @@ function ActionMode({ lang }) {
       if (!W.field && k === "b" && !e.repeat) { axAwaken(W, p); return; } /* 覚醒 */
       if (k === "Escape") { closeMenu(); return; }
       if (W.auto) return;
-      if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); } else if ((k === "z" || k === "j" || k === " " || k === "Enter") && !e.repeat) { e.preventDefault(); axPress(W, p); }
+      if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); } else if ((k === "z" || k === "j" || k === " " || k === "Enter") && !e.repeat) { e.preventDefault(); if (p.st === "jchg") p.st = "idle"; axPress(W, p); }
       else if ((k === "x" || k === "k") && !e.repeat) axJumpDown(W, p); else if (k === "c" || k === "l") p.inp.grd = true; else if ((k === "v" || k === "i") && !e.repeat) axDodge(W, p); };
     const ku = (e) => { const k = nk(e), W = Wr.current, p = lead(); if (!W || !p) return;
-      if (W.pf) { if (PFJ[k]) W.pf.jh = false; if (/^Arrow/.test(k)) { ks[k] = false; upd(); } return; } if (/^Arrow/.test(k)) { ks[k] = false; upd(); } else if (k === "c" || k === "l") p.inp.grd = false; else if (k === "x" || k === "k") axJumpUp(W, p); else if (k === "z" || k === "j" || k === " " || k === "Enter") axRelease(W, p); };
+      if (W.pf) { if (PFJ[k]) W.pf.jh = false; if (/^Arrow/.test(k)) { ks[k] = false; upd(); } return; } if (k === "ArrowUp" || k === "ArrowDown") (k === "ArrowUp" ? axGesUp : axGesDn)(KG, false, kapi()); if (/^Arrow/.test(k)) { ks[k] = false; upd(); } else if (k === "c" || k === "l") p.inp.grd = false; else if (k === "x" || k === "k") axJumpUp(W, p); else if (k === "z" || k === "j" || k === " " || k === "Enter") axRelease(W, p); };
     window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
-    return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
+    return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); axGesReset(KG); };
   }, [scr]);
   const openMenu = (k) => { const W = Wr.current; if (!W || W.phase !== "fight") return; W.pause = true; setMenu({ k, pick: null }); };
   const closeMenu = () => { const W = Wr.current; if (W) W.pause = false; setMenu(null); };
@@ -119708,7 +120764,7 @@ function ActionMode({ lang }) {
     const ok = kind === "spell" ? axCast(W, e, key, tgtId) : axUseItem(W, e, key, tgtId);
     if (!ok) W.banner = { text: ["いまは使えない", "Can't use now"], t: W.t }; };
   const switchLead = () => { const W = Wr.current; if (!W) return; if (!W.field && axfTag(W)) { axApplyKs(W); return; } const o = W.ents[W.lead]; if (axNextLead(W) && o) { o.inp.mv = 0; o.inp.vy = 0; o.inp.grd = false; o.held = false; const n = W.ents[W.lead]; if (n) { n.held = false; n.inp.grd = false; } axApplyKs(W); } };
-  if (typeof window !== "undefined") window.__ooAx = { press: axPress, release: axRelease, pfConns, PFc: PF, pfAssemble, pfTick, pfNewState, pfMomOn, pfWorld, W: () => Wr.current, F: () => Fr.current, AB_BOSS, dmg: axDamage, JC: AX_JC, GC: AX_GC, jy: axJy, RKP: AZ_RK_P, rkBase: azRkBase, rkPick: azRkPick, EV: AZ_EV, mapRk: azMapRk, pngN: () => Object.values(_axPng).reduce((a, f) => a + (f ? f.length : 0), 0), AZ_SKIN, azVis, def: heroActDef, act: (k, l, x, b, f) => OO_CHARS3.actSVG(k, l, x, b || "", f || ""), spotSvg: haSpotSvg, FD_LV, FD_AREAS, FD_STAGE_FIRST, FD_SDOOR_AT, AXC_OFF, AXC_IT, axbForm, axbParty, axbTierOf, AXB_TIERS, step: axStep, world: axWorld, frames: axFrames, AX, AZ_TYPE, AX_FORMS, DG_PLAN, AX_DIFF, dgGen, dgCheck, atk: axStartAtk, AX_BOMB, AX_HEAT, AB_MOVE, AB_DMG, AB_STAGE, azSVG, abSVG, fdWorld, fdStep, fdNewSave, fun: { secret: axfSecret, play: axfPlay, tag: axfTag, AXF }, Z: AX_Z_CORE.concat(AX_Z_MORE) };
+  if (typeof window !== "undefined") window.__ooAx = { press: axPress, release: axRelease, cast: axCast, castTime: axCastTime, spellCost: axSpellCost, pfConns, PFc: PF, pfAssemble, pfTick, pfNewState, pfMomOn, pfWorld, W: () => Wr.current, F: () => Fr.current, AB_BOSS, dmg: axDamage, JC: AX_JC, GC: AX_GC, jy: axJy, RKP: AZ_RK_P, rkBase: azRkBase, rkPick: azRkPick, EV: AZ_EV, mapRk: azMapRk, pngN: () => Object.values(_axPng).reduce((a, f) => a + (f ? f.length : 0), 0), AZ_SKIN, azVis, def: heroActDef, act: (k, l, x, b, f) => OO_CHARS3.actSVG(k, l, x, b || "", f || ""), spotSvg: haSpotSvg, FD_LV, FD_AREAS, FD_STAGE_FIRST, FD_SDOOR_AT, FD_VILLAGE, AXC_OFF, AXC_IT, axbForm, axbParty, axbTierOf, AXB_TIERS, step: axStep, world: axWorld, frames: axFrames, AX, AZ_TYPE, AX_FORMS, DG_PLAN, AX_DIFF, dgGen, dgCheck, atk: axStartAtk, AX_BOMB, AX_HEAT, AB_MOVE, AB_DMG, AB_STAGE, azSVG, abSVG, fdWorld, fdStep, fdNewSave, fun: { secret: axfSecret, play: axfPlay, tag: axfTag, AXF }, Z: AX_Z_CORE.concat(AX_Z_MORE) };
   /* ★ 足場ステージの画面（仕様書）。使えるのは移動とジャンプだけ（攻撃・ガード・札などのボタンは出さない） */
   const PF_WHY = { quicksand: ["流砂に沈んだ", "Sank into the quicksand"], fish: ["骨の魚にぶつかった", "Hit by a bone fish"], drone: ["偵察機に当たった", "Hit by a scout drone"], minecart: ["トロッコにはねられた", "Hit by a runaway minecart"], crush: ["動く壁に挟まれた", "Crushed by a moving wall"], car: ["車にはねられた", "Hit by a car"], canal: ["運河に落ちた", "Fell into the canal"], tram: ["路面電車にはねられた", "Hit by a streetcar"], shelf: ["本棚に挟まれた", "Caught between bookshelves"], press: ["圧縮機に挟まれた", "Crushed by the compactor"], drown: ["息が続かなかった", "Ran out of breath"], icicle: ["つららに当たった", "Hit by an icicle"], icepillar: ["氷の柱に突き上げられた", "Hit by an ice pillar"], elec: ["電流にしびれた", "Shocked by the fence"], arm: ["装置のアームに払われた", "Swept by the arm"], bigwave: ["大波にのまれた", "Swallowed by the great wave"], water: ["冷たい水に落ちた", "Fell into icy water"], rock: ["落石に当たった", "Hit by a falling rock"], goat: ["山羊に突き飛ばされた", "Rammed by a goat"], whirl: ["つむじ風に巻き込まれた", "Caught in the whirlwind"], snow: ["雪崩にのまれた", "Buried by the avalanche"], arrow: ["矢に当たった", "Hit by an arrow"], herd: ["馬の群れにはねられた", "Run down by the herd"], star: ["流れ星に当たった", "Hit by a shooting star"], poison: ["毒が回った", "The poison took hold"], swamp: ["毒の沼に落ちた", "Fell into the poison swamp"], grab: ["沼の手につかまれた", "Grabbed by a swamp hand"], tail: ["蠍の尾に刺された", "Stung by a scorpion tail"], scorp: ["蠍に触れた", "Touched a scorpion"], mud: ["泥に沈んだ", "Sank into the mud"], pend: ["振り子に当たった", "Hit by a pendulum"], hand: ["回るキャンディの棒に当たった", "Hit by a spinning candy stick"], scythe: ["大鎌に当たった", "Hit by the scythe"], bolt: ["雷に打たれた", "Struck by lightning"], thread: ["糸に足を取られた", "Tripped on the thread"], cart: ["荷車にぶつかった", "Hit by a cart"], bird: ["鳥にぶつかった", "Hit by a bird"], burn: ["日に焼かれた", "Scorched by the sun"], sink: ["熱い砂に沈んだ", "Sank into the hot sand"], beam: ["光の帯に焼かれた", "Burned by the sunbeam"], roar: ["咆哮の衝撃波に当たった", "Hit by the roar"], crystal: ["天井の結晶に当たった", "Hit the ceiling crystals"], sea: ["海にのまれた", "Swept into the sea"], wave: ["波にのまれた", "Caught by a wave"], sting: ["イソギンチャクに刺された", "Stung by an anemone"], nut: ["ヤシの実が当たった", "Hit by a coconut"], pinch: ["はさまれた", "Pinched"], shadow: ["影に触れた", "Touched your shadow"], blade: ["竹の刃に当たった", "Hit the bamboo blade"], spear: ["突き出す竹に当たった", "Hit a bamboo spear"], seed: ["花の種がはじけた", "A seed burst"], fire: ["火に触れた", "Burned"], lava: ["溶岩に落ちた", "Fell into lava"], fall: ["落ちてしまった", "You fell"], trap: ["罠に触れた", "Hit a trap"], foe: ["敵に触れた", "Touched an enemy"], steam: ["熱湯に触れた", "Scalded"], thorn: ["茨に触れた", "Pricked by thorns"], eat: ["袋に呑まれた", "Swallowed by a pitcher"], leaf: ["葉に挟まれた", "Caught by the leaves"], stuck: ["モウセンゴケに捕まった", "Stuck in the sundew"], wrap: ["蔓に巻かれた", "Tangled in vines"], root: ["根に突かれた", "Hit by a root"] };
   const pfView = (F) => {
@@ -119719,8 +120775,10 @@ function ActionMode({ lang }) {
     const fd = G.deaths[s.flag] || 0, sec = P.sec[s.flag], nGot = [...G.got].filter((i) => !G.old.has(i)).length, bu = G.beatOn ? Math.max(0, 1 - (G.t - (G.beatT || 0)) / 0.6) : 0;
     const leave = () => { /* 「戦闘MAPのみ」を中で押した：その場で次の戦闘MAPへ。拾ったコインは持ち帰る。クリアにはならない */
       const fresh = [...G.got].filter((i) => !G.old.has(i)); S.gold += fresh.length; sv.k = [...new Set([...G.old, ...G.got])].sort((a, b) => a - b).join(","); fdSave(S); F.toastNext = ja ? "足場ステージを飛ばします" : "Skipping platform stages"; F.go = [G.to, G.toX]; F.pfPass = true; };
+    const pfExit = () => { S.area = G.from; S.x = G.fromX; S.hp[L.key] = L.hp; fdSave(S); Wr.current = null; setScr("prep"); };
+    const pfOnly = () => { S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); };
     return (
-      <div className="ax">
+      <div className={"ax" + phCls} style={phSt}>
         <div className="pf-hud"><b>{ja ? `足場 ${G.c.idx}/${G.c.n}` : `Platform ${G.c.idx}/${G.c.n}`}</b><span className="pf-way">{L2(FD_AREAS[G.from].name)} → {L2(FD_AREAS[G.to].name)}</span><span className="pf-coin"><i />{nGot}</span><span className="pf-sh">{[0, 1, 2].map((i) => <i key={i} className={G.sh[i] ? "on" : sv.sh[i] ? "had" : ""} />)}</span><span className="pf-fl">{ja ? "旗" : "Flag"} {s.flag + 1}/{P.flags.length}</span>
           {/* ⚠️ 2026-12-07 Aki「見守りの端を出す　この区間を飛ばす（コインなし）の文字がでかいし位置が邪魔すぎる」→ 遊ぶ画面の上から、上の帯（HUD）の中の小さな札へ */}
           {((fd >= 5 && sec && sec.help && !G.help[s.flag]) || fd >= 10) && !G.dead && <span className="pf-helps">{fd >= 5 && sec && sec.help && !G.help[s.flag] && <button type="button" className="pf-helpb" onClick={() => { pfHelp(F); tick((v) => v + 1); }}>{ja ? "橋を出す" : "Bridge"}</button>}{fd >= 10 && <button type="button" className="pf-helpb b" onClick={() => { pfSkipSec(F); tick((v) => v + 1); }}>{ja ? "飛ばす（コインなし）" : "Skip (no coins)"}</button>}</span>}</div>
@@ -119750,9 +120808,13 @@ function ActionMode({ lang }) {
         <div className="train-pad">
           <button type="button" className="train-b act" onClick={() => { G.menu = "set"; tick((v) => v + 1); }}>{ja ? "設定" : "Settings"}</button>
           <button type="button" className={`train-b act pf-only${S.btlOnly ? " on" : ""}`} onClick={() => { S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); }}>{ja ? "戦闘MAPのみ" : "Battles only"}</button>
-          <button type="button" className="train-b act" onClick={() => { S.area = G.from; S.x = G.fromX; S.hp[L.key] = L.hp; fdSave(S); Wr.current = null; setScr("prep"); }}>{ja ? "記録して戻る" : "Save & exit"}</button>
+          <button type="button" className="train-b act" onClick={pfExit}>{ja ? "記録して戻る" : "Save & exit"}</button>
         </div>
         <div className="ax-note">{ja ? "◀▶（←→）で歩く。押し続けると走る。ジャンプ（↑・X・Space）は短く押すと遠くへ、長く押して溜めると高く。赤く縁の光るものに触れると、最後の旗からやりなおし（体力は減らない）。左の端まで戻ると前のMAPへ。" : "◀▶ to walk (hold to run). Jump (↑/X/Space): tap to go far, hold to charge for height. Touch anything glowing red and you restart from the last flag (no HP lost). Walk off the left edge to go back."}</div>
+        {phLayer("pf", { hide: !!(G.menu || F.menu || G.done), api: { move: (mv) => { L.inp.mv = mv; }, upEnter: () => {}, attackHeld: () => false, jumpDown: () => {}, jumpUp: () => {} },
+          btns: [{ k: "jump", label: ja ? "ジャンプ" : "Jump", down: () => { G.jh = true; }, up: () => { G.jh = false; } }],
+          items: [{ k: "set", label: ja ? "設定" : "Settings", run: () => { G.menu = "set"; tick((v) => v + 1); } }, { k: "only", label: ja ? "戦闘MAPのみ" : "Battles only", on: !!S.btlOnly, run: pfOnly },
+            { k: "exit", label: ja ? "記録して戻る" : "Save & exit", ask: ja ? "記録して戻りますか？" : "Save and exit?", run: pfExit }] })}
       </div>
     );
   };
@@ -119761,10 +120823,18 @@ function ActionMode({ lang }) {
     const P = party.keys;
     return (
       <div className="ax">
+        {devAsk && (() => { const hl = dev || (axTouchDev() ? "phone" : "pc"); return <div className="axp-ask"><div className="axp-ask-in">
+          <div className="axp-ask-h">{ja ? "どちらで遊びますか？" : "How will you play?"}</div>
+          <div className="axp-ask-row">
+            <button type="button" className={`axp-ask-b${hl === "phone" ? " on" : ""}`} onClick={() => pickDev("phone")}><b>{ja ? "スマホ" : "Phone"}</b><small>{ja ? "横にして、両手で遊ぶ" : "Turn it sideways, play with both thumbs"}</small></button>
+            <button type="button" className={`axp-ask-b${hl === "pc" ? " on" : ""}`} onClick={() => pickDev("pc")}><b>PC</b><small>{ja ? "キーボードで遊ぶ" : "Play with the keyboard"}</small></button>
+          </div>
+          <button type="button" className="axp-ask-x" onClick={() => setDevAsk(null)}>{ja ? "もどる" : "Back"}</button>
+        </div></div>; })()}
         <div className="train-head">{ja ? "アクション" : "Action"}</div>
         <div className="ax-note">{ja ? "4人のパーティーで戦います。押した順に並び、1人目を操作します（戦いの中で切り替えられます）。" : "Fight as a party of four. The first one you pick is the one you control (you can switch in battle)."}</div>
         <div className="ax-sub">{ja ? "旅" : "Journey"}</div>
-        <div className="ax-row">{fdLoad() && <button type="button" className="ax-go sm" onClick={() => travel(true)}>{ja ? "続きから" : "Continue"}</button>}<button type="button" className="ax-go sm alt" disabled={!P.length} onClick={() => { if (fdLoad() && !newAsk) { setNewAsk(true); return; } setNewAsk(false); travel(false); }}>{newAsk ? (ja ? "もう一度押すと、最初からになります" : "Tap again to start over") : (ja ? "はじめから（いまの4人で）" : "New journey (this party)")}</button></div>
+        <div className="ax-row">{fdLoad() && <button type="button" className="ax-go sm" onClick={() => setDevAsk({ cont: true })}>{ja ? "続きから" : "Continue"}</button>}<button type="button" className="ax-go sm alt" disabled={!P.length} onClick={() => { if (fdLoad() && !newAsk) { setNewAsk(true); return; } setNewAsk(false); setDevAsk({ cont: false }); }}>{newAsk ? (ja ? "もう一度押すと、最初からになります" : "Tap again to start over") : (ja ? "はじめから（いまの4人で）" : "New journey (this party)")}</button></div>
         <div className="train-signs">
           {TR_SIGNS.map((k) => { const i = P.indexOf(k); return <button key={k} type="button" className={`train-sign${i >= 0 ? " on" : ""}`} onClick={() => togglePick(k)}>{i >= 0 ? `${i + 1}.` : ""}{TR_NAME[ja ? "ja" : "en"][k]}</button>; })}
         </div>
@@ -119786,8 +120856,10 @@ function ActionMode({ lang }) {
     const holdF = (d) => ({ onPointerDown: (e) => { e.preventDefault(); L.inp.mv = d; }, onPointerUp: () => { L.inp.mv = 0; }, onPointerLeave: () => { L.inp.mv = 0; }, onPointerCancel: () => { L.inp.mv = 0; } });
     const M = F.menu, S = F.S, closeM = () => { F.menu = null; tick((v) => v + 1); };
     const inn = Math.round(AX_INN * F.ents.length * AX_GOLD_UNIT);
+    const fdExit = () => { fdKeep(F); fdSave(S); Wr.current = null; setScr("prep"); };
+    const fdJD = (back) => { axJumpDown(F, L); if (back && L.st === "jchg") L.jcT -= back; };
     return (
-      <div className="ax">
+      <div className={"ax" + phCls} style={phSt}>
         <div className="ax-hud">{F.ents.map((h) => <div key={h.id} className={`ax-hp${h.idx === F.lead ? " on" : ""}`}><span>{TR_NAME[ja ? "ja" : "en"][HF_SIGN(h.key)]}</span><i><b style={{ width: pc(h.hp, h.hpMax), background: h.hp / h.hpMax < 0.25 ? "#FF6A5A" : "#6AE08A" }} /></i><small>{h.hp}</small><u><s style={{ width: pc(h.tp, h.tpMax) }} /></u></div>)}</div>
         <div className="train-stage ax-stage">
           <FdBack th={A.theme} we={A.weather} cam={F.cam} Y={Y} vb={A.volc} />
@@ -119853,9 +120925,16 @@ function ActionMode({ lang }) {
           <button type="button" className="train-b act" onClick={() => { axfCardsOf(S); F.menu = { k: "deck" }; tick((v) => v + 1); }}>{ja ? "札" : "Cards"}</button>
           {/* ★ 2026-12-06 Aki「戦闘MAPのみってタブをONにするとこのMAPはスキップできるように」：ONのあいだ足場ステージを飛ばす（セーブに残る。最初はOFF） */}
           <button type="button" className={`train-b act pf-only${S.btlOnly ? " on" : ""}`} onClick={() => { S.btlOnly = !S.btlOnly; fdSave(S); F.toast = { text: ja ? (S.btlOnly ? "足場ステージを飛ばします" : "足場ステージを遊びます") : (S.btlOnly ? "Skipping platform stages" : "Playing platform stages"), t: F.t }; tick((v) => v + 1); }}>{ja ? "戦闘MAPのみ" : "Battles only"}</button>
-          <button type="button" className="train-b act" onClick={() => { fdKeep(F); fdSave(S); Wr.current = null; setScr("prep"); }}>{ja ? "記録して戻る" : "Save & exit"}</button>
+          <button type="button" className="train-b act" onClick={fdExit}>{ja ? "記録して戻る" : "Save & exit"}</button>
         </div>
         <div className="ax-note">{ja ? "▲（↑・W）で調べる・入る・話す。敵に先に攻撃を当てると先手。背中から触れられると後手。" : "▲ (↑/W) to check, enter or talk. Hit an enemy first for a first strike; get touched from behind and you're ambushed."}</div>
+        {phLayer("field", { hide: !!(F.menu || F.ending || F.enc),
+          api: { move: (mv, vy) => { L.inp.mv = mv; L.inp.vy = vy; }, upEnter: () => { if (!L.held) doInteract(); }, attackHeld: () => !!L.held, jumpDown: fdJD, jumpUp: () => axJumpUp(F, L), bs: (v) => axBsCtl(F, L, v) },
+          btns: [{ k: "atk", label: ja ? "攻撃" : "Attack", down: () => { if (L.st === "jchg") L.st = "idle"; axPress(F, L); }, up: () => axRelease(F, L) },
+            { k: "jump", label: ja ? "ジャンプ" : "Jump", down: () => axJumpDown(F, L), up: () => axJumpUp(F, L) }],
+          items: [{ k: "set", label: ja ? "設定" : "Settings", run: () => { F.menu = { k: "set" }; tick((v) => v + 1); } }, { k: "deck", label: ja ? "札" : "Cards", run: () => { axfCardsOf(S); F.menu = { k: "deck" }; tick((v) => v + 1); } },
+            { k: "only", label: ja ? "戦闘MAPのみ" : "Battles only", on: !!S.btlOnly, keep: true, run: () => { S.btlOnly = !S.btlOnly; fdSave(S); F.toast = { text: ja ? (S.btlOnly ? "足場ステージを飛ばします" : "足場ステージを遊びます") : (S.btlOnly ? "Skipping platform stages" : "Playing platform stages"), t: F.t }; tick((v) => v + 1); } },
+            { k: "exit", label: ja ? "記録して戻る" : "Save & exit", ask: ja ? "記録して戻りますか？" : "Save and exit?", run: fdExit }] })}
       </div>
     );
   }
@@ -119867,8 +120946,10 @@ function ActionMode({ lang }) {
   const holdY = (d) => ({ onPointerDown: (e) => { e.preventDefault(); if (p && !W.auto) p.inp.vy = p.inp.vy === d ? 0 : d; } });
   const done = W.phase !== "fight" && W.t - W.endT > 1600;
   const foes = W.ents.filter((e) => e.side === "e");
+  const btJD = (back) => { if (!p || W.auto) return; axJumpDown(W, p); if (back && p.st === "jchg") p.jcT -= back; };
+  const awP = W.ents.find((h) => h.side === "p" && h.idx === W.lead);
   return (
-    <div className={`ax${W.cmd ? " axc-wide" : ""}`}>
+    <div className={`ax${W.cmd ? " axc-wide" : ""}${phCls}`} style={phSt}>
       <div className="ax-hud">
         {H.map((h) => <div key={h.id} className={`ax-hp${h.idx === W.lead && !W.cmd ? " on" : ""}${h.st === "ko" ? " ko" : ""}`}><span>{TR_NAME[ja ? "ja" : "en"][HF_SIGN(h.key)]}</span><i><b style={{ width: pc(h.hp, h.hpMax), background: h.hp / h.hpMax < 0.25 ? "#FF6A5A" : "#6AE08A" }} /></i><small>{h.hp}</small><u><s style={{ width: pc(h.tp, h.tpMax) }} /></u><u style={{ height: 3, marginTop: 1 }}><s style={{ width: h.awkT > W.t ? pc(h.awkT - W.t, AX_AWK.DUR * 1000) : pc(h.awkG || 0, 100), background: h.awkT > W.t ? HA_COL[HF_SIGN(h.key)] : (h.awkG || 0) >= 100 ? "#FFD040" : "#C8A040" }} /></u>{axHasStat(h) && <em>{Object.keys(h.stat).filter((k) => h.stat[k] > 0).map((k) => AX_STAT_NAME[k][ja ? 0 : 1]).join("・")}</em>}</div>)}
       </div>
@@ -119950,6 +121031,7 @@ function ActionMode({ lang }) {
         {(() => { const tn = axArtTint(W); return tn ? <div style={{ position: "absolute", inset: 0, background: tn.c, opacity: tn.o, mixBlendMode: "multiply", pointerEvents: "none", zIndex: 4 }} /> : null; })()}
         {W.dim && <div style={{ position: "absolute", inset: 0, background: "#0A0614", opacity: W.dim.a * Math.sin(Math.min(1, W.dim.t / W.dim.life) * Math.PI), pointerEvents: "none", zIndex: 4 }} />}
         {W.cutin && W.t - W.cutin.t0 < W.cutin.life && <AxCutin c={W.cutin} u={(W.t - W.cutin.t0) / W.cutin.life} />}
+        {W.slowmo && W.t - W.slowmo.t0 < W.slowmo.life && <AxSlow u={(W.t - W.slowmo.t0) / W.slowmo.life} />}
         {W.flash && <div style={{ position: "absolute", inset: 0, background: W.flash.col, opacity: W.flash.a * (1 - W.flash.t / W.flash.life), mixBlendMode: "screen", pointerEvents: "none", zIndex: 6 }} />}
         {(W.arts || []).map((q) => <AxArtImg key={"af" + q.id} q={q} front={true} X={X} Y={Y} pc={pc} />)}
         {(W.arts || []).map((q) => <AxArtImg key={"ao" + q.id} q={q} front="over" X={X} Y={Y} pc={pc} />)}
@@ -119969,7 +121051,7 @@ function ActionMode({ lang }) {
         {W.auto && <div className="ax-auto">{W.cmd ? (ja ? "神託モード" : "Oracle") : ja ? "おまかせ中" : "Auto"}</div>}
         {menu && p && <div className="ax-menu">
           <div className="ax-menu-h">{menu.k === "spell" ? (ja ? `術（TP ${p.tp}）` : `Arts (TP ${p.tp})`) : (ja ? "道具" : "Items")}<button type="button" className="train-seeb" onClick={closeMenu}>{ja ? "閉じる" : "Close"}</button></div>
-          {!menu.pick && menu.k === "spell" && <div className="ax-menu-l">{Object.keys(AX_SPELL).map((k) => <button key={k} type="button" className="ax-mi" disabled={p.tp < AX_SPELL[k].cost || p.stat.sil > 0 || axLocked(W, "spell") || !axfArtOk(W, k) || (k === "rev" && !H.some((h) => h.st === "ko"))} onClick={() => (k === "heal" || k === "rev" || (AX_SPELL[k].art && AX_ARTS[AX_SPELL[k].art].ally && AX_ARTS[AX_SPELL[k].art].r < 300) ? setMenu({ ...menu, pick: k }) : doMenu("spell", k))}>{L2(AX_SPELL[k].name)}<small>TP {AX_SPELL[k].cost}</small></button>)}</div>}
+          {!menu.pick && menu.k === "spell" && <div className="ax-menu-l">{Object.keys(AX_SPELL).map((k) => <button key={k} type="button" className="ax-mi" disabled={p.tp < axSpellCost(W, p, k) || p.stat.sil > 0 || axLocked(W, "spell") || !axfArtOk(W, k) || (k === "rev" && !H.some((h) => h.st === "ko"))} onClick={() => (k === "heal" || k === "rev" || (AX_SPELL[k].art && AX_ARTS[AX_SPELL[k].art].ally && AX_ARTS[AX_SPELL[k].art].r < 300) ? setMenu({ ...menu, pick: k }) : doMenu("spell", k))}>{L2(AX_SPELL[k].name)}<small>TP {axSpellCost(W, p, k)}</small></button>)}</div>}
           {!menu.pick && menu.k === "item" && <><div className="ax-menu-l">{Object.keys(AX_ITEM).map((k) => <button key={k} type="button" className="ax-mi" disabled={!(W.bag[k] > 0) || !H.some((h) => axItemOk(W, k, h))} onClick={() => setMenu({ ...menu, pick: k })}><img alt="" src={axSvgUrl("ic|" + k, () => OO_ITEM_ICON(k))} />{L2(AX_ITEM[k].name)}<small>×{W.bag[k] || 0}</small></button>)}</div>
             <div className="ax-row"><span>{ja ? "仲間の道具" : "Allies' items"}</span>{[["heal", "回復だけ", "Healing only"], ["free", "自由", "Free"], ["none", "使わない", "Never"]].map(([k, a, b2]) => <button key={k} type="button" className={`train-seeb${W.itemPol === k ? " on" : ""}`} onClick={() => { W.itemPol = k; setMenu({ ...menu }); }}>{ja ? a : b2}</button>)}</div></>}
           {menu.pick && <div className="ax-menu-l">{H.filter((h) => (menu.k === "item" ? axItemOk(W, menu.pick, h) : menu.pick === "rev" ? h.st === "ko" : axHeroAlive(h))).map((h) => <button key={h.id} type="button" className="ax-mi" onClick={() => doMenu(menu.k, menu.pick, h.id)}>{TR_NAME[ja ? "ja" : "en"][HF_SIGN(h.key)]}<small>{h.st === "ko" ? (ja ? "倒れている" : "Down") : `${h.hp}/${h.hpMax}`}</small></button>)}</div>}
@@ -119997,6 +121079,7 @@ function ActionMode({ lang }) {
       <div className="train-pad">
         <button type="button" className="train-b act" onPointerDown={(e) => { e.preventDefault(); if (p && !W.auto) axJumpDown(W, p); }} onPointerUp={() => axJumpUp(W, p)} onPointerCancel={() => axJumpUp(W, p)} onPointerLeave={() => axJumpUp(W, p)}>{ja ? "ジャンプ" : "Jump"}</button>
         <button type="button" className={`train-b act${p && p.inp.grd ? " on" : ""}`} onPointerDown={(e) => { e.preventDefault(); if (p && !W.auto) p.inp.grd = true; }} onPointerUp={() => { if (p) p.inp.grd = false; }} onPointerLeave={() => { if (p) p.inp.grd = false; }} onPointerCancel={() => { if (p) p.inp.grd = false; }}>{ja ? "ガード" : "Guard"}</button>
+        <button type="button" className={`train-b act mg${p && p.mgOn ? " on" : ""}`} onPointerDown={(e) => { e.preventDefault(); if (p && !W.auto) p.inp.mg = true; }} onPointerUp={() => { if (p) p.inp.mg = false; }} onPointerLeave={() => { if (p) p.inp.mg = false; }} onPointerCancel={() => { if (p) p.inp.mg = false; }}>{ja ? <>マジック<br />ガード</> : <>Magic<br />Guard</>}</button>
         <button type="button" className="train-b act" onPointerDown={(e) => { e.preventDefault(); if (p && !W.auto) axDodge(W, p); }}>{ja ? "回避" : "Dodge"}</button>
         <button type="button" className="train-b act" onClick={() => openMenu("spell")}>{ja ? "術" : "Arts"}</button>
         {(() => { const P = W.ents.find((h) => h.side === "p" && h.idx === W.lead); return P ? <button type="button" className={`train-b act sec${(P.awkG || 0) >= 100 && !(P.awkT > W.t) ? " on" : ""}`} onPointerDown={(e) => { e.preventDefault(); axAwaken(W, P); }}>{ja ? "覚醒（B）" : "Awaken (B)"}</button> : null; })()}
@@ -120015,6 +121098,25 @@ function ActionMode({ lang }) {
         <button type="button" className={`train-seeb${W.cmd ? " on" : ""}`} onClick={() => { axcToggle(W); if (lead) { lead.inp.mv = 0; lead.inp.vy = 0; lead.inp.grd = false; } }}>{ja ? "神託モード" : "Oracle mode"}</button>
         {!W.travel && <button type="button" className="train-seeb" onClick={() => { Wr.current = null; setScr("prep"); }}>{ja ? "やめる" : "Quit"}</button>}
       </div>
+      {phLayer("battle", { hide: !!(W.cmd || menu || W.phase === "win" || W.phase === "lose"), idle: !!W.auto,
+        api: { move: (mv, vy) => { if (p && !W.auto) { p.inp.mv = mv; p.inp.vy = vy; } }, upEnter: () => {}, attackHeld: () => !!(p && p.held), jumpDown: btJD, jumpUp: () => p && axJumpUp(W, p), bs: (v) => { if (p && !W.auto) axBsCtl(W, p, v); }, mg: (on) => { if (p) p.inp.mg = !!on && !W.auto; } },
+        btns: [{ k: "atk", label: ja ? "攻撃" : "Attack", down: () => { if (!p || W.auto) return; if (p.st === "jchg") p.st = "idle"; axPress(W, p); }, up: () => p && axRelease(W, p) },
+          { k: "jump", label: ja ? "ジャンプ" : "Jump", down: () => btJD(0), up: () => p && axJumpUp(W, p) },
+          { k: "grd", label: ja ? "ガード" : "Guard", on: !!(p && p.inp.grd), down: () => { if (p && !W.auto) p.inp.grd = true; }, up: () => { if (p) p.inp.grd = false; } },
+          { k: "mg", label: AXP_MG_IC, on: !!(p && p.mgOn), down: () => { if (p && !W.auto) p.inp.mg = true; }, up: () => { if (p) p.inp.mg = false; } }, /* 2026-12-13 マジックガード（ガードの隣） */
+          { k: "dodge", label: ja ? "回避" : "Dodge", down: () => { if (p && !W.auto) axDodge(W, p); } },
+          { k: "arts", label: ja ? "術" : "Arts", down: () => openMenu("spell") },
+          { k: "awk", label: ja ? "覚醒" : "Awaken", on: !!(awP && (awP.awkG || 0) >= 100 && !(awP.awkT > W.t)), down: () => { if (awP) axAwaken(W, awP); } },
+          { k: "sec", label: ja ? "秘" : "Secret", on: !!(W.fun && (W.fun.meg >= 100 || W.ents.some(axfCrumbled) || (W.t < W.fun.megT && W.fun.megMv.length >= AXF.HI_N))), down: () => { if (!W.auto) axfSecret(W); } },
+          { k: "card", label: ja ? "札" : "Card", on: !!(W.fun && W.fun.hand.length), down: () => { if (!W.auto) axfPlay(W); } },
+          { k: "item", label: ja ? "道具" : "Items", down: () => openMenu("item") }],
+        items: [["focus", "狙って", "Focus"], ["heal", "回復たのむ", "Heal me"], ["gather", "集まって", "Group up"], ["spread", "離れて", "Spread"], ["now", "いまだ", "Now!"]].map(([k, a, b2]) => ({ k: "o-" + k, label: (ja ? "声：" : "Call: ") + (ja ? a : b2), run: () => btOrder(W, k, ja) }))
+          .concat([{ k: "log", label: ja ? "記録" : "Log", on: W.showLog !== false, keep: true, run: () => { W.showLog = W.showLog === false; tick((v) => v + 1); } },
+            { k: "sw", label: ja ? "操作キャラを切り替え" : "Switch character", run: switchLead },
+            { k: "auto", label: ja ? "おまかせ" : "Auto", on: !!W.auto, keep: true, run: () => { W.auto = !W.auto; if (lead) { lead.inp.mv = 0; lead.inp.vy = 0; lead.inp.grd = false; } tick((v) => v + 1); } },
+            { k: "cmd", label: ja ? "神託モード" : "Oracle mode", disabled: phRot, run: () => { axcToggle(W); if (lead) { lead.inp.mv = 0; lead.inp.vy = 0; lead.inp.grd = false; } } }])
+          .concat(W.travel ? [] : [{ k: "quit", label: ja ? "やめる" : "Quit", ask: ja ? "戦いをやめますか？" : "Quit this fight?", run: () => { Wr.current = null; setScr("prep"); } }]) })}
+      {phOn && W.cmd && !phRot && <button type="button" className="axp-menu-b axp-cmd-off" onClick={() => { axcToggle(W); if (lead) { lead.inp.mv = 0; lead.inp.vy = 0; lead.inp.grd = false; } }}>{ja ? "神託を終える" : "End oracle"}</button>}
     </div>
   );
 }
@@ -140942,7 +142044,8 @@ const OO_CHARS3 = (function () {
       return place(inner);
     };
     /* ---------- 持ち物を置く ---------- */
-    const weaponAt = (A, layer) => {
+    const weaponAt = (A, layer) => { const s = weaponAt0(A, layer); return S && __ACT && __ACT.wRb && s ? OO_WRB(__ACT.wRb) + `<g filter="url(#oo-wrb)">${s}</g>` : s; }; /* 2026-12-12 星の獄：武器を虹色に */
+    const weaponAt0 = (A, layer) => {
       const [hx, hy] = A[2];
       const wp = P.weapon;
       if (S && __ACT && __ACT.noW) return "";
@@ -178348,6 +179451,66 @@ function TarotDrawMain() {
         .hero-act-b.on { background: #F0D060; color: #2A2210; border-color: #F0D060; }
         /* ★ アクション（2026-11-17）。トレーニングの部品（train-*）を使い回し、違う所だけ ax-* */
         .ax { padding: 10px 10px 18px; }
+
+        /* ★ 2026-12-12 スマホ操作（仕様書「スマホ操作の仕様書」）。横持ちの遊ぶ画面・2択・スティック・≡ */
+        html.axp-lock, html.axp-lock body { overflow: hidden !important; overscroll-behavior: none; }
+        html.axp-lock .tarot-root, html.axp-lock .tarot-root .controls { z-index: 100000 !important; } /* 遊ぶ画面（fixed）を、下のタブ・お知らせより前へ（.controls と .tarot-root が重なりの箱を作っているため） */
+        .ax.ax-ph { position: fixed; left: 0; top: 0; width: var(--lw); height: var(--lh); max-width: none; box-sizing: border-box; z-index: 100000; margin: 0; padding: 0; background: #06050E; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+        .ax.ax-ph.ax-rot { transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+        .ax.ax-ph.axc-wide { width: var(--lw); max-width: none; margin: 0; } /* 神託モード（.ax.axc-wide は幅560まで）でも画面いっぱい */
+        .ax-ph > .train-stage { position: absolute; left: var(--stl); top: var(--stt); width: var(--stw); height: var(--sth); aspect-ratio: auto; margin: 0; border-radius: 0; border: 0; }
+        .ax-ph > .train-pad, .ax-ph > .ax-note, .ax-ph > .train-see, .ax-ph > .ax-row { display: none !important; }
+        .ax-ph > .ax-hud { position: absolute; z-index: 31; left: calc(4px + env(safe-area-inset-left, 0px)); top: 56px; width: 90px; display: flex; flex-direction: column; gap: 2px; margin: 0; pointer-events: none; }
+        .ax-ph > .ax-hud .ax-hp { padding: 1px 5px; font-size: 9.5px; line-height: 1.15; background: rgba(10,8,24,.55); border-radius: 6px; gap: 1px 4px; }
+        .ax-ph > .ax-hud .ax-hp > i { height: 4px; } .ax-ph > .ax-hud .ax-hp > em { display: none; }
+        .ax-ph > .pf-hud { position: absolute; z-index: 31; left: calc(58px + env(safe-area-inset-left, 0px)); top: 6px; max-width: calc(100% - 140px); margin: 0; padding: 3px 8px; font-size: 10.5px; background: rgba(20,14,36,.62); }
+        .ax-ph > .ax-boss { position: absolute; z-index: 31; left: 34%; right: 34%; top: 4px; margin: 0; font-size: 10px; pointer-events: none; }
+        .ax-ph > .axc-tray { position: absolute; z-index: 32; left: 0; right: 0; bottom: 0; background: rgba(8,6,20,.72); }
+        .axp-touch { position: absolute; inset: 0; pointer-events: none; } /* z-index を付けない（中の ≡・説明・メニューを、上の帯より前に出すため） */
+        .axp-zone { position: absolute; z-index: 30; left: 0; top: 24%; width: 50%; bottom: 0; pointer-events: auto; touch-action: none; }
+        .axp-base { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(140,190,255,.10) 0%, rgba(140,190,255,.22) 70%, rgba(170,210,255,.38) 100%); box-shadow: 0 0 18px rgba(140,190,255,.35); pointer-events: none; }
+        .axp-base.idle, .axp-knob.idle { opacity: .8; } .axp-base { border: 2px solid rgba(190,215,255,.55); box-sizing: border-box; }
+        .axp-knob { position: absolute; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.85), rgba(150,195,255,.65) 60%, rgba(90,140,230,.6)); box-shadow: 0 2px 10px rgba(0,0,0,.4); pointer-events: none; }
+        .axp-b { position: absolute; z-index: 30; pointer-events: auto; touch-action: none; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16); color: #fff; font-weight: 900; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,.7); padding: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+        .axp-b:active { background: rgba(255,255,255,.34); transform: scale(.94); }
+        .axp-b.on { border-color: #FFE070; box-shadow: 0 0 12px rgba(255,224,112,.7); }
+        .axp-jump { width: 80px; height: 80px; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }
+        .axp-atk { width: 72px; height: 72px; right: calc(106px + env(safe-area-inset-right, 0px)); bottom: calc(56px + env(safe-area-inset-bottom, 0px)); background: rgba(232,72,58,.42); border-color: rgba(255,154,138,.85); font-size: 14px; }
+        .axp-pf .axp-jump { width: 88px; height: 88px; }
+        .axp-grd, .axp-dodge { width: 56px; height: 56px; font-size: 12px; }
+        .axp-grd { right: calc(26px + env(safe-area-inset-right, 0px)); bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+        .axp-dodge { right: calc(186px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+        .axp-mg { width: 52px; height: 52px; right: calc(94px + env(safe-area-inset-right, 0px)); bottom: calc(146px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; background: rgba(120,170,255,.22); border-color: rgba(190,220,255,.8); } /* 2026-12-13 マジックガード（ガードの隣） */
+        .axp-mg svg { pointer-events: none; }
+        .axp-arts, .axp-awk, .axp-sec, .axp-card, .axp-item { top: 6px; width: 52px; height: 44px; border-radius: 10px; font-size: 12px; background: rgba(20,14,40,.55); }
+        .axp-item { right: calc(8px + env(safe-area-inset-right, 0px)); } .axp-card { right: calc(66px + env(safe-area-inset-right, 0px)); } .axp-sec { right: calc(124px + env(safe-area-inset-right, 0px)); } .axp-awk { right: calc(182px + env(safe-area-inset-right, 0px)); } .axp-arts { right: calc(240px + env(safe-area-inset-right, 0px)); }
+        .axp-menu-b { position: absolute; z-index: 33; pointer-events: auto; left: calc(8px + env(safe-area-inset-left, 0px)); top: 6px; width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,.45); background: rgba(20,14,40,.6); color: #fff; font-size: 22px; font-weight: 900; padding: 0; touch-action: none; }
+        .axp-cmd-off { width: auto; padding: 0 10px; font-size: 12px; }
+        .axp-hint { position: absolute; z-index: 34; pointer-events: auto; left: 50%; top: 22%; transform: translateX(-50%); width: min(78%, 520px); padding: 10px 14px; border-radius: 12px; background: rgba(12,10,30,.86); border: 1px solid rgba(240,208,96,.55); font-size: 12px; line-height: 1.6; color: #F4F0FF; animation: axpFade 6s ease forwards; }
+        @keyframes axpFade { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+        .axp-menu { position: absolute; inset: 0; z-index: 40; pointer-events: auto; background: rgba(4,3,12,.62); display: flex; align-items: center; justify-content: center; }
+        .axp-menu-in { width: min(92%, 560px); max-height: 92%; overflow: auto; padding: 12px; border-radius: 14px; background: rgba(18,14,40,.96); border: 1px solid rgba(240,208,96,.6); }
+        .axp-menu-h { font-weight: 900; font-size: 15px; margin: 2px 2px 10px; color: #FFE08A; }
+        .axp-menu-l { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .axp-mi { min-height: 48px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: inherit; font-weight: 800; font-size: 13px; }
+        .axp-mi.on { background: #F0D060; color: #2A2210; border-color: #F0D060; } .axp-mi:disabled { opacity: .35; }
+        .axp-mi.go { background: #E8483A; border-color: #FF9A8A; color: #fff; }
+        .axp-mi.close { display: block; width: 100%; margin-top: 10px; }
+        .axp-help { font-size: 13px; line-height: 1.7; }
+        .axp-rotate { position: absolute; inset: 0; z-index: 50; pointer-events: auto; background: rgba(6,5,14,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; color: #F4F0FF; }
+        .axp-rotate b { font-size: 20px; } .axp-rotate small { font-size: 12.5px; line-height: 1.6; opacity: .8; max-width: 320px; }
+        .axp-rot-b { display: flex; flex-direction: column; gap: 10px; width: min(100%, 320px); } .axp-rot-b .ax-go { min-height: 48px; }
+        .axp-rot-ic { width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
+        .axp-rot-ic i { width: 40px; height: 70px; border-radius: 8px; border: 3px solid #FFE08A; box-shadow: 0 0 14px rgba(255,224,138,.45); animation: axpTurn 3s ease-in-out infinite; }
+        @keyframes axpTurn { 0%, 20% { transform: rotate(0deg); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+        .axp-ask { position: fixed; inset: 0; z-index: 100001; background: rgba(4,3,12,.8); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .axp-ask-in { width: min(100%, 560px); padding: 18px; border-radius: 16px; background: #15102E; border: 1px solid rgba(240,208,96,.6); }
+        .axp-ask-h { font-weight: 900; font-size: 17px; text-align: center; margin-bottom: 14px; color: #FFE08A; }
+        .axp-ask-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .axp-ask-b { min-height: 132px; border-radius: 14px; border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.07); color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; }
+        .axp-ask-b b { font-size: 26px; font-weight: 900; } .axp-ask-b small { font-size: 12px; opacity: .8; line-height: 1.4; }
+        .axp-ask-b.on { border-color: #F0D060; background: rgba(240,208,96,.16); box-shadow: 0 0 16px rgba(240,208,96,.45); }
+        .axp-ask-x { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 22px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: inherit; font-weight: 800; }
         .ax-note { font-size: 12px; line-height: 1.5; opacity: .8; margin: 0 2px 8px; }
         .ax-party { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
         .ax-chip { font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 9px; background: rgba(240,208,96,.14); border: 1px solid rgba(240,208,96,.5); }
@@ -178737,12 +179900,53 @@ function TarotDrawMain() {
         .train-b.sm { padding: 5px 0; font-size: 14px; }
         .train-b.on { background: #F0D060; color: #2A2210; border-color: #F0D060; }
         .train-b.act { padding: 11px 0; font-size: 14px; }
+/* 2026-12-13 トレーニング：スティック・マジックガード・下の溜め・的が術を撃つ */
+.train-b.act.mg { font-size: 11px; line-height: 1.15; padding: 6px 0; background: rgba(120,170,255,.14); border-color: rgba(190,220,255,.55); }
+.train-b.act.mg.on { background: #BFE0FF; color: #14243A; border-color: #BFE0FF; }
+.tr-stk { flex: 2.2; position: relative; height: 140px; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); }
+.tr-stk-base { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(190,215,255,.55); background: radial-gradient(circle, rgba(150,190,255,.10) 0%, rgba(150,190,255,.22) 70%, rgba(150,190,255,.05) 100%); pointer-events: none; }
+.tr-stk-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.85), rgba(150,195,255,.65) 60%, rgba(90,140,230,.6)); box-shadow: 0 2px 10px rgba(0,0,0,.4); pointer-events: none; }
+.tr-stk.on .tr-stk-base { border-color: rgba(220,235,255,.85); }
+.tr-opts { flex-wrap: wrap; align-items: center; } .tr-opts .train-seeb { flex: 0 0 auto; } .tr-tpg { font-size: 12px; opacity: .9; } .tr-tpg b { color: #BFE0FF; font-size: 14px; }
+.tr-mg { position: absolute; pointer-events: none; z-index: 4; border-radius: 50%; overflow: hidden; filter: blur(3px); background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.06) 0%, rgba(255,255,255,.1) 48%, var(--mgc) 76%, rgba(255,255,255,.9) 86%, rgba(255,255,255,0) 93%); opacity: .85; mix-blend-mode: screen; animation: trMgBr 2.4s ease-in-out infinite; } /* 2026-12-13 体を包む球（全方位） */
+.tr-mg::before { content: ""; position: absolute; left: 14%; top: 12%; width: 22%; height: 10%; border-radius: 50%; transform: rotate(-32deg); background: radial-gradient(ellipse, rgba(255,255,255,.75), rgba(255,255,255,0) 70%); }
+.tr-mg::after { content: ""; position: absolute; left: 12%; right: 12%; height: 16%; top: 100%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); animation: trMgFlow 2.4s linear infinite; }
+@keyframes trMgFlow { from { transform: translateY(0); } to { transform: translateY(-740%); } }
+.tr-mgpool { position: absolute; pointer-events: none; z-index: 1; border-radius: 50%; filter: blur(4px); background: radial-gradient(ellipse, rgba(255,255,255,.7) 0%, var(--mgc) 35%, rgba(255,255,255,0) 72%); opacity: .7; animation: trMgPool 2.8s ease-in-out infinite; }
+@keyframes trMgBr { 0%, 100% { opacity: .72; } 50% { opacity: .95; } }
+@keyframes trMgPool { 0%, 100% { opacity: .55; } 50% { opacity: .85; } }
+.tr-mgrip { position: absolute; pointer-events: none; z-index: 5; border-radius: 50%; border: 3px solid #FFFFFF; box-sizing: border-box; animation: trMgRip .45s ease-out forwards; }
+.tr-mgrip.j { border-color: #FFD040; box-shadow: 0 0 14px #FFD040, inset 0 0 10px #FFD040; }
+@keyframes trMgRip { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.tr-mgbit { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none; z-index: 5; background: radial-gradient(circle, #FFFFFF 0%, var(--c) 45%, rgba(255,255,255,0) 72%); opacity: 0; animation: trMgBit .8s ease-in forwards; }
+@keyframes trMgBit { 0% { transform: translate(var(--x0), var(--y0)); opacity: 1; } 45% { transform: translate(0px, 0px); opacity: 1; } 100% { transform: translate(var(--x2), -170px); opacity: 0; } }
+.tr-bsc { position: absolute; pointer-events: none; z-index: 1; border-radius: 999px; filter: blur(1.5px); background: linear-gradient(90deg, rgba(200,168,255,0), rgba(200,168,255,.75) 60%, rgba(255,255,255,.95)); overflow: visible; }
+.tr-bsc.full { box-shadow: 0 0 14px #C8A8FF; }
+.tr-bsc::after { content: ""; position: absolute; top: -60%; width: 26px; height: 220%; border-radius: 50%; background: radial-gradient(circle, #FFFFFF, rgba(200,168,255,0) 70%); animation: trBsc .5s linear infinite; }
+@keyframes trBsc { from { left: 92%; opacity: 1; } to { left: -6%; opacity: 0; } }
+.tr-ghost { filter: blur(2px); pointer-events: none; }
+.tr-espell { position: absolute; pointer-events: none; z-index: 4; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, var(--c) 40%, rgba(255,255,255,0) 72%); filter: blur(.5px); animation: trEsp 1s ease-in-out infinite; }
+.tr-espell.u { box-shadow: 0 0 0 3px rgba(255,90,74,.9), 0 0 12px rgba(255,90,74,.8); }
+.tr-hbit { position: absolute; pointer-events: none; z-index: 5; } /* 2026-12-13 水瓶のビット */
+.tr-hbit::before { content: ""; position: absolute; inset: -35%; border-radius: 50%; background: radial-gradient(circle, var(--c) 0%, rgba(255,255,255,0) 70%); opacity: .75; filter: blur(2px); }
+.tr-hbit::after { content: ""; position: absolute; left: 4%; right: 4%; top: 24%; bottom: 24%; background: radial-gradient(circle at 42% 50%, var(--c) 0 16%, rgba(0,0,0,0) 19%), linear-gradient(90deg, #9FBCC6 0%, #E8F4F8 55%, #FFFFFF 100%); clip-path: polygon(0 50%, 42% 0, 100% 50%, 42% 100%); }
+.tr-hbt { position: absolute; pointer-events: none; z-index: 4; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, var(--c) 45%, rgba(255,255,255,0) 72%); filter: blur(1px); }
+.tr-hbx { position: absolute; pointer-events: none; z-index: 5; border-radius: 50%; border: 2px solid #FFFFFF; box-sizing: border-box; background: radial-gradient(circle, rgba(255,255,255,.9) 0%, var(--c) 35%, rgba(255,255,255,0) 70%); animation: trHbx .28s ease-out forwards; }
+@keyframes trHbx { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+.tr-espell.p { border-radius: 50% 50% 35% 35%; background: radial-gradient(ellipse at 50% 85%, #FFFFFF 0%, var(--c) 42%, rgba(255,255,255,0) 74%); filter: blur(1px); } /* 物理：地を這う衝撃波 */
+@keyframes trEsp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         .train-b:disabled { opacity: .35; }
         .train-see { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 10px; font-size: 11.5px; }
         .train-see > span { opacity: .7; margin-right: 2px; }
         .train-seeb { padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: inherit; font-size: 11.5px; font-weight: 700; }
         .train-seeb:disabled { opacity: .35; }
         .train-b.atk { flex: 2; background: #E8483A; border-color: #FF9A8A; color: #fff; }
+        .tr-spirit { position: absolute; border-radius: 50%; pointer-events: none; }
+        .tr-suck { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% 60%, rgba(20,10,40,.85) 0%, rgba(90,60,160,.45) 26%, rgba(122,216,240,.25) 50%, rgba(122,216,240,0) 72%); animation: trSuckP 0.9s linear infinite; }
+        @keyframes trSuckP { 0% { transform: scale(1.25); opacity: .55; } 100% { transform: scale(.7); opacity: .95; } }
+        .tr-buff { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% 55%, rgba(255,240,180,.5) 0%, rgba(255,176,42,.42) 40%, rgba(255,176,42,0) 72%); animation: trBuffP 2.4s ease-in-out infinite; }
+        @keyframes trBuffP { 0%, 100% { opacity: .6; transform: scale(.96); } 50% { opacity: .95; transform: scale(1.04); } }
+        .tr-meteor { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
         .train-b:active { filter: brightness(1.3); }
         .train-note { margin-top: 8px; font-size: 12px; line-height: 1.5; opacity: .8; }
         .hero-look-first { margin: 10px 0 6px; }
