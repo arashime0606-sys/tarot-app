@@ -101071,6 +101071,7 @@ function heroShotSvg(t, c = "#FFFFFF", k = 1) {
     : t === "cutter" ? `<path d="M-6,-34 A36,36 0 0 1 -6,34 A16,36 0 0 0 -6,-34 Z" fill="${c}" stroke="#E8F8FF" stroke-width="1.6"/><path d="M4,-26 A30,30 0 0 1 4,26" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><path d="M-10,-22 L-50,-18 M-10,0 L-60,0 M-10,22 L-50,18" stroke="${c}" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>`
     : t === "moon" ? `<path d="M-8,-30 A30,30 0 0 1 -8,30 A22,30 0 0 0 -8,-30 Z" fill="${c}" stroke="#FFFFFF" stroke-width="1.8"/><path d="M-14,0 L-44,0" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity="0.5"/>`
     : t === "wave" ? `<path d="M-10,-34 Q26,0 -10,34 Q8,0 -10,-34 Z" fill="${c}" opacity="0.9"/><path d="M-4,-26 Q18,0 -4,26" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`
+    : String(t).indexOf("sprt_") === 0 ? haSpiritSvg(t, c) /* 2026-12-14 双子の精霊 */
     : /* orb */ `<path d="M-34,0 Q-16,-9 0,-9 Q-16,0 0,9 Q-16,9 -34,0 Z" fill="${c}" opacity="0.5"/><circle r="10" fill="${c}" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="-3" cy="-3" r="3.4" fill="#FFFFFF" opacity="0.9"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -40 140 80" width="${140 * k}" height="${80 * k}">${body}</svg>`;
 }
@@ -101690,6 +101691,13 @@ function haBottle(x, y, ang, col, k = 1) {
   return `<g transform="translate(${HA_n(x)},${HA_n(y)}) rotate(${ang}) scale(${k})"><path d="M-3,-14 L3,-14 L3,-8 Q9,-5 9,3 Q9,11 0,11 Q-9,11 -9,3 Q-9,-5 -3,-8 Z" fill="#EAF6FF" stroke="#3a4660" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7.4,2 Q-7.4,9.6 0,9.6 Q7.4,9.6 7.4,2 Z" fill="${col}"/><rect x="-4" y="-18" width="8" height="4.6" rx="1.4" fill="#B8864A" stroke="#5a3a1a" stroke-width="1"/><path d="M-5.4,-2 Q-6.4,2 -4.6,6" stroke="#FFFFFF" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
 }
 function haStatusFx(kind, ph) {
+  if (kind === "grv") return [40, 58, 76].map((y, i) => `<path d="M${60 + i * 4},${y + (ph % 2) * 3} Q100,${y + 14 + (ph % 2) * 3} ${140 - i * 4},${y + (ph % 2) * 3}" fill="none" stroke="#9A7AE0" stroke-width="4" stroke-linecap="round" opacity="${0.9 - i * 0.2}"/>`).join("") + `<ellipse cx="100" cy="246" rx="56" ry="10" fill="#4A2A8A" opacity="0.35"/>`; /* 重圧：頭の上から押さえる弧 */
+  if (kind === "tox") return [0, 1, 2, 3].map((i) => { const y = 200 - ((ph + i * 2) % 8) * 18; return `<circle cx="${66 + i * 22}" cy="${y}" r="${7 - (i % 2) * 2}" fill="#7A2A9A" stroke="#C870F0" stroke-width="2" opacity="0.85"/>`; }).join(""); /* 猛毒：紫の泡 */
+  if (kind === "wkn") return [76, 124].map((x, i) => { const y = 22 + ((ph + i) % 3) * 6; return `<path d="M${x - 9},${y} L${x},${y + 9} L${x + 9},${y}" fill="none" stroke="#FF7A6A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; }).join(""); /* 弱り：赤い下向きの印 */
+  if (kind === "vul") return `<ellipse cx="100" cy="150" rx="${70 + (ph % 2) * 4}" ry="104" fill="none" stroke="#FF6A8A" stroke-width="3" stroke-dasharray="10 8" opacity="0.7"/>`; /* もろさ：体のまわりの破れた輪 */
+  if (kind === "hcut") return `<path d="M100,${20 + (ph % 2) * 3} C88,36 88,48 100,52 C112,48 112,36 100,${20 + (ph % 2) * 3} Z" fill="#6A8A6A" stroke="#2A3A2A" stroke-width="2" opacity="0.8"/>`; /* 回復阻害：くすんだしずく */
+  if (kind === "slw") return `<ellipse cx="100" cy="246" rx="${ph % 2 ? 54 : 48}" ry="9" fill="#3A6AD0" opacity="0.32"/>` + [72, 104, 136].map((x, i) => { const y = 18 + ((ph + i) % 3) * 6; return `<path d="M${x - 9},${y} L${x},${y + 9} L${x + 9},${y}" fill="none" stroke="#8AB8FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`; }).join(""); /* 2026-12-13 鈍り：足もとの重い影と、頭の上の下向きの印 */
+  if (kind === "bld") return `<ellipse cx="104" cy="74" rx="${ph % 2 ? 60 : 54}" ry="26" fill="#140C22" opacity="0.5"/>` + [[70, 60], [134, 66], [100, 44]].map(([x, y], i) => `<ellipse cx="${x + ((ph + i) % 2) * 4}" cy="${y}" rx="${16 - i * 3}" ry="${9 - i}" fill="#2A1A3A" opacity="0.6"/>`).join(""); /* 2026-12-13 暗闇：頭のまわりの黒い雲 */
   if (kind === "cnf") return [0, 1, 2].map((i) => { const a = ph * 0.9 + i * 2.1, x = 104 + Math.cos(a) * 40, y = 26 + Math.sin(a) * 9; return `<path d="M${HA_n(x)},${HA_n(y)} a6,6 0 1 1 6,6 a10,10 0 0 1 -10,-10" fill="none" stroke="#FFE070" stroke-width="3" stroke-linecap="round" opacity="0.9"/>`; }).join(""); /* 頭の上を回るうずまき（混乱） */
   if (kind === "nch") return `<ellipse cx="104" cy="246" rx="${ph % 2 ? 52 : 46}" ry="9" fill="none" stroke="#9AA8C8" stroke-width="3" stroke-dasharray="10 8" opacity="0.75"/><ellipse cx="104" cy="150" rx="46" ry="70" fill="#6A7AA8" opacity="0.12"/>`; /* 溜めが散る（溜められない） */
   if (kind === "poi") return `<ellipse cx="100" cy="150" rx="48" ry="74" fill="#8A3AC8" opacity="0.15"/>`
@@ -101835,17 +101843,19 @@ function haAura(col, k, ph) {
         下方奇襲（蟹＝影、乙女＝地面）＝潜って移動し下から突き上げる／ワープ空中（天秤＝6属性の柱、水瓶＝足のジェットの柱）＝前方の空中に現れて真下を撃つ
         一閃（蠍＝鎌を横に一回転させながら、山羊＝居合）＝前方へワープし、通った道を大きく広い一本で斬る
   ★ 「全部移動する奴は距離同じ」＝ HA_CHD。どの型もちょうどこの距離だけ前へ出る（壁があればそこで止まる）。
+    2026-12-13 Aki の指示で、強襲のワープ（上方奇襲・ワープ空中）だけ HA_WPD（650）に分けた。
   ⚠️ 上方奇襲の着地は「同じ高さ、またはそれと同視できる足場」（Aki）。足場のあるゲームで使うときは、着地点の高さを使う側が確かめる（この絵は平地の動き）。
   ★ コマの持ち物：mv＝そのコマの間に前へ進む速さ(px/秒)／tp＝コマの頭で前へ瞬間移動(px)／up＝地面からの高さ(px、使う側が絵を持ち上げる)
         hb＝体の当たり [後ろ, 前]（体の中心から前方向px。的がこの中にあれば、そのコマで一度当たる）／dm＝その当たりの数字／ctl＝そのコマの間は前後に操れる（mv が速さ）／quake＝画面の揺れ
         spots の at:"self"＝自分の足元に出る絵（箱は敵の所の絵と同じ 横300）。hw＝当たりの半幅
 */
 const HA_CHD = 450; /* 2026-11-16 Aki「移動距離をもっと大きく」300→450 */
+const HA_WPD = 650; /* 2026-12-13 Aki「強襲系ワープ全員、特に水瓶座のワープして戻るやつ距離短くて使いにくい」：強襲のワープ（上方奇襲＝牡牛・射手／ワープ空中＝天秤・水瓶）だけ 450→650。突撃・下方奇襲・一閃は HA_CHD のまま（「全部移動する奴は距離同じ」はこの指示で、ワープとそれ以外の二つに分かれた） */
 const haSelf = (fr, dmg, hw) => ({ at: "self", fr, dmg, hw: hw || 60 });
 /* 体の中心（y=cy）で回す：actSVG の rot は (100,200) が軸なので、ずれを dx・dy で戻す */
 function haSpin(rot, cy, lift) { const r = rot * Math.PI / 180, h = 200 - cy; return { rot, dx: Math.round(-h * Math.sin(r) * 10) / 10, dy: Math.round((-h + h * Math.cos(r) - (lift || 0)) * 10) / 10 }; }
 function heroActCha(key) {
-  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", wk = 1.5, L = HA_LEG, F = HA_FACE_OF, D = HA_CHD;
+  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", wk = 1.5, L = HA_LEG, F = HA_FACE_OF, D = HA_CHD, WD = HA_WPD;
   const flame = (x, h, w, col) => haG(haPillar(x, h, w, col || "#FF5A3A", "flame")), water = (x, h, w, col) => haG(haPillar(x, h, w, col || "#3A9AE8", "water")), ice = (x, h, w, col) => haG(haPillar(x, h, w, col || "#BFEFFF", "ice")), light = (x, h, w, col) => haG(haPillar(x, h, w, col || "#FFF2A0", "light"));
   const S = (arm, open, lean, more) => ({ arm, wa: 0, wk: wk * 1.3, lean, wSvg: haScis(open), ...(more || {}) });
   const bow = (lean, wa) => ({ wTop: true, arm: [[104, 126], [130, 128], [152, 130]], armL: [[100, 124], [90, 126], [80, 128]], wa: wa == null ? -90 : wa, wFlip: true, wk, lean });
@@ -101882,14 +101892,14 @@ function heroActCha(key) {
     const shock = (k, op) => `<g opacity="${op}">${ring(0, -4, 110 * k, c, 6)}${[[-110, 70, 26], [-64, 110, 30], [-22, 80, 22], [30, 120, 32], [76, 90, 28], [118, 60, 22]].map(([x, h, w]) => pRock(x * k, 0, h * k, w, "#8A7A5A")).join("")}${pBoom(0, -20, 60 * k, "#FFFFFF", 0.9)}${haG(haGround(0, 2.6 * k, c, 0))}<path d="M-30,-280 L30,-280 L50,0 L-50,0 Z" fill="${c}" opacity="0.35"/></g>`;
     if (T) { const fall = { ...L.fall, arm: HA_ARM.up, armL: HA_ARML.up, wa: -96, wk: wk * 1.3, lean: 14, face: F("angry") }, slam = { ...L.squat, arm: HA_ARM.fwd, armL: HA_ARML.dn, wa: 70, wk: wk * 1.3, lean: 30, face: F("angry") };
       return [{ act: gone({ ...L.low, arm: HA_ARM.upb, wa: -130, wk: wk * 1.2, lean: 6 }), ms: 60, fxF: flash },
-        { act: fall, ms: 50, tp: D, up: 300, fxB: streak(1) }, { act: fall, ms: 50, up: 200, fxB: streak(1.1) }, { act: { ...fall, lean: 22 }, ms: 50, up: 100, fxB: streak(1.2) },
+        { act: fall, ms: 50, tp: WD, up: 300, fxB: streak(1) }, { act: fall, ms: 50, up: 200, fxB: streak(1.1) }, { act: { ...fall, lean: 22 }, ms: 50, up: 100, fxB: streak(1.2) },
         { act: slam, ms: 130, hb: [-110, 130], quake: 2, fxB: streak(0.8), fxF: haArc(HA_rot(HA_SH, 30), 130, -100, 76, c, 2.4), spots: [haSelf([haST(90, shock(0.8, 1), true), haST(100, shock(1.1, 1), true), haST(110, shock(1.3, 0.8), true), haST(150, shock(1.3, 0.4))], 12, 130)] }, { act: slam, ms: 160 }, { act: { ...L.wide, arm: HA_ARM.fwh, wa: -60, wk: wk * 1.2, lean: 4, face: F("proud") }, ms: 220 }]; }
     /* 射手：真上に現れ、真下へ撃ち下ろしながら降る */
     const aim = { ...L.tuck, ...bow(54, -16), armL: [[100, 124], [84, 130], [68, 132]], face: F("angry") }, h = haHand(aim);
     const sh = (k) => `<g opacity="0.55">${haGlow(h[0], h[1] + 8, 30 * k, c)}</g>` + haArc([h[0] - 6, h[1] - 26], 60 * k, 30, 150, "#FFFFFF", 0.8, 0.9) + haArc([h[0] - 6, h[1] - 26], 76 * k, 40, 140, c, 0.7, 0.7) + HF_STAR4(HA_n(h[0]), HA_n(h[1] + 14), 18 * k, "#FFFFFF");
     const vol = (as) => as.map((a, i) => ({ t: "arrow", x: h[0] + (i - 1) * 10, y: h[1] + 16, a, v: 1100, c, k: 1.5, dmg: 6, stopY: 246 }));
     return [{ act: gone({ ...L.low, ...bow(6) }), ms: 60, fxF: flash },
-      { act: aim, ms: 60, tp: D, up: 300, fxB: streak(0.8), fxF: sh(1.4), shots: vol([82, 90, 98]) }, { act: aim, ms: 60, up: 200, fxB: streak(0.9), fxF: sh(1.7), shots: vol([78, 90, 102]) }, { act: aim, ms: 60, up: 100, fxB: streak(1), fxF: sh(1.5), shots: vol([74, 90, 106]) },
+      { act: aim, ms: 60, tp: WD, up: 300, fxB: streak(0.8), fxF: sh(1.4), shots: vol([82, 90, 98]) }, { act: aim, ms: 60, up: 200, fxB: streak(0.9), fxF: sh(1.7), shots: vol([78, 90, 102]) }, { act: aim, ms: 60, up: 100, fxB: streak(1), fxF: sh(1.5), shots: vol([74, 90, 106]) },
       { act: { ...L.squat, ...bow(20, -80), armL: [[100, 124], [84, 130], [68, 132]], face: F("angry") }, ms: 130, hb: [-90, 110], quake: 2, spots: [haSelf([haST(90, ring(0, -4, 80, c, 6) + pBoom(0, -30, 50, "#FFFFFF", 0.9) + [-80, -40, 0, 40, 80].map((x, i) => light(x, 120 + (i % 2) * 50, 22, i % 2 ? "#FFFFFF" : "#C8B8FF")).join(""), true), haST(110, ring(0, -4, 120, c, 4) + [-100, -50, 0, 50, 100].map((x, i) => light(x, 170 + (i % 2) * 40, 18, i % 2 ? "#FFFFFF" : "#C8B8FF")).join(""), true), haST(140, `<g opacity="0.4">${ring(0, -4, 140, c, 3)}</g>`)], 10, 120)] },
       { act: { ...L.low, ...bow(6) }, ms: 160 }, { act: { ...L.wide, ...bow(0), face: F("proud") }, ms: 200 }]; }
   /* ---------- 操れる回転型：長く回り、その間は前にも後ろにも動ける ---------- */
@@ -101944,7 +101954,7 @@ function heroActCha(key) {
       const all = (k, op) => `<g opacity="${op}"><path d="M${-70 * k},-280 L${70 * k},-280 L${84 * k},0 L${-84 * k},0 Z" fill="#FFFFFF" opacity="0.55"/>${EL.map(([, col], j) => `<path d="M${HA_n((-70 + j * 23.3) * k)},-280 L${HA_n((-46.7 + j * 23.3) * k)},-280 L${HA_n((-56 + j * 28) * k)},0 L${HA_n((-84 + j * 28) * k)},0 Z" fill="${col}" opacity="0.75"/>`).join("")}<path d="M${-22 * k},-280 L${22 * k},-280 L${28 * k},0 L${-28 * k},0 Z" fill="#FFFFFF"/>${ring(0, -4, 130 * k, "#FFFFFF", 6)}${ring(0, -90, 100 * k, "#FFF2A0", 4)}${ring(0, -180, 86 * k, "#FFFFFF", 3)}${pBoom(0, -14, 60 * k, "#FFFFFF", 0.9)}</g>`;
       const sp = Array.from({ length: 6 }).map((_, i) => haST(75, seq(i), true)).concat([haST(110, all(1, 1), true), haST(110, all(1.12, 1), true), haST(120, all(1, 0.7)), haST(140, all(0.8, 0.35))]);
       const cast = { ...L.fall, arm: HA_ARM.fwd, armL: HA_ARML.dn, wa: 70, wk, lean: 10, face: F("angry") }, tipG = `<g opacity="0.8">${haGlow(150, 190, 34, c)}</g>` + HF_STAR4(150, 190, 20, "#FFFFFF");
-      return [{ act: out, ms: 100, fxF: warp(1) }, { act: { ...L.tuck, arm: HA_ARM.up, armL: HA_ARML.up, wa: -90, wk, lean: -6, alpha: 0.7, face: F("angry") }, ms: 80, tp: D, up: UP, fxF: warp(0.7) },
+      return [{ act: out, ms: 100, fxF: warp(1) }, { act: { ...L.tuck, arm: HA_ARM.up, armL: HA_ARML.up, wa: -90, wk, lean: -6, alpha: 0.7, face: F("angry") }, ms: 80, tp: WD, up: UP, fxF: warp(0.7) },
         { act: cast, ms: 220, up: UP, fxF: tipG, spots: [haSelf(sp, 7, 90)] }, { act: { ...cast, lean: 14 }, ms: 220, up: UP + 6, fxF: tipG }, { act: { ...cast, lean: 10 }, ms: 240, up: UP, quake: 2, fxF: tipG },
         { act: { ...L.fall, arm: HA_ARM.up, armL: HA_ARML.up, wa: -90, wk, lean: 0 }, ms: 100, up: 60 }, { act: { ...L.low, arm: HA_ARM.fwd, wa: 40, wk, lean: 12, face: F("proud") }, ms: 200, fxF: haDust(100, 1.2) }]; }
     /* 水瓶：前方の空中に現れ、足のジェットの柱を真下へ */
@@ -101953,7 +101963,7 @@ function heroActCha(key) {
       + ring(0, -4, (70 + (i % 3) * 30) * k, c, 6) + pBoom(0, -14, (40 + (i % 2) * 12) * k, "#FFFFFF", 0.9) + [-1, 1].map((f) => `<g transform="scale(${f},1)">${pJet(20, (90 + (i % 3) * 24) * k, -12, 16 * k, c, "#FFFFFF", i)}</g>`).join(""); };
     const hov = (ln) => ({ ...L.stand, arm: HA_ARM.fwd, wa: 70, wk, lean: ln, face: F("angry") });
     const sp = haLoop(8, 90, (i) => jet(i, 1 + Math.min(i, 3) * 0.12), 2);
-    return [{ act: { ...out, arm: HA_ARM.fw, wa: 0 }, ms: 100, fxF: warp(1) }, { act: { ...L.tuck, arm: HA_ARM.fw, wa: 0, wk, lean: 0, alpha: 0.7 }, ms: 80, tp: D, up: UP, fxF: warp(0.7) },
+    return [{ act: { ...out, arm: HA_ARM.fw, wa: 0 }, ms: 100, fxF: warp(1) }, { act: { ...L.tuck, arm: HA_ARM.fw, wa: 0, wk, lean: 0, alpha: 0.7 }, ms: 80, tp: WD, up: UP, fxF: warp(0.7) },
       { act: hov(-4), ms: 220, up: UP, spots: [haSelf(sp, 9, 120)] }, { act: hov(-8), ms: 220, up: UP + 10, quake: 1 }, { act: hov(-4), ms: 240, up: UP + 16, quake: 1 },
       { act: { ...L.fall, arm: HA_ARM.fw, wa: 0, wk, lean: 0 }, ms: 100, up: 60 }, { act: { ...L.low, arm: HA_ARM.fw, wa: 0, wk, lean: 8, face: F("proud") }, ms: 200, fxF: haDust(100, 1.2) }]; }
   /* ---------- 一閃型 ---------- */
@@ -102511,20 +102521,20 @@ function haSwapZ(key, z) {
   const sign = HF_SIGN(key), cha = () => heroActSign(key, "cha"), N2 = (f) => haChgN2(f, sign);
   const noPil = (f) => f.map((q) => (q.spots ? { ...q, spots: q.spots.filter((s) => !s.pil) } : q)); /* 溜め上の「元素の柱」を外す */
   switch (sign) {
-    case "aries": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true); if (z === "cd") return haThrustN(key, 4, false); if (z === "cd2") return haThrustN(key, 8, true); return null;
+    case "aries": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true); if (z === "cd") return haAriesBuff(key, false); if (z === "cd2") return haAriesBuff(key, true); return null; /* 2026-12-14 ① 下＝闘志（10秒のバフ）。前は連続の突き haThrustN */
     case "pisces": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true);
-      if (z === "cu" || z === "cu2") return noPil(haChgZ(key, z)).map((q) => (q.spots ? { ...q, spots: q.spots.map((s) => ({ ...s, anyFoe: true })) } : q)); /* 滝はどこにいても敵の真上 */
+      if (z === "cu" || z === "cu2") return haPiscesSong(key, z === "cu2"); /* 2026-12-14 ③ 上＝竪琴の歌（まわりの味方を回復＋加護）。前は敵の真上の滝 */
       if (z === "cd") return haPiscesWave(key, false); if (z === "cd2") return haPiscesWave(key, true); return null;
-    case "gemini": if (z === "cu" || z === "cu2") return haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 110 : 90); /* ⑤ 余分な輪（柱）を外し、竜巻が前へゆっくり */ if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haTwinSpirit(key, false); if (z === "cn2") return haTwinSpirit(key, true); if (z === "cd") return haGeminiSpin(key, false); if (z === "cd2") return haGeminiSpin(key, true); return null;
+    case "gemini": if (z === "cu" || z === "cu2") return haGeminiSpin(key, z === "cu2").slice(0, -1).concat(haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 110 : 90).slice(1)); /* 2026-12-14 ② 上＝前の下（その場の1回転で前後を吹き飛ばす）→ そのまま竜巻（前へゆっくり）。前の上は竜巻だけ */ if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haTwinSpirit(key, false); if (z === "cn2") return haTwinSpirit(key, true); if (z === "cd") return haGeminiSprite(key, false); if (z === "cd2") return haGeminiSprite(key, true); /* 2026-12-14 ② 下＝羽のある6属性の精霊（haGeminiSprite・AX_SPRT） */ return null;
     case "leo": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haLeoSlam(key, false); if (z === "cn2") return haLeoSlam(key, true); /* ⑦ 2026-12-12 振り下ろし＋切っ先の爆発 */ if (z === "cd") return haLeoBuff(key, false); if (z === "cd2") return haLeoBuff(key, true); return null;
-    case "taurus": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cd") return haTaurusVine(key, false); if (z === "cd2") return haTaurusVine(key, true); if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2");
+    case "taurus": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cd") return haTaurusVine(key, false); if (z === "cd2") return haTaurusVine(key, true); if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2"); if (z === "cu" || z === "cu2") return haWallAfter(haChgZ(key, z), "taurus");
       return null;
-    case "cancer": if (z === "cha") return haArmorAfter(cha(), 3000); if (z === "cn2") return haArmorAfter(N2(cha()), 4000); if (z === "cd" || z === "cd2") return haSuck(haCapSc(haChgZ(key, z), 1.2), z === "cd2"); if (/^c[ud]2?$/.test(z)) return haCapSc(haChgZ(key, z), 1.2); return null;
-    case "virgo": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cu" || z === "cu2") return haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 140 : 110); if (z === "cs") return haKnifeStorm(key, false); if (z === "cs2") return haKnifeStorm(key, true); if (z === "cd") return haVirgoWave3(key, false); if (z === "cd2") return haVirgoWave3(key, true); return null;
+    case "cancer": if (z === "cha") return haArmorAfter(cha(), 3000); if (z === "cn2") return haArmorAfter(N2(cha()), 4000); if (z === "cd" || z === "cd2") return haSuck(haCapSc(haChgZ(key, z), 1.2), z === "cd2"); if (/^c[ud]2?$/.test(z)) return haCapSc(haChgZ(key, z), 1.2); if (z === "cs" || z === "cs2") return haGrabOnHit(haChgZ(key, z), haCancerGrab(key, z === "cs2")); return null;
+    case "virgo": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cu" || z === "cu2") return haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 140 : 110); if (z === "cs") return haKnifeStorm(key, false); if (z === "cs2") return haKnifeStorm(key, true); if (z === "cd") return haVirgoPotion(key, false); if (z === "cd2") return haVirgoPotion(key, true); return null; /* 2026-12-13 下は薬を投げる（前の3連の波 haVirgoWave3 は使わない） */
     case "libra": if (z === "cu") return haBack(haKD(cha())); if (z === "cu2") return haBack(haKD(N2(cha()))); if (z === "cha") return haBeam(key, HA_EL6.map((x) => x[1]), false, false); if (z === "cn2") return haBeam(key, HA_EL6.map((x) => x[1]), true, false); if (z === "cd") return haLibraCircle(key, false); if (z === "cd2") return haLibraCircle(key, true); return null;
-    case "scorpio": if (z === "cha") return haTurn(haStun(cha()), 2); if (z === "cn2") return haTurn(haStun(haIaiLong(N2(cha()))), 3); if (z === "cu" || z === "cu2") return noPil(haChgZ(key, z)); if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2", haPoisonArt); if (z === "cd") return haTaurusVine(key, false, true); if (z === "cd2") return haTaurusVine(key, true, true); return null;
+    case "scorpio": if (z === "cha") return haTurn(haStun(cha()), 2); if (z === "cn2") return haTurn(haStun(haIaiLong(N2(cha()))), 3); if (z === "cu" || z === "cu2") return haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 130 : 100); /* 2026-12-14 ⑤ 毒霧が前へゆっくり進む（双子の竜巻・乙女の雷雲と同じ） */ if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2", haPoisonArt); if (z === "cd") return haTaurusVine(key, false, true); if (z === "cd2") return haTaurusVine(key, true, true); return null;
     case "sagittarius": if (z === "cd") return haBack(haKD(cha())); if (z === "cd2") return haBack(haKD(N2(cha()))); if (z === "cu") return haArrowRain(key, false); if (z === "cu2") return haArrowRain(key, true); /* ③ 光の矢の雨 */ if (z === "cha") return haArrows3(key, false); if (z === "cn2") return haArrows3(key, true); if (z === "cs") return haArrowSpray(key, false); if (z === "cs2") return haArrowSpray(key, true); return null;
-    case "capricorn": if (z === "cha") return haTurn(haStun(cha()), 2); if (z === "cn2") return haTurn(haStun(haIaiLong(N2(cha()))), 3); if (z === "cd") return haFlySlash3(key, false); if (z === "cd2") return haFlySlash3(key, true); if (z === "cs") return haGatotsu(key, false); if (z === "cs2") return haGatotsu(key, true); return null;
+    case "capricorn": if (z === "cha") return haTurn(haStun(cha()), 2); if (z === "cn2") return haTurn(haStun(haIaiLong(N2(cha()))), 3); if (z === "cd") return haFlySlash3(key, false); if (z === "cd2") return haFlySlash3(key, true); if (z === "cs") return haGrabOnHit(haGatotsu(key, false), haCapGrab(key, false)); if (z === "cs2") return haGrabOnHit(haGatotsu(key, true), haCapGrab(key, true)); if (z === "cu" || z === "cu2") return haWallAfter(haChgZ(key, z), "capricorn"); return null;
     case "aquarius": { const AQ = ["#2EE0E0", "#8AF8FF", "#E8FFFF", "#4AB8E8", "#BFEFFF", "#2EE0E0"];
       /* 2026-12-13 Aki「水瓶の上チャージを横チャージにして、ビームはニュートラル。空いた上チャージは新規（ビット）。移動のチャージは削除」 */
       if (z === "cs") return haBackFwd(haKD(cha())); if (z === "cs2") return haBackFwd(haKD(N2(cha()))); /* 横＝ワープ（前の空中→足のジェット）。進む向きのキーを押したままなら元の位置へ戻らない */
@@ -102652,6 +102662,38 @@ function haArrows3(key, lv2) { const K = lv2 ? 1.25 : 1, { P0, PH, PE, src, hi }
   const fr = [{ act: { ...P0, lean: (P0.lean || 0) - 4 }, ms: 180, fxB: haGlowF(HA_COL.sagittarius, 1.1) }];
   for (let i = 0; i < 3; i++) fr.push({ act: PH, ms: 100, shots: shot(), tp: -34, quake: i === 2 ? 3 : 2, fxF: flash(i === 2 ? 1.3 : 1) }, { act: P0, ms: 130 });
   return fr.concat([{ act: PE, ms: 220 }]); }
+/* ==== 2026-12-13 Aki「蟹と山羊の横チャージは敵に当たると止まって投げ判定（刀を突きさして浮かせて切る、はさみで挟む）」 ====
+  gOn＝このコマで近接の痛さを敵に与えたら、gSeq のコマへ飛んでその敵をつかむ（axGrabOn）。当たらなければ gSeq の前で技が終わる（今までどおり）。
+  gSeq からあとは「つかみ」のコマ：gk＝つかんだ敵への痛さ、gLift＝敵を持ち上げる高さ、gEnd＝離して吹き飛ばす。痛さは仮 */
+function haGrabOnHit(fr, seq) { return fr.map((f) => (f.hb || f.hit ? { ...f, gOn: true } : f)).concat(seq.map((f, i) => (i === 0 ? { ...f, gSeq: true } : f))); }
+function haCapGrab(key, lv2) { const c = HA_COL.capricorn, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, K = lv2 ? 1.3 : 1, n = HA_n;
+  const stab = { ...L.wide, arm: HA_ARM.fw, wa: 0, wk, lean: 30, face: F("angry") }, t = haTip(stab, 64);
+  const lift = { ...L.low, arm: HA_ARM.up, wa: -78, wk, lean: -8, face: F("angry") }, tl = haTip(lift, 64);
+  const wind = { ...L.wide, arm: HA_ARM.upb, wa: -150, wk, lean: 4, face: F("angry") }, cut = { ...L.wide, arm: HA_ARM.fwh, wa: -60, wk, lean: 16, face: F("proud") };
+  const pierce = (k) => `<circle cx="${n(t[0] + 6)}" cy="${n(t[1])}" r="${n(22 * k)}" fill="${c}" opacity="0.45"/>` + pBoom(t[0] + 6, t[1], 30 * k, "#FFFFFF", 0.9) + [-1, 1].map((s) => `<path d="M${n(t[0] + 4)},${n(t[1])} L${n(t[0] + 46)},${n(t[1] + s * 18)}" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`).join("");
+  const rise = [0, 1, 2, 3].map((i) => `<path d="M${n(tl[0] - 24 + i * 16)},${n(tl[1] + 150)} L${n(tl[0] - 24 + i * 16)},${n(tl[1] + 40 - (i % 2) * 20)}" stroke="${i % 2 ? "#FFFFFF" : c}" stroke-width="${3 + (i % 2)}" stroke-linecap="round" opacity="0.7"/>`).join("") + pBoom(tl[0], tl[1], 26, "#FFFFFF", 0.8);
+  const slash = (k, op) => `<g opacity="${op}">` + haArc([100, 128], 150 * k, -160, 40, c, 2.6) + haArc([100, 128], 124 * k, -150, 30, "#FFFFFF", 1.6) + pBoom(170, 110, 40 * k, "#FFFFFF", 0.9) + `</g>`;
+  return [{ act: stab, ms: 170, gk: Math.round(8 * K), gHold: 1700, fxF: pierce(1) }, { act: { ...stab, lean: 22 }, ms: 120, fxF: pierce(0.8) },
+    { act: lift, ms: 220, gk: Math.round(6 * K), gLift: 120, quake: 1, fxB: rise }, { act: wind, ms: 150, fxB: haAura(c, 1.3, 1) },
+    { act: cut, ms: 170, gk: Math.round(26 * K), gEnd: true, quake: 3, fxF: slash(1.1 * K, 1) }, { act: cut, ms: 180, fxF: slash(1.2 * K, 0.45) }, { act: { ...L.low, arm: HA_ARM.fw, wa: 0, wk, lean: 6 }, ms: 200, fxF: haDust(100, 1.1) }]; }
+function haCancerGrab(key, lv2) { const c = HA_COL.cancer, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, K = lv2 ? 1.3 : 1, n = HA_n;
+  const S = (arm, open, lean, more) => ({ arm, wa: 0, wk: wk * 1.3, lean, wSvg: haScis(open), ...(more || {}) });
+  const open = { ...L.wide, ...S(HA_ARM.fw, 64, 14), face: F("angry") }, shut = { ...L.wide, ...S(HA_ARM.fw, 2, 24), face: F("angry") }, tp = haTip(shut, 70);
+  const snap = (k) => pBoom(tp[0], tp[1], 24 * k, "#FFFFFF", 0.9) + `<circle cx="${n(tp[0])}" cy="${n(tp[1])}" r="${n(30 * k)}" fill="none" stroke="${c}" stroke-width="4" opacity="0.7"/>` + [0, 1, 2, 3, 4].map((i) => { const a = (i * 72 + 20) * Math.PI / 180; return `<path d="M${n(tp[0] + Math.cos(a) * 18 * k)},${n(tp[1] + Math.sin(a) * 18 * k)} L${n(tp[0] + Math.cos(a) * 34 * k)},${n(tp[1] + Math.sin(a) * 34 * k)}" stroke="#FFF6C0" stroke-width="3" stroke-linecap="round" opacity="0.85"/>`; }).join("");
+  return [{ act: open, ms: 150, gk: Math.round(6 * K), gHold: 1800, fxB: haAura(c, 1.2, 1) }, { act: shut, ms: 110, gk: Math.round(7 * K), quake: 1, fxF: snap(1) }, { act: open, ms: 100 },
+    { act: shut, ms: 110, gk: Math.round(7 * K), quake: 1, fxF: snap(1.1) }, { act: { ...open, lean: 6 }, ms: 170, fxB: haAura(c, 1.5, 2) },
+    { act: { ...shut, lean: 32 }, ms: 160, gk: Math.round(24 * K), gEnd: true, quake: 3, fxF: snap(1.7) + haArc([100, 150], 120, -60, 60, c, 2) }, { act: { ...shut, lean: 20 }, ms: 200 }, { act: { ...L.low, ...S(HA_ARM.fwd, 30, 10) }, ms: 200 }]; }
+/* 2026-12-13 Aki「山羊と牡牛の上チャージでは終わった後に壁のオブジェクト（敵の遠距離物理を通さないが何回かで壊れ、敵を通さない）を出現させて」：最後のコマで壁（axWallSpawn） */
+function haWallAfter(fr, kind) { return fr.map((f, i) => (i === fr.length - 1 ? { ...f, wall: kind } : f)); }
+/* 2026-12-13 Aki「乙女の下チャージは前方にポーション投げ、３個くらい投げてランダムに小さい持続フィールドを出現させる、敵にはデバフ？、味方にはバフ（持続回復）」
+  3本（2段目4本）を1本ずつ投げる。pot のコマで1本飛ぶ（axPotThrow）。落ちた所に小さい場（AX_POT） */
+function haVirgoPotion(key, lv2) { const c = HA_COL.virgo, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, N = lv2 ? 4 : 3, COL = ["#8AE04A", "#5AB8F0", "#B07AF0"], n = HA_n;
+  const wind = { ...L.wide, arm: HA_ARM.upb, armL: HA_ARML.fw, wa: -150, wk, lean: -8, noW: true, face: F("angry") }, toss = { ...L.wide, arm: HA_ARM.fw, armL: HA_ARML.dn, wa: -20, wk, lean: 16, noW: true, face: F("joy") };
+  const inHand = (a, i) => { const h = haHand(a); return haBottle(h[0], h[1] - 8, -40 + i * 25, COL[i % 3], 2.4); }, h2 = haHand(toss);
+  const trail = (i) => `<path d="M${n(h2[0] - 60)},${n(h2[1] + 40)} Q${n(h2[0])},${n(h2[1] - 40)} ${n(h2[0] + 70)},${n(h2[1] - 30)}" fill="none" stroke="${COL[i % 3]}" stroke-width="5" stroke-linecap="round" opacity="0.6"/>` + haBottle(h2[0] + 74, h2[1] - 34, 60 + i * 30, COL[i % 3], 2.4);
+  const fr = [{ act: { ...L.low, arm: HA_ARM.bk, wa: 0, wk, lean: 4, noW: true, face: F("joy") }, ms: 150, fxB: haAura(c, 1.1, 1), fxF: inHand({ ...L.low, arm: HA_ARM.bk, wa: 0, wk, lean: 4 }, 0) }];
+  for (let i = 0; i < N; i++) fr.push({ act: wind, ms: 90, fxF: inHand(wind, i) }, { act: toss, ms: 110, pot: { i, lv2: !!lv2 }, fxF: trail(i) });
+  return fr.concat([{ act: { ...L.low, arm: HA_ARM.fw, wa: 0, wk, lean: 6, noW: true, face: F("proud") }, ms: 220 }]); }
 /* 山羊の溜め横：牙突のような、まっすぐ突っ込む一突き */
 function haGatotsu(key, lv2) { const c = HA_COL.capricorn, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, K = lv2 ? 1.3 : 1;
   const stance = { ...L.low, arm: HA_ARM.bk, armL: HA_ARML.fw, wa: 0, wk, lean: 20, face: F("angry") }, dash = { ...L.wide, arm: HA_ARM.fw, wa: 0, wk, lean: 36, face: F("angry") }, t = haTip(dash, 64);
@@ -102665,7 +102707,7 @@ function haPiscesWave(key, lv2) { const K = lv2 ? 1.25 : 1, N = lv2 ? 30 : 22, {
   const art = (j) => { const s = Math.sin(j * 0.9) * 6, fade = j >= N - 2 ? (j === N - 1 ? 0.3 : 0.65) : 1;
     return `<g opacity="${fade}"><path d="M20,0 Q40,-60 100,${n(-120 + s)} Q140,${n(-160 + s)} 180,${n(-140 + s)} Q220,-120 210,-90 Q190,-110 170,-96 Q200,-60 240,0 Z" fill="#3A8AE0" opacity="0.82"/><path d="M50,0 Q70,-50 110,${n(-96 + s)} Q140,-120 170,-108 Q150,-80 175,-50 Q190,-24 210,0 Z" fill="#6AB8F8" opacity="0.8"/><path d="M100,${n(-120 + s)} Q140,${n(-150 + s)} 176,${n(-136 + s)}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>`
       + Array.from({ length: 7 }).map((_, k) => `<circle cx="${n(150 + ((k * 23 + j * 17) % 90))}" cy="${n(-150 - ((k * 31 + j * 13) % 60))}" r="${3 + (k % 3)}" fill="#DFF4FF" opacity="0.85"/>`).join("") + `<ellipse cx="130" cy="-2" rx="120" ry="9" fill="#BFEFFF" opacity="0.5"/></g>`; };
-  const sp = { at: "lane", hw: 60, sc: 1.2 * K, dmg: Math.round(8 * K), kb: true, vx: lv2 ? 300 : 240, fr: Array.from({ length: N }).map((_, j) => ({ ms: 110, hit: j % 2 === 1 && j < N - 2, hx: [30, 240], svg: art(j) })) };
+  const sp = { at: "lane", hw: 60, sc: 1.2 * K, dmg: Math.round(8 * K), kb: true, dispel: true /* 2026-12-13 Aki「魚の波は敵のバフを消せるように」 */, vx: lv2 ? 300 : 240, fr: Array.from({ length: N }).map((_, j) => ({ ms: 110, hit: j % 2 === 1 && j < N - 2, hx: [30, 240], svg: art(j) })) };
   return [{ act: P0, ms: 150, fxB: haGlowF(HA_COL.pisces, 1.1) }, { act: PH, ms: 140, quake: 1, spots: [sp] }, { act: PH, ms: 300 }, { act: PE, ms: 220 }]; }
 /* 一閃（蠍・山羊）の2段目：前へ出る距離を1.6倍に（斬る帯も同じだけ長く） */
 function haIaiLong(fr) { return fr.map((f) => ({ ...f, tp: f.tp ? Math.round(f.tp * 1.6) : f.tp, spots: f.spots ? f.spots.map((q) => (q.at === "lane" ? { ...q, sc: Math.max(q.sc || 1, 1.6) } : q)) : f.spots })); }
@@ -102738,6 +102780,59 @@ function haGeminiSpin(key, lv2) { const K = lv2 ? 1.3 : 1, c = HA_COL.gemini, s 
 /* ⑧ 獅子の溜め下：オーラで自己強化（数秒スーパーアーマー・移動と攻撃が速く）。吹き飛ばしはやめ、絵（オーラ）はそのまま */
 const HA_LEO_BUFF = { ms: 6000, spd: 1.3, aspd: 1.25, armor: true }, HA_LEO_BUFF2 = { ms: 9000, spd: 1.45, aspd: 1.4, armor: true };
 function haLeoBuff(key, lv2) { const B = lv2 ? HA_LEO_BUFF2 : HA_LEO_BUFF; return haLeoAura(key, lv2).map((f) => { if (!f.hb) return f; const { hb, dm, kb, ...r } = f; return { ...r, buff: B }; }); }
+/* ==== 2026-12-14 Aki「①お羊の下必殺を１０秒バフに②双子…下必殺をランダム６属性の精霊…③魚の上必殺を楽器を奏でる歌に、周りに回復とバフを」 数値はすべて仮 ==== */
+/* ① 牡羊の溜め下＝闘志：全身に赤い炎をまとい、10秒 攻撃の痛さ1.3倍・攻撃が少し速く・足も少し速く（2段目 1.45倍）。じぶんだけ。前の連続の突き（haThrustN）は使わない */
+const HA_ARI_BUFF = { ms: 10000, atk: 1.3, aspd: 1.15, spd: 1.1, kind: "atk" }, HA_ARI_BUFF2 = { ms: 10000, atk: 1.45, aspd: 1.25, spd: 1.15, kind: "atk" };
+function haAriesBuff(key, lv2) { const B = lv2 ? HA_ARI_BUFF2 : HA_ARI_BUFF, K = lv2 ? 1.2 : 1, c = HA_COL.aries, n = HA_n, src = heroActDef(key, "ld"), p0 = src[0].act, ph = (src.find((f) => f.hit) || src[Math.min(1, src.length - 1)]).act, pe = src[src.length - 1].act;
+  const aura = (k, i) => `<ellipse cx="104" cy="156" rx="${n(92 * k)}" ry="${n(118 * k)}" fill="${c}" opacity="0.15"/><ellipse cx="104" cy="162" rx="${n(66 * k)}" ry="${n(92 * k)}" fill="#FF9A3A" opacity="0.18"/>`
+    + Array.from({ length: 12 }).map((_, j) => { const q = (i * 0.23 + j * 0.37) % 1, x = 104 + Math.sin(j * 2.1 + i) * 70 * k, y = 236 - q * 170 * k, sc = (1.4 + (j % 3) * 0.3) * k * (1 - q * 0.5); /* 下から立ちのぼる炎のしずく（とがらせない） */
+      return `<g transform="translate(${n(x)},${n(y)}) scale(${n(sc)})" opacity="${n(0.75 * (1 - q))}"><path d="M0,-18 C9,-7 10,5 0,11 C-10,5 -9,-7 0,-18 Z" fill="${j % 2 ? "#FFB040" : c}"/><path d="M0,-8 C4,-2 4,4 0,7 C-4,4 -4,-2 0,-8 Z" fill="#FFF0B0"/></g>`; }).join("")
+    + [0, 1].map((j) => haMot("aries", 104 + (j ? 62 : -62) * k, 118 - i * 6, k, i + j, 0.8)).join("");
+  const burst = (k) => `<ellipse cx="104" cy="246" rx="${n(170 * k)}" ry="${n(28 * k)}" fill="none" stroke="${c}" stroke-width="6" opacity="0.9"/><ellipse cx="104" cy="246" rx="${n(120 * k)}" ry="${n(20 * k)}" fill="none" stroke="#FFD060" stroke-width="3" opacity="0.85"/>`;
+  return [{ act: { ...p0, lean: (p0.lean || 0) - 6 }, ms: 170, fxB: aura(0.75 * K, 0) },
+    { act: { ...ph, lean: (ph.lean || 0) + 4 }, ms: 170, quake: 1, fxB: aura(K, 1) },
+    { act: ph, ms: 220, quake: 2, buff: B, fxB: aura(1.2 * K, 2) + burst(K), fxF: pBoom(104, 150, 64 * K, "#FFFFFF", 0.55) },
+    { act: pe, ms: 220, fxB: aura(0.9 * K, 3) }]; }
+/* ② 双子の溜め下＝精霊：手もとに6色の光が回り、羽のある精霊（火・水・風・地・闇・光のどれか。出るたびにくじ）を前へややゆっくり飛ばす（2段目は2体）。
+   当たると投げ（ガード・回避できない。敵はその場で動けなくなる）＋精霊がまとわりつき、その場所を中心にその属性の中級の術（AX_SPRT.ART）。精霊に目は付けない */
+const HA_SPRT_EL = ["fire", "water", "wind", "earth", "dark", "light"];
+const HA_SPRT_K = { V: 330, DMG: 14, DMG2: 16, WOB: 0.5, MAXT: 2.8, SC: 1.7 };
+function haGeminiSprite(key, lv2) { const c = HA_COL.gemini, { P0, PH, PE } = haPoseOf(key, "ls"), h = haHand(PH), n = HA_n, K = HA_SPRT_K;
+  const six = (k, i) => HA_SPRT_EL.map((el, j) => { const a = ((j * 60 + i * 35) * Math.PI) / 180, E = AX_EL[el] || { c }; return `<circle cx="${n(h[0] + Math.cos(a) * 26 * k)}" cy="${n(h[1] - 6 + Math.sin(a) * 20 * k)}" r="${n(6 * k)}" fill="${E.c}" opacity="0.85"/><circle cx="${n(h[0] + Math.cos(a) * 26 * k)}" cy="${n(h[1] - 6 + Math.sin(a) * 20 * k)}" r="${n(2.6 * k)}" fill="#FFFFFF" opacity="0.9"/>`; }).join("") + haGlow(h[0], h[1] - 6, 22 * k, c);
+  const shot = (dy) => ({ t: "sprt", sprt: true, x: h[0] + 16, y: h[1] - 8 + dy, a: 0, v: K.V, dmg: lv2 ? K.DMG2 : K.DMG, wob: K.WOB, maxT: K.MAXT, k: K.SC });
+  const fr = [{ act: P0, ms: 190, fxB: haGlowF(c, 1), fxF: six(0.8, 0) }, { act: PH, ms: 150, shots: [shot(0)], fxF: six(1.1, 1) + haFlash(h[0] + 10, h[1] - 6, 1.2, c) }];
+  if (lv2) fr.push({ act: P0, ms: 170, fxF: six(0.9, 2) }, { act: PH, ms: 150, shots: [shot(-34)], fxF: six(1.1, 3) + haFlash(h[0] + 10, h[1] - 40, 1.2, c) });
+  return fr.concat([{ act: PE, ms: 240 }]); }
+/* 精霊の絵（heroShotSvg の "sprt_<属性>_<0|1>"。1＝羽を下ろしたコマ）。右向き。体は属性の形（炎・しずく・渦・宝石・三日月の玉・光の輪の玉）、背に羽が2枚（奥の羽は薄く小さく） */
+function haSpiritSvg(t, c) { const p = String(t).split("_"), el = p[1], dn = p[2] === "1", E = (typeof AX_EL !== "undefined" && AX_EL[el]) || { c, l: "#FFFFFF", d: "#333344" };
+  /* 羽は根もと（背の上）から後ろへ。前の羽（大）と後ろの羽（小）は根もとを分け合うだけで交わらない。奥の一対は薄く小さく */
+  const P = dn ? ["M2,-6 C-8,-8 -30,-4 -38,6 C-26,10 -12,4 2,-6 Z", "M0,-2 C-8,4 -22,12 -28,18 C-18,18 -8,10 0,-2 Z", "M-2,-5 Q-18,-3 -30,4", "M-2,0 Q-12,8 -22,14"]
+    : ["M2,-6 C-4,-26 -22,-36 -36,-32 C-30,-22 -16,-12 2,-6 Z", "M0,-2 C-10,-10 -26,-12 -32,-4 C-24,2 -12,2 0,-2 Z", "M-1,-9 Q-14,-24 -30,-29", "M-3,-3 Q-16,-8 -26,-5"];
+  const wings = (tx, ty, k, op, line) => `<g transform="translate(${tx},${ty}) scale(${k})">` + `<path d="${P[0]}" fill="#FFFFFF" fill-opacity="${op}" ${line ? `stroke="${E.c}" stroke-width="1.4"` : ""}/><path d="${P[1]}" fill="#FFFFFF" fill-opacity="${op * 0.85}" ${line ? `stroke="${E.c}" stroke-width="1.2"` : ""}/>` + (line ? `<path d="${P[2]}" fill="none" stroke="${E.c}" stroke-width="1" opacity="0.6"/><path d="${P[3]}" fill="none" stroke="${E.c}" stroke-width="0.9" opacity="0.5"/>` : "") + `</g>`;
+  const body = el === "fire" ? `<path d="M6,-19 C17,-7 19,6 6,13 C-7,6 -5,-7 6,-19 Z" fill="${E.c}"/><path d="M6,-7 C11,-1 11,6 6,9 C1,6 1,-1 6,-7 Z" fill="${E.l}"/>`
+    : el === "water" ? `<path d="M-9,1 Q3,-15 16,-7 Q23,3 13,11 Q2,15 -9,1 Z" fill="${E.c}"/><ellipse cx="11" cy="-4" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.85"/>`
+    : el === "wind" ? `<circle cx="6" cy="0" r="12.5" fill="${E.c}" opacity="0.9"/><path d="M6,-7.5 A7.5,7.5 0 1 1 -1.5,0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><path d="M2.5,0 A3.5,3.5 0 1 1 6,3.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>`
+    : el === "earth" ? `<path d="M6,-15 Q8,-15 9,-13 L18,-1 Q19,0 18,1 L9,13 Q8,15 6,15 Q4,15 3,13 L-6,1 Q-7,0 -6,-1 L3,-13 Q4,-15 6,-15 Z" fill="${E.c}" stroke="${E.d}" stroke-width="1.4"/><path d="M6,-13 L11,0 L6,13" fill="none" stroke="${E.l}" stroke-width="1.4" opacity="0.8"/>`
+    : el === "dark" ? `<circle cx="6" cy="0" r="12.5" fill="${E.c}"/><path d="M1,-9 A11,11 0 1 0 14,8 A9,9 0 1 1 1,-9 Z" fill="${E.l}" opacity="0.75"/>`
+    : `<ellipse cx="6" cy="0" rx="18" ry="16" fill="none" stroke="${E.c}" stroke-width="2" opacity="0.8"/><circle cx="6" cy="0" r="11" fill="${E.l}"/><circle cx="6" cy="0" r="6" fill="#FFFFFF"/>`;
+  return `<ellipse cx="-22" cy="1" rx="26" ry="6" fill="${E.c}" opacity="0.28"/><circle cx="-34" cy="${dn ? -4 : 4}" r="2.4" fill="${E.l}" opacity="0.8"/><circle cx="-46" cy="${dn ? 3 : -3}" r="1.8" fill="${E.l}" opacity="0.6"/><circle cx="6" cy="0" r="22" fill="${E.c}" opacity="0.22"/>`
+    + wings(10, -4, 0.8, 0.3, false) + body + wings(4, 2, 1, 0.75, true); }
+/* ③ 魚の溜め上＝竪琴の歌：竪琴を奏でて3回の調べ（ひと調べごとに まわり SONG.R の味方を少しずつ回復、3回目で加護＝攻撃と足が速く）。2段目は広く・多く・長く。前の「敵の真上の滝」は使わない */
+const HA_SONG = { R: 340, HEAL: 0.15, BUFF: { ms: 8000, spd: 1.15, aspd: 1.15, kind: "song" } }, HA_SONG2 = { R: 420, HEAL: 0.24, BUFF: { ms: 10000, spd: 1.2, aspd: 1.2, kind: "song" } };
+function haPiscesSong(key, lv2) { const S = lv2 ? HA_SONG2 : HA_SONG, c = HA_COL.pisces, n = HA_n, { P0, PE } = haPoseOf(key, "lu"), F = HA_FACE_OF, K = lv2 ? 1.15 : 1;
+  const play = (i) => ({ ...P0, arm: i % 2 ? HA_ARM.fwh : HA_ARM.fw, armL: HA_ARML.fw, noW: true, lean: 2 + (i % 2) * 2, face: F("joy") });
+  const lyre = (a) => { const h = haHand(a, true), L = 1.5, x = h[0] + 6, y = h[1] - 16, X = (v) => n(x + v * L), Y = (v) => n(y + v * L); /* 竪琴（1.5倍）：U の腕・上の横木・弦4本（横木と台で止まる。交わらない） */
+    return `<path d="M${X(-3)},${Y(15)} C${X(-15)},${Y(9)} ${X(-16)},${Y(-9)} ${X(-12)},${Y(-21)} C${X(-11)},${Y(-27)} ${X(-16)},${Y(-30)} ${X(-19)},${Y(-26)}" fill="none" stroke="#E8C060" stroke-width="5.5" stroke-linecap="round"/>`
+      + `<path d="M${X(3)},${Y(15)} C${X(15)},${Y(9)} ${X(16)},${Y(-9)} ${X(12)},${Y(-21)} C${X(11)},${Y(-27)} ${X(16)},${Y(-30)} ${X(19)},${Y(-26)}" fill="none" stroke="#E8C060" stroke-width="5.5" stroke-linecap="round"/>`
+      + `<path d="M${X(-11)},${Y(-17)} L${X(11)},${Y(-17)}" stroke="#C89A40" stroke-width="4" stroke-linecap="round"/>` + [-6, -2, 2, 6].map((v) => `<path d="M${X(v)},${Y(-16)} L${X(v)},${Y(11)}" stroke="#FFF4D0" stroke-width="1.4"/>`).join("")
+      + `<ellipse cx="${X(0)}" cy="${Y(15)}" rx="15" ry="7.5" fill="#B07A3A" stroke="#E8C060" stroke-width="1.5"/>`; };
+  const note = (x, y, k, op) => `<g opacity="${n(op)}"><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(5.5 * k)}" ry="${n(4 * k)}" transform="rotate(-20,${n(x)},${n(y)})" fill="${c}" stroke="#FFFFFF" stroke-width="1.2"/><path d="M${n(x + 4.8 * k)},${n(y - 1)} L${n(x + 4.8 * k)},${n(y - 22 * k)}" stroke="${c}" stroke-width="${n(2 * k)}" stroke-linecap="round"/><path d="M${n(x + 4.8 * k)},${n(y - 22 * k)} Q${n(x + 13 * k)},${n(y - 16 * k)} ${n(x + 11 * k)},${n(y - 8 * k)}" fill="none" stroke="${c}" stroke-width="${n(2 * k)}" stroke-linecap="round"/></g>`;
+  const notes = (i) => [0, 1, 2, 3, 4].map((j) => { const q = (i * 0.31 + j * 0.2) % 1, side = j % 2 ? 1 : -1; return note(104 + side * (40 + j * 14 + q * 20), 150 - q * 110, (1 + (j % 2) * 0.3) * K, 0.95 * (1 - q * 0.7)); }).join("");
+  const waves = (i) => [0, 1, 2].map((j) => haArc([104, 132], (54 + j * 22 + i * 6) * K, -55, 55, j === 1 ? "#FFFFFF" : c, 3 - j * 0.6, 0.75 - j * 0.18) + haArc([104, 132], (54 + j * 22 + i * 6) * K, 125, 235, j === 1 ? "#FFFFFF" : c, 3 - j * 0.6, 0.75 - j * 0.18)).join("")
+    + `<ellipse cx="104" cy="246" rx="${n(150 * K)}" ry="${n(24 * K)}" fill="${c}" opacity="0.14"/><ellipse cx="104" cy="246" rx="${n((110 + i * 14) * K)}" ry="${n((18 + i * 2) * K)}" fill="none" stroke="#8AF0E0" stroke-width="3" opacity="0.7"/>`;
+  const fr = [{ act: play(0), ms: 220, fxB: haGlowF(c, 0.9), fxF: lyre(play(0)) }];
+  for (let i = 0; i < 3; i++) fr.push({ act: play(i + 1), ms: 360, song: { r: S.R, heal: S.HEAL / 3, buff: i === 2 ? S.BUFF : null }, fxB: waves(i) + haGlowF(c, 1 + i * 0.1), fxF: lyre(play(i + 1)) + notes(i) });
+  return fr.concat([{ act: PE, ms: 220 }]); }
 /* ★ 2026-12-12 四度目（Aki の①〜⑥）。数値はすべて仮 */
 /* ① 蠍の溜め横：通った地面に毒沼（花の道と同じ仕組み。絵だけ毒沼） */
 function haPoisonArt(Lb, j, born, life, nF) { const n = HA_n, fade = j >= nF - 6 ? Math.max(0.15, (nF - j) / 6) : 1, out = [];
@@ -103075,7 +103170,7 @@ function heroActFrames(key, look, z) {
     let svg = null; try { svg = OO_CHARS3.actSVG(key, look, { ...fr.act, id: z + i }, fr.fxB || "", fr.fxF || ""); } catch (e) { svg = null; }
     if (!svg) { res(null); return; }
     const img = new Image();
-    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff }); } catch (e) { res(null); } };
+    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff, gOn: !!fr.gOn, gSeq: !!fr.gSeq, song: fr.song || null }); } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<animate[^>]*\/>|<animateTransform[^>]*\/>/g, ""));
   });
@@ -103121,7 +103216,7 @@ function TrainingMode({ lang }) {
       next(); });
     return () => { live = false; };
   }, [key, look]);
-  const hitDummy = (dmg, y, kb) => { const c = g.current; if (kb && !(c.kbT > 0)) { c.kbT = 0.9; c.kbDir = c.dir; c.quake = Math.max(c.quake, 0.3); } c.shake = 0.28; c.total += dmg; c.hits += 1; c.last = performance.now(); if (c.st === "atk" && c.z === "cha") c.stop = 0.05; c.pops.push({ id: ++c.n, v: dmg, t: 0, y: y || 150, dx: (Math.random() - 0.5) * 30 }); MG_SND.thud(); };
+  const hitDummy = (dmg, y, kb) => { const c = g.current, mnow = performance.now(); if (c.mkT > mnow) dmg = Math.round(dmg * AX_MARK.DMG); if (c.buff && c.buff.atk && mnow < c.buff.until) dmg = Math.round(dmg * c.buff.atk); /* 2026-12-14 牡羊の闘志 */ /* 2026-12-13 強襲のマーク */ if (c.st === "atk" && !c.grab && fr && fr[c.z] && fr[c.z][c.fi] && fr[c.z][c.fi].gOn) c.gReq = true; /* 2026-12-13 横チャージのつかみ */ if (c.st === "atk" && c.mkZ) { if (!(c.mkT > mnow)) { c.pops.push({ id: ++c.n, v: ja ? "マーク" : "Marked", t: 0, y: 210, dx: 0, mk: 1 }); MG_SND.ping(); } c.mkT = mnow + AX_MARK.T; } if (kb && !(c.kbT > 0)) { c.kbT = 0.9; c.kbDir = c.dir; c.quake = Math.max(c.quake, 0.3); } c.shake = 0.28; c.total += dmg; c.hits += 1; c.last = performance.now(); if (c.st === "atk" && c.z === "cha") c.stop = 0.05; c.pops.push({ id: ++c.n, v: dmg, t: 0, y: y || 150, dx: (Math.random() - 0.5) * 30 }); MG_SND.thud(); };
   const jyOf = (c) => { if (c.mete) return Math.max(0, c.mete.h); if (c.st !== "jump") return 0; const q = Math.max(0, Math.min(1, (c.jt - 70) / 560)); return 118 * 4 * q * (1 - q); };
   const airPress = (c) => { if (!fr || !fr.air || c.mete) return; const n = c.airN || 0, now = performance.now();
     if (c.air && !c.air.done) { if (n < 3) c.airQ = true; return; }
@@ -103139,18 +103234,18 @@ function TrainingMode({ lang }) {
     if (f.tp) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.dir * f.tp)); if (f.quake) c.quake = Math.max(c.quake, 0.16 + 0.1 * f.quake);
     if (f.slowmo && !f.gTry && !f.sTry) c.slowmo = { t0: performance.now(), life: f.slowmo };
     if (f.suck) { const t0 = performance.now(); c.suck = { ...f.suck, x: c.P + c.dir * f.suck.off, t0, until: t0 + f.suck.ms, nx: t0 + 150, got: 0 }; c.pops.push({ id: ++c.n, v: ja ? "吸い込み" : "Vacuum", t: 0, y: 250, dx: 0 }); } /* 蟹の溜め下 */
-    if (f.buff) { const t0 = performance.now(); c.buff = { ...f.buff, t0, until: t0 + f.buff.ms }; c.pops.push({ id: ++c.n, v: f.buff.kind === "armor" ? (ja ? "スーパーアーマー" : "Super armor") : ja ? "強化！" : "Power up", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 獅子の溜め下・牡牛と乙女の溜め止のあと */
+    if (f.song) { const t0 = performance.now(); if (f.song.buff) { c.buff = { ...f.song.buff, t0, until: t0 + f.song.buff.ms }; c.pops.push({ id: ++c.n, v: ja ? "歌の加護" : "Song's blessing", t: 0, y: 240, dx: 0 }); } else c.pops.push({ id: ++c.n, v: ja ? "♪ 回復" : "♪ Heal", t: 0, y: 220, dx: 0 }); MG_SND.good(); } /* 2026-12-14 魚の歌 */ if (f.buff) { const t0 = performance.now(); c.buff = { ...f.buff, t0, until: t0 + f.buff.ms }; c.pops.push({ id: ++c.n, v: f.buff.kind === "armor" ? (ja ? "スーパーアーマー" : "Super armor") : f.buff.kind === "atk" ? (ja ? "闘志！ 攻撃アップ" : "Attack up") : ja ? "強化！" : "Power up", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 獅子の溜め下・牡牛と乙女の溜め止のあと */
     if (f.back && c.atkP0 != null && !(f.keepFwd && c.mv && c.mv === c.dir)) c.P = c.atkP0; /* 終わったら元の位置へ（水瓶の溜め横は、進む向きを押したままなら戻らない） */
     if (f.hbits) { const H = f.hbits, jy0 = jyOf(c); c.hbits = (c.hbits || []).concat(Array.from({ length: H.n }).map((_, j) => { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85; return { id: ++c.n, x: c.P + c.dir * (bx - 100), h: 250 - by + jy0, vx: c.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, dmg: H.dmg, tr: [], dir: c.dir }; })); MG_SND.swish(); } /* 2026-12-13 水瓶のビット：的へ向かう */
     if (f.spirit) { const t0 = performance.now(); c.spirit = { t0, until: t0 + f.spirit.ms, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: t0 + 200 }; c.pops.push({ id: ++c.n, v: ja ? "精霊のまとい" : "Spirits", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
-    const oy = jyOf(c) + (f.up || 0); (f.shots || []).forEach((s) => c.shots.push({ ...s, y: s.y - oy, kind: s.t, id: ++c.n, t: 0, P: c.P, dir: c.dir }));
+    const oy = jyOf(c) + (f.up || 0); (f.shots || []).forEach((s) => c.shots.push({ ...s, y: s.y - oy, kind: s.t, ...(s.sprt ? axSprtPick() : {}), id: ++c.n, t: 0, P: c.P, dir: c.dir }));
     if (f.shots && f.shots.length) MG_SND.swish();
     if (f.hit) { const d = (TR.DX - c.P) * c.dir; if (d > 0 && d < (f.rch || TR.REACH)) hitDummy(f.dm || c.dmg, 140, f.kb); else MG_SND.swish(); }
     /* 敵の所に生じる絵：的が前方にあれば的の位置、なければ少し先 */
     const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
     if (sp) { const d = (TR.DX - c.P) * c.dir, x = d > 30 && d < 440 ? TR.DX : c.P + c.dir * 190; sp.forEach((q) => { const lane = q.at === "lane"; c.spots.push({ id: ++c.n, lane, sHit: !!q.sHit, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), hw: q.hw || 50, sc: q.sc || 1, dir: c.dir, x: lane ? c.P + c.dir * 40 : q.at === "self" ? c.P : q.at === "near" ? c.P + c.dir * (q.nx || 120) : q.rndFoe ? TR.DX + Math.round((Math.random() * 2 - 1) * (q.rnd || 0)) : q.anyFoe || q.atRb || (q.atG && c.grab) ? TR.DX : x, fr: q.fr, dmg: q.dmg, i: 0, t: 0, fresh: true }); }); MG_SND.swish(); }
   };
-  const startAtk = (c, z) => { if (!fr || !fr[z]) return; c.atkP0 = c.P; c.tnN = 0; const nh = Math.max(1, fr[z].filter((f) => f.hit).length); c.dmg = z === "cha" ? TR.CHA : /^c[usdn]2$/.test(z) ? Math.round(TR.CHA * 1.5) : /^c[usd]$/.test(z) ? TR.CHA : z === "thr" ? Math.round(TR.THR / nh) : TR.DMG[z[0]] || 8; c.st = "atk"; c.z = z; c.fi = 0; c.ft = 0; c.queue = false; c.hbDone = {}; c.rbOk = false; c.rushBack = !!c.rushNext; c.rushNext = false; if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && c.mv && !c.rushBack) c.dir = c.mv; enter(c, fr[z][0]); };
+  const startAtk = (c, z) => { if (!fr || !fr[z]) return; c.atkP0 = c.P; c.tnN = 0; const nh = Math.max(1, fr[z].filter((f) => f.hit).length); c.dmg = z === "cha" ? TR.CHA : /^c[usdn]2$/.test(z) ? Math.round(TR.CHA * 1.5) : /^c[usd]$/.test(z) ? TR.CHA : z === "thr" ? Math.round(TR.THR / nh) : TR.DMG[z[0]] || 8; c.st = "atk"; c.z = z; c.fi = 0; c.ft = 0; c.queue = false; c.hbDone = {}; c.rbOk = false; c.rushBack = !!c.rushNext; c.mkZ = fr[z].some((f) => f.back) && fr[z].some((f) => (f.tp || 0) >= 300); c.gReq = false; c.grab = false; c.rushNext = false; if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && c.mv && !c.rushBack) c.dir = c.mv; enter(c, fr[z][0]); };
   /* 3段目：上下を押していれば 上・下、左右を押していれば 横、何も押していなければ 止（ニュートラル） */
   const dOf = (c) => (c.vy < 0 ? "u" : c.vy > 0 ? "d" : c.mv ? "s" : "n");
   const zOf = (c, z) => (z === "l" ? (c.awk && fr && fr["x" + dOf(c)] ? "x" : "l") + dOf(c) : z); /* 覚醒の入・切（ボタン）で、3段目が覚醒の3段目に */
@@ -103205,6 +103300,7 @@ function TrainingMode({ lang }) {
           const F = fr[c.z]; let rest = dt * 1000 * (c.buff && now < c.buff.until ? c.buff.aspd : 1);
           if (c.stop > 0) { c.stop -= dt; rest = 0; }
           while (c.st === "atk" && rest > 0) {
+            if (c.gReq) { c.gReq = false; const gi = F.findIndex((q) => q.gSeq); if (gi > 0) { c.grab = true; c.fi = gi; c.ft = 0; c.hbDone = {}; c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); enter(c, F[gi]); continue; } }
             const f = F[c.fi];
             if (f.sGate && !c.rbOk) { if (performance.now() - (c.gateT0 || 0) < f.sGate) { rest = 0; break; } c.fi = F.length - 1; c.ft = 0; c.pops.push({ id: ++c.n, v: ja ? "空振り" : "Missed", t: 0, y: 220, dx: 0 }); MG_SND.swish(); continue; }
             if (f.brk && (c.mv === -c.dir || c.queue || c.grd)) { const e = F.findIndex((q) => q.end); if (e > c.fi) { c.fi = e; c.ft = 0; c.queue = false; enter(c, F[e]); continue; } }
@@ -103214,7 +103310,7 @@ function TrainingMode({ lang }) {
             if (f.mv) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.dir * (f.ctl ? (c.vy > 0 ? 0 : c.mv === -c.dir ? -1 : 1) : 1) * f.mv * step / 1000));
             if (f.hb && !c.hbDone[c.fi]) { const d = (TR.DX - c.P) * c.dir; if (d >= f.hb[0] && d <= f.hb[1]) { c.hbDone[c.fi] = 1; hitDummy(f.dm || c.dmg, 140, f.kb); if (c.stop > 0) rest = 0; } } /* 2026-12-12 体の当たりの吹き飛ばしも的に */
             if (c.ft >= f.ms - 0.001) {
-              c.ft = 0; c.fi += 1;
+              c.ft = 0; c.fi += 1; if (c.fi < F.length && F[c.fi].gSeq && !c.grab) c.fi = F.length;
               if (c.fi >= F.length) {
                 const nz = TR_NEXT[c.z];
                 if (!c.rushBack && c.mv && F.some((q) => (q.mv || 0) >= 400)) { const back = c.mv === -c.dir; c.dir = c.mv; c.rushNext = true; c.pops.push({ id: ++c.n, v: back ? (ja ? "折り返し" : "Turn") : ja ? "もう一度" : "Again", t: 0, y: 220, dx: 0 }); startAtk(c, c.z); continue; } /* 突撃の往復・もう一度 */
@@ -103269,10 +103365,11 @@ function TrainingMode({ lang }) {
         const a = (s.a || 0) * Math.PI / 180, bx = s.x + Math.cos(a) * s.v * s.t, by = s.y + Math.sin(a) * s.v * s.t + (s.wob ? Math.sin(s.t * 22) * 10 * s.wob : 0);
         const sx = s.P + s.dir * (bx - 100), sy = by + 60;
         s.sx = sx; s.sy = sy;
+        if (s.sprt) { if (s.el) s.kind = "sprt_" + s.el + "_" + (Math.floor(s.t * 8) % 2); if (Math.abs(sx - TR.DX) < 50 && sy > 40 && sy < 320) { const S = AX_SPRT, A = AX_ARTS[S.ART[s.el]]; hitDummy(s.dmg || TR.SHOT, sy, false); if (A) hitDummy(Math.round(A.k * A.hitAt.length), sy - 50, false); c.pops.push({ id: ++c.n, v: ja ? S.NAME[s.el][0] : S.NAME[s.el][1], t: 0, y: 270, dx: TR.DX - c.P }); MG_SND.boom(); return false; } return sx > -80 && sx < TR.WW + 80 && s.t < (s.maxT || 1.6); } /* 2026-12-14 双子の精霊（的には投げ＋術の痛さ） */
         if (s.life && s.t * 1000 > s.life) return false;
         if (s.stopY != null && by > s.stopY) { if (Math.abs(sx - TR.DX) < 44) hitDummy(TR.SHOT, 200); return false; }
         if (s.stopY == null && Math.abs(sx - TR.DX) < 24 && sy > 60 && sy < 300 && s.v > 0 && !s.hitDone) { hitDummy(s.dmg || TR.SHOT, sy, s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear)); if (!s.pierce) return false; s.hitDone = true; }
-        return sx > -80 && sx < TR.WW + 80 && sy < TR.H + 20 && s.t < 1.6;
+        return sx > -80 && sx < TR.WW + 80 && sy < TR.H + 20 && s.t < (s.maxT || 1.6);
       });
       tick((v) => (v + 1) % 1000000);
       raf = requestAnimationFrame(loop);
@@ -103353,7 +103450,8 @@ function TrainingMode({ lang }) {
         {c.spots.map((q) => <img key={q.id} className="train-shot" alt="" draggable="false" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent((q.lane ? haLaneSvg : haSpotSvg)(q.fr[Math.min(q.i, q.fr.length - 1)].svg))} style={q.lane ? { left: X(q.dir > 0 ? q.x : q.x - 480 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(480 * q.sc, TR.W), transform: `scaleX(${q.dir})` } : { left: X(q.x - 150 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(300 * q.sc, TR.W) }} />)}
         {c.cutin && performance.now() - c.cutin.t0 < c.cutin.life && <AxCutin c={c.cutin} u={(performance.now() - c.cutin.t0) / c.cutin.life} />}
         {c.slowmo && performance.now() - c.slowmo.t0 < c.slowmo.life && <AxSlow u={(performance.now() - c.slowmo.t0) / c.slowmo.life} />}
-        {c.pops.map((p) => <div key={p.id} className="train-pop" style={{ left: X(TR.DX + p.dx), top: pc(p.y - 40 - p.t * 60, TR.H), opacity: 1 - p.t / 0.9 }}>{p.v}</div>)}
+        {c.mkT > performance.now() && (() => { const left = c.mkT - performance.now(), u = left / AX_MARK.T; return <div className="tr-mark" style={{ left: X(TR.DX - 20), top: pc(104, TR.H), width: pc(40, TR.W), opacity: Math.min(1, left / 1200) }}><svg viewBox="-20 -18 40 44"><path d="M-14,-14 L14,-14 L0,8 Z" fill={AX_MARK.COL} stroke="#FFFFFF" strokeWidth="3" strokeLinejoin="round" /><rect x="-16" y="16" width="32" height="5" rx="2.5" fill="rgba(0,0,0,.5)" /><rect x="-16" y="16" width={(32 * u).toFixed(1)} height="5" rx="2.5" fill={AX_MARK.COL} /></svg></div>; })()}
+        {c.pops.map((p) => <div key={p.id} className={p.mk ? "train-pop mk" : "train-pop"} style={{ left: X(TR.DX + p.dx), top: pc(p.y - 40 - p.t * 60, TR.H), opacity: 1 - p.t / 0.9 }}>{p.v}</div>)}
         {c.st === "chg" && (() => { const t = performance.now() - c.hT, { q, q2, q3 } = axChgLv(t, dOf(c) === "n" && fr && fr.cn3, TR), rb = `linear-gradient(90deg, ${AX_CHG_RB.concat(AX_CHG_RB).join(", ")})`; /* 止で溜め3段目まで溜めると虹色（Aki 2026-12-05） */
           return <div style={{ position: "absolute", left: X(c.P - 40), top: pc(34, TR.H), width: pc(80, TR.W), height: 7, borderRadius: 4, background: "rgba(0,0,0,.55)", border: q3 >= 1 ? "1px solid #FFFFFF" : "1px solid rgba(255,255,255,.6)", overflow: "hidden", boxShadow: q3 >= 1 ? `0 0 10px ${AX_CHG_RB[Math.floor(t / 300) % 6]}` : "none" }}>{q3 > 0 ? <div style={{ position: "absolute", inset: 0, background: "#FFD040" }}><div style={{ width: `${q3 * 100}%`, height: "100%", backgroundImage: rb, backgroundSize: "200% 100%", backgroundPosition: `${-((t / 2500) % 1) * 200}% 0` }} /></div> : <div style={{ width: `${(q2 > 0 ? q2 : q) * 100}%`, height: "100%", background: q2 >= 1 ? "#FFD040" : q2 > 0 ? "#FFFFFF" : "#F0D060" }} />}</div>; })()}
         {c.kbT > 0 && <div style={{ position: "absolute", left: X(TR.DX - 60), top: pc(40, TR.H), width: pc(120, TR.W), textAlign: "center", fontSize: 13, fontWeight: 900, color: "#FFF", textShadow: "0 0 4px #D03A2A, 0 0 2px #000", whiteSpace: "nowrap", opacity: Math.min(1, c.kbT * 3) }}>{ja ? "吹き飛ばし！" : "Knockback!"}</div>}
@@ -103460,6 +103558,161 @@ const AX_DIFF = {
   hard: { react: 0.18, block: 0.85, atOnce: 3, wind: 0.9, dmg: 1.1, hp: 1.05 }, /* ⚠️ 2026-11-17 CPU 4人・ボス20回：ふつう13/20、この値で8/20（1段の差25ポイント。§8.4 の狙い15〜25）。仕様書の仮の値（0.85・1.25・1.15）では0/8 */
 };
 const AX_WIND_MIN = 0.4;
+/* ==== 2026-12-13 戦闘の手応え改善仕様書「強さの底上げ」（Aki「戦闘が序盤しかやってないけどとにかく弱くて全滅しそうな感じがしない（10秒以内に終わるのがほとんど）」→「じゃあ仕様書実装していって」） ====
+  雑魚の戦い（ボス・ボーナスのパーティー・女の子の四人組を除く）だけに効く：
+  同時に攻めてくる数 +AT ／ 2波の編成は3波目（1波目と同じ）を足す ／ 各波のいちばん多い型を +ADD 体 ／ 体力 HP 倍 ／ 攻撃の間隔 CD 倍 ／ 痛さ DMG 倍（最後に少しだけ。仕様書の上限 1.2）。
+  攻撃の合図の長さは変えない（見てから守れることは残す）。ボスの強さ（勝率を測って決めた値）には触らない。数字は序盤の4つの MAP を CPU 4人で回して決める */
+const AX_BOOST = { AT: 0, ADD: 1, WAVE3: true, HP: 1.3, CD: 1.0, DMG: 1.0 };
+function axBoostForm(F) { if (!F || F.boss || F.bonus || F.ladyKit || F.ladyMods || !Array.isArray(F.waves)) return F;
+  let waves = F.waves.map((w) => { const big = w.reduce((a, g, i) => (g[1] > w[a][1] ? i : a), 0); return w.map((g, i) => (i === big ? [g[0], g[1] + AX_BOOST.ADD].concat(g.slice(2)) : g.slice())); });
+  if (AX_BOOST.WAVE3 && waves.length === 2) waves = waves.concat([waves[0].map((g) => g.slice())]);
+  return { ...F, waves, hpK: (F.hpK || 1) * AX_BOOST.HP, atkK: (F.atkK || 1) * AX_BOOST.DMG, boost: true }; }
+/* ==== 2026-12-13 敵パーティのテーマ（隠し）。戦闘の手応え改善仕様書「敵パーティのテーマ」「敵の動きは4つの層の重ね」「テーマの割り当て」 ====
+  雑魚の戦い（AX_BOOST がかかる戦い）だけ。戦いが始まるときに1つ決め、全部の波に効く（W.pth）。旅では名前を見せない（勝ったあとに仲間が一言）。演習では始めに名前を出す。
+  4つの層の4つ目：共通・種族・ステージの行動は消さず、重みを足すだけ（倍率は 0.5〜2。0 にはしない）。
+  beh＝動き方の性格（Lv1 は先頭の1つ、Lv2 は2つ、Lv3 から全部）／el＝術の属性（半分の敵に付ける。当たると AZ_ELEM の状態異常）／
+  deb＝よくかけるデバフ（属性の付いていない敵の当たりに Lv1 15%・Lv3 から 30%）／buff＝よくかけるバフ（1戦で Lv1 1〜2回・Lv3 から 3〜4回、誰か1体が全員に 10秒）／
+  swap＝型の入れかえ（1体ずつ SWP の確率、波の半分まで。重い敵へは波に1体まで）。星座のステージでは、その星座が半分。同じ星座なら重み 1.5倍。数字は仮
+  第1弾（2026-12-13）：牡羊・牡牛・射手。残りは仕様書の順に足す */
+const AX_PTH = {
+  aries: { n: ["牡羊", "Aries"], beh: ["cd", "rush", "rage", "noguard"], el: "flame", deb: ["brn"], buff: ["haste"], swap: { archer: "grunt", support: "grunt", shield: "grunt" } },
+  taurus: { n: ["牡牛", "Taurus"], beh: ["hp", "slam", "slow"], el: "earth", deb: ["slw", "fall"], buff: ["def", "sa"], swap: { swarm: "grunt" } },
+  sagittarius: { n: ["射手", "Sagittarius"], beh: ["rain", "kite", "melee"], el: "light", deb: ["brn", "bld"], buff: ["hawk", "haste"], swap: { grunt: "archer", shield: "archer", charger: "archer", heavy: "caster" } },
+  /* 2026-12-14 第2弾〜第4弾。崩し方（背中・王・将・設置した敵・溜め強攻撃）はテーマがあれば Lv に関係なく付く */
+  cancer: { n: ["蟹", "Cancer"], beh: ["shell", "cover"], el: "water", deb: ["slw", "slp"], buff: ["def", "bar", "regen"], swap: { grunt: "shield", archer: "support", charger: "shield" } },
+  leo: { n: ["獅子", "Leo"], beh: ["king", "roar", "pounce"], el: "flame", deb: ["sk", "bld"], buff: ["atk", "haste"], swap: { swarm: "grunt" } }, /* 2026-12-14 突進役への入れかえはやめた */
+  capricorn: { n: ["山羊", "Capricorn"], beh: ["general", "rally", "grow"], el: "earth", deb: ["grv", "sil"], buff: ["atk"], swap: { swarm: "grunt" } },
+  gemini: { n: ["双子", "Gemini"], beh: ["fast", "decoy", "pincer"], el: "thunder", deb: ["stn", "par", "cnf"], buff: ["haste"], swap: { heavy: "grunt", shield: "charger" } },
+  libra: { n: ["天秤", "Libra"], beh: ["form", "judge", "reform"], el: "wind", deb: ["dsp", "push"], buff: ["form"], swap: { grunt: "shield", swarm: "archer", charger: "caster" } },
+  virgo: { n: ["乙女", "Virgo"], beh: ["roles", "medic", "precise"], el: "light", deb: ["sil"], buff: ["def"], swap: {} },
+  scorpio: { n: ["蠍", "Scorpio"], beh: ["counter", "burrow", "cloud"], el: "dark", deb: ["tox", "wkn", "vul", "hcut"], buff: [], swap: { archer: "grunt", support: "grunt" } },
+  aquarius: { n: ["水瓶", "Aquarius"], beh: ["traps", "fence", "ward"], el: "water", deb: ["nch", "par"], buff: ["def"], swap: { heavy: "support" } }, /* 2026-12-14 麻痺が重なって強すぎたので、属性は水、デバフは溜められない・麻痺、術師への入れかえはやめた */
+  pisces: { n: ["魚", "Pisces"], beh: ["revive", "fog"], el: "dark", deb: ["cnf", "slp", "bld"], buff: ["regen", "fog"], swap: {} },
+};
+/* ==== 2026-12-13 踏みとどまり（共通の行動。雑魚の戦い＝AX_BOOST がかかる戦いだけ） ====
+  実測：序盤の雑魚は4人に囲まれてひるみ続け、20秒で1〜2回しか攻撃できなかった（全滅しそうにない一番の理由）。
+  WIN ミリ秒の間に N 回ひるみそうになったら、その一撃はひるまず T ミリ秒踏みとどまる（ひるまない・吹き飛ばない。体力は減る）。白く光る。数字は仮 */
+const AX_GRIT = { N: 6, WIN: 2000, T: 800 };
+function axGritHit(W, f) { f.flQ = (f.flQ || []).filter((t) => W.t - t < AX_GRIT.WIN); f.flQ.push(W.t); if (f.flQ.length < AX_GRIT.N) return false;
+  f.flQ = []; f.grtT = W.t + AX_GRIT.T; if (f.cd > W.t) f.cd = W.t; axPop(W, f.x, (f.h || 120) + 30, W.ja === false ? "Steady" : "踏みとどまった", "#F0F0FF"); return true; }
+const AX_PTH_K = { SWP: 0.3, CD: 0.8, RAGE: 0.8, GUARD: 0.5, HP: 1.15, SLAM: 0.25, SLOW: 0.8, KITE: 1.3, DEB1: 0.12, DEB3: 0.18, BUFF_T: [7000, 15000], BUFF_T3: [8000, 13000], /* 2026-12-14 実測でそろえた（前は SWP 0.5・CD 0.7・RAGE 0.7・HP 1.4・DEB 0.15/0.3・BUFF_T3 5〜9秒） */ BUFF_LEN: 10000, RUSH: 4000, RAIN_P: 0.35, RAIN_R: 90, RAIN_W: 0.9, STG: 0.5 };
+const AX_PTH_BUFF = { atk: { f: "buffT", n: ["攻撃上げ", "Attack up"], c: "#FF9A4A" }, regen: { f: "rgnT", n: ["再生", "Regen"], c: "#8AF0A8" }, fog: { f: "fogT", n: ["霧", "Mist"], c: "#B8C8E0" }, bar: { f: "barT", n: ["バリア", "Barrier"], c: "#C8F0FF" }, form: { f: "formT", n: ["陣形の加護", "Formation"], c: "#9AF0C8" }, def: { f: "defT", n: ["守り上げ", "Guard up"], c: "#8AC8FF" }, haste: { f: "hasteT", n: ["速さ上げ", "Haste"], c: "#FFE070" }, hawk: { f: "hawkT", n: ["鷹の目", "Hawk eye"], c: "#FFF2A0" }, sa: { f: "saT", n: ["不動", "Unshakable"], c: "#D8B070" } };
+function axPthForce() { try { const k = typeof localStorage !== "undefined" && localStorage.getItem("oo_ax_pth"); return k && AX_PTH[k] ? k : null; } catch (e) { return null; } } /* 確かめ用・演習用：テーマを決めて出す */
+function axPthPick(hint) { const ks = Object.keys(AX_PTH); if (hint && AX_PTH[hint] && Math.random() < AX_PTH_K.STG) return hint; return ks[Math.floor(Math.random() * ks.length)]; }
+const axPthLv3 = (W) => (W.foeLv || 1) >= 3;
+const axPthHas = (W, b) => { if (!W.pth) return false; const P = AX_PTH[W.pth], L = W.pthMix ? [AX_PTH[W.pthMix[0]].beh[0], "revive", AX_PTH[W.pthMix[1]].beh[0]] : P.beh, n = (W.foeLv || 1) <= 1 ? 1 : W.foeLv === 2 ? 2 : W.pthMix && W.foeLv === 3 ? 2 : L.length; return L.slice(0, n).includes(b); }; /* 魚：混ざった星座の目印の性格 → 起き上がり → もう1つ（2026-12-14 実測で強すぎたので、混ぜるのは目印の性格だけにした） */
+const axPthIs = (W, k) => W.pth === k || !!(W.pthMix && W.pthMix.includes(k)); /* 崩し方（背中など）用 */
+const axPthPool = (W, key) => (AX_PTH[W.pth][key] || []).slice();
+function axPthGap(W) { const R = axPthLv3(W) ? AX_PTH_K.BUFF_T3 : AX_PTH_K.BUFF_T; return R[0] + Math.random() * (R[1] - R[0]); }
+function axPthInit(W) { const P = AX_PTH[W.pth], L3 = axPthLv3(W); if (W.pth === "pisces") { const ks = Object.keys(AX_PTH).filter((k) => k !== "pisces").sort(() => Math.random() - 0.5); W.pthMix = ks.slice(0, 2); } /* 魚：ほかの星座の性格が二つか三つ混ざる */ W.pthBuffMax = (L3 ? 2 : 1) + (Math.random() < 0.5 ? 1 : 0) + (W.pthK > 1 ? 1 : 0); W.pthBuffN = 0; W.pthBuffAt = W.t + axPthGap(W);
+  W.banner = { text: ["テーマ：" + P.n[0] + "（演習だけ表示）", "Theme: " + P.n[1] + " (drills only)"], t: 0, pth: true }; }
+function axPthType(W, t, skin) { if (!W.pth || skin) return t; if (axPthHas(W, "roles") && (W.pthRi || 0) < 2) { const r = ["shield", "support"][W.pthRi]; W.pthRi = (W.pthRi || 0) + 1; return r; } /* 乙女：前衛・後衛・回復が1体ずつ */ const to = AX_PTH[W.pth].swap[t]; if (!to || (W.pthSw || 0) >= (W.pthSwMax || 0) || (to === "heavy" && (W.pthHv || 0) >= 1)) return t;
+  if (Math.random() < Math.min(0.75, AX_PTH_K.SWP * (W.pthK || 1))) { W.pthSw = (W.pthSw || 0) + 1; if (to === "heavy") W.pthHv = (W.pthHv || 0) + 1; return to; } return t; }
+function axPthUnit(W, f) { if (!W.pth || !f) return; const P = AX_PTH[W.pth]; if (axPthHas(W, "hp")) { f.hp = f.hpMax = Math.round(f.hpMax * AX_PTH_K.HP); } if (!f.elem && f.type !== "support" && Math.random() < 0.5) { f.elem = P.el; } }
+function axPthCd(W, f) { if (!W.pth || f.lady) return 1; let k = 1; if (axPthHas(W, "cd")) k *= AX_PTH_K.CD; if (f.rageOn) k *= AX_PTH_K.RAGE; if (f.hasteT > W.t) k *= 0.75; if (axPthHas(W, "melee") && !/^(archer|caster|support)$/.test(f.type)) k *= 2; if (axPthHas(W, "fast")) k *= 0.9; if (axPthHas(W, "precise")) k *= 0.9; return k; }
+function axPthSpd(W, f) { if (!W.pth) return 1; return (f.hasteT > W.t ? 1.25 : 1) * (axPthHas(W, "slow") ? AX_PTH_K.SLOW : 1) * (axPthHas(W, "fast") ? 1.2 : 1) * (f.flee ? 1.4 : 1); }
+function axPthSlam(W, f) { if (!W.pth || AZ_TYPE[f.type].unblock || /^(archer|caster|support|bomber)$/.test(f.type) || f.trap) return false; return (axPthHas(W, "slam") && Math.random() < AX_PTH_K.SLAM) || (f.king && axPthHas(W, "pounce") && Math.random() < 0.2); } /* 牡牛の叩きつけ・獅子の王の飛びかかり */
+function axPthDebP(W) { return (axPthLv3(W) ? AX_PTH_K.DEB3 : AX_PTH_K.DEB1) * (W.pthK || 1); }
+function axPthDeb(W, att, h) { const D = axPthPool(W, "deb"); if (!D.length) return; const k = D[Math.floor(Math.random() * D.length)], ja = W.ja !== false;
+  if (k === "sk" || k === "stn") { const s0 = h.st; axStunHero(W, h, k === "sk" ? 0.8 : 0.6); if (h.st === "stun" && s0 !== "stun") axPop(W, h.x, 210, k === "sk" ? (ja ? "すくみ" : "Cowed") : (ja ? "スタン" : "Stun"), "#FFE070"); return; }
+  if (k === "dsp") { if (h.buff || h.bar > 0) { h.buff = null; h.bar = 0; axPop(W, h.x, 220, ja ? "強化を消された" : "Buff removed", "#C8A0FF"); } return; }
+  if (k === "push") { h.x = axClampX(h.x - Math.sign(att.x - h.x || 1) * 150); axPop(W, h.x, 200, ja ? "押し戻し" : "Pushed", "#9AF0C8"); return; }
+  if (k === "fall") { const s0 = h.st; axStunHero(W, h, 0.5); if (h.st === "stun" && s0 !== "stun") axPop(W, h.x, 210, W.ja === false ? "Knocked down" : "転倒", "#D8B0FF"); } else axGiveStat(W, h, k); }
+function axPthGlow(W, f) { if (f.grtT > W.t) return "#F0F0FF"; if (f.rageOn) return "#FF5A3A"; if (f.decoy) return null; for (const k in AX_PTH_BUFF) { const B = AX_PTH_BUFF[k]; if (f[B.f] > W.t) return B.c; } return null; }
+function axPthStep(W, dt) { if (!W.pth || W.phase !== "fight") return; const P = AX_PTH[W.pth];
+  if (W.pthBuffN < W.pthBuffMax && W.t >= W.pthBuffAt) { const al = W.ents.filter((o) => axFoeAlive(o) && o.type !== "boss");
+    const BL = axPthPool(W, "buff"); if (al.length && BL.length) { const c = al[Math.floor(Math.random() * al.length)], k = BL[Math.floor(Math.random() * BL.length)], B = AX_PTH_BUFF[k];
+      al.forEach((o) => { if (o.trap || o.decoy) return; if (k === "bar") { o.bar = Math.round(o.hpMax * 0.15); o.barMax = o.bar; o.barT = W.t + AX_PTH_K.BUFF_LEN; } else if (k === "form") { if (/^(archer|caster|support)$/.test(o.type)) o.buffT = W.t + AX_PTH_K.BUFF_LEN; else o.defT = W.t + AX_PTH_K.BUFF_LEN; } else o[B.f] = W.t + AX_PTH_K.BUFF_LEN; }); axPop(W, c.x, (c.h || 120) + 50, W.ja === false ? B.n[1] : B.n[0], B.c, true); W.fx.push({ id: ++W.n, k: "ring", x: c.x, r: 110, t: 0, life: 0.5, col: B.c }); MG_SND.ping(); W.pthBuffN += 1; }
+    W.pthBuffAt = W.t + axPthGap(W); }
+  axPthStep2(W, dt); }
+function axPthSay(W) { const H = axHeroes(W).filter(axHeroAlive); if (!H.length) return; const h = H[Math.floor(Math.random() * H.length)], P = AX_PTH[W.pth]; try { btSay(W, btTalkW(W), h.id, "x:" + (W.ja === false ? "That pack felt like " + P.n[1] + "." : "この群れ、" + P.n[0] + "の気配だったね"), W.ja !== false); } catch (e) { /* 掛け合いが出せないときは言わない */ } }
+/* ==== 2026-12-14 テーマ第2〜4弾の動き（axPthStep から毎フレーム） ==== */
+const AX_PTH_T = { ROAR: 14000, ROAR_W: 800, ROAR_R: 200, RALLY: 10000, GROW: 15000, GROW_N: 2, CTR: 13000, BRW: 11000, BRW_T: 1300, TRAP: 9000, TRAP_N: 2, TURRET: 4000, JUDGE: 12000, JUDGE_W: 1000, MEDIC: 12000 }; /* 2026-12-14 実測でそろえた（前は 咆哮 11秒・構え 9秒・設置 7秒で3つまで・砲台 2.6秒・浄化 9秒） */
+const axPthReal = (o) => axFoeAlive(o) && !o.trap && !o.decoy;
+function axPthNear(W, x) { let b = null, bd = 1e9; axHeroes(W).forEach((h) => { if (!axHeroAlive(h)) return; const d = Math.abs(h.x - x); if (d < bd) { bd = d; b = h; } }); return b; }
+function axPthNewWave(W) { const ja = W.ja !== false, nw = W.ents.filter((o) => o.side === "e" && !o.pthSeen && o.st !== "die"); nw.forEach((o) => { o.pthSeen = true; }); const real = nw.filter((o) => !o.trap && !o.decoy && o.type !== "boss" && !o.lady); if (!real.length) return;
+  const big = real.reduce((a, o) => (o.hpMax > a.hpMax ? o : a), real[0]);
+  if (axPthHas(W, "king")) { big.king = true; big.hp = big.hpMax = Math.round(big.hpMax * 1.4); big.bigK = 1.2; big.w = Math.round(big.w * 1.2); big.h = Math.round(big.h * 1.2); big.roarAt = W.t + 5000; W.pthKing = true; } /* 獅子：王 */
+  else if (axPthHas(W, "general")) { big.gen = true; big.genN = 0; big.hp = big.hpMax = Math.round(big.hpMax * 2.0); big.bigK = 1.3; big.w = Math.round(big.w * 1.3); big.h = Math.round(big.h * 1.3); big.growAt = W.t + AX_PTH_T.GROW; big.rallyAt = W.t + 6000; W.pthGen = true; } /* 山羊：将 */
+  if (axPthHas(W, "decoy")) { const n = 1; for (let i = 0; i < n; i++) { const s = real[Math.floor(Math.random() * real.length)]; W.ents.push({ ...s, id: "e" + (++W.n), decoy: true, pthSeen: true, king: false, gen: false, x: axClampX(s.x + (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 80)), st: "idle", t: 0, tok: false, cd: W.t + 900, flQ: [] }); } } /* 双子：分身 */
+}
+function axPthTrapMake(W, o, kind) { const h = axPthNear(W, o.x), d = h ? Math.sign(h.x - o.x) || o.dir : o.dir, hp = Math.max(20, Math.round(o.hpMax * 0.45));
+  const x = axClampX(kind === "mine" ? o.x + d * (140 + Math.random() * 120) : kind === "fence" ? (h ? (o.x + h.x) / 2 : o.x + d * 160) : kind === "ward" ? o.x - d * 20 : o.x + d * 40);
+  W.ents.push({ id: "e" + (++W.n), side: "e", type: "grunt", size: "sm", w: 44, h: kind === "turret" ? 60 : 44, x, y: kind === "turret" ? 110 : 0, vx: 0, vy: 0, dir: d, st: "idle", t: 0, hp, hpMax: hp, st8: o.st8, elem: kind === "fence" ? "thunder" : null, mv: 0, tgt: null, tok: false, cd: 0, think: 0, lastHit: -9999, flash: 0, shake: 0, mark: 0, hurtT: 0, windN: 0, sa: true, rk: o.rk || 0, rkK: o.rkK, ev: 0, trap: kind, own: o.id, fireAt: W.t + 1500, pthSeen: true, seenX: {} });
+  axPop(W, x, 120, W.ja === false ? { turret: "Turret", mine: "Mine", fence: "Fence", ward: "Ward" }[kind] : { turret: "砲台", mine: "地雷", fence: "電気の柵", ward: "結界" }[kind], "#FFE04A"); MG_SND.ping(); }
+function axPthTrapStep(W) { const ja = W.ja !== false;
+  W.ents.forEach((t) => { if (!t.trap || !axFoeAlive(t)) return;
+    if (t.trap === "turret" && W.t >= t.fireAt) { const h = axPthNear(W, t.x); if (h) { const d = Math.sign(h.x - t.x) || 1; W.shots.push({ id: ++W.n, side: "e", own: t.id, ex: t.x + d * 20, eh: 110, vx: d * 380, t: 0, val: Math.round(AZ_TYPE.caster.val * 0.5), att: t, sp: "s" }); } t.fireAt = W.t + AX_PTH_T.TURRET; }
+    if (t.trap === "mine") { const h = axHeroes(W).find((q) => axHeroAlive(q) && Math.abs(q.x - t.x) < 40 && axJy(q) < 30); if (h) { axDamage(W, t, h, Math.round(AZ_TYPE.grunt.val * 0.8), { x: t.x, spell: true }); axGiveStat(W, h, "frz"); t.hp = 0; axFoeSet(W, t, "die"); t.gone = true; W.fx.push({ id: ++W.n, k: "ring", x: t.x, r: 70, t: 0, life: 0.4, col: "#9AE8FF" }); MG_SND.boom(); } }
+    if (t.trap === "fence") axHeroes(W).forEach((h) => { if (!axHeroAlive(h)) return; const px = t.seenX[h.id]; t.seenX[h.id] = h.x; if (px == null || axJy(h) > 150) return; if ((px - t.x) * (h.x - t.x) <= 0 && W.t > (h.fenceCd || 0)) { h.fenceCd = W.t + 1200; axDamage(W, t, h, Math.round(AZ_TYPE.grunt.val * 0.5), { x: t.x, spell: true }); axGiveStat(W, h, "par"); } }); });
+}
+function axPthStep2(W, dt) { const ja = W.ja !== false, real = W.ents.filter(axPthReal);
+  if (W.pthWv !== W.wi) { W.pthWv = W.wi; axPthNewWave(W); }
+  if (!real.length) { W.ents.forEach((o) => { if ((o.trap || o.decoy) && !o.gone) { o.gone = true; o.st = "die"; o.hp = 0; } }); return; } /* 本物がいなくなったら、設置物と分身も消える */
+  /* 再生のバフ：1秒ごとに 2% */
+  if (W.t >= (W.pthRgAt || 0)) { W.pthRgAt = W.t + 1000; real.forEach((o) => { if (o.rgnT > W.t && o.hp < o.hpMax) o.hp = Math.min(o.hpMax, o.hp + Math.round(o.hpMax * 0.02)); }); }
+  /* 獅子：王の咆哮（合図 0.8秒 → 近くの味方がすくむ、敵全員が攻撃上げと速さ上げ）。王が倒れたら崩れる */
+  W.ents.forEach((k) => { if (!k.king || !axFoeAlive(k)) return; if (!axPthHas(W, "roar")) return;
+    if (!k.roarW && W.t >= k.roarAt) { k.roarW = W.t + AX_PTH_T.ROAR_W; axPop(W, k.x, (k.h || 150) + 50, ja ? "咆哮" : "Roar", "#FFB040", true); W.fx.push({ id: ++W.n, k: "ring", x: k.x, r: AX_PTH_T.ROAR_R, t: 0, life: AX_PTH_T.ROAR_W / 1000, col: "#FFB040" }); }
+    else if (k.roarW && W.t >= k.roarW) { k.roarW = 0; k.roarAt = W.t + AX_PTH_T.ROAR; W.quake = Math.max(W.quake, 0.25); MG_SND.boom(); axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - k.x) < AX_PTH_T.ROAR_R && !(h.inv > W.t)) { const s0 = h.st; axStunHero(W, h, 0.8); if (h.st === "stun" && s0 !== "stun") axPop(W, h.x, 210, ja ? "すくみ" : "Cowed", "#FFE070"); } }); real.forEach((o) => { o.hasteT = W.t + 5000; }); } });
+  if (W.pthKing && !W.ents.some((o) => o.king && axFoeAlive(o))) { W.pthKing = false; real.forEach((o) => { o.weakT = W.t + 6000; o.buffT = 0; o.hasteT = 0; if (o.st !== "fly" && o.st !== "down") { axFoeSet(W, o, "hurt"); o.hurtT = 1.0; } }); if (real[0]) axPop(W, real[0].x, (real[0].h || 120) + 60, ja ? "王が倒れた" : "The king fell", "#FFB040", true); }
+  /* 山羊：将（時間で本気・号令）。将が倒れたら取り巻きは逃げる */
+  W.ents.forEach((g) => { if (!g.gen || !axFoeAlive(g)) return;
+    if (axPthHas(W, "grow") && W.t >= g.growAt && g.genN < AX_PTH_T.GROW_N) { g.genN += 1; g.growAt = W.t + AX_PTH_T.GROW; axPop(W, g.x, (g.h || 150) + 50, ja ? "本気" + "＋".repeat(g.genN) : "Fired up", "#FF7A4A", true); }
+    if (axPthHas(W, "rally") && W.t >= g.rallyAt) { g.rallyAt = W.t + AX_PTH_T.RALLY; W.rushUntil = W.t + 3000; real.forEach((o) => { if (o !== g && o.cd > W.t) o.cd = W.t + Math.random() * 400; }); axPop(W, g.x, (g.h || 150) + 50, ja ? "号令" : "Charge!", "#E8C070", true); MG_SND.ping(); } });
+  if (W.pthGen && !W.ents.some((o) => o.gen && axFoeAlive(o))) { W.pthGen = false; real.forEach((o) => { o.flee = true; o.tok = false; }); if (real[0]) axPop(W, real[0].x, (real[0].h || 120) + 60, ja ? "総崩れ" : "Routed", "#E8C070", true); }
+  /* 蠍：反撃の構え・潜って背中から */
+  if (axPthHas(W, "counter") && W.t >= (W.pthCtrAt || (W.pthCtrAt = W.t + 4000))) { W.pthCtrAt = W.t + AX_PTH_T.CTR; const c = real.filter((o) => !/^(archer|caster|support)$/.test(o.type) && axPthNear(W, o.x) && Math.abs(axPthNear(W, o.x).x - o.x) < 260); if (c.length) { const o = c[Math.floor(Math.random() * c.length)]; o.lctr = W.t + 1500; o.ctrCd = o.lctr + 4000; o.mv = 0; axPop(W, o.x, (o.h || 120) + 40, ja ? "構え" : "Counter stance", "#FFD860"); } }
+  if (axPthHas(W, "burrow") && W.t >= (W.pthBrwAt || (W.pthBrwAt = W.t + 6000))) { W.pthBrwAt = W.t + AX_PTH_T.BRW; const c = real.filter((o) => !/^(archer|caster|support)$/.test(o.type) && !o.brwT && o.st !== "fly" && o.st !== "down"); if (c.length) { const o = c[Math.floor(Math.random() * c.length)]; o.brwT = W.t + AX_PTH_T.BRW_T; o.mv = 0; W.fx.push({ id: ++W.n, k: "dust", x: o.x, h: 0, t: 0, life: 0.5 }); axPop(W, o.x, 80, ja ? "潜った" : "Burrowed", "#C8A070"); } }
+  W.ents.forEach((o) => { if (o.brwT && W.t >= o.brwT) { o.brwT = 0; const h = axPthNear(W, o.x); if (h) { o.x = axClampX(h.x - (h.dir || 1) * 90); o.dir = Math.sign(h.x - o.x) || 1; o.cd = W.t; } W.fx.push({ id: ++W.n, k: "dust", x: o.x, h: 0, t: 0, life: 0.5 }); axPop(W, o.x, (o.h || 120) + 30, ja ? "背後から" : "From behind", "#C8A070"); } });
+  /* 蠍：倒れると毒の霧（味方に毒） */
+  if (axPthHas(W, "cloud")) W.ents.forEach((o) => { if (o.side === "e" && o.st === "die" && !o.pthDead && !o.trap && !o.decoy) { o.pthDead = true; if (Math.random() < 0.5) (W.pflds = W.pflds || []).push({ id: ++W.n, own: o.id, x: o.x, r: 55, life: 3, kind: "poi", t: 0, nx: 0, seen: {}, side: "e" }); } });
+  /* 天秤：裁きの天秤（合図 1秒 → 味方1人の強化を消す）・前が倒れたら組み直し */
+  if (axPthHas(W, "judge") && W.t >= (W.pthJdAt || (W.pthJdAt = W.t + 7000))) { W.pthJdAt = W.t + AX_PTH_T.JUDGE; const b = real.find((o) => /^(archer|caster|support)$/.test(o.type)); const H = axHeroes(W).filter(axHeroAlive); if (b && H.length) { const h = H[Math.floor(Math.random() * H.length)]; (W.judges = W.judges || []).push({ id: ++W.n, x: h.x, t0: W.t, att: b }); axPop(W, b.x, (b.h || 120) + 40, ja ? "裁きの天秤" : "Scales of judgment", "#C8A0FF"); } }
+  (W.judges || []).forEach((q) => { if (!q.done && W.t - q.t0 >= AX_PTH_T.JUDGE_W) { q.done = true; axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) < 80) { axDamage(W, q.att, h, Math.round(AZ_TYPE.caster.val * 0.5), { x: q.x, spell: true }); if (h.buff || h.bar > 0) { h.buff = null; h.bar = 0; axPop(W, h.x, 220, ja ? "強化を消された" : "Buff removed", "#C8A0FF"); } } }); } }); W.judges = (W.judges || []).filter((q) => !q.done);
+  if (axPthHas(W, "reform")) { const fr = real.filter((o) => !/^(archer|caster|support)$/.test(o.type)).length; if (W.pthFront != null && fr < W.pthFront && real.some((o) => /^(archer|caster|support)$/.test(o.type))) { real.forEach((o) => { o.defT = W.t + 6000; }); axPop(W, real[0].x, (real[0].h || 120) + 50, ja ? "組み直し" : "Re-formed", "#9AF0C8"); } W.pthFront = fr; }
+  /* 乙女：浄化（回復役がいれば、仲間のデバフを消していちばん弱った仲間を回復） */
+  if (axPthHas(W, "medic") && W.t >= (W.pthMdAt || (W.pthMdAt = W.t + 6000))) { W.pthMdAt = W.t + AX_PTH_T.MEDIC; const s = real.find((o) => o.type === "support"); if (s) { real.forEach((o) => { o.slowT = 0; o.weakT = 0; o.mkT = 0; o.blindT = 0; }); const lo = real.reduce((a, o) => (o.hp / o.hpMax < a.hp / a.hpMax ? o : a), real[0]); lo.hp = Math.min(lo.hpMax, lo.hp + Math.round(lo.hpMax * 0.1)); axPop(W, s.x, (s.h || 120) + 40, ja ? "浄化" : "Cleanse", "#FFF2A0"); W.fx.push({ id: ++W.n, k: "ring", x: lo.x, r: 70, t: 0, life: 0.4, col: "#FFF2A0" }); } }
+  /* 水瓶：設置（砲台・地雷 → Lv2 電気の柵 → Lv3 結界）。設置物は本物の敵がいなくなると消える */
+  if (axPthHas(W, "traps") && W.t >= (W.pthTrAt || (W.pthTrAt = W.t + 6000))) { W.pthTrAt = W.t + AX_PTH_T.TRAP; const n = W.ents.filter((o) => o.trap && axFoeAlive(o)).length; const S = real.filter((o) => /^(caster|support|archer)$/.test(o.type)); const o = (S.length ? S : real)[Math.floor(Math.random() * (S.length || real.length))];
+    if (n < AX_PTH_T.TRAP_N && o) { const K = ["turret"].concat(axPthHas(W, "fence") ? ["mine", "fence"] : [], axPthHas(W, "ward") ? ["ward"] : []); axPthTrapMake(W, o, K[Math.floor(Math.random() * K.length)]); } }
+  axPthTrapStep(W);
+}
+/* 魚：一度だけ起き上がる（溜めの技でとどめを刺すと起き上がらない） */
+function axPthRevive(W, f, o) { if (!W.pth || !axPthHas(W, "revive") || f.revived || f.decoy || f.trap || f.type === "boss" || f.lady) return false; const a = o && o.att; if (a && a.side === "p" && a.st === "atk" && /^c/.test(a.z || "")) return false;
+  f.revived = true; f.hp = Math.max(1, Math.round(f.hpMax * 0.25)); axFoeSet(W, f, "hurt"); f.hurtT = 1.0; f.flash = 0.2; W.fx.push({ id: ++W.n, k: "ring", x: f.x, r: 80, t: 0, life: 0.5, col: "#9AE8FF" }); axPop(W, f.x, (f.h || 120) + 40, W.ja === false ? "Rose again" : "起き上がった", "#9AE8FF", true); return true; }
+/* テーマの痛さの倍率（axDamage0） */
+function axPthDmgK(W, att, tgt, o, from) { let k = 1;
+  if (tgt.side === "e") {
+    if (axPthIs(W, "cancer") && from !== tgt.dir) k *= 1.3; /* 蟹：背中が弱い */
+    if (axPthHas(W, "cover") && tgt.type !== "shield" && tgt.hp < tgt.hpMax * 0.35) { const s = W.ents.find((q) => q !== tgt && axPthReal(q) && q.type === "shield" && Math.abs(q.x - tgt.x) < 220); if (s) { k *= 0.5; if (!(tgt.covT > W.t)) { tgt.covT = W.t + 1200; axPop(W, s.x, (s.h || 120) + 30, W.ja === false ? "Covered" : "かばった", "#8AC8FF"); } } }
+    if (!tgt.king && W.ents.some((q) => q.king && axFoeAlive(q))) k *= 0.9; /* 獅子：王の加護 */
+    if (tgt.gen && W.ents.filter((q) => !q.gen && axPthReal(q)).length >= 2) k *= 0.8; /* 山羊：将は取り巻きに守られる */
+    if (o.mag && W.ents.some((q) => q.trap === "ward" && axFoeAlive(q) && Math.abs(q.x - tgt.x) < 140)) k *= 0.5; /* 水瓶：結界 */
+  } else if (att && att.side === "e" && att.gen) k *= 1 + 0.1 * (att.genN || 0); /* 山羊：将の本気 */
+  return k; }
+function axPthFlee(W, f, dt) { const h = axPthNear(W, f.x), d = h ? -Math.sign(h.x - f.x) || 1 : 1; f.dir = d; f.mv = d; f.st = "move"; f.x += d * (AZ_TYPE[f.type].spd || 120) * 1.4 * dt; if (f.x < 20 || f.x > _axWW - 20) { f.gone = true; f.st = "die"; f.hp = 0; } return true; } /* 山羊：総崩れで逃げる（画面の端で消える） */
+function axDrawPth(g, W, kx, ky, dpr) { if (!W.pth) return;
+  W.ents.forEach((f) => { if (f.side !== "e" || f.gone || f.st === "die") return; const cx = (f.x - W.cam) * kx, T = AZ_TYPE[f.type], SC = ((T && T.scale) || 1) * azVis(f.skin) * (f.skin ? 1 : AZ_NORM_T[f.type] || 1) * (f.bigK || 1), top = (AX.GY - 175 * SC - (f.y || 0)) * ky;
+    if (f.king || f.gen) { g.save(); const y = top - 26 * ky, s = 13 * kx, bob = Math.sin((W.t / 2000) * Math.PI * 2) * 2 * ky; g.translate(cx, y + bob); g.fillStyle = f.king ? "#FFD040" : "#C8A070"; g.strokeStyle = "#5A3A10"; g.lineWidth = 2 * dpr; g.beginPath();
+      if (f.king) { g.moveTo(-s, 0); g.lineTo(-s, -s * 0.9); g.lineTo(-s * 0.5, -s * 0.45); g.lineTo(0, -s * 1.1); g.lineTo(s * 0.5, -s * 0.45); g.lineTo(s, -s * 0.9); g.lineTo(s, 0); } else { g.moveTo(-s * 0.15, s * 0.4); g.lineTo(-s * 0.15, -s * 1.3); g.lineTo(s * 1.1, -s * 0.95); g.lineTo(-s * 0.15, -s * 0.6); }
+      g.closePath(); g.fill(); g.stroke(); if (f.gen && f.genN) { g.fillStyle = "#FF7A4A"; for (let i = 0; i < f.genN; i++) { g.beginPath(); g.arc(-s * 0.6 + i * s * 0.6, s * 0.9, 3 * kx, 0, Math.PI * 2); g.fill(); } } g.restore(); } /* 獅子の王＝冠、山羊の将＝旗（本気の数だけ点） */
+    if (f.brwT > W.t) { g.save(); g.globalAlpha = 0.6; g.fillStyle = "#6A5030"; g.beginPath(); g.ellipse(cx, (AX.GY - 3) * ky, 40 * kx, 9 * ky, 0, 0, Math.PI * 2); g.fill(); g.restore(); } /* 潜っている所の土の盛り上がり */
+    if (f.trap) { const y = (AX.GY - (f.y || 0)) * ky, pul = 0.5 + 0.5 * Math.sin((W.t / 2400) * Math.PI * 2); g.save();
+      if (f.trap === "turret") { const r = 16 * kx; g.shadowColor = "#FFE04A"; g.shadowBlur = 10 * dpr; const gr = g.createRadialGradient(cx - r * 0.3, y - 30 * ky - r * 0.3, 1, cx, y - 30 * ky, r); gr.addColorStop(0, "#FFF8D0"); gr.addColorStop(0.6, "#E8C040"); gr.addColorStop(1, "#7A5A10"); g.fillStyle = gr; g.beginPath(); g.arc(cx, y - 30 * ky, r, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; g.strokeStyle = "rgba(255,240,160," + (0.4 + 0.4 * pul).toFixed(2) + ")"; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(cx, y - 30 * ky, r * 1.5, 0, Math.PI * 2); g.stroke(); }
+      else if (f.trap === "mine") { g.fillStyle = "#3A4A60"; g.strokeStyle = "#9AE8FF"; g.lineWidth = 2 * dpr; g.beginPath(); g.ellipse(cx, y - 2 * ky, 18 * kx, 9 * ky, 0, Math.PI, 0); g.fill(); g.stroke(); g.globalAlpha = 0.4 + 0.5 * pul; g.fillStyle = "#9AE8FF"; g.beginPath(); g.arc(cx, y - 8 * ky, 3 * kx, 0, Math.PI * 2); g.fill(); }
+      else if (f.trap === "fence") { g.strokeStyle = "#5A5A6A"; g.lineWidth = 5 * dpr; g.beginPath(); g.moveTo(cx, y); g.lineTo(cx, y - 150 * ky); g.stroke(); g.strokeStyle = "rgba(255,230,90," + (0.5 + 0.4 * pul).toFixed(2) + ")"; g.lineWidth = 2.5 * dpr; g.shadowColor = "#FFE04A"; g.shadowBlur = 8 * dpr; g.beginPath(); for (let i = 0; i <= 6; i++) { const yy = y - 10 * ky - i * 22 * ky, xx = cx + (i % 2 ? 10 : -10) * kx; if (i === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy); } g.stroke(); }
+      else if (f.trap === "ward") { g.globalAlpha = 0.18 + 0.12 * pul; g.fillStyle = "#9AE8FF"; g.beginPath(); g.ellipse(cx, y, 140 * kx, 120 * ky, 0, Math.PI, 0); g.fill(); g.globalAlpha = 0.6; g.strokeStyle = "#C8F4FF"; g.lineWidth = 2 * dpr; g.beginPath(); g.ellipse(cx, y, 140 * kx, 120 * ky, 0, Math.PI, 0); g.stroke(); g.globalAlpha = 1; g.fillStyle = "#6AA8D0"; g.fillRect(cx - 6 * kx, y - 40 * ky, 12 * kx, 40 * ky); }
+      g.restore(); } });
+  (W.judges || []).forEach((q) => { const u = Math.min(1, (W.t - q.t0) / AX_PTH_T.JUDGE_W), cx = (q.x - W.cam) * kx, gy = (AX.GY - 2) * ky; g.save(); g.globalAlpha = 0.25 + 0.5 * u; g.strokeStyle = "#C8A0FF"; g.lineWidth = 3 * dpr; g.beginPath(); g.ellipse(cx, gy, 80 * kx, 19 * ky, 0, 0, Math.PI * 2); g.stroke(); g.fillStyle = "rgba(200,160,255,0.18)"; g.fill(); g.restore(); }); }
+/* 射手の目印の一手「矢の雨」：弓が撃つ代わりに、味方の足もとに印（RAIN_W 秒）→ 上から矢が降る（ガードできる） */
+function axPthRain(W, f, T) { const H = axHeroes(W).filter(axHeroAlive); if (!H.length) return; const h = H[Math.floor(Math.random() * H.length)]; (W.rains = W.rains || []).push({ id: ++W.n, x: h.x, t0: W.t, r: AX_PTH_K.RAIN_R, att: f, val: Math.round(T.val * 0.9), done: false }); }
+function axRainStep(W) { if (!W.rains || !W.rains.length) return; W.rains.forEach((q) => { if (!q.done && W.t - q.t0 >= AX_PTH_K.RAIN_W * 1000) { q.done = true; q.hitT = W.t; axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) <= q.r && axJy(h) < 140) axDamage(W, q.att, h, q.val, { x: q.x }); }); MG_SND.thud(); } }); W.rains = W.rains.filter((q) => !q.done || W.t - q.hitT < 320); }
+function axDrawRains(g, W, kx, ky, dpr) { if (!W.rains || !W.rains.length) return;
+  W.rains.forEach((q) => { const cx = (q.x - W.cam) * kx, gy = (AX.GY - 2) * ky, rx = q.r * kx; g.save();
+    if (!q.done) { const u = Math.min(1, (W.t - q.t0) / (AX_PTH_K.RAIN_W * 1000)); g.globalAlpha = 0.2 + 0.25 * u; g.fillStyle = "#FFB04A"; g.beginPath(); g.ellipse(cx, gy, rx, rx * 0.24, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 0.5 + 0.4 * u; g.strokeStyle = "#FFD08A"; g.lineWidth = 2.5 * dpr; g.setLineDash([8 * dpr, 6 * dpr]); g.beginPath(); g.ellipse(cx, gy, rx * (1.25 - 0.25 * u), rx * 0.24 * (1.25 - 0.25 * u), 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+    else { const v = Math.min(1, (W.t - q.hitT) / 320); for (let i = 0; i < 6; i++) { const x = cx + (i - 2.5) * rx / 3, y1 = gy - (1 - v) * 40 * ky, y0 = y1 - 70 * ky; g.globalAlpha = 1 - v; g.strokeStyle = "#F4E0B0"; g.lineWidth = 2.5 * dpr; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); g.fillStyle = "#E8D8B0"; g.beginPath(); g.moveTo(x - 4 * kx, y1 - 8 * ky); g.lineTo(x + 4 * kx, y1 - 8 * ky); g.lineTo(x, y1 + 4 * ky); g.closePath(); g.fill(); } }
+    g.restore(); }); }
 /* 敵の体力の倍率（2026-11-17 Aki「敵のHPを増やすパーセントバーを作って」）。準備の画面のバーで 50〜500％。演習・旅・ボスの全部に効く */
 const LS_AX_HP = "oo_ax_hp";
 function axHpMul() { try { const v = parseInt(localStorage.getItem(LS_AX_HP) || "100", 10); return Math.max(50, Math.min(500, isNaN(v) ? 100 : v)) / 100; } catch (e) { return 1; } }
@@ -103482,7 +103735,7 @@ function axFrames(key, look, z) {
   if (_axWait[id]) return _axWait[id];
   let def = null; try { def = heroActDef(key, z); } catch (e) { def = null; }
   if (!def || typeof document === "undefined" || !(typeof OO_CHARS3 !== "undefined" && OO_CHARS3.actSVG)) return Promise.resolve(null);
-  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
+  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + (/^(capricorn|cancer)$/.test(HF_SIGN(key)) && /^cs2?$/.test(z) ? "g1" : "") + (HF_SIGN(key) === "virgo" && /^cd2?$/.test(z) ? "p1" : "") + ((/^(aries|gemini|virgo)$/.test(HF_SIGN(key)) && /^cd2?$/.test(z)) || (/^(gemini|pisces)$/.test(HF_SIGN(key)) && /^cu2?$/.test(z)) ? "s50" : "") /* 2026-12-14 牡羊・双子・乙女の溜め下、双子・魚の溜め上を描き直した */ + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
   const fromUrl = (fr, url) => new Promise((res) => { const { act, fxB, fxF, ...meta } = fr; const im = new Image(); const fin = (ok) => res({ ...meta, im: ok ? im : null, ms: fr.ms, shots: fr.shots || [] }); /* 文字列の絵（src）は持たない（重さ対策。戦いは im だけで描く） */ im.onload = () => fin(true); im.onerror = () => fin(false); im.src = url; });
   _axWait[id] = axDbGet(dbId).then((urls) => {
     if (Array.isArray(urls) && urls.length === def.length) return Promise.all(def.map((fr, i) => fromUrl(fr, urls[i]))).then((fs) => { if (AX_ACT.has(key + "@" + look)) axPreFx(fs); _axPng[id] = fs; delete _axWait[id]; return fs; });
@@ -109842,6 +110095,90 @@ const AX_HEAT = { ADD: 25, DROP: 0.5, COOL: 25, WAIT: 600, CLEAR: 30 };
    FAR＝いちばん近い敵まで FAR 以上離れて3段目（弾・範囲）を出したときだけ数える。投げる瞬間も FAR 以上離れているときだけ投げる（近づいていたら数は残したまま待つ）。
    FAR 360 はこちらの近接の届き（REACH 215）の約1.7倍。仮 */
 const AX_BOMB = { N: 8, CD: 0, FLY: 0.7, FUSE: 1.6, R: 100, BIG: 0.3, MID: 0.12, GRD: 0.05, FAR: 360 };
+/* ==== 強襲のマーク（2026-12-13 Aki「遠距離キャラ（水瓶、天秤、射手）が強襲して戻るスキルを使うと10秒間強襲でダメージを与えた相手にマークを付与する。
+   マークがつくと、その相手に対する攻撃のオーバーヒートは半分になり、ダメージも増加（適切）、ワンパターンおしおき爆弾のカウントも半分になる」） ====
+   強襲して戻るスキル＝ワープして元の位置へ戻る溜め（天秤の溜め上・射手の溜め下・水瓶の溜め横。コマに back と 300 以上の tp がある技）。水瓶の「戻らない」使い方でも付く。
+   その技で痛さを与えた敵に T ミリ秒のマーク（もう一度当てると T に戻る）。マークのある敵には、味方の誰の攻撃も DMG 倍（術も）。
+   3段目・降下の熱の上がり方と、おしおき爆弾の数え方（遠距離の3段目）は、狙っている敵（前にいちばん近い敵）にマークがあれば HEAT・BOMB 倍。
+   DMG 1.3 は仮（Aki「適切」）。最初の一撃はマークを付ける前に数えるので、伸びるのは2発目から */
+const AX_MARK = { T: 10000, DMG: 1.3, HEAT: 0.5, BOMB: 0.5, COL: "#FF4FA0" };
+/* ==== 2026-12-13 壁（山羊・牡牛の溜め上のあと）：敵の飛ぶ物理（術でない飛ぶ物）を止め、近くからの物理も受け、HP 回で壊れる。敵は通れない（ボスは通す：突進が止まらなくなるのを避ける）。味方は通れる。
+   1人1枚（出し直すと前の壁は消える）。LIFE で消える。数字は仮 */
+const AX_WALL = { HP: 5, LIFE: 20000, HW: 24, H: 210, OFF: 130 };
+function axWallSpawn(W, e, kind) { if (W.field || W.pf) return; const x = axClampX(e.x + e.dir * AX_WALL.OFF); W.walls = (W.walls || []).filter((w) => w.own !== e.id); W.walls.push({ id: ++W.n, own: e.id, kind, x, hp: AX_WALL.HP, t0: W.t, hitT: -1e9 });
+  W.ents.forEach((f) => { if (!axFoeAlive(f) || f.type === "boss") return; const lim = AX_WALL.HW + (f.w || 60) / 2; if (Math.abs(f.x - x) < lim) f.x = axClampX(x + (f.x === x ? e.dir : Math.sign(f.x - x)) * lim); }); /* 壁の中にいた敵は外へ */
+  W.fx.push({ id: ++W.n, k: "dust", x, h: 0, t: 0, life: 0.5 }); W.quake = Math.max(W.quake, 0.18); axPop(W, x, AX_WALL.H + 30, W.ja === false ? "Wall" : "壁", kind === "taurus" ? "#E8D0A0" : "#C8B0FF"); MG_SND.boom(); }
+function axWallHurt(W, w) { w.hp -= 1; w.hitT = W.t; const col = w.kind === "taurus" ? "#C8A878" : "#8A7AB0"; W.fx.push({ id: ++W.n, k: "bit", x: w.x, h: 90 + Math.random() * 90, a: Math.random() * 6.28, col, t: 0, life: 0.35 });
+  if (w.hp <= 0) { for (let i = 0; i < 6; i++) W.fx.push({ id: ++W.n, k: "bit", x: w.x + (Math.random() - 0.5) * 40, h: 20 + Math.random() * 160, a: Math.random() * 6.28, col, t: 0, life: 0.5 }); W.fx.push({ id: ++W.n, k: "dust", x: w.x, h: 0, t: 0, life: 0.6 }); axPop(W, w.x, AX_WALL.H + 20, W.ja === false ? "Wall broke" : "壁が壊れた", "#E8E0D0"); MG_SND.boom(); } else MG_SND.thud(); }
+function axWallStep(W) { if (W.walls && W.walls.length) W.walls = W.walls.filter((w) => w.hp > 0 && W.t - w.t0 < AX_WALL.LIFE); }
+function axWallBlock(W, f, x0) { if (f.type === "boss" || f.gHeld > W.t) return; W.walls.forEach((w) => { if (w.hp <= 0 || (f.y || 0) > AX_WALL.H) return; const lim = AX_WALL.HW + (f.w || 60) / 2;
+  if (x0 <= w.x - lim + 1 && f.x > w.x - lim) f.x = w.x - lim; else if (x0 >= w.x + lim - 1 && f.x < w.x + lim) f.x = w.x + lim; else if (Math.abs(f.x - w.x) < lim) f.x = w.x + (f.x < w.x ? -lim : lim); }); }
+function axDrawWalls(g, W, kx, ky, dpr) { if (!W.walls || !W.walls.length) return;
+  W.walls.forEach((w) => { const age = W.t - w.t0, rise = Math.min(1, age / 250), fade = Math.max(0, Math.min(1, (AX_WALL.LIFE - age) / 1000)), H = AX_WALL.H * rise, hw = AX_WALL.HW, tp = w.kind === "taurus";
+    const cx = (w.x - W.cam) * kx, gy = AX.GY * ky, top = gy - H * ky, L = cx - hw * kx, R = cx + hw * kx, sh = W.t - w.hitT < 160 ? Math.sin(W.t / 12) * 2.5 * dpr : 0;
+    g.save(); g.globalAlpha = fade; g.translate(sh, 0);
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.beginPath(); g.ellipse(cx, gy, hw * 1.6 * kx, 7 * ky, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); if (tp) { g.moveTo(L, gy); g.lineTo(L - 4 * kx, gy - H * 0.55 * ky); g.lineTo(L + 3 * kx, top + 18 * ky); g.lineTo(cx - 6 * kx, top); g.lineTo(cx + 8 * kx, top + 10 * ky); g.lineTo(R + 2 * kx, top + 26 * ky); g.lineTo(R + 5 * kx, gy - H * 0.4 * ky); g.lineTo(R, gy); } else { g.moveTo(L, gy); g.lineTo(L, top + 22 * ky); g.lineTo(cx, top); g.lineTo(R, top + 22 * ky); g.lineTo(R, gy); } g.closePath();
+    const C = tp ? ["#D8B888", "#8A6A44", "#4A3620"] : ["#9A8AC0", "#3E3258", "#18122A"], gr = g.createLinearGradient(L - 4 * kx, 0, R + 4 * kx, 0); gr.addColorStop(0, C[0]); gr.addColorStop(0.45, C[1]); gr.addColorStop(1, C[2]); /* 光は左上から */
+    g.fillStyle = gr; g.fill(); g.lineWidth = 2 * dpr; g.strokeStyle = tp ? "#2A1C0E" : "#0C0818"; g.stroke();
+    g.globalAlpha = fade * 0.5; g.strokeStyle = "#FFFFFF"; g.lineWidth = 1.6 * dpr; g.beginPath(); g.moveTo(L + 3 * kx, gy - 8 * ky); g.lineTo(L + 3 * kx, top + 28 * ky); g.stroke(); g.globalAlpha = fade;
+    if (tp) { [[-16, 4, 9, "#4A9A4A"], [-4, 2, 11, "#6AC86A"], [12, 5, 8, "#4A9A4A"], [20, 3, 6, "#7AD87A"]].forEach(([dx, dy, r, col]) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx + dx * kx, gy - dy * ky, r * kx, r * 0.55 * ky, 0, Math.PI, 0); g.fill(); }); /* 根元の苔（線は引かない：ひびと交わらないように） */
+      g.fillStyle = "#6AC86A"; [[-10, 0.82], [4, 0.9]].forEach(([dx, q]) => { g.beginPath(); g.ellipse(cx + dx * kx, gy - H * q * ky, 6 * kx, 3 * ky, 0.4, 0, Math.PI * 2); g.fill(); }); }
+    else { const pul = 0.6 + 0.4 * Math.sin((W.t / 2400) * Math.PI * 2); g.shadowColor = "#B8A0FF"; g.shadowBlur = 10 * dpr; g.strokeStyle = "#D0C0FF"; g.globalAlpha = fade * pul; g.lineWidth = 3 * dpr; g.beginPath(); g.moveTo(cx, gy - 24 * ky); g.lineTo(cx, top + 44 * ky); g.stroke();
+      g.fillStyle = "#E8E0FF"; [0.35, 0.65].forEach((q) => { const y = gy - H * q * ky, d = 7 * kx; g.beginPath(); g.moveTo(cx, y - d * 1.4); g.lineTo(cx + d, y); g.lineTo(cx, y + d * 1.4); g.lineTo(cx - d, y); g.closePath(); g.fill(); }); g.shadowBlur = 0; g.globalAlpha = fade; }
+    const dmg = AX_WALL.HP - w.hp; g.strokeStyle = "rgba(10,6,4,0.75)"; g.lineWidth = 2 * dpr; g.lineCap = "round"; /* ひび：受けた回数だけ、高さを変えて */
+    for (let k = 0; k < dmg; k++) { const y0 = top + (34 + k * 34) * ky, x0 = cx + 6 * kx; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + 9 * kx, y0 + 8 * ky); g.lineTo(x0 + 4 * kx, y0 + 16 * ky); g.lineTo(x0 + 14 * kx, y0 + 25 * ky); g.stroke(); } /* 右半分だけ（真ん中の模様と交わらない） */
+    g.fillStyle = tp ? "#F0DCA8" : "#D8C8FF"; for (let k = 0; k < w.hp; k++) { g.beginPath(); g.arc(cx + (k - (w.hp - 1) / 2) * 9 * kx, top - 12 * ky, 3 * kx, 0, Math.PI * 2); g.fill(); } /* 残りの回数 */
+    g.restore(); });
+}
+/* ==== 2026-12-13 乙女の薬：落ちた所に小さい場。味方は TICK 秒ごとに最大体力の HEAL 回復。敵は種類で 毒（痛さ）・鈍り（遅く）・弱り（攻撃が下がる）のどれか（投げるたびにくじ）。数字は仮 ==== */
+const AX_POT = { FLY: 0.55, NEAR: 140, FAR: 480, R: 130, R2: 160, /* 2026-12-14 Aki「効果範囲も広げて」80・100 → 130・160 */ LIFE: 6, LIFE2: 8, TICK: 1, HEAL: 0.03, SLOW: 0.55, WEAK: 0.7, POI: 5,
+  KIND: { poi: { c: "#8AE04A", n: ["毒", "Poison"] }, slow: { c: "#5AB8F0", n: ["鈍り", "Slow"] }, weak: { c: "#B07AF0", n: ["弱り", "Weakened"] } } };
+const axHexA = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+function axPotThrow(W, e, P) { if (W.field || W.pf) return; const ks = ["poi", "slow", "weak"], kind = ks[Math.floor(Math.random() * ks.length)], x1 = axClampX(e.x + e.dir * (AX_POT.NEAR + Math.random() * (AX_POT.FAR - AX_POT.NEAR)));
+  (W.pots = W.pots || []).push({ id: ++W.n, own: e.id, x0: e.x + e.dir * 30, h0: 170, x1, t: 0, kind, lv2: !!P.lv2, dir: e.dir }); }
+function axPotStep(W, dt) {
+  if (W.pots && W.pots.length) { W.pots.forEach((p) => { p.t += dt; if (!p.done && p.t >= AX_POT.FLY) { p.done = true; const r = p.lv2 ? AX_POT.R2 : AX_POT.R; (W.pflds = W.pflds || []).push({ id: ++W.n, own: p.own, x: p.x1, r, life: p.lv2 ? AX_POT.LIFE2 : AX_POT.LIFE, kind: p.kind, t: 0, nx: 0, seen: {}, lv2: p.lv2 }); W.fx.push({ id: ++W.n, k: "ring", x: p.x1, r, t: 0, life: 0.4, col: AX_POT.KIND[p.kind].c }); MG_SND.pop(); } }); W.pots = W.pots.filter((p) => !p.done); }
+  if (!W.pflds || !W.pflds.length) return;
+  W.pflds.forEach((q) => { q.t += dt; if (q.t < q.nx) return; q.nx += AX_POT.TICK; const own = W.ents.find((o) => o.id === q.own), K = AX_POT.KIND[q.kind];
+    if (q.side === "e") { axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) <= q.r) axGiveStat(W, h, "poi"); }); return; } /* 2026-12-14 蠍の毒の霧 */
+    axHeroes(W).forEach((h) => { if (!axHeroAlive(h) || Math.abs(h.x - q.x) > q.r || h.hp >= h.hpMax) return; const v = Math.max(1, Math.round(h.hpMax * AX_POT.HEAL)); h.hp = Math.min(h.hpMax, h.hp + v); axPop(W, h.x, 200, "+" + v, "#8AF0A8"); });
+    W.ents.forEach((f) => { if (!axFoeAlive(f) || Math.abs(f.x - q.x) > q.r + (f.w || 60) / 2 || (f.y || 0) > 160) return;
+      if (q.kind === "slow") { f.slowK = AX_POT.SLOW; f.slowT = W.t + AX_POT.TICK * 1000 + 150; } else if (q.kind === "weak") f.weakT = W.t + AX_POT.TICK * 1000 + 150; else if (own) axDamage(W, own, f, AX_POT.POI * (q.lv2 ? 1.3 : 1), { mag: true, spot: true, noEl: true });
+      if (!q.seen[f.id]) { q.seen[f.id] = 1; axPop(W, f.x, (f.h || 120) + 30, W.ja === false ? K.n[1] : K.n[0], K.c); } }); });
+  W.pflds = W.pflds.filter((q) => q.t < q.life);
+}
+function axDrawFields(g, W, kx, ky, dpr) { if (!W.pflds || !W.pflds.length) return;
+  W.pflds.forEach((q) => { const K = AX_POT.KIND[q.kind], a = Math.max(0, Math.min(1, q.t / 0.25, (q.life - q.t) / 1.0)); if (a <= 0) return; const cx = (q.x - W.cam) * kx, gy = (AX.GY - 2) * ky, rx = q.r * kx;
+    g.save(); g.globalAlpha = a; g.translate(cx, gy); g.scale(1, 0.26); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, axHexA(K.c, 0.55)); gr.addColorStop(0.6, axHexA(K.c, 0.3)); gr.addColorStop(1, axHexA(K.c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); /* 縁はぼかす */
+    const pul = 0.5 + 0.5 * Math.sin((q.t / 2.4) * Math.PI * 2); g.strokeStyle = "rgba(200,255,216," + (0.25 + 0.2 * pul).toFixed(2) + ")"; g.lineWidth = 2 * dpr / 0.26 * 0.26; g.beginPath(); g.arc(0, 0, rx * 0.62, 0, Math.PI * 2); g.stroke(); g.restore(); /* 味方の回復：呼吸くらいの速さの内側の輪 */
+    g.save(); for (let i = 0; i < 8; i++) { const ph = (q.t * 0.55 + i * 0.137) % 1, bx = cx + ((((i * 53) % 100) / 100) * 2 - 1) * rx * 0.75, by = gy - ph * 95 * ky, br = (3 + (i % 3)) * kx; g.globalAlpha = a * (1 - ph) * 0.85; g.fillStyle = axHexA(K.c, 0.8); g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill(); g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 1 * dpr; g.stroke(); } g.restore(); });
+}
+function axDrawPots(g, W, kx, ky, dpr) { if (!W.pots || !W.pots.length) return;
+  W.pots.forEach((p) => { const u = Math.min(1, p.t / AX_POT.FLY), x = p.x0 + (p.x1 - p.x0) * u, h = p.h0 * (1 - u) + 230 * 4 * u * (1 - u), px = (x - W.cam) * kx, py = (AX.GY - h) * ky, s = kx * 1.8, col = AX_POT.KIND[p.kind].c; /* 2026-12-14 Aki「ポーション絵を大きく」1.8倍 */
+    g.save(); g.translate(px, py); g.rotate(u * Math.PI * 3 * p.dir); g.fillStyle = "#EAF6FF"; g.strokeStyle = "#3A4660"; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(0, 4 * s, 10 * s, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(0, 4 * s, 8 * s, 0.15 * Math.PI, 0.85 * Math.PI); g.closePath(); g.fill(); g.fillStyle = "#EAF6FF"; g.fillRect(-3.5 * s, -10 * s, 7 * s, 6 * s); g.fillStyle = "#B8864A"; g.fillRect(-4 * s, -14 * s, 8 * s, 4.5 * s);
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.arc(-4 * s, 1 * s, 2.2 * s, 0, Math.PI * 2); g.fill(); g.restore(); });
+}
+/* ==== 2026-12-13 魚の波：敵の強化（支援の攻撃上げ・聖女のバリア）を消す ==== */
+function axDispel(W, t) { let n = 0; if (t.buffT > W.t) { t.buffT = 0; n++; } if (t.bar > 0) { t.bar = 0; t.barT = 0; n++; } ["defT", "hasteT", "hawkT", "saT", "rgnT", "fogT"].forEach((k) => { if (t[k] > W.t) { t[k] = 0; n++; } }); if (n && !(t.dspT > W.t)) { t.dspT = W.t + 800; axPop(W, t.x, (t.h || 150) + 50, W.ja === false ? "Dispelled" : "強化を消した", "#9AE8FF", true); } return n; }
+/* ==== 2026-12-13 横チャージで当たった敵をつかむ（蟹・山羊） ==== */
+function axGrabOn(W, e, t, g) { e.grab = t.id; if (t.type !== "boss" && t.size !== "xl") { t.x = axClampX(e.x + e.dir * Math.max(60, (t.w || 60) / 2 + 40)); t.st = "hurt"; t.t = 0; t.hurtT = 9; t.vx = 0; } t.gHeld = W.t + (g.gHold || 1600);
+  W.flash = { t: 0, life: 0.1, a: 0.35, col: "#FFFFFF" }; W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); } /* カットインは出さない（溜めの流れを止めない） */
+function axMarkSet(W, f) { const fresh = !(f.mkT > W.t); f.mkT = W.t + AX_MARK.T; if (fresh) { axPop(W, f.x, (f.h || 150) + 40, W.ja === false ? "Marked" : "マーク", AX_MARK.COL, true); MG_SND.ping(); } }
+function axMarkAim(W, e) { let b = null, bd = 1e9; W.ents.forEach((f) => { if (!axFoeAlive(f)) return; const d = (f.x - e.x) * e.dir; if (d >= -60 && d < bd) { bd = d; b = f; } }); return !!(b && b.mkT > W.t); } /* 狙っている敵（前にいちばん近い敵）にマークがあるか */
+function axDrawMarks(g, W, kx, ky, dpr) {
+  const now = W.t, C = AX_MARK.COL;
+  W.ents.forEach((f) => { if (f.side !== "e" || f.gone || !(f.mkT > now) || !(f.hp > 0)) return;
+    const left = f.mkT - now, u = left / AX_MARK.T, fade = Math.min(1, left / 1200), T = AZ_TYPE[f.type];
+    const SC = f.type === "boss" ? 1 : ((T && T.scale) || 1) * azVis(f.skin) * (f.skin ? 1 : AZ_NORM_T[f.type] || 1), top = f.type === "boss" ? f.h || 280 : 170 * SC;
+    const cx = (f.x - W.cam) * kx, gy = (AX.GY - 2) * ky, rx = Math.max(46, (f.w || 60) * 0.8) * kx, ry = rx * 0.24;
+    g.save(); g.globalAlpha = 0.28 * fade; g.strokeStyle = C; g.lineWidth = 2.5 * dpr; g.beginPath(); g.ellipse(cx, gy, rx, ry, 0, 0, Math.PI * 2); g.stroke(); /* 足もとの輪（残り時間で欠けていく） */
+    g.globalAlpha = 0.92 * fade; g.lineWidth = 4 * dpr; g.shadowColor = C; g.shadowBlur = 8 * dpr; g.beginPath(); g.ellipse(cx, gy, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * u); g.stroke();
+    const bob = Math.sin((now / 2000) * Math.PI * 2) * 5, ty = (AX.GY - top - (f.y || 0) - 24 + bob) * ky, s = 13 * kx; /* 頭の上の▼（2秒でゆっくり上下） */
+    g.globalAlpha = fade; g.fillStyle = C; g.strokeStyle = "#FFFFFF"; g.lineWidth = 2.5 * dpr; g.lineJoin = "round"; g.beginPath(); g.moveTo(cx - s, ty - s * 1.1); g.lineTo(cx + s, ty - s * 1.1); g.lineTo(cx, ty + s * 0.6); g.closePath(); g.fill(); g.stroke();
+    g.restore(); });
+}
 const axNearFoeD = (W, h) => { const fs = W.ents.filter(axFoeAlive); return fs.length ? Math.min(...fs.map((f) => Math.abs(f.x - h.x))) : Infinity; };
 /* ⚠️ 2026-11-18 Aki「全員の術に回復と復活を持たせる」→ 回復できる星座の制限（もとは天秤・蠍・蟹・魚だけ）をやめ、全員が「癒やしの光」と「蘇りの光」を使える。
    蘇りの光：倒れた仲間を体力30％で起こす（蘇生の羽と同じ）。TP 60・詠唱1.8秒（数字は仮） */
@@ -109882,9 +110219,9 @@ const AX_ITEM = {
 };
 const AX_BAG0 = { hp: 6, hpL: 2, tp: 4, tpL: 1, cure: 3, revive: 2, elixir: 1 }; /* 演習で持つ数（仮。お金と店は M7） */
 const AX_ITEM_GAP = 3000;
-const AX_STAT_T = { poi: 8, brn: 5, par: 6, frz: 1.6, slp: 4, sil: 6, cnf: 2.5, nch: 1.2 }; /* cnf 混乱（左右が逆）・nch 溜められない（2026-12-07 戦いの床） */
-const AX_STAT_NAME = { stn: ["スタン", "Stun"], poi: ["毒", "Poison"], brn: ["火傷", "Burn"], par: ["麻痺", "Paralysis"], frz: ["凍結", "Freeze"], slp: ["睡眠", "Sleep"], sil: ["沈黙", "Silence"], cnf: ["混乱", "Confused"], nch: ["溜められない", "Can't charge"] };
-const AZ_ELEM = { flame: { on: "brn", col: "#FF6A2A" }, dark: { on: "poi", col: "#A45AF0" }, water: { on: null, col: "#4AA8F0" } };
+const AX_STAT_T = { poi: 8, brn: 5, par: 6, frz: 1.6, slp: 4, sil: 6, cnf: 2.5, nch: 1.2, slw: 4, bld: 4, grv: 4, tox: 8, wkn: 6, vul: 6, hcut: 8 }; /* 2026-12-14 grv 重圧（鈍り＋跳べない）・tox 猛毒（毒の2倍）・wkn 弱り（攻撃 0.7）・vul もろさ（受ける痛さ 1.25）・hcut 回復阻害（回復が半分） */ /* 2026-12-13 slw 鈍り（動きと攻撃が 0.7倍）・bld 暗闇（攻撃が3割はずれる） */ /* cnf 混乱（左右が逆）・nch 溜められない（2026-12-07 戦いの床） */
+const AX_STAT_NAME = { stn: ["スタン", "Stun"], poi: ["毒", "Poison"], brn: ["火傷", "Burn"], par: ["麻痺", "Paralysis"], frz: ["凍結", "Freeze"], slp: ["睡眠", "Sleep"], sil: ["沈黙", "Silence"], cnf: ["混乱", "Confused"], nch: ["溜められない", "Can't charge"], slw: ["鈍り", "Slowed"], bld: ["暗闇", "Blind"], grv: ["重圧", "Gravity"], tox: ["猛毒", "Toxic"], wkn: ["弱り", "Weakened"], vul: ["もろさ", "Fragile"], hcut: ["回復阻害", "Heal block"] };
+const AZ_ELEM = { flame: { on: "brn", col: "#FF6A2A" }, dark: { on: "poi", col: "#A45AF0" }, water: { on: null, col: "#4AA8F0" }, earth: { on: "slw", col: "#C8964A" }, light: { on: "bld", col: "#FFE89A" }, thunder: { on: "par", col: "#FFE04A" }, wind: { on: null, col: "#9AF0C8" } }; /* 2026-12-14 雷（麻痺）・風 */ /* 2026-12-13 テーマの属性：地（鈍り）・光（暗闇） */
 const axHasStat = (h) => Object.keys(h.stat || {}).some((k) => h.stat[k] > 0);
 function axGiveStat(W, h, k) {
   if (!h || h.st === "ko" || h.side !== "p") return;
@@ -109897,8 +110234,9 @@ function axStatStep(W, h, dt) {
   const s = h.stat; if (!s) return;
   Object.keys(s).forEach((k) => { if (s[k] > 0) s[k] = Math.max(0, s[k] - dt); });
   if (h.st === "ko") { h.stat = {}; return; }
-  const dot = (s.poi > 0 ? 0.025 : 0) + (s.brn > 0 ? 0.04 : 0);
+  const dot = (s.poi > 0 ? 0.025 : 0) + (s.brn > 0 ? 0.04 : 0) + (s.tox > 0 ? 0.05 : 0);
   if (dot) { h.dotAcc = (h.dotAcc || 0) + dot * h.hpMax * dt; if (h.dotAcc >= 1) { const v = Math.floor(h.dotAcc); h.dotAcc -= v; h.hp = Math.max(1, h.hp - v); W.taken += v; } }
+  if (s.hcut > 0 && h.hpPrev != null && h.hp > h.hpPrev) h.hp = h.hpPrev + Math.round((h.hp - h.hpPrev) * 0.5); h.hpPrev = h.hp; /* 2026-12-14 回復阻害：前のフレームから増えた分を半分に */
   if (s.par > 0 && axFree(h) && Math.random() < 0.3 * dt) { h.st = "stun"; h.stunT = 0.5; }
   if (h.st === "stun") { h.stunT -= dt; if (h.stunT <= 0 || (!(s.frz > 0) && !(s.slp > 0) && !(s.par > 0) && !(s.stn > 0))) { h.st = "idle"; h.stunT = 0; } }
 }
@@ -110842,14 +111180,24 @@ const AX_SIGN_ELS = { aries: ["fire", "light"], leo: ["fire", "light"], sagittar
 const AX_ELEM_EL = { flame: "fire", fire: "fire", dark: "dark", ice: "ice", frost: "ice", water: "water", wind: "wind", thunder: "thunder", earth: "earth", light: "light" };
 /* 属性 els の中から、段 tiers の攻撃の術（回復・補助・秘奥・2属性を除く）を1つ */
 function axPickArt(els, tiers) { const ids = Object.keys(AX_ARTS).filter((id) => { const A = AX_ARTS[id]; return !A.ally && !A.slow && !A.els && tiers.includes(A.tier) && els.includes(A.el) && AX_SPELL[id]; }); return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null; }
-/* 敵の術士の術：属性は敵の属性 → 星座のステージの元素 → ばらばら。段は下級（★4から中級もまじる） */
+/* 敵の術士の術：属性は敵の属性 → 星座のステージの元素 → ばらばら。
+   ⚠️ 2026-12-14 Aki「使ってくる魔法も階段になっているか確認（序盤でもまれに上級魔術使ってくるやつがいてもよい）」
+   → 前は段（rank）だけで決めていた。段の中心は共通の地 6.8〜魚座 8.2 とほぼ平らなので、最初の MAP から 初級2割・中級6割・上級2割、魚座でも 上級2.5割（階段になっていなかった）。
+   → 段（初級1・中級2・上級3）は MAP の敵Lv の表（AX_FOE_TIER：[敵Lv, 初級, 中級, 上級] の割合。間はまっすぐつなぐ）で決める。
+     段（rank）は寄せるだけ：段7より1つ上がるごとに 中級×1.15・上級×1.3（下がるごとに割る）。序盤でも段の高い敵はまれに上級を使う（共通の地で上級およそ2％）。
+     見込み（spell_tiers.py。MAP ごとの段の散らばりも入れた平均）：共通の地 初級86・中級10・上級2％ → 牡牛 74/21/4 → 獅子 38/51/9 → 天秤 22/58/19 → 射手 11/54/33 → 魚座 5/44/50。
+   段7から属性を問わずいろいろ（詠唱多様）は今までどおり。数字は仮 */
+const AX_FOE_TIER = [[1, 90, 8, 2], [5, 82, 15, 3], [15, 60, 35, 5], [25, 35, 55, 10], [35, 20, 60, 20], [45, 10, 55, 35], [60, 5, 45, 50]];
+const AX_FOE_TIER_RK = { mid: 7, t2: 1.15, t3: 1.3 };
+function axFoeTierP(L, rk) { const T = AX_FOE_TIER; L = Math.max(T[0][0], Math.min(T[T.length - 1][0], L || 1)); let i = 0; while (i < T.length - 2 && L > T[i + 1][0]) i++;
+  const a = T[i], b = T[i + 1], u = (L - a[0]) / (b[0] - a[0]), p = [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * u), d = rk ? rk - AX_FOE_TIER_RK.mid : 0;
+  p[1] *= Math.pow(AX_FOE_TIER_RK.t2, d); p[2] *= Math.pow(AX_FOE_TIER_RK.t3, d); const s = p[0] + p[1] + p[2]; return p.map((x) => x / s); }
+function axFoeTier(W, f) { const p = axFoeTierP(W.foeLv || W.lv || 1, f.rk || 0), x = Math.random(); return x < p[0] ? 1 : x < p[0] + p[1] ? 2 : 3; }
 function axFoeArt(W, f) {
   const el = f.elem && AX_ELEM_EL[f.elem], sg = W.skinSt >= 1 && W.skinSt <= 12 ? AX_STAGES[W.skinSt - 1] : null, all = Object.keys(AX_EL);
   const els = el ? [el] : sg ? AX_SIGN_ELS[sg] : [all[Math.floor(Math.random() * all.length)]];
-  if (f.rk) { const r = f.rk, all2 = Object.keys(AX_EL), E2 = r >= 7 ? [all2[Math.floor(Math.random() * all2.length)]] : els; /* 段7から属性を問わずいろいろ（詠唱多様） */
-    const tiers = r <= 3 ? [1] : r <= 6 ? (Math.random() < 0.5 ? [2] : [1]) : r <= 9 ? (Math.random() < 0.3 ? [3] : [2]) : (Math.random() < 0.5 ? [3] : [2]);
-    return axPickArt(E2, tiers) || axPickArt(E2, [1, 2]) || axPickArt(els, [1, 2]); }
-  return axPickArt(els, (W.star || 1) >= 4 && Math.random() < 0.4 ? [2] : [1]) || axPickArt(els, [1, 2]);
+  const E2 = f.rk >= 7 ? [all[Math.floor(Math.random() * all.length)]] : els, t = axFoeTier(W, f); W.foeTierN = W.foeTierN || [0, 0, 0, 0]; W.foeTierN[t] += 1; /* 確かめ用の数 */
+  return axPickArt(E2, [t]) || axPickArt(els, [t]) || axPickArt(E2, [1, 2]) || axPickArt(els, [1, 2]);
 }
 function axArtFire(W, e, id) {
   const A = AX_ARTS[id], E = AX_EL[A.el], fe = e.side === "e", Fo = fe ? axHeroes(W).filter(axHeroAlive) : W.ents.filter(axFoeAlive);
@@ -110874,7 +111222,7 @@ function axArtStep(W, dt) {
           if (A.bar) { h.bar = Math.round(h.hpMax * A.bar[0] * sp); h.barMax = h.bar; h.barT = W.t + A.bar[1] * 1000; axPop(W, h.x, 230, W.ja === false ? "Barrier" : "バリア", "#C8F0FF"); } });
         if (A.heal) MG_SND.good(); q.hit++; continue; }
       if (A.slow) { W.ents.filter(axFoeAlive).forEach((f) => { f.slowK = A.slow[0]; f.slowT = W.t + A.slow[1] * 1000; axPop(W, f.x, (f.h || 90) + 30, W.ja === false ? "Slow" : "鈍り", "#C8B8FF"); }); q.hit++; continue; } /* 鈍りの霧：敵全員の動きを遅く */
-      if (q.fe) axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) <= A.r) axDamage(W, e || q.att, h, A.k * q.ek, { heavy: !!(last && A.kb), x: q.x, spell: A.r >= 200 ? "b" : "n", mgKey: q, sc: E && E.c }); }); /* 敵の術はこちらに当たる（2026-12-13 術の印） */
+      if (q.fe) axHeroes(W).forEach((h) => { if (axHeroAlive(h) && Math.abs(h.x - q.x) <= A.r) axDamage(W, e || q.att, h, A.k * q.ek, { heavy: !!(last && A.kb), x: q.x, spell: A.r >= 200 ? "b" : "n", mgKey: q, sc: AX_EL[A.el] && AX_EL[A.el].c }); }); /* ⚠️ 2026-12-13 ここが E（未定義）で、App_1937 から敵の術が味方に届くたびに止まっていた（痛さが入らない） */ /* 敵の術はこちらに当たる（2026-12-13 術の印） */
       else W.ents.filter(axFoeAlive).forEach((f) => { if (Math.abs(f.x - q.x) <= A.r) axDamage(W, e || { side: "p", id: -1 }, f, (A.flat ? A.k : A.k * sp) * axMagePow(e), { mag: true, spot: true, kb: !!(last && A.kb), launch: !!A.launch, x: q.x }); });
       W.flash = { t: 0, life: 0.12, a: (A.tier >= 3 && last ? 0.55 : 0.28) * (q.fe ? 0.6 : 1), col: A.fcol || AX_EL[A.el].l }; /* 当たるたびに画面が白く光る（敵の術は少し弱く） */
       W.quake = Math.max(W.quake, A.qk || (A.tier >= 3 && last ? 0.35 : 0.1));
@@ -111263,7 +111611,7 @@ const FD_AREAS = {
     spring: 300, signs: [[140, "sg_temple_pisces"]] },
   /* ⚠️ 2026-11-20 Aki の牡羊座の追加7MAP。volc は遠くの火山の大きさ（火山に近いほど大きい） */
   redflower1: { name: ["赤い花畑", "Red Flower Fields"], stage: 1, volc: 0.15, star: 3, theme: "redflowers", weather: "clear", len: 2400, exits: { l: ["zodiac1", 2460], r: ["granary1", 140] },
-    foes: [[1700, "basic", "grunt"], [900, "swarm", "swarm"]], chests: [[1300, { gold: 240, item: "hp" }]], spring: 800, signs: [[160, "sg_redflower1"]], grass: [600, 1300, 2000] },
+    foes: [[1700, "elem", "grunt"], [900, "rush", "charger"]] /* 2026-12-14 牡羊の入口で急に楽にならないように（前は 基本＋群れ） */, chests: [[1300, { gold: 240, item: "hp" }]], spring: 800, signs: [[160, "sg_redflower1"]], grass: [600, 1300, 2000] },
   ashfarm1: { name: ["火山灰が降る農地", "Farmland Under Falling Ash"], stage: 1, volc: 0.46, star: 3, theme: "ashfarm", weather: "ash", len: 2400, exits: { l: ["sluice1", 2260], r: ["hotspring1", 140] },
     foes: [[1700, "rush", "charger"], [900, "swarm", "swarm"]], chests: [[1500, { gold: 250, item: "tp" }]], spring: 1300, signs: [[160, "sg_ashfarm1"]] },
   hotspring1: { name: ["温泉地帯", "Hot Spring Valley"], stage: 1, volc: 0.52, star: 3, theme: "hotspring", weather: "steam", len: 2400, exits: { l: ["ashfarm1", 2260], r: ["mine1", 140] },
@@ -111896,7 +112244,7 @@ const FD_AREAS = {
   goldhall1: { name: ["黄金の間", "Golden Chamber"], stage: 10, star: 3, theme: "goldhall", weather: "none", len: 2400, exits: { l: ["throne1", 2260], r: ["treasury1", 140] },
     foes: [[1700, "heavy", "heavy"], [900, "cast", "caster"]], chests: [[1500, { gold: 780, item: "revive" }]], spring: 1100, signs: [[160, "sg_goldhall1"]] },
   flower1: { name: ["花の野", "Flower Fields"], stage: 2, star: 1, theme: "flower", weather: "clear", len: 2400, exits: { l: ["temple_aries", 1260], r: ["orchard1", 140] },
-    foes: [[1300, "swarm", "swarm"]], spring: 700, signs: [[160, "signF"]], view: 400, grass: [900, 1700] },
+    foes: [[1100, "swarm", "swarm"], [1900, "heavy", "heavy"]], spring: 700, signs: [[160, "signF"]] /* 2026-12-14 牡牛座の入口が急に楽：群れ1組 → 群れ＋重い（牡牛のテーマ＝体力） */, view: 400, grass: [900, 1700] },
   /* ⚠️ 2026-11-19 Aki「最初の町の次は牛がいっぱいいる農場にして。ダンジョンは干し草倉庫。既存MAPは次にスライド」→ 町 → 牧場 → 森 → 浜 → 社 → 荒れ野 → 砦 */
   /* ⚠️ 2026-12-05 Aki「超致命的：前のステージのまま残っていて砦の後から先に進めない」→ 牧場の右の脇道（風見の森→潮騒の浜→古い社→荒れ野の街道→砦の跡、行き止まり）が残っていた。
      牧場の右の出口を閉じた（牧場が世界の右の端。進む道は左へ一本）。脇道の5MAPにいるセーブは牧場へ戻す（fdWorld） */
@@ -111906,7 +112254,7 @@ const FD_AREAS = {
     npcs: [{ x: 560, b: 2, c: "#C8783A", say: "farmer" }, { x: 1300, b: 1, c: "#E8A0B8", say: "milk" }],
     cows: [[380, 0], [700, 1], [840, 0], [1000, 1], [1380, 0], [1470, 0], [1990, 0], [2180, 1], [2320, 0]],
     sdoors: [[1580, "aries"]], /* ⚠️ 2026-11-20 牡羊座（ステージ1）の扉。鍵はステージ0の地図がもう少しできてから置く（Aki） */
-    foes: [[1150, "basic", "grunt"], [2060, "swarm", "swarm"]], chests: [[2460, { gold: 40, item: "hp" }]], spring: 1900, gate: [1770, "barnB"], signs: [[230, "sign0"]], grass: [300, 640, 1100, 1480, 2240],
+    foes: [[1150, "basic", "grunt"], [2060, "sky", "flyer"] /* 2026-12-13 強さの底上げ：牧場から後ろを狙う敵（飛ぶ敵）を混ぜる（前は 群れ） */], chests: [[2460, { gold: 40, item: "hp" }]], spring: 1900, gate: [1770, "barnB"], signs: [[230, "sign0"]], grass: [300, 640, 1100, 1480, 2240],
     hay: 2250 }, /* 森へ抜ける道をふさぐ干し草の山。溜め強攻撃（長押しニュートラル）でしか崩せない */
   forest1: { name: ["風見の森", "Windwatch Woods"], star: 1, theme: "forest", weather: "cloud", len: 2400, exits: { l: ["farm1", 2460], r: ["coast1", 140] },
     foes: [[900, "basic", "grunt"], [1500, "sky", "flyer"], [2050, "swarm", "swarm"]], chests: [[1250, { gold: 60, item: "hp" }]], spring: 1720, signs: [[230, "sign1"]], view: 2230, grass: [380, 420, 640, 1120, 1880] },
@@ -111936,10 +112284,18 @@ AX_STAGES.forEach((sg) => { const T = FD_AREAS["temple_" + sg]; if (T && sg !== 
 const FD_LV = (() => { const L = {};
   { const ch = []; let cur = "henge1"; while (cur && FD_AREAS[cur] && !ch.includes(cur) && ch.length < 40) { ch.push(cur); if (cur === "zodiac1") break; cur = FD_AREAS[cur].exits && FD_AREAS[cur].exits.r && FD_AREAS[cur].exits.r[0]; } /* ★ 2026-12-13 石の輪の丘→星見の町→ひだまり牧場→…→黄道神殿（Aki の並び）。Lv1〜3 の幅は前と同じ */
     const N = Math.max(1, ch.length - 1); ch.forEach((id, i) => { if (L[id] == null) L[id] = id === "zodiac1" ? { lv: 3, star: 1, n: i + 1 } : { lv: 1 + Math.floor((i * 3) / N), star: 1, n: i + 1 }; }); }
-  AX_STAGES.slice(0, 12).forEach((sg, si) => { const s = si + 1; let cur = FD_STAGE_FIRST[sg], n = 1; while (cur && FD_AREAS[cur] && FD_AREAS[cur].stage === s && L[cur] == null && n <= 30) { L[cur] = { lv: 1 + (s - 1) * 5 + Math.floor(((Math.min(n, 21) - 1) * 5) / 21), star: s, n }; if (cur === "temple_" + sg) break; cur = FD_AREAS[cur].exits && FD_AREAS[cur].exits.r && FD_AREAS[cur].exits.r[0]; n++; } });
+  AX_STAGES.slice(0, 12).forEach((sg, si) => { const s = si + 1; let cur = FD_STAGE_FIRST[sg], n = 1; while (cur && FD_AREAS[cur] && FD_AREAS[cur].stage === s && L[cur] == null && n <= 30) { L[cur] = { lv: s === 1 ? 3 + Math.floor(((Math.min(n, 21) - 1) * 3) / 21) : 1 + (s - 1) * 5 + Math.floor(((Math.min(n, 21) - 1) * 5) / 21), star: s, n }; /* 2026-12-14 Aki「牡羊座で急に楽になってるとかないよね？」：共通の地の終わりが Lv3 なので、牡羊は Lv3〜5（前は 1〜5）。牡牛からは今までどおり */ if (cur === "temple_" + sg) break; cur = FD_AREAS[cur].exits && FD_AREAS[cur].exits.r && FD_AREAS[cur].exits.r[0]; n++; } });
   Object.entries(FD_AREAS).forEach(([id, A]) => { if (L[id]) return; const s = A.stage || 0; L[id] = s >= 13 ? { lv: 60, star: 12, n: 0 } : s >= 1 ? { lv: 1 + (s - 1) * 5 + 2, star: s, n: 0 } : { lv: 1, star: 1, n: 0 }; });
   return L; })();
 const fdLv = (area) => FD_LV[area] || { lv: 1, star: 1, n: 0 };
+/* ⚠️ 2026-12-14 Aki「ついでに、全滅したら１個前のMAPの泉に戻されるように」（前は どこで全滅しても 星見の町の宿 town1 に戻っていた）。
+   1個前の MAP ＝ 左の出口の行き先（星座の最初の MAP は、その星座の扉がある MAP）。そこに泉があればその泉の前。
+   村・町（泉がない）なら宿の前。どちらもなければ（石の輪の丘など）いま居た MAP の泉、それもなければ星見の町の宿。ダンジョンの中は今までどおり（最後に休んだ場所） */
+function fdWakeSpot(area) { const A = FD_AREAS[area], pv = A && A.exits && A.exits.l && A.exits.l[0], P = pv && FD_AREAS[pv];
+  if (P && !P.R && P.spring != null) return { area: pv, x: P.spring, k: "spring" };
+  const inn = P && P.town && (P.places || []).find((q) => q.k === "inn"); if (inn) return { area: pv, x: inn.x, k: "inn" };
+  if (A && !A.R && A.spring != null) return { area, x: A.spring, k: "spring" };
+  return { area: "town1", x: 200, k: "inn" }; }
 /* ★ 2026-12-07 Aki「神殿クリアしたら奥に、村までのワープ扉を開放して。あと村にワープ屋をつくっていったことある村（各星座の３番目MAP）に移動できるようにして」
    村＝各星座の3番目のMAP（FD_STAGE_FIRST から右の出口をたどった3つ目）。水瓶座は icetent1、魚座は circus1（水瓶座の12番目の町 town_aquarius は3番目でないので入れない）。
    行ったことのある村＝S.vt（入った村を記録）。前からのセーブは、守り手を倒した星座の村も行ったことにする（神殿までの道は村を通る）。
@@ -112010,6 +112366,62 @@ function fdWorld(S, frs) {
 /* 調べられる物：一番近いもの（戸の幅より広く効かせる） */
 function fdExitName(ex, A, ja) { const to = ex[0]; if (to === "@wake") return ja ? "目覚め" : "Waking"; if (FD_AREAS[to]) return ja ? FD_AREAS[to].name[0] : FD_AREAS[to].name[1]; if (dgId(to) && A.R) return ex === A.exits.l ? (ja ? "戻る" : "Back") : (ja ? "奥へ" : "Deeper"); const D = dgId(to) && DG_PLAN[dgId(to)[1]]; return D ? (ja ? D.name[0] : D.name[1]) : ""; }
 /* 調べられる物：一番近いもの。戸の幅より広く効かせる（§14） */
+/* ==== 宝箱のルーレット（2026-12-13 Aki「宝箱はルーレットで10，20，30，40パーセントの階段でアイテムが出るレアリティを4段階に」） ====
+  開けた瞬間に段をくじで決めて品物を袋に入れる（保存もこのとき）。ルーレットは見せるだけ（途中で閉じても品物は入っている）。
+  お金（宝箱ごとに決まった額）と札（30%）は今までどおり。宝箱に書いてある品物（c.item）は使わない。
+  段の名前と色はボーナスのパーティーの段（AXB_TIERS）と同じものを使う（色を一か所で持つ）。段ごとの品物は仮 */
+const FD_ROUL = [
+  { p: 0.4, t: AXB_TIERS[0], items: ["hp", "tp", "cure"] },
+  { p: 0.3, t: AXB_TIERS[2], items: ["hpL", "tpL"] },
+  { p: 0.2, t: AXB_TIERS[3], items: ["revive"] },
+  { p: 0.1, t: AXB_TIERS[4], items: ["elixir"] },
+];
+const FD_ROUL_SPIN = 2200, FD_ROUL_AUTO = 5000; /* 回る時間（ms）・止まってから自動で閉じるまで */
+function fdRoulRoll() { let r = Math.random(), i = 0; for (; i < FD_ROUL.length - 1; i++) { if (r < FD_ROUL[i].p) break; r -= FD_ROUL[i].p; } const T = FD_ROUL[i]; return { tier: i, item: T.items[Math.floor(Math.random() * T.items.length)], off: Math.random() * 0.6 - 0.3 }; }
+function fdRoulClose(F) { const M = F.menu; if (!M || M.k !== "roul") return; F.menu = null; F.msg = { text: M.msg, t: F.t }; }
+function fdRoulTap(F) { const M = F.menu; if (!M || M.k !== "roul") return; if (F.t - M.t0 < FD_ROUL_SPIN) M.t0 = F.t - FD_ROUL_SPIN; else fdRoulClose(F); } /* 回っている間に押すとすぐ止まる。止まったあとに押すと閉じる */
+function FdRoul({ M, now, ja, onTap }) {
+  const L2 = (a) => (ja ? a[0] : a[1]), r = 104;
+  const u = Math.max(0, Math.min(1, (now - M.t0) / FD_ROUL_SPIN)), done = u >= 1, ez = 1 - Math.pow(1 - u, 3);
+  let acc = 0; const secs = FD_ROUL.map((T) => { const s = acc * 360, w = T.p * 360; acc += T.p; return { s, w, T }; });
+  const G = secs[M.tier], tgt = G.s + G.w * (0.5 + M.off), R = (1800 + ((360 - (tgt % 360)) % 360)) * ez; /* 止まったとき、選ばれた段が真上の針の下に来る */
+  const P = (phi, rr) => { const a = (phi * Math.PI) / 180; return [(rr * Math.sin(a)).toFixed(1), (-rr * Math.cos(a)).toFixed(1)]; };
+  const arc = (s, w, rr) => { const [x0, y0] = P(s, rr), [x1, y1] = P(s + w, rr); return `M0,0 L${x0},${y0} A${rr},${rr} 0 ${w > 180 ? 1 : 0} 1 ${x1},${y1} Z`; };
+  const T = FD_ROUL[M.tier], col = T.t.c, it = AX_ITEM[M.item];
+  const glow = done ? 0.16 + 0.16 * (0.5 + 0.5 * Math.sin(((now - M.t0 - FD_ROUL_SPIN) / 2400) * Math.PI * 2)) : 0; /* 止まったら当たりの段が呼吸くらいの速さで光る */
+  if (done && !M.snd) { M.snd = 1; MG_SND.good(); if (M.tier >= 2) MG_SND.ping(); }
+  return <div className="fd-roul" onClick={(e) => { e.stopPropagation(); onTap(); }}>
+    <div className="fd-roul-p">
+      <svg className="fd-roul-w" viewBox="-128 -134 256 262" aria-hidden="true">
+        <defs>
+          <radialGradient id="frDome" cx="0" cy="0" r={r} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0.42" /><stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0" /><stop offset="0.82" stopColor="#000000" stopOpacity="0" /><stop offset="1" stopColor="#000000" stopOpacity="0.38" /></radialGradient>
+          <radialGradient id="frHub" cx="-5" cy="-6" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFF4C8" /><stop offset="0.6" stopColor="#D8A848" /><stop offset="1" stopColor="#7A5418" /></radialGradient>
+          <linearGradient id="frRim" x1="0" y1={-r} x2="0" y2={r} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFE8A0" /><stop offset="0.5" stopColor="#C8963A" /><stop offset="1" stopColor="#6A4614" /></linearGradient>
+        </defs>
+        <ellipse cx="0" cy={r + 14} rx={r * 0.8} ry="7" fill="#000000" opacity="0.35" />
+        <g transform={`rotate(${R.toFixed(2)})`}>
+          {secs.map((q, i) => <path key={i} d={arc(q.s, q.w, r)} fill={q.T.t.c} stroke="#241C34" strokeWidth="2" />)}
+          {done && <path d={arc(G.s, G.w, r)} fill="#FFFFFF" opacity={glow.toFixed(3)} />}
+          {secs.map((q, i) => { const m = q.s + q.w / 2, [x, y] = P(m, r * 0.64); return <text key={i} x={x} y={y} transform={`rotate(${m.toFixed(1)} ${x} ${y})`} textAnchor="middle" dominantBaseline="central" fontSize={q.w < 50 ? 15 : 19} fontWeight="900" fill="#FFFFFF" stroke="#241C34" strokeWidth="3.4" paintOrder="stroke">{Math.round(q.T.p * 100)}%</text>; })}
+          {Array.from({ length: 20 }).map((_, i) => { const [x, y] = P(i * 18, r + 6); return <circle key={i} cx={x} cy={y} r="2.6" fill="#FFF4C8" opacity="0.9" />; })}
+        </g>
+        <circle r={r} fill="url(#frDome)" />
+        <circle r={r + 6} fill="none" stroke="url(#frRim)" strokeWidth="9" opacity="0.92" />
+        <path d={`M${-r * 0.62},${-r * 0.5} A${r * 0.9},${r * 0.9} 0 0 1 ${r * 0.36},${-r * 0.8}`} fill="none" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" opacity="0.22" />
+        <circle r="17" fill="url(#frHub)" stroke="#4A3010" strokeWidth="2" />
+        <path d={`M-14,${-r - 22} L14,${-r - 22} L0,${-r + 10} Z`} fill="#FFFFFF" stroke="#241C34" strokeWidth="3" strokeLinejoin="round" />
+        <path d={`M-7,${-r - 18} L7,${-r - 18} L0,${-r + 1} Z`} fill={done ? col : "#E8E0F4"} />
+      </svg>
+      <div className="fd-roul-i">
+      <div className="fd-roul-h">{ja ? "宝箱のルーレット" : "Treasure Roulette"}</div>
+      <div className="fd-roul-r" style={{ color: done ? col : "#B8B0D0" }}>{done ? <><b>{L2(T.t.n)}</b>{L2(it.name)}</> : (ja ? "……" : "...")}</div>
+      <div className="fd-roul-g">{done && M.got.length ? M.got.join(ja ? "・" : " · ") : " "}</div>
+      <div className="fd-roul-l">{FD_ROUL.map((q, i) => <span key={i}><i style={{ background: q.t.c }} />{L2(q.t.n)} {Math.round(q.p * 100)}%</span>)}</div>
+      <div className="fd-roul-t">{done ? (ja ? "タップで閉じる" : "Tap to close") : (ja ? "タップですぐ止める" : "Tap to stop now")}</div>
+      </div>
+    </div>
+  </div>;
+}
 function fdNear(F) { const L = F.ents[F.lead]; let b = null, bd = 1e9; F.objs.forEach((o) => { if (o.gone || o.k === "foe" || o.k === "grass" || o.k === "henge" || o.k === "boss" || o.k === "key" || o.k === "pot" || o.k === "spike" || o.k === "lock" || o.k === "wall" || o.k === "sw" || o.k === "lamp" || o.k === "bar") return; const d = Math.abs(o.x - L.x), r = Math.max(80, ((FD_SIZE[o.k] || [80])[0]) / 2); if (d < r && d < bd) { bd = d; b = o; } }); return b; }
 function fdInteract(F, ja) {
   const o = fdNear(F), L2 = ja ? "ja" : "en"; if (!o) return null;
@@ -112040,9 +112452,11 @@ function fdInteract(F, ja) {
     if (o.open) { say(FD_TEXT[L2].chestE); return null; }
     o.open = true; F.S.chest[o.cid] = 1; const c = o.c, got = [];
     if (c.gold) { F.S.gold += c.gold; got.push((ja ? "お金 " : "Gold ") + c.gold); }
-    if (c.item) { F.bag[c.item] = Math.min(AX_CAP[c.item] || 9, (F.bag[c.item] || 0) + 1); got.push((ja ? AX_ITEM[c.item].name[0] : AX_ITEM[c.item].name[1])); }
+    const R = fdRoulRoll(); F.bag[R.item] = Math.min(AX_CAP[R.item] || 9, (F.bag[R.item] || 0) + 1); /* 2026-12-13 品物はルーレットの段で決める（c.item は使わない） */
     if (Math.random() < 0.3) { const nc = axfGainCard(F.S); if (nc != null) got.push((ja ? "札：" : "Card: ") + (ja ? MAJOR_NAME[nc] : majorName(nc, "en"))); } /* 札をときどき（SPEC_battle_fun.md §3.7） */
-    say((ja ? "宝箱を開けた：" : "Opened: ") + got.join("・")); F.fx.push({ id: ++F.n, k: "chestfx", x: o.x, t: 0, life: 1.0 }); MG_SND.good(); btEventF(F, "chest"); return "save";
+    const itN = ja ? AX_ITEM[R.item].name[0] : AX_ITEM[R.item].name[1];
+    F.menu = { k: "roul", t0: F.t, ...R, got, msg: (ja ? "宝箱を開けた：" : "Opened: ") + [itN].concat(got).join("・") };
+    F.fx.push({ id: ++F.n, k: "chestfx", x: o.x, t: 0, life: 1.0 }); MG_SND.good(); btEventF(F, "chest"); return "save";
   }
   if (o.k === "inn" || o.k === "shop" || o.k === "board" || o.k === "dojo") { if (o.k === "board") { say(FD_TEXT[L2].board); return null; } F.menu = { k: o.k }; return "menu"; }
   return null;
@@ -112083,13 +112497,14 @@ function fdStep(F, dt, ja) {
     if (o.k === "grass" && L.st === "atk" && (o.x - L.x) * L.dir > -10 && (o.x - L.x) * L.dir < 150) { o.gone = true; F.fx.push({ id: ++F.n, k: "bit", x: o.x, h: 20, a: 1.2, col: "#7AC86A", t: 0, life: 0.4 }); if (o.i % 2 === 0) { F.S.gold += 5; F.pops.push({ id: ++F.n, x: o.x, h: 40, v: "+5", col: "#FFE070", t: 0 }); } MG_SND.pop(); }
     if (o.k === "foe") {
       o.t += dt; const dx = L.x - o.x, ad = Math.abs(dx), front = Math.sign(dx) === o.dir;
-      if (!o.seen && ad < (front ? 250 : 80)) { o.seen = true; o.st = "chase"; F.pops.push({ id: ++F.n, x: o.x, h: 120, v: "!", col: "#FFE070", t: 0 }); btEventF(F, "foe"); }
+      const calm = F.calmT > F.t; /* 2026-12-14 全滅から目を覚ました直後 */
+      if (!o.seen && !calm && ad < (front ? 250 : 80)) { o.seen = true; o.st = "chase"; F.pops.push({ id: ++F.n, x: o.x, h: 120, v: "!", col: "#FFE070", t: 0 }); btEventF(F, "foe"); }
       if (o.st === "chase" && Math.abs(o.x - o.home) < 420) { o.dir = Math.sign(dx) || o.dir; o.x += o.dir * 140 * dt; }
       else if (o.st !== "chase") { o.x += o.dir * 45 * dt; if (Math.abs(o.x - o.home) > 120) o.dir = -Math.sign(o.x - o.home); }
       else if (Math.abs(o.x - o.home) >= 420) { o.st = "walk"; o.seen = false; o.dir = -Math.sign(o.x - o.home); }
       const hitByUs = L.st === "atk" && (o.x - L.x) * L.dir > 0 && (o.x - L.x) * L.dir < 200;
       if (hitByUs) { F.enc = { form: o.form, start: "first", oid: o.id }; MG_SND.thud(); }
-      else if (ad < 46) { const back = Math.sign(o.x - L.x) === -L.dir && L.st === "walk"; F.enc = { form: o.form, start: back ? "back" : "even", oid: o.id }; }
+      else if (ad < 46 && !calm) { const back = Math.sign(o.x - L.x) === -L.dir && L.st === "walk"; F.enc = { form: o.form, start: back ? "back" : "even", oid: o.id }; }
     }
     if (o.k === "boss" && Math.abs(L.x - o.x) < 140) { F.enc = { form: o.form, start: "even", oid: o.id, boss: true }; }
     if (o.k === "bonus") { /* 気づくと逃げる。MAPの端に着くと去る */
@@ -114605,6 +115020,16 @@ const axNeed = (lv) => 30 + 20 * lv;
 const AX_EXP_MUL = { zako: 1, rare: 2, mid: 3, boss: 5 };
 const axExpBase = (star) => 12 * star;
 function axOverRate(lv, star) { const d = axBand(lv) - star; return d <= 0 ? 1 + 0.1 * Math.min(3, -d) : d === 1 ? 0.6 : d === 2 ? 0.3 : 0.1; }
+/* ⚠️ 2026-12-14 Aki「通常MAP～お羊⇒牡牛⇒・・・⇒魚MAP までちゃんと敵に強さが階段になっているか確認」
+   → 敵Lv（FD_LV）は 1→60 の階段だったが、経験値の補正（axOverRate：レベルの帯と★を比べる）がゆるく、道なりに雑魚と1回ずつ戦うだけで
+     共通の地の終わり Lv11（敵Lv3）、牡羊座の終わり Lv13（敵Lv5）、牡牛 Lv19（敵10）…と敵より 8〜10 上になっていた（lvsim.py）。
+     能力値の倍率どうし（axLvK）で 共通の地 1.7倍・牡羊 1.6倍 → 射手 1.2倍 → 山羊座で Lv60 に届いて 魚座 1.0倍。序盤ほど楽で、終わりだけ急に詰まる形。
+   → 経験値の補正を「自分のレベルの倍率 ÷（MAP の敵のレベルの倍率 × 目安）」q で決める。目安は 敵Lv1 で 1.08 → 敵Lv60 で 1.0（終わりほど差が詰まる＝手ごたえが少しずつ上がる）。
+     q が 0.95 以下 1.3倍（追いつき）・1.0 以下 1倍・1.05 以下 0.5倍・1.1 以下 0.2倍・1.15 以下 0.05倍・それより上は入らない。
+     道なりに1回ずつ（lvsim2.py）：共通の地の終わり Lv6（敵3）・牡羊 Lv7〜8（敵5）・牡牛 Lv13〜14（敵10）・獅子 Lv29〜30（敵25）・射手 Lv50〜52（敵45）・魚座 Lv60。何度戦っても目安の1.15倍で止まる。
+   お金は今までどおり（axOverRate）。経験値だけ。数字は仮 */
+const AX_EXP_LEAD = { L0: 1.08, L1: 1.0, ST: [[0.95, 1.3], [1.0, 1.0], [1.05, 0.5], [1.1, 0.2], [1.15, 0.05]] };
+function axExpRate(lv, foeLv) { const L = Math.max(1, Math.min(60, foeLv || 1)), T = AX_EXP_LEAD.L0 + ((AX_EXP_LEAD.L1 - AX_EXP_LEAD.L0) * (L - 1)) / 59, q = axLvK(lv) / (axLvK(L) * T); for (const [m, r] of AX_EXP_LEAD.ST) if (q <= m) return r; return 0; }
 const AX_GRADE_MUL = [1, 1.25, 1.5, 1.75, 2];
 /* レベルで開く動き（旅の中） */
 const AX_UNLOCK = [
@@ -114649,9 +115074,9 @@ function axLvUp(F) {
 }
 /* 戦いのあとの経験値とお金 */
 function axReward(W, lv, star) {
-  const g = (W.phase === "win" ? AX_GRADE_MUL[axGrade(W)] : 0) * (W.fun ? 1 + 0.1 * W.fun.styMax : 1), over = axOverRate(lv, star);
+  const g = (W.phase === "win" ? AX_GRADE_MUL[axGrade(W)] : 0) * (W.fun ? 1 + 0.1 * W.fun.styMax : 1), over = axOverRate(lv, star), xr = W.foeLv ? axExpRate(lv, W.foeLv) : over; /* 2026-12-14 経験値は MAP の敵Lv と比べる（axExpRate）。お金は今までどおり */
   let exp = 0; (W.killed || []).forEach((k) => { exp += axExpBase(star) * (AX_EXP_MUL[k] || 1) * 0.34; }); exp += axExpBase(star) * 0.34 * (W.rkExp || 0); /* 段の上乗せ（2026-12-06） */
-  return { exp: Math.round(exp * over * g), gold: Math.round((W.goldGot || 0) * over * g), grade: g };
+  return { exp: Math.round(exp * xr * g), gold: Math.round((W.goldGot || 0) * over * g), grade: g, xr };
 }
 
 /* ---- 世界 ---- */
@@ -114660,11 +115085,13 @@ function axHero(key, look, i, lv) {
   return { id: "p" + i, side: "p", idx: i, key, look, fr: null, x: 360 - i * 70, y: 0, dir: 1, st: "idle", z: "s", fi: 0, ft: 0, queue: false, chainZ: "s", chainT: 0, wt: 0, runT: 0, jt: 0, pz: null, held: false, hT: 0, air: null, dmg: 8, stop: 0, hbDone: {}, inv: 0, gst: 0, kv: 0,
     inp: { mv: 0, vy: 0, grd: false, face: 0 }, st8, hp: hpMax, hpMax, awkG: AX_DEBUG_ALL ? 100 : 0, awkT: 0, tp: AX_TP.MAX, tpMax: AX_TP.MAX, stat: {}, castK: null, itemK: null, spellZ: null, role, pers: AX_PERS[HF_SIGN(key)] || [0.5, 0.5, 0.5, 0.5], ai: { pt: i * 0.12, at: 0, tgt: null, tgtT: 0, relAt: 0, th: null, thAt: 0, thOk: false, dir3: "n", want: "fight" }, flash: 0 };
 }
-function axWorld(party, formKey, diff, lv, foeLv, rkMap) {
+function axWorld(party, formKey, diff, lv, foeLv, rkMap, pthHint) {
   diff = diff || axDiffKey(); lv = lv || 1;
-  const F0 = typeof formKey === "object" && formKey ? formKey : AX_FORMS.find((f) => f.key === formKey) || AX_FORMS[0], F = F0.mk ? { ...F0, waves: F0.mk() } : F0;
+  const F0 = typeof formKey === "object" && formKey ? formKey : AX_FORMS.find((f) => f.key === formKey) || AX_FORMS[0], F = axBoostForm(F0.mk ? { ...F0, waves: F0.mk() } : F0); /* 2026-12-13 強さの底上げ */
   const W = { lv, lvK: axLvK(foeLv || lv), foeLv: foeLv || lv, as: axAssist(), killed: [], t: 0, n: 0, ents: party.map((p, i) => axHero(p.key, p.look, i, lv)), shots: [], spots: [], pops: [], fx: [], cam: 0, lead: 0, auto: false, form: F, wi: 0, phase: "fight", endT: 0, tok: 0, D: { ...(AX_DIFF[diff] || AX_DIFF.normal), hp: (AX_DIFF[diff] || AX_DIFF.normal).hp * axHpMul() },
     combo: 0, comboT: -9999, maxCombo: 0, taken: 0, dealt: 0, kills: 0, quake: 0, spawnQ: [], hitT: 0, bag: { ...AX_BAG0 }, itemPol: "heal", itemT: 0, resv: {}, rkMap: rkMap == null ? null : rkMap }; /* 2026-12-06 この MAP の段（入ったときに決めた1つ） */
+  if (F.boost) W.D.atOnce += AX_BOOST.AT; /* 2026-12-13 強さの底上げ：同時に攻めてくる数 */
+  W.pth = F.boost ? axPthForce() || axPthPick(pthHint) : null; W.pthK = W.pth && W.pth === pthHint ? 1.5 : 1; if (W.pth) axPthInit(W); /* 2026-12-13 敵パーティのテーマ（隠し） */
   axSpawnWave(W);
   axfInit(W);
   try { const g = typeof localStorage !== "undefined" && localStorage.getItem("oo_ax_gim"); if (g && !(W.form && W.form.boss)) axgSetup(W, g.split(","), +(localStorage.getItem("oo_ax_gimst") || 5)); } catch (e) { /* 確かめ用：演習にギミックを付ける */ }
@@ -114672,7 +115099,8 @@ function axWorld(party, formKey, diff, lv, foeLv, rkMap) {
 }
 function axWorldFrom(F, form, start, ja, keys, frk) {
   const P = (keys || F.ents.map((h) => ({ key: h.key, look: h.look }))).map((k) => (typeof k === "string" ? { key: k, look: (F.S.looks && F.S.looks[k]) || F.S.look } : k)); /* 2026-12-05 一人ずつ見た目（中性 a・男 b・女 c）を持つ */
-  const ML = fdLv(F.area), W = axWorld(P.map((p) => ({ key: p.key, look: p.look || F.S.look })), form, axDiffKey(), F.S.lv || 1, ML.lv, azMapRk(F)); /* 敵は MAP のレベル（FD_LV）と、MAP に入ったときに決めた段（azMapRk） */
+  const ML = fdLv(F.area), W = axWorld(P.map((p) => ({ key: p.key, look: p.look || F.S.look })), form, axDiffKey(), F.S.lv || 1, ML.lv, azMapRk(F), F.A.stage ? AX_STAGES[F.A.stage - 1] : null); /* 2026-12-13 星座のステージではテーマが半分その星座 */ /* 敵は MAP のレベル（FD_LV）と、MAP に入ったときに決めた段（azMapRk） */
+  if (W.banner && W.banner.pth) W.banner = null; /* 旅ではテーマの名前を見せない */
   W.lockLv = F.S.lv || 1; W.star = ML.star; W.learn = F.S.boss;
   W.ja = ja; W.theme = F.A.theme; W.weather = F.A.weather; W.skinSt = F.A.stage || 0; W.skinArea = F.area; if (W.skinSt) W.ents.forEach((e) => { if (e.side === "e" && e.type !== "boss" && e.skin === undefined) e.skin = azPickSkin(W.skinSt, e.type, Math.random(), W.skinArea); }); W.volc = F.A.volc; W.bag = F.bag; W.travel = true; W.start = start;
   W.gim = null; if (W.fun) { W.fun.edge = null; /* 舞台の端の地形は MAP のギミック（AXG_MAP）が決める */ W.boon = axfBoonSet(F.A.R && F.S.dg ? F.S.dg.boons : []); axfCardsOf(F.S); W.fun.deck = (F.S.deck.length ? F.S.deck : F.S.cards).slice().sort(ooRandCmp()); }
@@ -114690,14 +115118,15 @@ function axSpawnWave(W) {
   const lead = W.ents[W.lead] || W.ents[0], right = W.wi % 2 === 0 ? lead.x < AX.WW - 400 : lead.x < 400;
   let k = 0;
   if (W.form.boss) { abSpawn(W, W.form.boss); W.wi += 1; return; }
-  wave.forEach(([type, n, elem, skin]) => { for (let i = 0; i < n; i++) {
-    const T = AZ_TYPE[type], x = W.gim && W.gim.spot ? W.gim.spot + (k % 2 ? 1 : -1) * (20 + k * 25) : right ? AX.WW - 140 - k * 70 : 140 + k * 70; k++;
+  if (W.pth) { W.pthSw = 0; W.pthHv = 0; W.pthRi = 0; W.pthSwMax = Math.floor(wave.reduce((a, g) => a + g[1], 0) / 2); if (axPthHas(W, "rush")) W.rushUntil = W.t + AX_PTH_K.RUSH; } /* テーマ */
+  wave.forEach(([type0, n, elem, skin]) => { for (let i = 0; i < n; i++) {
+    const type = axPthType(W, type0, skin), T = AZ_TYPE[type], x = W.gim && W.gim.spot ? W.gim.spot + (k % 2 ? 1 : -1) * (20 + k * 25) : right ? AX.WW - 140 - k * 70 : 140 + k * 70; k++;
     const K = W.lvK || 1; /* 敵も同じ倍率で伸びる（育成を難度に効かせない） */
     const rk = W.rkMap != null && !W.form.boss && !W.form.bonus && !W.form.ladyKit && !W.form.ladyMods ? azRkJit(W.rkMap) : null, R = rk ? azRk(rk) : null; /* 2026-12-06 段（1〜12）：MAP の段 ±1 */
     const aK = W.form.atkK || 1; /* 2026-12-04 編成ごとの攻めの倍率（神殿の守り手） */
     const rA = R ? R.atk : 1, st8 = { power: 20 * T.atkK * K * aK * rA, guard: 20 * K, speed: 20 * K, vital: 20 * K, skill: 12 * K, mind: 20 * T.atkK * K * aK * rA, spirit: 20 * K, luck: 12 * K };
     const hp = Math.round(AX.FOE_HP * T.hpK * W.D.hp * K * (W.form.hpK || 1) * (R ? R.hp : 1) * (skin && W.form.bonus ? AXB_TIERS[(AZ_SKIN[skin] && AZ_SKIN[skin].princess ? W.form.bonus.tier : axbTierOf()[skin]) || 0].hp : 1)), isB = !!(skin && W.form.bonus);
-    W.ents.push({ id: "e" + (++W.n), side: "e", type, size: T.size, w: T.w, h: T.h, x, y: type === "flyer" ? T.hover : 0, vx: 0, vy: 0, dir: right ? -1 : 1, st: "spawn", t: -k * 0.12, hp, hpMax: hp, st8, elem: elem || null, mv: 0, tgt: null, tok: false, cd: 0, think: 0, lastHit: -9999, flash: 0, shake: 0, mark: 0, hurtT: 0, windN: 0, sa: !!(W.form.saCast && type === "caster") || !!(R && R.sa), rk: rk || 0, rkK: R, ev: azEvOf(W, type, rk), ...(W.form.ladyKit && skin ? { lady: axLadyRole(skin) } : W.form.ladyMods && skin ? axLadyMods(skin) : {}), ...(skin ? { skin, bonus: isB, bonusT: (AZ_SKIN[skin] && AZ_SKIN[skin].princess && W.form.bonus ? W.form.bonus.tier : axbTierOf()[skin]) || 0 } : {}) }); if (!skin) axfShiny(W, W.ents[W.ents.length - 1]);
+    W.ents.push({ id: "e" + (++W.n), side: "e", type, size: T.size, w: T.w, h: T.h, x, y: type === "flyer" ? T.hover : 0, vx: 0, vy: 0, dir: right ? -1 : 1, st: "spawn", t: -k * 0.12, hp, hpMax: hp, st8, elem: elem || null, mv: 0, tgt: null, tok: false, cd: 0, think: 0, lastHit: -9999, flash: 0, shake: 0, mark: 0, hurtT: 0, windN: 0, sa: !!(W.form.saCast && type === "caster") || !!(R && R.sa), rk: rk || 0, rkK: R, ev: azEvOf(W, type, rk), ...(W.form.ladyKit && skin ? { lady: axLadyRole(skin) } : W.form.ladyMods && skin ? axLadyMods(skin) : {}), ...(skin ? { skin, bonus: isB, bonusT: (AZ_SKIN[skin] && AZ_SKIN[skin].princess && W.form.bonus ? W.form.bonus.tier : axbTierOf()[skin]) || 0 } : {}) }); if (!skin) axfShiny(W, W.ents[W.ents.length - 1]); axPthUnit(W, W.ents[W.ents.length - 1]);
   } });
   if (W.skinSt) W.ents.forEach((e) => { if (e.side === "e" && e.type !== "boss" && e.skin === undefined) e.skin = azPickSkin(W.skinSt, e.type, Math.random(), W.skinArea); });
   if (typeof document !== "undefined") W.ents.forEach((e) => { if (e.side === "e" && e.type !== "boss") ["idle", "move", "wind", "act", "hurt", "down", "die"].forEach((pz) => [0, 1].forEach((ph) => azRaster(e.skin || e.type, pz, ph))); }); /* 2026-12-05 姿の絵を先に作っておく（出た直後に見えない・止まるのを防ぐ） */
@@ -114724,6 +115153,9 @@ function axSpark(W, x, h, kind, col) { W.fx.push({ id: ++W.n, k: "spark", x, h, 
 /* 2026-12-04 覚醒ゲージ（SPEC_attack_actions.md §3）：当てると +1.5、受けると 受けた割合×60 */
 function axDamage(W, att, tgt, val, o = {}) {
   const hp0 = tgt ? tgt.hp : 0, v = axDamage0(W, att, tgt, val, o);
+  if (tgt && hp0 > tgt.hp && att && att.side === "p" && tgt.side === "e" && att.st === "atk" && att.mkZ) axMarkSet(W, tgt); /* 2026-12-13 強襲で痛さを与えた敵にマーク */
+  if (tgt && hp0 > tgt.hp && att && att.side === "p" && tgt.side === "e" && att.st === "atk" && o.melee && !att.grab && att.gReq == null) { const Fz = att.fr && att.fr[att.z], fq = Fz && Fz[att.fi]; if (fq && fq.gOn) att.gReq = tgt.id; } /* 2026-12-13 つかみの合図 */
+  if (tgt && tgt.side === "e" && W.pth && !tgt.rageOn && tgt.hp > 0 && tgt.hp < tgt.hpMax / 2 && axPthHas(W, "rage")) { tgt.rageOn = true; axPop(W, tgt.x, (tgt.h || 120) + 40, W.ja === false ? "Fury" : "猛り", "#FF5A3A", true); } /* 牡羊のテーマ：猛り */
   if (tgt && hp0 > tgt.hp) { if (att && att.side === "p" && tgt.side === "e" && !(att.awkT > W.t)) att.awkG = Math.min(100, (att.awkG || 0) + AX_AWK.HIT); if (tgt.side === "p" && !(tgt.awkT > W.t)) tgt.awkG = Math.min(100, (tgt.awkG || 0) + ((hp0 - tgt.hp) / tgt.hpMax) * AX_AWK.HURT); }
   return v;
 }
@@ -114731,6 +115163,12 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (!tgt || tgt.gone || tgt.hp <= 0) return 0;
   if (tgt.side === "p" && (tgt.inv > 0 || tgt.st === "ko")) { if (tgt.inv > 0 && tgt.st !== "ko") axfJustDodge(W, tgt, att); return 0; }
   if (tgt.side === "e" && tgt.lctr > W.t && att && att.side === "p" && axFoeAlive(tgt)) { axHimeCounter(W, tgt, att); return 0; } /* 姫のカウンター構え：受けた攻撃は無効、すぐ突き返す */
+  if (att && att.side === "e" && tgt.side === "p" && !o.spell && W.walls && W.walls.length && Math.abs(att.x - tgt.x) < 300) { const w = W.walls.find((q) => q.hp > 0 && (att.x - q.x) * (tgt.x - q.x) < 0); if (w) { axWallHurt(W, w); return 0; } } /* 2026-12-13 壁ごしの近い物理は壁が受ける */
+  if (tgt.decoy && att && att.side === "p") { tgt.gone = true; tgt.st = "die"; tgt.hp = 0; W.fx.push({ id: ++W.n, k: "ring", x: tgt.x, r: 60, t: 0, life: 0.35, col: "#E8E0FF" }); axPop(W, tgt.x, (tgt.h || 120) + 20, W.ja === false ? "Decoy" : "偽物", "#E8E0FF"); return 0; } /* 2026-12-14 双子：分身は当たると消える */
+  if (att && att.decoy) return 0; /* 分身の攻撃は痛くない */
+  if (tgt.side === "e" && tgt.brwT > W.t) return 0; /* 蠍：潜っている間は当たらない */
+  if (tgt.side === "e" && tgt.fogT > W.t && att && att.side === "p" && Math.random() < 0.15) { axPop(W, tgt.x, (tgt.h || 120) + 20, W.ja === false ? "Mist" : "霧", "#B8C8E0"); return 0; } /* 魚：霧 */
+  if (att && att.side === "p" && tgt.side === "e" && att.stat && att.stat.bld > 0 && Math.random() < 0.3) { axPop(W, tgt.x, (tgt.h || 120) + 20, W.ja === false ? "Miss" : "はずれ", "#C8C8C8"); return 0; } /* 2026-12-13 暗闇（こちら） */
   if (att && att.side === "e" && att.blindT > W.t && Math.random() < 0.5) { axPop(W, tgt.x, 200, W.ja === false ? "Miss" : "はずれ", "#C8C8C8"); return 0; }
   if (tgt.side === "p" && o.spell && att && att.side === "e" && o.fixed == null) { if (tgt.mgOn && tgt.st === "guard") return axMgCatch(W, tgt, att, o); if (o.unblock && W.as && W.as.mguard && tgt.idx === W.lead && !W.auto && Math.random() * 100 < W.as.mguard) return axMgAuto(W, tgt, o); } /* 2026-12-13 マジックガード（案B）：術だけ・ガードできない術も・どの向きからでも */
   if (W.fun && att && att.side === "p" && W.fun.buf.kb && W.t < W.fun.buf.kb.until && !o.kb) o = { ...o, kb: true };
@@ -114738,22 +115176,28 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (tgt.side === "e" && att && att.side === "p" && tgt.ev > 0 && o.fixed == null && !o.unblock && axEvade(W, att, tgt, o)) return 0; /* 2026-12-06 回避率 */
   const A = o.mag ? att.st8.mind : att.st8.power, D = o.mag ? tgt.st8.vital : tgt.st8.guard;
   let dmg = (val / 16) * A * A / (A + D);
+  if (att && att.side === "p" && att.buff && att.buff.atk && W.t < att.buff.until) dmg *= att.buff.atk; /* 2026-12-14 牡羊の闘志 */
   const sk = att.st8.skill, crit = Math.random() < Math.min(0.3, 0.05 + 0.25 * sk / (sk + tgt.st8.luck)) + (W.gim && att.side !== "x" && W.gim.zones.some((z) => z.k === "moon" && axgIn(z, att.x)) ? 0.15 : 0);
   if (crit) dmg *= 1.5;
   if (att.spellZ && att.st === "atk" && att.z === att.spellZ) dmg *= 1.5 * axMagePow(att); /* 星の術（水瓶・天秤は1.3倍。2026-12-12） */
   if (tgt.type === "boss" && tgt.st === "stag") dmg *= 1.5; /* よろけ中は胸の核が開く（弱点） */
   if (tgt.side === "p") dmg *= W.D.dmg;
   if (att.side === "e" && att.buffT > W.t) dmg *= AZ_TYPE.support.buff; /* 支援に強められた敵 */
+  if (att.side === "e" && att.weakT > W.t) dmg *= AX_POT.WEAK; /* 2026-12-13 乙女の薬：弱り */
   if (att.type === "boss") dmg *= AB_STAGE.atk[abStage(att)];
   const pierce = tgt.type === "boss" && att.side === "p" && (o.kb || (att.st === "atk" && att.z === "cha"));
   if (tgt.type === "boss" && att.side === "p" && !pierce) dmg *= AB_STAGE.def[abStage(tgt)];
   if (att.side === "p") dmg *= o.hk != null ? o.hk : att.st === "atk" ? att.heatK || 1 : 1; /* オーバーヒートで威力が下がる */
+  if (att.side === "p" && tgt.side === "e" && tgt.mkT > W.t) dmg *= AX_MARK.DMG; /* 2026-12-13 強襲のマーク */
+  if (tgt.side === "e" && tgt.defT > W.t) dmg *= 0.7; /* 2026-12-13 テーマのバフ：守り上げ */
   const from = Math.sign((o.x != null ? o.x : att.x) - tgt.x) || -tgt.dir;
+  if (W.pth) dmg *= axPthDmgK(W, att, tgt, o, from); /* 2026-12-14 テーマ：背中・かばう・王の加護・将・結界 */
+  if (att.side === "p" && att.stat && att.stat.wkn > 0) dmg *= 0.7; if (tgt.side === "p" && tgt.stat && tgt.stat.vul > 0) dmg *= 1.25; /* 2026-12-14 弱り・もろさ（こちら） */
   let blocked = false;
   if (tgt.side === "p" && tgt.st === "guard" && (tgt.mgOn || tgt.dir === from) && !o.unblock) blocked = true; /* 2026-12-13 Aki「マジックガードって全方位だと思った」→ マジックガードは物理も、どの向きからでも防ぐ（ガードできない物理は通る）。ふつうのガードは前だけ */
   if (blocked && tgt.mgOn) (tgt.mgFx = (tgt.mgFx || []).filter((q) => W.t - q.t0 < 900)).push({ t0: W.t, n: 0, col: "#FFFFFF", just: false, big: false, sd: from }); /* 物理を受けた所に波紋 */
   if (tgt.side === "p" && !blocked && !o.unblock && W.as && W.as.guard && tgt.idx === W.lead && !W.auto && Math.random() * 100 < W.as.guard) { blocked = true; tgt.dir = from; } /* 補助：自動ガード */
-  if (tgt.side === "e" && !o.spot && tgt.st !== "broken" && tgt.st !== "fly" && tgt.st !== "down" && (tgt.st !== "hurt" || tgt.lady === "hime") && (tgt.dir === from || (tgt.lady === "hime" && tgt.st === "hurt")) && (AZ_TYPE[tgt.type].guard || axHimeGuard(W, tgt, from))) {
+  if (tgt.side === "e" && !o.spot && tgt.st !== "broken" && tgt.st !== "fly" && tgt.st !== "down" && (tgt.st !== "hurt" || tgt.lady === "hime") && (tgt.dir === from || (tgt.lady === "hime" && tgt.st === "hurt")) && ((AZ_TYPE[tgt.type].guard && !(axPthHas(W, "noguard") && Math.random() < AX_PTH_K.GUARD)) || (axPthHas(W, "shell") && !tgt.trap && !/^(archer|caster|support)$/.test(tgt.type) && Math.random() < 0.3) || axHimeGuard(W, tgt, from))) {
     if (o.brk) { tgt.st = "broken"; tgt.t = 0; axTokFree(W, tgt); dmg *= 1.2; axPop(W, tgt.x, tgt.h + 20, "崩れた！", "#FFD84A", true); MG_SND.boom(); }
     else blocked = true;
   }
@@ -114796,6 +115240,7 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (o.melee) { att.stop = Math.max(att.stop || 0, o.heavy ? 0.06 : 0.04); tgt.stop = Math.max(tgt.stop || 0, o.heavy ? 0.06 : 0.04); }
   if (att.side === "p" && att.tp != null && !blocked && !o.noTp) att.tp = Math.min(att.tpMax, att.tp + AX_TP.HIT); /* noTp：精霊のまといは TP を戻さない（20秒当たり続けるため） */
   if (tgt.side === "p" && !blocked && att.elem && AZ_ELEM[att.elem] && AZ_ELEM[att.elem].on && Math.random() < 0.35) axGiveStat(W, tgt, AZ_ELEM[att.elem].on);
+  else if (tgt.side === "p" && !blocked && att.side === "e" && W.pth && !att.elem && Math.random() < axPthDebP(W)) axPthDeb(W, att, tgt); /* 2026-12-13 テーマのデバフ */
   if (tgt.side === "e") {
     if (!o.env) { W.dealt += dmg; if (att && att.side === "p") att.dealt = (att.dealt || 0) + dmg; /* キャラごとの与えた痛さ（強さを測る用。2026-12-12） */ W.combo = W.t - W.comboT < 1200 ? W.combo + 1 : 1; } W.comboT = W.t; W.maxCombo = Math.max(W.maxCombo, W.combo); W.hitT = W.t;
     tgt.shake = 0.2; tgt.flash = 0.08;
@@ -114812,7 +115257,7 @@ function axDamage0(W, att, tgt, val, o = {}) {
   return dmg;
 }
 function axTokFree(W, f) { if (f.tok) { f.tok = false; W.tok = Math.max(0, W.tok - 1); } }
-function axFoeSet(W, f, st) { if (f.st === "die" && st !== "die" && f.hp <= 0) return; /* 2026-12-06 倒れた敵を別の状態に書き戻さない（体力0で動く敵の防止） */ if (f.tok && st !== "act" && st !== "rec" && st !== "wind") axTokFree(W, f); f.st = st; f.t = 0; if (st === "wind" && f.type === "caster" && !f.lady && !f.zoneSpell && !f.artK) f.artK = axFoeArt(W, f);
+function axFoeSet(W, f, st) { if (f.st === "die" && st !== "die" && f.hp <= 0) return; /* 2026-12-06 倒れた敵を別の状態に書き戻さない（体力0で動く敵の防止） */ if (f.tok && st !== "act" && st !== "rec" && st !== "wind") axTokFree(W, f); f.st = st; f.t = 0; if (st === "wind") { f.unbNow = axPthSlam(W, f); if (W.pth && axPthHas(W, "pincer") && !f.trap && !/^(archer|caster|support)$/.test(f.type) && W.t > (f.pinT || 0) && Math.random() < 0.25) { const h = axPthNear(W, f.x); if (h && W.ents.some((o) => o !== f && axPthReal(o) && Math.abs(o.x - h.x) < 250)) { f.pinT = W.t + 6000; f.x = axClampX(h.x + Math.sign(h.x - f.x || 1) * 70); f.dir = Math.sign(h.x - f.x) || 1; W.fx.push({ id: ++W.n, k: "ring", x: f.x, r: 50, t: 0, life: 0.3, col: "#FFE04A" }); axPop(W, f.x, (f.h || 120) + 30, W.ja === false ? "Flank" : "回り込み", "#FFE04A"); } } } if (st === "wind" && f.type === "caster" && !f.lady && !f.zoneSpell && !f.artK) f.artK = axFoeArt(W, f);
   if (st === "wind" && !f.lady && f.type !== "boss" && !f.artK && AZ_ALT[f.type] && Math.random() < (f.rkK ? f.rkK.alt : AZ_ALT_P)) { const L = AZ_ALT[f.type]; f.alt = L[Math.floor(Math.random() * L.length)]; } else if (st === "wind") f.alt = null; }
 /* ⚠️ 2026-12-05 Aki「敵の攻撃パターンも増やす」→ 雑魚の型ごとに、いつもの攻撃の代わりに出る技（35%）。ためは同じ（合図の「！」と光）。痛さはその型の一撃（val）が基準
    wave＝地面を走る衝撃波（跳んでよける）／leap＝狙った相手の前へ跳んで叩きつけ（輪）／volley＝高さを変えた3発／spit＝弾1発／burst＝足もとから大きな輪／rally＝仲間を少し回復 */
@@ -114878,9 +115323,11 @@ function axFoeHurt(W, f, o, dir) {
   if (o.stun && f.type !== "boss" && f.hp > 0) { f.stop = Math.max(f.stop || 0, o.stun); if (!(f.stunPopT > W.t - 800)) { f.stunPopT = W.t; axPop(W, f.x, (f.h || 90) + 40, W.ja === false ? "Stun" : "スタン", "#FFE070"); } } /* 2026-12-12 スタン（敵が止まる） */
   if (f.type === "boss") { abHurt(W, f, o, o.dmgv || 0); return; }
   const T = AZ_TYPE[f.type];
+  if (f.hp <= 0 && axPthRevive(W, f, o)) return; /* 2026-12-14 魚のテーマ */
   if (f.hp <= 0) { axFoeSet(W, f, "die"); axfDie(W, f); W.kills += 1; (W.killed = W.killed || []).push("zako"); W.killG = (W.killG || 0) + AX_GOLD_UNIT * (AX_FOE_GOLD[f.size] || 0.3) * (f.rkK ? f.rkK.rew : 1); if (f.rkK) W.rkExp = (W.rkExp || 0) + (f.rkK.rew - 1); MG_SND.pop(); if (o.att && o.att.side === "p") btEvent(W, "fin", o.att); for (let i = 0; i < 8; i++) W.fx.push({ id: ++W.n, k: "bit", x: f.x, h: f.y + f.h * 0.5, a: (i / 8) * Math.PI * 2, col: i % 2 ? "#FFFFFF" : "#FFE070", t: 0, life: 0.45 }); return; }
   if (f.st === "crum") { f.lastHit = W.t; return; }
-  if ((f.sa && f.st === "wind" && (!f.lady || f.chant)) || (f.armor && (f.st === "wind" || f.st === "act"))) { f.lastHit = W.t; return; } /* スーパーアーマー（詠唱中、何を受けてもひるまない・止まらない。体力は減る） */
+  if (f.trap || f.saT > W.t || f.grtT > W.t || (f.sa && f.st === "wind" && (!f.lady || f.chant)) || (f.armor && (f.st === "wind" || f.st === "act"))) { f.lastHit = W.t; return; }
+  if (W.form && W.form.boost && !f.lady && f.type !== "boss" && f.st !== "fly" && f.st !== "down" && axGritHit(W, f)) { f.lastHit = W.t; return; } /* 2026-12-13 踏みとどまり */ /* スーパーアーマー（詠唱中、何を受けてもひるまない・止まらない。体力は減る） */
   if (f.st === "fly" && o.air) { f.vy = Math.max(f.vy, 240); f.vx *= 0.5; return; }
   if (f.st === "fly" || f.st === "down" || f.st === "spawn") return;
   if (o.launch && f.size !== "lg") { axFoeSet(W, f, "fly"); f.vx = dir * 40; f.vy = 560; f.y = Math.max(f.y, 1); f.dir = -dir; return; }
@@ -114919,7 +115366,10 @@ function axCutShots(W, e, a, b) {
   if (n) { W.cutN = (W.cutN || 0) + n; MG_SND.pop(); }
 }
 function axMeleeOK(e, f, up) { const jy = axJy(e); if (e.st === "jump") return Math.abs(f.y - jy) < 150; return f.y < (up ? 270 : 120); }
+/* 2026-12-13 CPU が溜め止を使う距離。溜め止が強襲のワープ（牡牛）なら、ワープの距離（650）の前後 100。それ以外は今までどおり 230〜450 */
+function axChaIn(e, ad) { const F = e.fr && e.fr.cha; let w = 0; if (F) for (const f of F) if ((f.tp || 0) > w) w = f.tp; return w >= HA_WPD ? ad > w - 100 && ad < w + 100 : ad > 230 && ad < 450; }
 function axEnter(W, e, f) {
+  const x0 = e.x;
   if (f.gTry || f.gk || f.gWhiff) { axGrabStep(W, e, f); if (f.gTry || f.gk) return; }
   if (f.sTry && !axSlowTry(W, e, f)) return; /* 2026-12-12 虹必殺：スローモーションを当てる（外れたら空振り） */
   if (f.sHit) axRbHitChk(W, e, f.sHit); /* 虹必殺の動きが敵に届いたらスロー（痛さ0） */
@@ -114928,12 +115378,14 @@ function axEnter(W, e, f) {
   if (f.tp) e.x = axClampX(e.x + e.dir * f.tp); if (f.quake) W.quake = Math.max(W.quake, 0.16 + 0.1 * f.quake);
   if (f.slowmo && !f.gTry && !f.sTry) W.slowmo = { t0: W.t, life: f.slowmo };
   if (f.suck) { e.suck = { ...f.suck, x: axClampX(e.x + e.dir * f.suck.off), until: W.t + f.suck.ms, t0: W.t, nx: W.t + 150, got: 0 }; axPop(W, e.x, 250, W.ja === false ? "Vacuum" : "吸い込み", "#7AD8F0"); } /* 2026-12-12 蟹の溜め下 */
-  if (f.buff) { e.buff = { ...f.buff, until: W.t + f.buff.ms, t0: W.t }; axPop(W, e.x, 240, f.buff.kind === "armor" ? (W.ja === false ? "Super armor" : "スーパーアーマー") : W.ja === false ? "Power up" : "強化！", f.buff.kind === "armor" ? "#C8E8FF" : "#FFB02A"); MG_SND.ping(); } /* 2026-12-12 獅子の溜め下・牡牛と乙女の溜め止のあと */
+  if (f.buff) { e.buff = { ...f.buff, until: W.t + f.buff.ms, t0: W.t }; axPop(W, e.x, 240, f.buff.kind === "armor" ? (W.ja === false ? "Super armor" : "スーパーアーマー") : f.buff.kind === "atk" ? (W.ja === false ? "Attack up" : "闘志！ 攻撃アップ") : W.ja === false ? "Power up" : "強化！", f.buff.kind === "armor" ? "#C8E8FF" : "#FFB02A"); MG_SND.ping(); } /* 2026-12-12 獅子の溜め下・牡牛と乙女の溜め止のあと */
   if (f.hbits) axHBitSpawn(W, e, f.hbits); /* 2026-12-13 水瓶の溜め上 */
+  if (f.wall) axWallSpawn(W, e, f.wall); if (f.pot) axPotThrow(W, e, f.pot); if (f.song) axSong(W, e, f.song); /* 2026-12-14 魚の歌 */ /* 2026-12-13 壁（山羊・牡牛）・薬（乙女） */
   if (f.back && e.atkX0 != null && !(f.keepFwd && e.inp && e.inp.mv && e.inp.mv === e.dir)) { e.x = e.atkX0; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.35, col: "#FFFFFF" }); } /* 2026-12-12 終わったら元の位置へ */
+  if (W.cam != null && e.idx === W.lead && Math.abs(e.x - x0) >= 300) W.cam = Math.max(0, Math.min(Math.max(0, _axWW - AX.W), W.cam + (e.x - x0) * 0.5)); /* 2026-12-13 長いワープ（650）：着いた所・戻った所が画面の外にならないよう、カメラを半分だけ先に動かす（残りはいつもどおり追う） */
   if (f.spirit) { e.spirit = { until: W.t + f.spirit.ms, t0: W.t, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: W.t + 200 }; axPop(W, e.x, 240, W.ja === false ? "Spirits" : "精霊のまとい", "#FFE070"); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
   const oy = axJy(e) + (f.up || 0);
-  (f.shots || []).forEach((s) => W.shots.push({ ...s, y: s.y - oy, kind: s.t, id: ++W.n, t: 0, P: e.x, dir: e.dir, own: e.id, side: "p", hit: {}, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }));
+  (f.shots || []).forEach((s) => W.shots.push({ ...s, y: s.y - oy, kind: s.t, ...(s.sprt ? axSprtPick() : {}), id: ++W.n, t: 0, P: e.x, dir: e.dir, own: e.id, side: "p", hit: {}, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }));
   if (f.shots && f.shots.length) MG_SND.swish();
   if (f.hit) {
     const F = e.fr[e.z] || [], last = F.length && f === F[F.reduce((a, q, i) => (q.hit ? i : a), -1)];
@@ -114947,7 +115399,7 @@ function axEnter(W, e, f) {
   const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
   if (sp) {
     let tx = e.x + e.dir * 190, bd = 1e9; W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const d = (t.x - e.x) * e.dir; if (d > 30 && d < 440 && d < bd) { bd = d; tx = t.x; } });
-    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; W.spots.push({ id: ++W.n, lane, sigil: !!q.sigil, sHit: !!q.sHit, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
+    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0, q.sHit) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb && (!q.sHit || (axRbOk(W, e, t) && axRbAimOk(e, t)))) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; /* 2026-12-14 スローの設置は前の敵だけ */ W.spots.push({ id: ++W.n, lane, sigil: !!q.sigil, sHit: !!q.sHit, dispel: !!q.dispel, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
     MG_SND.swish();
   }
 }
@@ -114957,9 +115409,10 @@ function axStartAtk(W, e, z) {
   e.dmg = z === "cha" ? AX.CHA : /^c[usdn]2$/.test(z) ? Math.round(AX.CHA * 1.5) : /^c[usd]$/.test(z) ? AX.CHA : z[0] === "x" ? AX.DMG.l : z === "thr" ? Math.round(AX.THR / nh) : AX.DMG[z[0]] || 8;
   if (!e.rushAgain) e.rushBack = false; e.rushAgain = false;
   e.st = "atk"; e.z = z; e.fi = 0; e.ft = 0; e.queue = false; e.hbDone = {}; e.rbOk = false; e.rbFoe = null; e.rbFoes = []; e.spellZ = null; e.atkT0 = W.t; e.atkX0 = e.x; e.tnN = 0;
-  e.heatK = 1;
-  if (z[0] === "l") { const h0 = e.heat || 0; e.heatK = 1 - AX_HEAT.DROP * Math.min(100, h0) / 100; e.heat = Math.min(100, h0 + AX_HEAT.ADD); e.heatT = W.t;
-    if (W.phase === "fight" && fr[z].some((f) => (f.shots && f.shots.length) || f.spots || f.spotsAlt) && axNearFoeD(W, e) >= AX_BOMB.FAR) e.far = (e.far || 0) + 1; /* 遠距離の3段目を使った回数（爆弾の合図）。近くの敵から FAR 以上離れて撃ったときだけ */ if (e.heat >= 100 && !e.oh) { e.oh = true; axPop(W, e.x, 230, W.ja === false ? "Overheat!" : "オーバーヒート！", "#FF6A3A", true); } }
+  e.heatK = 1; e.mkZ = !!(fr[z] && fr[z].some((f) => f.back) && fr[z].some((f) => (f.tp || 0) >= 300)); /* 2026-12-13 強襲して戻る技（マークを付ける） */
+  e.gReq = null; if (e.grab) { const g0 = W.ents.find((o) => o.id === e.grab); if (g0) g0.gHeld = 0; e.grab = null; }
+  if (z[0] === "l") { const h0 = e.heat || 0, mkd = axMarkAim(W, e); e.heatK = 1 - AX_HEAT.DROP * Math.min(100, h0) / 100; e.heat = Math.min(100, h0 + AX_HEAT.ADD * (mkd ? AX_MARK.HEAT : 1)); e.heatT = W.t;
+    if (W.phase === "fight" && fr[z].some((f) => (f.shots && f.shots.length) || f.spots || f.spotsAlt) && axNearFoeD(W, e) >= AX_BOMB.FAR) e.far = (e.far || 0) + (mkd ? AX_MARK.BOMB : 1); /* 遠距離の3段目を使った回数（爆弾の合図）。近くの敵から FAR 以上離れて撃ったときだけ */ if (e.heat >= 100 && !e.oh) { e.oh = true; axPop(W, e.x, 230, W.ja === false ? "Overheat!" : "オーバーヒート！", "#FF6A3A", true); } }
   if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && e.inp.mv && !e.rushBack) e.dir = e.inp.mv;
   axEnter(W, e, fr[z][0]); return true;
 }
@@ -115040,7 +115493,7 @@ function axDrawSuck(g, W, h, kx, ky) { const S = h.suck; if (!S || W.t >= S.unti
   for (let j = 0; j < 30; j++) { const a = (j * 12 * Math.PI) / 180, ph = (W.t / 650 + j * 0.37) % 1, rr = S.r * (1 - ph), x = cx + Math.cos(a) * rr * kx, y = cy + Math.sin(a) * rr * 0.32 * ky, s = (2 + 4 * (1 - ph)) * kx; g.globalAlpha = 0.75 * fade * Math.sin(ph * Math.PI); g.fillStyle = j % 3 ? col : "#FFFFFF"; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill(); }
   g.restore(); }
 /* 2026-12-12 射手の光の矢の雨・水瓶のビット：近く（±1000）の敵からばらばらに1体を選び、そこから左右に rnd ずらした所。敵がいなければ前のどこか */
-function axRndFoeX(W, e, rnd) { const F = W.ents.filter((t) => axFoeAlive(t) && Math.abs(t.x - e.x) < 1000), t = F.length ? F[Math.floor(Math.random() * F.length)] : null; return axClampX((t ? t.x : e.x + e.dir * (180 + Math.random() * 320)) + (Math.random() * 2 - 1) * rnd); }
+function axRndFoeX(W, e, rnd, aim) { const F = W.ents.filter((t) => axFoeAlive(t) && (aim ? axRbOk(W, e, t) && axRbAimOk(e, t) : Math.abs(t.x - e.x) < 1000)), /* 2026-12-14 aim：虹必殺のスロー（前の 0〜700 だけ） */ t = F.length ? F[Math.floor(Math.random() * F.length)] : null; return axClampX((t ? t.x : e.x + e.dir * (180 + Math.random() * 320)) + (Math.random() * 2 - 1) * rnd); }
 function axPress(W, e) { if (e) e.bsc = 0; /* 2026-12-13 下の溜め中に攻撃＝溜めは消えて下の技 */
   if (!e.fr || !axAble(e) || (W.phase !== "fight" && W.phase !== "field")) return;
   if (W.as && W.as.combo && e.idx === W.lead && !W.auto && W.phase === "fight") { e.autoHold = true; if (e.st === "atk") { e.queue = true; return; } if (axFree(e) && e.st !== "chg") { axAttack(W, e); return; } } /* 補助：押し続けで連続技 */
@@ -115096,7 +115549,15 @@ function axSlowTry(W, e, f) { const [a, b] = f.sTry, hit = W.ents.filter((o) => 
 /* 2026-12-12 虹必殺→秘奥義。axRbTrig＝スローを当てた（最初の1回だけ「スロー！」、当てた敵を覚える）。axOugiStart＝秘奥義の始め（カットインに名前、世界をゆっくり、当てた敵を③の手前まで止める） */
 function axRbTrig(W, e, list) { if (!e || !list.length) return; if (!e.rbOk) { e.rbOk = true; e.rbFoe = list[0].id; W.slowmo = { t0: W.t, life: 4000 }; axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); }
   list.forEach((o) => { if (!(e.rbFoes || (e.rbFoes = [])).includes(o.id)) e.rbFoes.push(o.id); if (o.type !== "boss" && o.st !== "fly") { o.st = "hurt"; o.t = 0; o.hurtT = Math.max(o.hurtT || 0, 0.5); } }); }
-function axRbHitChk(W, e, r) { axRbTrig(W, e, W.ents.filter((o) => { if (!axFoeAlive(o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > r[0] - w && d < r[1] + w; })); }
+/* ⚠️ 2026-12-14 Aki「秘奥義はスロー攻撃が敵に当たらなきゃ発動しないように」
+   確かめた（ui_ougi_chk.cjs、12星座 × 敵の位置）：水瓶のビットは「1000 の中のどれかの敵」に飛ぶので、後ろ・遠く（950）の敵でも、
+   そのとき近くに敵がいなくても次の波の敵に飛んで、いつでもスロー → 秘奥義になっていた。ほかの星座は動きの届く所だけで正しかった。
+   → スローの当たり（axRbOk）は、ふつうの近接と同じ高さの決まり（axMeleeOK。上向きの幅）にして、罠・潜っている蠍・出てくる途中は数えない。
+     水瓶のビット（rndFoe）・大きなビット（anyFoe）は、スローのときは向いている前 AX_RB_AIM（0〜700）の敵だけを狙う。いなければ前の空き地に出て空振り */
+const AX_RB_AIM = [0, 700];
+const axRbOk = (W, e, o) => axFoeAlive(o) && !o.trap && !(o.brwT > W.t) && axMeleeOK(e, o, true);
+const axRbAimOk = (e, o) => { const d = (o.x - e.x) * e.dir; return d >= AX_RB_AIM[0] && d <= AX_RB_AIM[1]; };
+function axRbHitChk(W, e, r) { axRbTrig(W, e, W.ents.filter((o) => { if (!axRbOk(W, e, o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > r[0] - w && d < r[1] + w; })); }
 function axOugiStart(W, e, O) { W.cutin = { t0: W.t, life: 1300, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja, name: O.name }; W.slowmo = { t0: W.t, life: O.slow }; (e.rbFoes || []).forEach((id) => { const t = W.ents.find((o) => o.id === id); if (t && axFoeAlive(t)) t.gHeld = W.t + O.hold; }); MG_SND.boom(); }
 const axRbX = (W, e, tx) => { const t = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (t) return t.x; let bx = tx, bb = 1e9; W.ents.forEach((o) => { if (axFoeAlive(o) && Math.abs(o.x - e.x) < bb) { bb = Math.abs(o.x - e.x); bx = o.x; } }); return bx; };
 function axGrabStep(W, e, f) {
@@ -115104,7 +115565,8 @@ function axGrabStep(W, e, f) {
     if (!t) { const F = e.fr[e.z]; e.fi = F.length - 1; e.ft = 0; e.grab = null; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); return; }
     e.grab = t.id; if (f.gPull) { if (t.type !== "boss" && t.size !== "xl") t.x = axClampX(e.x + e.dir * Math.max(60, (t.w || 60) / 2 + 40)); } else e.x = axClampX(t.x - e.dir * Math.max(50, (t.w || 60) / 2 + 30)); t.gHeld = W.t + (f.gHold || 2000); if (t.type !== "boss") { t.st = "hurt"; t.t = 0; t.hurtT = 9; } if (!f.gPull) W.cutin = { t0: W.t, life: 1100, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja }; if (f.slowmo) W.slowmo = { t0: W.t, life: f.slowmo }; W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); return; } /* gPull＝蔓で引き寄せる（2026-12-12） */
   const t = W.ents.find((o) => o.id === e.grab);
-  if (f.gk && t && axFoeAlive(t)) { axDamage(W, e, t, f.gk, { melee: true, heavy: true, unblock: true, brk: true, kb: !!f.gEnd, kbK: f.gEnd ? 1.8 : 1, x: e.x }); W.flash = { t: 0, life: 0.08, a: f.gEnd ? 0.6 : 0.25, col: "#FFFFFF" }; if (f.gEnd) { t.gHeld = 0; if (t.st === "hurt" && t.type !== "boss") t.hurtT = 0.3; e.grab = null; } }
+  if (f.quake) W.quake = Math.max(W.quake, 0.16 + 0.1 * f.quake);
+  if (f.gk && t && axFoeAlive(t)) { if (f.gLift != null && t.type !== "boss" && t.size !== "xl") t.y = f.gLift; axDamage(W, e, t, f.gk, { melee: true, heavy: true, unblock: true, brk: true, kb: !!f.gEnd, kbK: f.gEnd ? 1.8 : 1, x: e.x }); W.flash = { t: 0, life: 0.08, a: f.gEnd ? 0.6 : 0.25, col: "#FFFFFF" }; if (f.gEnd) { t.gHeld = 0; if (t.st === "hurt" && t.type !== "boss") t.hurtT = 0.3; if (t.st !== "fly" && t.type !== "boss" && !(AZ_TYPE[t.type] && AZ_TYPE[t.type].hover)) t.y = 0; e.grab = null; } }
   if (f.gWhiff && t) { t.gHeld = 0; e.grab = null; }
 }
 /* 覚醒（SPEC_attack_actions.md §3）：ゲージ満タンで12秒。3段目が覚醒の3段目に */
@@ -115117,7 +115579,7 @@ function axRelease(W, e) {
   if (e.st === "atk" || e.st === "jump" || e.st === "play" || !axAble(e)) return;
   axAttack(W, e);
 }
-function axJump(W, e) { if (e.fr && e.fr.jump && !axLocked(W, "jump") && (axFree(e) || axfJumpCancel(W, e)) && (W.phase === "fight" || W.phase === "field")) { e.held = false; e.air = null; e.airN = 0; e.airQ = false; e.mete = null; e.st = "jump"; e.jt = 0; e.jh = AX_JUMP.H; e.jd = AX_JUMP.D; e.jcK = 0; e.dive = null; e.diveUsed = false; e.bounce = false; MG_SND.swish(); } }
+function axJump(W, e) { if (e.stat && e.stat.grv > 0) return; /* 2026-12-14 重圧：跳べない */ if (e.fr && e.fr.jump && !axLocked(W, "jump") && (axFree(e) || axfJumpCancel(W, e)) && (W.phase === "fight" || W.phase === "field")) { e.held = false; e.air = null; e.airN = 0; e.airQ = false; e.mete = null; e.st = "jump"; e.jt = 0; e.jh = AX_JUMP.H; e.jd = AX_JUMP.D; e.jcK = 0; e.dive = null; e.diveUsed = false; e.bounce = false; MG_SND.swish(); } }
 /* ⚠️ 2026-12-06 Aki「ジャンプも長押しでチャージジャンプ」：ジャンプのボタンは離したときに跳ぶ（攻撃と同じ）。
    短く押す（HOLD ms 未満）＝いつものジャンプ。長く押すとしゃがんで溜め（水色の帯）、FULL ms で満タン（輪・「大ジャンプ」）。
    溜めた分だけ高く（最大 1+H 倍）・長く（最大 1+D 倍）跳ぶ。満タンで跳んだ瞬間だけ少し無敵（inv 秒）。
@@ -115134,7 +115596,7 @@ function axJumpDown(W, e) {
   if (!axFree(e) || e.st === "chg") { axJump(W, e); return; }
   e.held = false; e.st = "jchg"; e.jcT = W.t; e.jcFull = false;
 }
-function axJumpUp(W, e) {
+function axJumpUp(W, e) { if (e.stat && e.stat.grv > 0) return;
   if (!e || e.st !== "jchg") return;
   const t = W.t - e.jcT, k = t < AX_JC.HOLD ? 0 : Math.min(1, (t - AX_JC.HOLD) / (AX_JC.FULL - AX_JC.HOLD));
   e.st = "idle"; axJump(W, e); if (e.st !== "jump" || k <= 0) return;
@@ -115191,7 +115653,7 @@ function axDiveOk(W, e) { return e.jcK > 0 && !e.diveUsed && !e.air && W.phase =
 function axDiveStart(W, e) { e.dive = { t0: W.t, fired: false, done: false }; e.diveUsed = true; e.held = false; MG_SND.swish(); }
 function axDiveFire(W, e) {
   const D = AX_DIVE, sg = HF_SIGN(e.key), A = AX_DIVE_ART[sg] || AX_DIVE_ART.aries, h0 = e.heat || 0, hk = 1 - AX_HEAT.DROP * Math.min(100, h0) / 100, jy = axJy(e), x = e.x, id = ++W.n;
-  if (!(e.awkT > W.t)) { e.heat = Math.min(100, h0 + D.HEAT); e.heatT = W.t + D.COOLW; if (e.heat >= 100 && !e.oh) { e.oh = true; axPop(W, e.x, 230 + jy, W.ja === false ? "Overheat!" : "オーバーヒート！", "#FF6A3A", true); } }
+  if (!(e.awkT > W.t)) { e.heat = Math.min(100, h0 + D.HEAT * (axMarkAim(W, e) ? AX_MARK.HEAT : 1)); e.heatT = W.t + D.COOLW; if (e.heat >= 100 && !e.oh) { e.oh = true; axPop(W, e.x, 230 + jy, W.ja === false ? "Overheat!" : "オーバーヒート！", "#FF6A3A", true); } }
   W.fx.push({ id, k: "dive", sg, x, y0: jy + 120, r: D.R, t: 0, life: D.LIFE });
   axPop(W, x, D.R * D.DOME + 20, W.ja === false ? A.n[1] : A.n[0], A.c2 === "#FFFFFF" ? A.c : A.c2);
   W.quake = Math.max(W.quake, 0.28); MG_SND.boom(); W.diveN = (W.diveN || 0) + 1;
@@ -115331,8 +115793,9 @@ function axHeroStep(W, e, dt) {
   }
   if (e.st === "atk") {
     if (e.autoHold) e.queue = true;
-    const F = fr[e.z]; let rest = ms * (e.buff ? e.buff.aspd : 1); /* 自己強化：攻撃が速く */
+    const F = fr[e.z]; let rest = ms * (e.buff ? e.buff.aspd : 1) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1); /* 自己強化：攻撃が速く。鈍りは遅く */
     while (e.st === "atk" && rest > 0 && e.stop <= 0) {
+      if (e.gReq != null) { const gi = F.findIndex((q) => q.gSeq), gt = W.ents.find((o) => o.id === e.gReq); e.gReq = null; if (gi > 0 && gt && axFoeAlive(gt)) { axGrabOn(W, e, gt, F[gi]); e.fi = gi; e.ft = 0; e.hbDone = {}; axEnter(W, e, F[gi]); continue; } } /* 2026-12-13 横チャージで当たった敵をつかむ */
       const f = F[e.fi];
       if (f.sGate && !e.rbOk) { if (W.t - (e.gateT0 || 0) < f.sGate) { rest = 0; break; } e.fi = F.length - 1; e.ft = 0; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); MG_SND.swish(); continue; } /* 虹必殺：当たっていなければ空振り（秘奥義は出ない） */
       if (f.brk && (inp.mv === -e.dir || e.queue || inp.grd)) { const k = F.findIndex((q) => q.end); if (k > e.fi) { e.fi = k; e.ft = 0; e.queue = false; axEnter(W, e, F[k]); continue; } }
@@ -115342,7 +115805,7 @@ function axHeroStep(W, e, dt) {
       if (f.hb && W.shots) axCutShots(W, e, f.hb[0], f.hb[1]);
       if (f.hb) W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const k = e.fi + "|" + t.id; if (e.hbDone[k]) return; const d = (t.x - e.x) * e.dir; if (d >= f.hb[0] - t.w / 2 && d <= f.hb[1] + t.w / 2 && t.y < 200) { e.hbDone[k] = 1; axDamage(W, e, t, f.dm || e.dmg, { melee: true, heavy: true, brk: true, kb: f.kb, stun: f.stun }); } });
       if (e.ft >= f.ms - 0.001) {
-        e.ft = 0; e.fi += 1;
+        e.ft = 0; e.fi += 1; if (e.fi < F.length && F[e.fi].gSeq && !e.grab) e.fi = F.length; /* つかめなかったら、つかみのコマは出さない */
         if (e.fi >= F.length && !e.rushBack && e.idx === W.lead && !W.auto && e.inp.mv && F.some((q) => (q.mv || 0) >= 400)) { const back = e.inp.mv === -e.dir; e.rushBack = true; e.rushAgain = true; e.dir = e.inp.mv; const zz = e.z; axStartAtk(W, e, zz); e.rushBack = true; axPop(W, e.x, 220, W.ja === false ? (back ? "Turn!" : "Again!") : back ? "折り返し！" : "もう一度！", "#FFE070"); continue; } /* ⚠️ 2026-12-05 Aki「切り返しだけでなく進行方向だともう一度同じ方向に発動」 */ /* 2026-12-04 突撃の往復：終わりぎわに逆を押していたら、逆向きにもう一度（1回だけ・TP なし） */
         if (e.fi >= F.length) { const nz = AX_NEXT[e.z]; e.spellZ = null; const z2 = e.queue && nz ? axZOf(e, nz, W) : null; if (e.queue && nz && !z2) axOhSay(W, e); if (!(z2 && axStartAtk(W, e, z2))) { e.st = "idle"; e.chainZ = nz || "s"; e.chainT = W.t + AX.CHAIN; e.queue = false; } }
         else axEnter(W, e, F[e.fi]);
@@ -115352,7 +115815,7 @@ function axHeroStep(W, e, dt) {
     if (e.mete) axMeteorStep(W, e, dt); /* 2026-12-12 空中3連の3回目：流れ星 */
     else if (e.dive && !e.dive.done) { const t = W.t - e.dive.t0; if (!e.dive.fired && t >= AX_DIVE.FIRE) { e.dive.fired = true; axDiveFire(W, e); } if (t >= AX_DIVE.HOLD) e.dive.done = true; } /* 宙で止まって真下へ放つ（その間は落ちない・動かない） */
     else if (e.airN && ((e.air && !e.air.done) || W.t < (e.airHold || 0))) { if (inp.mv) e.dir = inp.mv; } /* 空中3連の間は宙にとどまる */
-    else { e.jt += ms * (W.gim && W.gim.lowg ? W.gim.lowg : 1); if (inp.mv) e.x = axClampX(e.x + inp.mv * AX.SPD * (e.buff ? e.buff.spd : 1) * dt); }
+    else { e.jt += ms * (W.gim && W.gim.lowg ? W.gim.lowg : 1); if (inp.mv) e.x = axClampX(e.x + inp.mv * AX.SPD * (e.buff ? e.buff.spd : 1) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1) * dt); }
     if (e.st === "jump" && e.air && !e.air.done && !e.air.hold && fr.air) { const A = fr.air, q = e.air; q.ft += ms; while (!q.done && q.ft >= A[q.fi].ms) { q.ft -= A[q.fi].ms; q.fi += 1; if (q.fi >= A.length) q.done = true; else axEnter(W, e, A[q.fi]); }
       if (q.done && e.airN) { e.airHold = W.t + AX_AIRC.HOLD; if (e.airQ) { e.airQ = false; axAirPress(W, e); } } }
     if (e.st === "jump" && !e.mete && e.jt >= 720 * (e.jd || 1)) { e.st = "idle"; e.jt = 0; e.air = null; e.jh = 1; e.jd = 1; e.airN = 0; }
@@ -115369,7 +115832,7 @@ function axHeroStep(W, e, dt) {
     if (!e.gcArm && !inp.mg && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM && e.tp < AX_GC.TP) { if (!e.gcNo) { e.gcNo = true; axPop(W, e.x, 235, W.ja === false ? "Not enough TP" : "TPが足りない", "#B8B8C8"); } }
     else if (!e.gcArm && !inp.mg && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM) { e.gcArm = true; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 80, t: 0, life: 0.45, col: "#FFD040" }); axPop(W, e.x, 235, W.ja === false ? "Counter stance" : "カウンター構え", "#FFD040"); MG_SND.ping(); } /* 2026-12-06 押し続けでカウンター構え */ if (inp.face) e.dir = inp.face;
   } else if (inp.vy > 0 && fr.crouch && !inp.mv) { e.st = "crouch";
-  } else if (inp.mv) { e.st = "walk"; e.dir = inp.mv; e.runT += ms; e.x = axClampX(e.x + inp.mv * (e.runT > 400 && fr.run ? AX.RUN : AX.SPD) * (e.buff ? e.buff.spd : 1) * dt); e.wt += ms;
+  } else if (inp.mv) { e.st = "walk"; e.dir = inp.mv; e.runT += ms; e.x = axClampX(e.x + inp.mv * (e.runT > 400 && fr.run ? AX.RUN : AX.SPD) * (e.buff ? e.buff.spd : 1) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1) * dt); e.wt += ms;
   } else { e.st = "idle"; e.wt = 0; e.runT = 0; if (inp.face) e.dir = inp.face; }
   if (!inp.mv) e.runT = 0;
   { const mgo = e.st === "guard" && !!inp.mg && W.phase === "fight"; if (mgo && !e.mgOn) e.mgT0 = W.t; e.mgOn = mgo; } axBsStep(W, e); /* 2026-12-13 マジックガードの構え・下の溜め */
@@ -115475,6 +115938,23 @@ function axDrawSpirit(g, W, h, kx, ky, front) {
    速さは ACC で VMAX まで上がる。曲がる強さは時間とともに強くなる（敵のまわりを回り続けない）。当たったら弾けて消える。LIFE 秒で消える。
    狙い：出した時に RANGE 以内の生きている敵を近い順に並べ、ビットごとに順に振り分ける。狙った敵が倒れたら、ビットの近く（SEEK）の敵へ。敵がいなければ前へ飛び、LOST 秒で弾けて消える。
    尾は点（ぼかした光の粒）だけで、線は引かない（交わる線を作らない） */
+/* 2026-12-14 双子の精霊（溜め下）：当たったら投げ（ガード・回避できない。HOLD の間その場で動けない）＋ まとわりつき（fx sprtC）＋ その場所を中心に属性の中級の術。数字は仮 */
+const AX_SPRT = { HOLD: 1500, ART: { fire: "flamewall", water: "spray", wind: "gustbeam", earth: "boulder", dark: "abyssjet", light: "prismray" },
+  NAME: { fire: ["炎の精霊", "Fire spirit"], water: ["水の精霊", "Water spirit"], wind: ["風の精霊", "Wind spirit"], earth: ["地の精霊", "Earth spirit"], dark: ["闇の精霊", "Dark spirit"], light: ["光の精霊", "Light spirit"] } };
+function axSprtPick() { const el = HA_SPRT_EL[Math.floor(Math.random() * HA_SPRT_EL.length)], c = (AX_EL[el] || {}).c || "#FFFFFF"; if (typeof Image !== "undefined") { axShotIm("sprt_" + el + "_0", c); axShotIm("sprt_" + el + "_1", c); } return { el, kind: "sprt_" + el + "_0", c }; }
+function axSprtHit(W, e, t, s) { const S = AX_SPRT, id = S.ART[s.el], A = AX_ARTS[id], E = AX_EL[s.el] || { c: "#FFFFFF", l: "#FFFFFF" };
+  if (t.type !== "boss" && t.size !== "xl") { t.gHeld = W.t + S.HOLD; t.st = "hurt"; t.t = 0; t.hurtT = Math.max(t.hurtT || 0, S.HOLD / 1000); t.vx = 0; }
+  if (e) axDamage(W, e, t, s.dmg || 14, { mag: true, unblock: true, spot: true, x: t.x });
+  W.fx.push({ id: ++W.n, k: "sprtC", x: t.x, h: (t.y || 0) + (t.h || 120) * 0.55, el: s.el, c: E.c, t: 0, life: 0.75 }); W.fx.push({ id: ++W.n, k: "ring", x: t.x, r: A ? A.r : 120, t: 0, life: 0.45, col: E.c });
+  axPop(W, t.x, (t.h || 120) + 50, W.ja === false ? S.NAME[s.el][1] : S.NAME[s.el][0], E.l);
+  if (A && e) { (W.arts = W.arts || []).push({ id: ++W.n, a: id, x: t.x, t: 0, src: e.id, att: e, fe: false, ek: 0, hit: 0, D: Math.max(-440, Math.min(440, Math.round((e.x - t.x) / 40) * 40)), fl: 0 }); if (A.tier >= 2) W.dim = { t: 0, life: 0.15, a: 0.28 }; }
+  MG_SND.boom(); }
+/* 2026-12-14 魚の竪琴の歌：まわり S.r の味方（じぶんも）を回復、最後の調べで加護（ほかの長い強化は上書きしない） */
+function axSong(W, e, S) { W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: S.r, t: 0, life: 0.6, col: "#8AF0E0" });
+  axHeroes(W).forEach((h) => { if (!axHeroAlive(h) || Math.abs(h.x - e.x) > S.r) return;
+    if (S.heal) { const v = Math.max(1, Math.round(h.hpMax * S.heal)); h.hp = Math.min(h.hpMax, h.hp + v); axPop(W, h.x, 200, "+" + v, "#8AF0A8"); }
+    if (S.buff && (!h.buff || h.buff.kind === "song" || h.buff.until < W.t + S.buff.ms)) { h.buff = { ...S.buff, until: W.t + S.buff.ms, t0: W.t }; axPop(W, h.x, 236, W.ja === false ? "Song's blessing" : "歌の加護", "#8AF0E0"); } });
+  MG_SND.good(); }
 const AX_HB = { GO: 0.06, STAG: 0.045, OUT: 380, VMAX: 1150, ACC: 2600, TURN: 6, LIFE: 2.4, RANGE: 1100, SEEK: 600, LOST: 0.7, TR: 6 }; /* SEEK：狙いが倒れたとき、ビットから SEEK 以内の敵を狙い直す。LOST：狙いが無いまま LOST 秒で弾けて消える（画面の外の敵まで飛んで行かない） */
 function axHBitSpawn(W, e, H) { if (W.pf) return; const jy = axJy(e) + 0, col = HA_COL[HF_SIGN(e.key)] || "#2EE0E0";
   const foes = (W.ents || []).filter((t) => t.side === "e" && axFoeAlive(t) && Math.abs(t.x - e.x) < AX_HB.RANGE).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x));
@@ -115515,14 +115995,15 @@ function axDrawHeroes(cv, W) {
   const g = cv.getContext("2d"); g.clearRect(0, 0, cw, ch);
   const kx = cw / AX.W, ky = ch / AX.H, H = W.ents.filter((e) => e.side === "p"), lead = H.find((h) => h.idx === W.lead); W.kyx = ky / kx; /* 2026-12-12 戦いの画面は縦が約1.24倍に伸びて見える（天駆の45°を画面の上で合わせるのに使う） */
   const cy0 = (W.camY || 0) * ky; if (cy0) { g.save(); g.translate(0, cy0); } /* 2026-12-06 高いジャンプで画面を少し上へ（W.camY） */
+  axDrawFields(g, W, kx, ky, dpr); axDrawRains(g, W, kx, ky, dpr);
   W.ents.forEach((f) => {
-    if (f.side !== "e" || f.type === "boss" || f.gone) return;
+    if (f.side !== "e" || f.type === "boss" || f.gone || f.trap || f.brwT > W.t) return;
     const pz = azPose(W, f); let im = azRaster(f.skin || f.type, pz[0], pz[1]); if (!im) im = azRaster(f.skin || f.type, "idle", 0) || azRaster(f.skin || f.type, "move", 0); if (!im) return; /* 2026-12-05 まだ絵ができていない姿は立ち姿で（消えない） */
-    const sh = f.shake > 0 ? Math.sin(f.shake * 80) * 4 : 0, SC = (AZ_TYPE[f.type].scale || 1) * azVis(f.skin) * (f.skin ? 1 : AZ_NORM_T[f.type] || 1), x = (f.x - 80 * SC - W.cam) * kx + sh * dpr, y = (AX.GY - 180 * SC - f.y) * ky, w = 160 * SC * kx, hh = 190 * SC * ky;
+    const sh = f.shake > 0 ? Math.sin(f.shake * 80) * 4 : 0, SC = (AZ_TYPE[f.type].scale || 1) * azVis(f.skin) * (f.skin ? 1 : AZ_NORM_T[f.type] || 1) * (f.bigK || 1), x = (f.x - 80 * SC - W.cam) * kx + sh * dpr, y = (AX.GY - 180 * SC - f.y) * ky, w = 160 * SC * kx, hh = 190 * SC * ky;
     if (x > cw || x + w < 0) return;
     const T = AZ_TYPE[f.type];
     g.globalAlpha = f.st === "spawn" ? Math.max(0, Math.min(1, (f.t + 0.1) * 2)) : f.st === "die" ? Math.max(0, 1 - f.t / 0.45) : f.st === "up" ? 0.6 : 1;
-    const glow = f.st === "wind" ? (T.unblock ? "#FF4A4A" : T.heavy ? "#FFE070" : f.type === "support" ? "#9AF0B0" : "#FFFFFF") : f.buffT > W.t ? "#FF9A4A" : f.elem && AZ_ELEM[f.elem] ? AZ_ELEM[f.elem].col : null;
+    const glow = f.st === "wind" ? (T.unblock || f.unbNow ? "#FF4A4A" : T.heavy ? "#FFE070" : f.type === "support" ? "#9AF0B0" : "#FFFFFF") : f.buffT > W.t ? "#FF9A4A" : axPthGlow(W, f) || (f.elem && AZ_ELEM[f.elem] ? AZ_ELEM[f.elem].col : null);
     const drawAt = (xx) => { if (f.dir < 0) { g.save(); g.translate(xx + w / 2, 0); g.scale(-1, 1); g.drawImage(im, -w / 2, y, w, hh); g.restore(); } else g.drawImage(im, xx, y, w, hh); }, draw = () => drawAt(x);
     if (f.evT && W.t - f.evT < 320 && f.evX0 != null) { const u = (W.t - f.evT) / 320, a0 = g.globalAlpha, gx = (f.evX0 - 80 * SC - W.cam) * kx; /* 回避の残像：元いた所から2枚、ぼかして薄く消える */
       try { g.filter = `blur(${Math.round(2 * dpr)}px)`; } catch (e) {} [0, 0.5].forEach((m) => { g.globalAlpha = a0 * (m ? 0.55 : 0.35) * (1 - u); drawAt(gx + (x - gx) * m); }); try { g.filter = "none"; } catch (e) {} g.globalAlpha = a0; }
@@ -115530,7 +116011,7 @@ function axDrawHeroes(cv, W) {
     draw(); g.shadowBlur = 0; g.shadowColor = "transparent";
     if (f.flash > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.55; draw(); g.globalCompositeOperation = "source-over"; }
   });
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; axDrawWalls(g, W, kx, ky, dpr); axDrawPots(g, W, kx, ky, dpr); axDrawMarks(g, W, kx, ky, dpr); axDrawPth(g, W, kx, ky, dpr);
   H.filter((h) => h !== lead).concat(lead ? [lead] : []).forEach((h) => {
     if (h.pfHide) return; /* 足場ステージの対の扉の中 */
     let cur = axCur(W, h); if (!cur || !cur.im || !cur.im.complete || !cur.im.naturalWidth) cur = h.fr && h.fr.i && h.fr.i[0]; if (!cur || !cur.im || !cur.im.complete || !cur.im.naturalWidth) return; /* 2026-12-05 絵が無いコマは立ち姿で（消えない） */
@@ -115783,7 +116264,8 @@ function axFoeAct(W, f) {
   if (f.lady) { axLadyAct(W, f); return; }
   if (f.alt) { const a = f.alt; azAltAct(W, f); f.alt = null; if (a) return; }
   const T = AZ_TYPE[f.type];
-  if (f.type === "archer") { W.shots.push({ id: ++W.n, side: "e", own: f.id, ex: f.x + f.dir * 30, eh: 82, vx: f.dir * T.shot, t: 0, val: T.val, att: f }); if (f.rk >= 8) W.shots.push({ id: ++W.n, side: "e", own: f.id, ex: f.x + f.dir * 30, eh: 124, vx: f.dir * T.shot * 1.1, t: -0.1, val: T.val, att: f }); /* 段8から2本 */ MG_SND.swish(); return; }
+  if (f.type === "archer" && axPthHas(W, "rain") && Math.random() < AX_PTH_K.RAIN_P) { axPthRain(W, f, T); MG_SND.swish(); return; } /* 射手のテーマ：矢の雨 */
+  if (f.type === "archer") { W.shots.push({ id: ++W.n, side: "e", own: f.id, ex: f.x + f.dir * 30, eh: 82, vx: f.dir * T.shot * (f.hawkT > W.t ? 1.2 : 1), t: 0, val: T.val, att: f }); if (f.rk >= 8) W.shots.push({ id: ++W.n, side: "e", own: f.id, ex: f.x + f.dir * 30, eh: 124, vx: f.dir * T.shot * 1.1, t: -0.1, val: T.val, att: f }); /* 段8から2本 */ MG_SND.swish(); return; }
   if (f.type === "flyer") { f.dv = { x0: f.x, y0: f.y }; MG_SND.swish(); return; }
   if (f.type === "charger") { f.dsh = { hit: {} }; MG_SND.swish(); return; }
   if (f.type === "caster" && f.zoneSpell) { const Z = f.zoneSpell, sk = AZ_SKIN[f.skin]; (W.ezones = W.ezones || []).push({ id: ++W.n, fid: f.id, f, x: f.mark, r: T.r * Z.rK, val: T.val * Z.k, tick: Z.tick, acc: Z.tick * 0.9, t: 0, life: Z.life, col: (sk && sk.castCol) || "#C8F0A0" }); W.quake = Math.max(W.quake, 0.12); MG_SND.boom(); return; }
@@ -115796,12 +116278,12 @@ function axFoeAct(W, f) {
     if (t && axFoeAlive(t)) { if (f.sk === "heal") { const v = Math.round(t.hpMax * T.heal); t.hp = Math.min(t.hpMax, t.hp + v); axPop(W, t.x, t.h + 30, "+" + v, "#8AF0A8"); } else { t.buffT = W.t + 6000; axPop(W, t.x, t.h + 40, W.ja === false ? "Power up" : "攻撃が上がった", "#FF9A4A"); } W.fx.push({ id: ++W.n, k: "ring", x: t.x, r: 60, t: 0, life: 0.4, col: "#9AF0B0" }); }
     MG_SND.ping(); return;
   }
-  W.fx.push({ id: ++W.n, k: "arc", x: f.x + f.dir * 40, h: 80, dir: f.dir, t: 0, life: 0.16, col: T.unblock ? "#FF6A5A" : T.heavy ? "#FFD84A" : "#FFFFFF" });
+  W.fx.push({ id: ++W.n, k: "arc", x: f.x + f.dir * 40, h: 80, dir: f.dir, t: 0, life: 0.16, col: T.unblock || f.unbNow ? "#FF6A5A" : T.heavy ? "#FFD84A" : "#FFFFFF" });
   if (f.type === "heavy") { W.quake = Math.max(W.quake, 0.2); W.fx.push({ id: ++W.n, k: "dust", x: f.x + f.dir * 90, h: 0, t: 0, life: 0.4 }); }
   const god = f.hitPush ? W.ents.find((e) => e.side === "e" && e.zoneSpell && axFoeAlive(e)) : null;
   axHeroes(W).forEach((h) => { if (!axHeroAlive(h)) return; const d = (h.x - f.x) * f.dir; if (d > -15 && d < T.reach * (f.reachK || 1) + 20 && axJy(h) < 100) {
     /* お嬢の扇：女神から遠ざける向きへ吹き飛ばす（吹き飛ばしの起点を女神の位置にする） */
-    const v = axDamage(W, f, h, T.val, { heavy: T.heavy, unblock: T.unblock, kb: f.type === "heavy" || !!f.hitPush, ...(f.hitPush ? { x: god ? god.x : f.x } : {}) });
+    const v = axDamage(W, f, h, T.val, { heavy: T.heavy, unblock: T.unblock || !!f.unbNow, kb: f.type === "heavy" || !!f.hitPush, ...(f.hitPush ? { x: god ? god.x : f.x } : {}) });
     if (v > 0 && f.hitStun) axStunHero(W, h, f.hitStun); } });
   MG_SND.swish();
 }
@@ -115816,6 +116298,7 @@ function azBlow(W, f) {
   if (f.st !== "die") { f.hp = 0; axFoeSet(W, f, "die"); W.kills += 1; (W.killed = W.killed || []).push("zako"); }
 }
 function axFoeStep(W, f, dt) {
+  if (f.flee && f.st !== "die" && axPthFlee(W, f, dt)) return; /* 2026-12-14 山羊のテーマ：総崩れ */
   if (f.gHeld > W.t && f.type !== "boss") { f.st = "hurt"; return; } /* 星の獄でつかまれている間は動けない */
   if (f.type === "boss") { abStep(W, f, dt); return; }
   const T = AZ_TYPE[f.type];
@@ -115850,7 +116333,7 @@ function axFoeStep(W, f, dt) {
         return;
       }
       if (f.t >= T.act) axFoeSet(W, f, "rec"); return;
-    case "rec": if (f.type === "bomber") return; if (f.t >= (f.lady ? f.lr : T.rec)) { axTokFree(W, f); const C = f.lady ? AXL[f.lady].cd : T.cd; f.cd = W.t + 1000 * (C[0] + Math.random() * (C[1] - C[0])) * (f.rkK ? f.rkK.cd : 1);
+    case "rec": if (f.type === "bomber") return; if (f.t >= (f.lady ? f.lr : T.rec)) { axTokFree(W, f); const C = f.lady ? AXL[f.lady].cd : T.cd; f.cd = W.t + 1000 * (C[0] + Math.random() * (C[1] - C[0])) * (f.rkK ? f.rkK.cd : 1) * (W.form && W.form.boost && !f.lady ? AX_BOOST.CD : 1) * axPthCd(W, f); /* 2026-12-13 強さの底上げ：攻撃の間隔・テーマ */
       if (f.rkK && Math.random() < (f.type === "caster" && f.rk >= 10 ? 0.5 : f.rkK.chain)) { f.cd = W.t + 120; f.chainWin = true; } /* 段5から：すぐもう一度（連携）。段10からの術士は続けて唱える */
       axFoeSet(W, f, hov ? "rise" : "idle"); } return;
     default: break;
@@ -115869,7 +116352,7 @@ function axFoeStep(W, f, dt) {
         if (big) { f.dgT = W.t + 1200; if (Math.random() < f.rkK.dodge) { const away = Math.sign(f.x - big.x) || 1; f.x = axClampX(f.x + away * 130); f.dir = -away; W.fx.push({ id: ++W.n, k: "dust", x: f.x, h: 0, t: 0, life: 0.3 }); axPop(W, f.x, (f.h || 90) + 30, W.ja === false ? "Read it!" : "見切り", "#E8E0FF"); f.mv = 0; return; } } }
       if (f.type === "heavy") { const want = Math.sign(dx) || f.dir; if (want !== f.dir) { if (!f.turnAt) f.turnAt = W.t + 800; if (W.t >= f.turnAt) { f.dir = want; f.turnAt = 0; } } else f.turnAt = 0; }
       else if (f.type !== "support") f.dir = Math.sign(dx) || f.dir;
-      const can = W.t >= f.cd && W.tok < W.D.atOnce;
+      const can = W.t >= f.cd && W.tok < W.D.atOnce + (W.rushUntil > W.t ? 1 : 0); /* 牡羊のテーマ：始めの突撃 */
       if (f.lady) { if (axLadyThink(W, f, h, dx, ad, can)) return; }
       else if (hov) {
         if (can && ad < 70) { f.tok = true; W.tok += 1; f.mark = h.x; f.windN += 1; axFoeSet(W, f, "wind"); f.mv = 0; return; }
@@ -115895,8 +116378,9 @@ function axFoeStep(W, f, dt) {
         const pick = hurt || al.filter((o) => o !== f && !(o.buffT > W.t))[0];
         if (W.t >= f.cd && pick && f.x > 60 && f.x < AX.WW - 60) { f.windN += 1; f.mark = pick.id; f.sk = hurt ? "heal" : "buff"; axFoeSet(W, f, "wind"); f.mv = 0; return; }
       } else if (f.type === "archer") {
-        if (ad < 200) f.mv = -Math.sign(dx); else if (ad > T.band + 80) f.mv = Math.sign(dx); else f.mv = 0;
-        if (can && ad < T.reach && ad > 120 && f.x > 60 && f.x < AX.WW - 60) { f.tok = true; W.tok += 1; f.windN += 1; axFoeSet(W, f, "wind"); f.mv = 0; return; }
+        const kk = (axPthHas(W, "kite") ? AX_PTH_K.KITE : 1) * (axPthHas(W, "form") ? 1.2 : 1), rr = T.reach * (f.hawkT > W.t ? 1.3 : 1); /* 射手のテーマ：間合いを広く・鷹の目 */
+        if (ad < 200 * kk) f.mv = -Math.sign(dx); else if (ad > T.band * kk + 80) f.mv = Math.sign(dx); else f.mv = 0;
+        if (can && ad < rr && ad > 120 && f.x > 60 && f.x < AX.WW - 60) { f.tok = true; W.tok += 1; f.windN += 1; axFoeSet(W, f, "wind"); f.mv = 0; return; }
       } else {
         const want = can ? T.band : T.reach + 70 + (parseInt(f.id.slice(1), 10) % 3) * 30;
         if (can && ad <= T.reach) { f.tok = true; W.tok += 1; f.windN += 1; axFoeSet(W, f, "wind"); f.mv = 0; return; }
@@ -115905,7 +116389,7 @@ function axFoeStep(W, f, dt) {
       }
     }
   }
-  const sp = T.spd * (f.mv && Math.sign(f.mv) !== f.dir ? 0.7 : 1) * (f.shiny === "fast" ? 1.5 : 1) * (f.rkK ? f.rkK.spd : 1);
+  const sp = T.spd * (f.mv && Math.sign(f.mv) !== f.dir ? 0.7 : 1) * (f.shiny === "fast" ? 1.5 : 1) * (f.rkK ? f.rkK.spd : 1) * axPthSpd(W, f);
   if (f.mv) f.x = axClampX(f.x + f.mv * sp * dt);
   f.st = f.mv ? "move" : "idle";
 }
@@ -116076,7 +116560,7 @@ function axCpu(W, e, dt) {
     const els = AX_SIGN_ELS[e.key] || ["light"], tp = e.tp / (e.tpMax || AX_TP.MAX), k = Math.random() < 0.7 ? axPickArt(els, tp > 0.7 && Math.random() < 0.3 ? [3] : [1, 2]) : null;
     axCast(W, e, k && axCanCast(e, k, W) ? k : "atk"); return; }
   /* 溜め強攻撃：中距離で、敵が攻撃していないとき（派手好きほど使う） */
-  if (ad > 230 && ad < 450 && t.st !== "wind" && t.st !== "act" && !e.held && Math.random() < (W.req && W.req.k === "now" && W.t < W.req.until ? 1 : 0.15 + 0.35 * e.pers[3]) && e.fr.cha && e.tp >= AX_TP.CHA + 30 && !(e.spirit && W.t < e.spirit.until) && !(t.hp / t.hpMax < 0.15 && L !== e && !W.auto)) { axPress(W, e); ai.relAt = W.t + AX.FULL + 80; return; }
+  if (axChaIn(e, ad) && t.st !== "wind" && t.st !== "act" && !e.held && Math.random() < (W.req && W.req.k === "now" && W.t < W.req.until ? 1 : 0.15 + 0.35 * e.pers[3]) && e.fr.cha && e.tp >= AX_TP.CHA + 30 && !(e.spirit && W.t < e.spirit.until) && !(t.hp / t.hpMax < 0.15 && L !== e && !W.auto)) { axPress(W, e); ai.relAt = W.t + AX.FULL + 80; return; }
   if (ad <= reach || far) { if (!e.held) { axPress(W, e); ai.relAt = W.t + 60; } return; }
   if (holdEdge) { inp.mv = 0; return; } /* 溶岩の縁で待つ */
   go(sg);
@@ -116240,7 +116724,7 @@ function axfPos(W, f, v) {
   if (f.posMax == null) f.posMax = AXF.POS[f.size] || 60;
   if (f.pos == null) f.pos = f.posMax;
   if (f.st === "crum" || f.st === "die" || f.st === "spawn") return;
-  if ((f.sa && f.st === "wind" && (!f.lady || f.chant)) || (f.armor && (f.st === "wind" || f.st === "act"))) return; /* スーパーアーマー中は体勢も崩れない */
+  if (f.saT > W.t || f.grtT > W.t || (f.sa && f.st === "wind" && (!f.lady || f.chant)) || (f.armor && (f.st === "wind" || f.st === "act"))) return; /* スーパーアーマー中は体勢も崩れない */
   f.pos -= v; f.posT = W.t;
   if (f.pos <= 0) { f.pos = f.posMax; f.jinUsed = false; axFoeSet(W, f, "crum"); f.y = 0; axTokFree(W, f); W.fx.push({ id: ++W.n, k: "afx", kind: "crum", x: f.x, h: 20, r: 110, t: 0, life: 0.7 }); axPop(W, f.x, f.h + 40, W.ja === false ? "Crumbled!" : "崩れた！", "#FFD84A", true); W.quake = Math.max(W.quake, 0.15); axfSty(W, 15); MG_SND.boom(); }
 }
@@ -120167,20 +120651,22 @@ function axStep(W, dt) {
   H.forEach((e) => axHeroStep(W, e, dt));
   const fdt = axfFoeDt(W, dt);
   const smK = W.slowmo && W.t - W.slowmo.t0 < W.slowmo.life ? 0.3 : 1; /* 星の獄のスロー */
-  W.ents.forEach((f) => { if (f.side === "e" && !f.gone) axFoeStep(W, f, (f.slowT > W.t ? fdt * f.slowK : fdt) * smK); }); /* 鈍りの霧（f.slowT/slowK） */
+  W.ents.forEach((f) => { if (f.side === "e" && !f.gone && !f.trap && !(f.brwT > W.t)) { const x0 = f.x; axFoeStep(W, f, (f.slowT > W.t ? fdt * f.slowK : fdt) * smK); if (W.walls && W.walls.length) axWallBlock(W, f, x0); } }); /* 2026-12-13 壁は敵を通さない */ /* 鈍りの霧（f.slowT/slowK） */
   axBombStep(W, fdt);
   axcStep(W, dt); axbStep(W); axfStep(W, dt); axfStageStep(W, dt); axfEdgeStep(W, dt); axgStep(W, dt);
   /* 敵の所に生じる絵 */
   const spHit = (q, st) => { if (!st.hit) return; const fin = q.lh == null || q.lh < 0 || q.i === q.lh; /* 2026-12-12 吹き飛ばし・打ち上げは最後の当たりだけ（宙に浮いたまま当たり続けないように） */ const own = W.ents.find((x) => x.id === q.own) || H[0];
-    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const ok = q.lane ? (() => { const d = (t.x - q.x) * q.dir; return st.hx && d >= st.hx[0] - t.w / 2 && d <= st.hx[1] + t.w / 2; })() : Math.abs(t.x - q.x) < (q.hw || 50) + t.w / 2; if (ok && t.y < 300 && q.sHit) { if (own && own.side === "p") axRbTrig(W, own, [t]); return; } /* 虹必殺：設置が触れたらスロー（痛さ0） */ if (ok && t.y < 300) { if (q.vx && !fin && t.type !== "boss" && t.size !== "xl") t.x = axClampX(t.x + q.dir * 36); /* 進む波は敵を前へ運ぶ */ axDamage(W, own, t, q.dmg * (st.dk || 1), { mag: true, spot: true, evk: "s" + q.id, evz: q.evz, kb: q.kb && fin, kbK: (q.kbR ? 0.9 + Math.random() * 1.5 : 1) * (q.kbX || 1), launch: q.launch && fin, brk: q.kb && fin, hk: q.hk, stun: q.stun }); } }); };
+    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const ok = q.lane ? (() => { const d = (t.x - q.x) * q.dir; return st.hx && d >= st.hx[0] - t.w / 2 && d <= st.hx[1] + t.w / 2; })() : Math.abs(t.x - q.x) < (q.hw || 50) + t.w / 2; if (ok && t.y < 300 && q.sHit) { if (own && own.side === "p" && !t.trap && !(t.brwT > W.t)) axRbTrig(W, own, [t]); return; } /* 2026-12-14 罠・潜った蠍には当たらない */ /* 虹必殺：設置が触れたらスロー（痛さ0） */ if (ok && t.y < 300) { if (q.vx && !fin && t.type !== "boss" && t.size !== "xl") t.x = axClampX(t.x + q.dir * 36); /* 進む波は敵を前へ運ぶ */ axDamage(W, own, t, q.dmg * (st.dk || 1), { mag: true, spot: true, evk: "s" + q.id, evz: q.evz, kb: q.kb && fin, kbK: (q.kbR ? 0.9 + Math.random() * 1.5 : 1) * (q.kbX || 1), launch: q.launch && fin, brk: q.kb && fin, hk: q.hk, stun: q.stun }); if (q.dispel) axDispel(W, t); } }); };
   W.spots.forEach((q) => { if (q.vx) q.x = axClampX(q.x + q.dir * q.vx * dt); /* 前へ進む設置（魚の大波） */ if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
   W.spots = W.spots.filter((q) => q.i < q.fr.length);
+  axWallStep(W); axPotStep(W, dt); axPthStep(W, dt); axRainStep(W); /* 2026-12-13 壁・乙女の薬・テーマのバフ・矢の雨 */
   /* 飛ぶ物 */
   W.shots.forEach((s) => { s.t += dt; });
   W.shots = W.shots.filter((s) => {
     if (s.side === "e") {
       const mir = W.gim && W.gim.objs.find((o) => o.k === "mirror"); const ex0 = s.ex;
       s.ex += s.vx * fdt;
+      if (!s.sp && W.walls && W.walls.length) { const w = W.walls.find((q) => q.hp > 0 && (ex0 - q.x) * (s.ex - q.x) <= 0 && s.eh < AX_WALL.H + 10); if (w) { axWallHurt(W, w); return false; } } /* 2026-12-13 壁は敵の飛ぶ物理を止める（術は通る） */
       if (mir && (ex0 - mir.x) * (s.ex - mir.x) <= 0) { const sh = s.att; if (sh && axFoeAlive(sh)) axgHurt(W, sh, 0.15, { x: mir.x }); axPop(W, mir.x, 180, W.ja === false ? "Reflected" : "はね返した", "#C8E8FF"); return false; } /* 鏡は敵の飛び道具を返す */
       const hit = H.find((h) => axHeroAlive(h) && Math.abs(h.x - s.ex) < 24 && axJy(h) < s.eh + 20 && axJy(h) + 170 > s.eh);
       if (hit) { if (hit.inv <= 0) axDamage(W, s.att, hit, s.val, { x: s.ex - Math.sign(s.vx), spell: s.sp, sc: s.lt || (s.sp ? "#9AD8FF" : undefined) }); else axfJustDodge(W, hit, s.att || { side: "e" }); return hit.inv > 0; }
@@ -120190,9 +120676,10 @@ function axStep(W, dt) {
     const a = (s.a || 0) * Math.PI / 180, bx = s.x + Math.cos(a) * s.v * s.t, by = s.y + Math.sin(a) * s.v * s.t + (s.wob ? Math.sin(s.t * 22) * 10 * s.wob : 0);
     const sx = s.P + s.dir * (bx - 100), sy = by + 60 + (AX.GY - 310), hh = AX.GY - sy;
     s.sx = sx; s.sy = sy;
+    if (s.sprt) { if (s.el) s.kind = "sprt_" + s.el + "_" + (Math.floor(s.t * 8) % 2); const tg = W.ents.find((o) => axFoeAlive(o) && !o.trap && !(o.brwT > W.t) && Math.abs(sx - o.x) < (o.w || 60) / 2 + 22 && hh > (o.y || 0) - 30 && hh < (o.y || 0) + (o.h || 120) + 30); if (tg) { axSprtHit(W, own, tg, s); return false; } } /* 2026-12-14 双子の精霊：当たると投げ＋その場で術 */
     if (s.life && s.t * 1000 > s.life) return false;
     if (s.stopY != null && by > s.stopY) { W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(sx - t.x) < 44 + t.w / 2 && t.y < 60) axDamage(W, own, t, AX.SHOT, { mag: true, hk: s.hk, evk: "h" + s.id, evz: s.evz }); }); return false; }
-    if (s.stopY == null && s.v > 0) {
+    if (s.stopY == null && s.v > 0 && !s.sprt) {
       for (const t of W.ents) { if (!axFoeAlive(t) || s.hit[t.id]) continue; if (Math.abs(sx - t.x) < t.w / 2 + 8 && hh > t.y - 14 && hh < t.y + t.h + 14) { s.hit[t.id] = 1; axDamage(W, own, t, s.dmg || AX.SHOT, { mag: true, evk: "h" + s.id, evz: s.evz, kb: s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear), kbK: (s.kbR ? 0.9 + Math.random() * 1.5 : 1) * (s.kbX || 1), brk: s.kb, hk: s.hk, stun: s.stun }); if (!s.pierce && !(t.evM && t.evM["h" + s.id])) return false; } } /* かわされた弾はそのまま飛ぶ */
     }
     return sx > -80 && sx < AX.WW + 80 && sy < AX.H + 20 && s.t < (s.maxT || 1.6);
@@ -120205,12 +120692,12 @@ function axStep(W, dt) {
   W.ents = W.ents.filter((e) => !e.gone);
   /* 波と勝ち負け */
   if (W.phase === "fight") {
-    const alive = W.ents.filter((f) => f.side === "e" && f.st !== "die").length;
+    const alive = W.ents.filter((f) => f.side === "e" && f.st !== "die" && !f.trap && !f.decoy && !f.gone).length; /* 2026-12-14 設置物と分身は数えない */
     if (!W.saidStart && W.t > 900) { W.saidStart = true; btEvent(W, "start", H[Math.floor(Math.random() * H.length)]); }
     const lastOne = W.form.boss ? W.ents.some((f) => f.type === "boss" && f.hp / f.hpMax < 0.15 && f.st !== "die") : W.wi >= W.form.waves.length && alive === 1 && W.ents.some((f) => f.side === "e" && f.st !== "die" && f.st !== "spawn");
     if (!W.saidLast && lastOne) { W.saidLast = true; btEvent(W, "last", null); }
     if (W.wi < W.form.waves.length && alive <= 1) axSpawnWave(W);
-    else if (W.wi >= W.form.waves.length && alive === 0) { W.phase = "win"; W.endT = W.t; W.goldGot = Math.round(W.killG || 0); H.forEach((h) => { if (axHeroAlive(h)) { h.st = "win"; h.pz = h.fr && h.fr.win ? "win" : "i"; h.fi = 0; h.ft = 0; h.held = false; } }); MG_SND.good(); btEvent(W, "win", null); }
+    else if (W.wi >= W.form.waves.length && alive === 0) { W.phase = "win"; W.endT = W.t; if (W.pth && W.travel) axPthSay(W); W.goldGot = Math.round(W.killG || 0); H.forEach((h) => { if (axHeroAlive(h)) { h.st = "win"; h.pz = h.fr && h.fr.win ? "win" : "i"; h.fi = 0; h.ft = 0; h.held = false; } }); MG_SND.good(); btEvent(W, "win", null); }
     if (!H.some(axHeroAlive)) { W.phase = "lose"; W.endT = W.t; MG_SND.end(); }
   }
   H.forEach((h) => { if (h.lowSaid && h.hp / h.hpMax > 0.5) h.lowSaid = false; });
@@ -120705,13 +121192,13 @@ function ActionMode({ lang }) {
     const bk = axHeroes(W).map((h) => h.key); axHeroes(W).forEach((h) => { F.S.hp[h.key] = Math.max(1, h.hp); F.S.tp[h.key] = h.tp; });
     const bl = {}; axHeroes(W).forEach((h) => { bl[h.key] = h.look; });
     if (bk.join(",") !== F.S.keys.join(",") || bk.some((k) => (F.S.looks && F.S.looks[k]) !== bl[k])) { const S = F.S, lx = F.ents[F.lead].x; S.keys = bk; S.looks = bl; FRS.current = bk.map((k) => FRK.current[k + "@" + bl[k]] || FRK.current[k] || {}); F.ents = bk.map((k, i) => { const h = axHero(k, bl[k] || S.look, i, S.lv || 1); h.fr = FRS.current[i]; h.hp = Math.max(1, Math.min(h.hpMax, S.hp[k])); h.tp = S.tp[k] != null ? S.tp[k] : h.tpMax; h.x = Math.max(60, lx - i * 50); return h; }); F.lead = 0; F.trail = []; }
-    if (W.phase === "win") { W.ents.forEach((h) => { if (h.side !== "p") return; const o = F.ents.find((x) => x.key === h.key); if (!o) return; o.hp = Math.max(1, h.hp); o.tp = h.tp; o.stat = {}; o.st = "idle"; }); const rw = axReward(W, F.S.lv || 1, W.star || 1); F.S.gold += rw.gold; F.S.exp = (F.S.exp || 0) + rw.exp; const up = axLvUp(F);
+    if (W.phase === "win") { W.ents.forEach((h) => { if (h.side !== "p") return; const o = F.ents.find((x) => x.key === h.key); if (!o) return; o.hp = Math.max(1, h.hp); o.tp = h.tp; o.stat = {}; o.st = "idle"; }); const rw = axReward(W, F.S.lv || 1, W.star || 1); F.S.gold += rw.gold; F.S.exp = (F.S.exp || 0) + rw.exp; const up = axLvUp(F); if (rw.xr <= 0.2 && !F.S.xpTip && !up) { F.S.xpTip = 1; F.msg = { text: ja ? "このあたりの敵では、もう経験値がほとんど入らない。先へ進もう。" : "Foes around here barely give EXP now. Press on ahead.", t: F.t }; } /* 2026-12-14 */
       if (up) { F.banner = { text: [`レベル ${F.S.lv}！`, `Level ${F.S.lv}!`], t: F.t }; if (up.length) F.msg = { text: (ja ? "使えるようになった：" : "Unlocked: ") + up.map((u) => (ja ? u.name[0] : u.name[1])).join("・"), t: F.t }; MG_SND.good(); } if (W.form.bonus && !W.fled) { const tb = W.form.bonus.tier, D = AXB_DROP[tb], T = AXB_TIERS[tb], got = []; const g = Math.round(rw.gold * (D.gold - 1)); F.S.gold += g; got.push((ja ? "お金 +" : "Gold +") + g);
         Object.entries(D.items).forEach(([k, n]) => { F.bag[k] = Math.min(AX_CAP[k] || 9, (F.bag[k] || 0) + n); got.push((ja ? AX_ITEM[k].name[0] : AX_ITEM[k].name[1]) + "×" + n); });
         if (D.card) { const nc = axfGainCard(F.S); if (nc != null) got.push(ja ? `札「${MAJOR_NAME[nc]}」` : `Card "${majorName(nc, "en")}"`); }
         F.banner = { text: [`${T.n[0]}パーティーを倒した！`, `${T.n[1]} party defeated!`], t: F.t }; F.msg = { text: (ja ? "落とし物：" : "Dropped: ") + got.join("・"), t: F.t }; MG_SND.good(); }
       const ob = F.objs.find((o) => o.id === W.encObj); if (ob) { ob.gone = true; if (F.S.dg && F.A.R && ob.k === "foe") F.S.dg.cleared[F.area + ":" + ob.i] = 1; } if (W.encBoss) { F.S.boss[W.encBoss] = 1; if (/^ladies_/.test(W.encBoss)) { const nk = fdKeyHere(F.area); if (nk && !(F.S.skey && F.S.skey[nk]) && ob) F.objs.push({ id: ++F.n, k: "orb", x: ob.x, sg: nk, c: nk }); F.objs.forEach((q) => { if (q.k === "wdoor") q.open = true; }); if (F.msg && F.msg.wd) F.msg = null; } /* 守り手を倒すとその場にオーブ。奥のワープ扉が開く */ { const nc = axfGainCard(F.S), art = Object.keys(AX_SPELL).find((k) => AX_SPELL[k].boss === W.encBoss); F.msg2 = { text: [(nc != null ? (ja ? `札「${MAJOR_NAME[nc]}」を手に入れた。` : `Got the card "${majorName(nc, "en")}". `) : "") + (art ? (ja ? `術「${AX_SPELL[art].name[0]}」を受け継いだ。` : `Inherited the art "${AX_SPELL[art].name[1]}".`) : "")].join(""), t: F.t }; } if (/^ladies_/.test(W.encBoss) && F.objs.some((q) => q.k === "wdoor") && F.msg2) F.msg2.text = (F.msg2.text ? F.msg2.text + " " : "") + (ja ? "神殿の奥で、村へ通じる扉が開いた。" : "Deep in the temple, a door to the village opened."); if (W.encBoss === "boss0") { F.msg = { text: FD_TEXT[ja ? "ja" : "en"].nueTeach, t: F.t + 2500 }; F.banner = { text: ["溜め強攻撃を覚えた", "Learned: Charged attack"], t: F.t }; } } fdKeep(F); fdSave(F.S); Wr.current = F; }
-    else { const S = F.S, inDg = F.A.R && S.dg; if (inDg) { const back = S.dg.last || ["dg:" + F.A.dg + ":a", 200]; S.area = back[0]; S.x = back[1]; S.dg.cleared = {}; } else { S.area = "town1"; S.x = 200; } S.hp = {}; S.tp = {}; S.mrk = null; fdSave(S); Wr.current = fdWorld(S, FRS.current); Wr.current.msg = { text: inDg ? (ja ? "最後に休んだ場所で目を覚ました。" : "You woke where you last rested.") : (ja ? "町の宿で目を覚ました。" : "You woke up at the town inn."), t: 0 }; }
+    else { const S = F.S, inDg = F.A.R && S.dg; let wk = null; if (inDg) { const back = S.dg.last || ["dg:" + F.A.dg + ":a", 200]; S.area = back[0]; S.x = back[1]; S.dg.cleared = {}; } else { wk = fdWakeSpot(F.area); S.area = wk.area; S.x = wk.x; } /* 2026-12-14 1個前の MAP の泉（fdWakeSpot） */ S.hp = {}; S.tp = {}; S.mrk = null; fdSave(S); Wr.current = fdWorld(S, FRS.current); Wr.current.calmT = 4000; Wr.current.msg = { text: inDg ? (ja ? "最後に休んだ場所で目を覚ました。" : "You woke where you last rested.") : wk && wk.k === "spring" ? (ja ? "泉のほとりで目を覚ました。" : "You woke up by a spring.") : (ja ? "宿で目を覚ました。" : "You woke up at the inn."), t: 0 }; }
     Fr.current = null; setScr("field"); };
   const doInteract = () => { const F = Wr.current; if (!F || !F.field || F.menu) return; const r = fdInteract(F, ja); if (r === "save") { fdKeep(F); fdSave(F.S); } };
   /* 準備の画面にいる間に、選んだ4人の絵を手の空いたときに作っておく（戦いを始めてから作ると、最初の戦いが重くなる） */
@@ -120730,7 +121217,7 @@ function ActionMode({ lang }) {
       try {
         if (PHP.current.wait || PHP.current.menu) { /* スマホ：横にするのを待つ・≡ を開いている間は止める */ }
         else if (W && W.field && W.pf) { pfGameStep(W, dt, ja); if (W.go) goArea(W); }
-        else if (W && W.field) { if (!W.menu && !W.ending) fdStep(W, dt, ja); if (W.dirty) { W.dirty = false; fdKeep(W); fdSave(W.S); } if (W.enc) toBattle(W); else if (W.go) goArea(W); }
+        else if (W && W.field) { if (W.menu && W.menu.k === "roul") { W.t += dt * 1000; if (W.t - W.menu.t0 > FD_ROUL_SPIN + FD_ROUL_AUTO) fdRoulClose(W); } else if (!W.menu && !W.ending) fdStep(W, dt, ja); if (W.dirty) { W.dirty = false; fdKeep(W); fdSave(W.S); } if (W.enc) toBattle(W); else if (W.go) goArea(W); }
         else if (W && !W.pause) axStep(W, dt);
         axCamStep(Wr.current, dt); if (Wr.current && Wr.current.pf) pfDraw(PCV.current, Wr.current); axDrawHeroes(CV.current, Wr.current);
       } catch (er) { if (typeof console !== "undefined") console.error("[ax]", er && er.message); }
@@ -120749,6 +121236,7 @@ function ActionMode({ lang }) {
     const typing = (e) => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
     const PFJ = { x: 1, k: 1, " ": 1, z: 1, j: 1, ArrowUp: 1, Enter: 1 }; /* 足場ステージ：攻撃は無いので、跳ぶ（↑・X・Space・Z） */
     const kd = (e) => { if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = nk(e), W = Wr.current, p = lead(); if (!W || !p) return;
+      if (W.field && W.menu && W.menu.k === "roul") { if (!e.repeat && /^(Enter| |z|j|x|Escape|ArrowUp)$/.test(k)) { e.preventDefault(); fdRoulTap(W); } return; } /* 2026-12-13 宝箱のルーレット */
       if (W.pf) { if (PFJ[k]) { e.preventDefault(); if (!e.repeat) W.pf.jh = true; } else if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); } else if (k === "Escape" && W.pf.menu === "set") W.pf.menu = null; return; }
       if ((k === "ArrowUp" || k === "ArrowDown") && !W.auto) { e.preventDefault(); ks[k] = true; upd(); if (!e.repeat) (k === "ArrowUp" ? axGesUp : axGesDn)(KG, true, kapi()); return; } /* 2026-12-13 ↑：1回目は調べる（フィールド）・2回でジャンプ・押したままで溜め。↓：押したまま溜めて離す＝遠めのバックステップ・2回＝マジックガード（戦いだけ） */
       if (W.field && (k === "q" || k === "Tab" || k === "u" || k === "o")) return;
@@ -120909,7 +121397,8 @@ function ActionMode({ lang }) {
           {F.msg2 && F.t - F.msg2.t < 5000 && !(F.msg && F.t - F.msg.t < 3200) && <div className="fd-msg">{F.msg2.text}</div>}
           {/* ⚠️ 2026-11-28 Aki「最終ステージをクリアして夢から覚めて終わり」。ボタンで町の宿へ（旅の記録は残す） */}
           {F.ending && <div className="fd-ending"><p>{FD_TEXT[ja ? "ja" : "en"].wake1}</p><b>{ja ? "おわり" : "The End"}</b><button type="button" className="ax-go sm" onClick={() => { F.ending = false; S.area = "town1"; S.x = 200; fdSave(S); Wr.current = fdWorld(S, FRS.current); tick((v) => v + 1); }}>{ja ? "はじめの町へ" : "Back to the first town"}</button></div>}
-          {M && <div className="ax-menu">
+          {M && M.k === "roul" && <FdRoul M={M} now={F.t} ja={ja} onTap={() => { fdRoulTap(F); tick((v) => v + 1); }} />}
+          {M && M.k !== "roul" && <div className="ax-menu">
             <div className="ax-menu-h">{M.k === "set" ? (ja ? "設定" : "Settings") : M.k === "deck" ? (ja ? `札の山（${(S.deck || []).length}/${AXF.CARD_N}）` : `Deck (${(S.deck || []).length}/${AXF.CARD_N})`) : M.k === "boon" ? (ja ? "星の加護を1つ選ぶ" : "Choose a Star Blessing") : L2(FD_PLACE[M.k])}　{ja ? "お金" : "Gold"} {S.gold}<button type="button" className="train-seeb" onClick={closeM}>{ja ? "出る" : "Leave"}</button></div>
             {M.k === "inn" && <div><div className="ax-note">{ja ? `一晩泊まると、全員が元気になります（${inn}）。` : `Rest for the night to restore everyone (${inn}).`}</div><button type="button" className="ax-go sm" disabled={S.gold < inn} onClick={() => { S.gold -= inn; F.ents.forEach((h) => { h.hp = h.hpMax; h.tp = h.tpMax; h.stat = {}; }); fdKeep(F); fdSave(S); F.msg = { text: ja ? "ぐっすり眠った。" : "You slept well.", t: F.t }; F.menu = null; MG_SND.good(); tick((v) => v + 1); }}>{ja ? "泊まる" : "Stay"}</button></div>}
             {M.k === "shop" && <div className="ax-menu-l">{Object.keys(AX_PRICE).map((k) => { const pr = Math.round(AX_PRICE[k] * AX_GOLD_UNIT), n = F.bag[k] || 0; return <button key={k} type="button" className="ax-mi" disabled={S.gold < pr || n >= AX_CAP[k]} onClick={() => { S.gold -= pr; F.bag[k] = n + 1; fdKeep(F); fdSave(S); MG_SND.ping(); tick((v) => v + 1); }}><img alt="" src={axSvgUrl("ic|" + k, () => OO_ITEM_ICON(k))} />{L2(AX_ITEM[k].name)}<small>{pr}・{ja ? "持" : "own"}{n}</small></button>; })}</div>}
@@ -121013,7 +121502,8 @@ function ActionMode({ lang }) {
             {h.st === "cast" && <img className="ax-hero" alt="" src={axSvgUrl("cc|" + Math.floor(W.t / 150) % 4 + HF_SIGN(h.key), () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -60 420 322" width="420" height="322">${haCircle(HA_COL[HF_SIGN(h.key)] || "#FFF", 1, Math.floor(W.t / 150) % 4)}</svg>`)} style={{ left: X(h.x - 170), top: Y(AX.GY - 310), width: pc(420, AX.W), zIndex: 1 }} />}
             {h.idx === W.lead && h.st !== "ko" && <div className="ax-lead" style={{ left: X(h.x - 8), top: Y(AX.GY - 222 - jy), width: pc(16, AX.W), borderTopColor: HA_COL[HF_SIGN(h.key)] || "#FFF" }} />}
           </div>; })}
-        {W.fx.map((q) => (q.k === "spark" ? <img key={q.id} className="train-shot" alt="" src={axSparkSrc(q.kind, q.col)} style={{ left: X(q.x - 35), top: Y(AX.GY - q.h - 35), width: pc(70, AX.W), opacity: 1 - q.t / q.life }} />
+        {W.fx.map((q) => (q.k === "sprtC" ? (() => { const a = q.t * 11, kd = "sprt_" + q.el + "_" + (Math.floor(q.t * 10) % 2); return <img key={q.id} className="train-shot" alt="" src={axSvgUrl("shot|" + kd + "|" + q.c, () => heroShotSvg(kd, q.c, 1))} style={{ left: X(q.x + Math.cos(a) * 46 - 45), top: Y(AX.GY - q.h - Math.sin(a) * 26 - 26), width: pc(90, AX.W), opacity: Math.min(1, 3 * (1 - q.t / q.life)), transform: `scaleX(${Math.sin(a) > 0 ? -1 : 1})` }} />; })() /* 2026-12-14 精霊がまとわりつく */
+          : q.k === "spark" ? <img key={q.id} className="train-shot" alt="" src={axSparkSrc(q.kind, q.col)} style={{ left: X(q.x - 35), top: Y(AX.GY - q.h - 35), width: pc(70, AX.W), opacity: 1 - q.t / q.life }} />
           : q.k === "bit" ? <i key={q.id} className="ax-bit" style={{ left: X(q.x + Math.cos(q.a) * 90 * q.t / q.life), top: Y(AX.GY - q.h - Math.sin(q.a) * 70 * q.t / q.life), background: q.col, opacity: 1 - q.t / q.life }} />
             : q.k === "dust" ? <i key={q.id} className="ax-dust" style={{ left: X(q.x - 40 - 30 * q.t / q.life), top: Y(AX.GY - 20), width: pc(80 + 60 * q.t / q.life, AX.W), opacity: 0.7 * (1 - q.t / q.life) }} />
               : q.k === "heal" ? (() => { const t = W.ents.find((h) => h.side === "p" && Math.abs(h.x - q.x) < 1e9 && h.x === q.x) || { x: q.x }, ph = Math.floor(q.t / 0.2) % 4; return <img key={q.id} className="train-shot" alt="" src={axSvgUrl("hl|" + ph, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -60 420 322" width="420" height="322">${haHealFx(ph)}</svg>`)} style={{ left: X(t.x - 170), top: Y(AX.GY - 310), width: pc(420, AX.W), opacity: 1 - q.t / q.life, zIndex: 5 }} />; })()
@@ -121070,7 +121560,7 @@ function ActionMode({ lang }) {
           {W.travel && W.phase === "win" && (() => { const rw = axReward(W, W.lockLv || 1, W.star || 1); return <div className="ax-end-s">{ja ? `経験値 +${rw.exp}　お金 +${rw.gold}` : `EXP +${rw.exp} · Gold +${rw.gold}`}</div>; })()}
           <div className="ax-end-s">{ja ? `時間 ${(W.endT / 1000).toFixed(1)}秒　受けた痛さ ${W.taken}　最大 ${W.maxCombo}ヒット　倒した数 ${W.kills}` : `Time ${(W.endT / 1000).toFixed(1)}s · Taken ${W.taken} · Max ${W.maxCombo} hits · Defeated ${W.kills}`}</div>
           {W.fun && <div className="ax-end-s">{ja ? `舞いの評価 ${AXF_STY_NAME[W.fun.styMax][0]}（報酬 ×${(1 + 0.1 * W.fun.styMax).toFixed(1)}）　ジャスト ${W.jgN || 0}　反応 ${W.rxN || 0}　陣 ${W.jinN || 0}　秘技 ${W.hiN || 0}　札 ${W.cardN || 0}` : `Style ${AXF_STY_NAME[W.fun.styMax][1]} (reward ×${(1 + 0.1 * W.fun.styMax).toFixed(1)}) · Just ${W.jgN || 0} · Reactions ${W.rxN || 0} · Formation ${W.jinN || 0} · Secret ${W.hiN || 0} · Cards ${W.cardN || 0}`}</div>}
-          {W.travel ? <div className="ax-end-b"><button type="button" className="ax-go" onClick={backToField}>{W.phase === "win" ? (ja ? "先へ" : "Continue") : (ja ? "町で目覚める" : "Wake in town")}</button></div>
+          {W.travel ? <div className="ax-end-b"><button type="button" className="ax-go" onClick={backToField}>{W.phase === "win" ? (ja ? "先へ" : "Continue") : (() => { const F0 = Fr.current, k = F0 && F0.A && F0.A.R && F0.S.dg ? "dg" : F0 ? fdWakeSpot(F0.area).k : "inn"; return k === "dg" ? (ja ? "休んだ場所で目覚める" : "Wake where you rested") : k === "spring" ? (ja ? "泉で目覚める" : "Wake at the spring") : (ja ? "宿で目覚める" : "Wake at the inn"); })()}</button></div>
             : <div className="ax-end-b"><button type="button" className="ax-go" onClick={start}>{ja ? "もう一度" : "Again"}</button><button type="button" className="train-seeb" onClick={() => { Wr.current = null; setScr("prep"); }}>{ja ? "準備に戻る" : "Back"}</button></div>}
         </div>}
       </div>
@@ -179657,6 +180147,17 @@ function TarotDrawMain() {
         .ax-gold { font-weight: 900; color: #FFE070; font-size: 18px; margin-right: 6px; }
         .fd-l { position: absolute; background-repeat: repeat-x; pointer-events: none; }
         .fd-prompt { position: absolute; transform: translateX(-50%); font-size: 11.5px; font-weight: 900; color: #2A2210; background: #F0D060; padding: 2px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none; z-index: 8; }
+        .fd-roul { position: absolute; inset: 0; z-index: 28; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, rgba(24,16,44,.6), rgba(6,4,14,.86)); cursor: pointer; }
+        .fd-roul-p { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4%; height: 92%; width: 96%; }
+        .fd-roul-i { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+        .fd-roul-h { font-size: 13px; font-weight: 900; color: #F4E4B0; letter-spacing: .12em; text-shadow: 0 1px 0 #000; }
+        .fd-roul-w { height: 100%; width: auto; aspect-ratio: 256 / 262; max-width: 56%; flex: 0 0 auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); }
+        .fd-roul-r { font-size: 15px; font-weight: 900; min-height: 21px; text-shadow: 0 1px 0 #000, 0 0 10px rgba(0,0,0,.7); }
+        .fd-roul-r b { margin-right: 8px; }
+        .fd-roul-g { font-size: 11.5px; font-weight: 800; color: #E8E0F4; min-height: 15px; text-shadow: 0 1px 0 #000; }
+        .fd-roul-l { display: flex; flex-direction: column; gap: 1px; font-size: 10.5px; font-weight: 800; color: #D8D0E8; margin-top: 2px; }
+        .fd-roul-l i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; border: 1px solid rgba(0,0,0,.6); vertical-align: -1px; }
+        .fd-roul-t { font-size: 10.5px; color: #B8B0D0; }
         .fd-msg { position: absolute; left: 4%; right: 4%; bottom: 5%; font-size: 12.5px; font-weight: 800; line-height: 1.45; background: rgba(16,12,36,.88); border: 1px solid rgba(240,208,96,.6); border-radius: 10px; padding: 7px 10px; z-index: 9; pointer-events: none; }
         .fd-map { position: absolute; left: 30%; right: 3%; top: 3%; height: 5px; border-radius: 3px; background: rgba(0,0,0,.4); }
         .fd-map > i { position: absolute; top: -2px; width: 7px; height: 9px; margin-left: -3px; border-radius: 2px; background: #FF7A5A; } .fd-map > i.me { background: #FFFFFF; z-index: 2; } .fd-map > i.chest { background: #F2C440; } .fd-map > i.spring { background: #5AB8E8; } .fd-map > i.boss { background: #C84AE8; } .ax-heat { position: absolute; left: 2%; top: 15%; z-index: 9; display: flex; gap: 6px; padding: 4px 6px; border-radius: 6px; background: rgba(10,8,16,.55); } .ax-heat > div { display: flex; align-items: center; gap: 3px; } .ax-heat span { color: #FFE8C0; font-size: 11px; min-width: 10px; text-align: center; white-space: nowrap; } .ax-heat i { display: block; width: 34px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; } .ax-heat b { display: block; height: 100%; } .ax-heat .oh { animation: axOh .4s steps(2) infinite; } @keyframes axOh { 50% { opacity: .35; } } .fd-map > i.door, .fd-map > i.lock, .fd-map > i.bar { top: -5px; width: 8px; height: 13px; margin-left: -4px; border-radius: 4px 4px 1px 1px; background: #8AD0FF; border: 1px solid #1A2A3A; z-index: 1; } .fd-map > i.lock { background: #E8A040; border-color: #FFE070; } .fd-map > i.bar { background: #B0AEB8; border-radius: 1px; }
@@ -179898,6 +180399,10 @@ function TarotDrawMain() {
         .train-dummy { position: absolute; pointer-events: none; transform-origin: 50% 96%; }
         .train-shot { position: absolute; pointer-events: none; }
         .train-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; opacity: .8; }
+        .tr-mark { position: absolute; pointer-events: none; z-index: 3; }
+        .tr-mark svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 4px rgba(255,79,160,.8)); animation: trMkB 2s ease-in-out infinite; }
+        @keyframes trMkB { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12%); } }
+        .train-pop.mk { color: #FF7ABF; font-size: 16px; }
         .train-pop { position: absolute; transform: translateX(-50%); font-weight: 900; font-size: 20px; color: #FFE070; text-shadow: 0 0 4px #000, 0 2px 0 #3A2A08; pointer-events: none; }
         .train-combo { position: absolute; right: 8px; top: 6px; font-size: 12px; font-weight: 800; background: rgba(0,0,0,.45); padding: 4px 8px; border-radius: 8px; }
         .train-combo b { font-size: 16px; color: #FFE070; }
