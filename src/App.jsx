@@ -101578,8 +101578,23 @@ function heroAct3(key, dir) {
     return [{ act: d, ms: 260, fxF: haOrb(HA_n(mz[0]), HA_n(mz[1]), 10, c) }, { act: { ...d, lean: 4 }, ms: 100, fxF: haFlash(mz[0], mz[1], 1.8, c) + `<path d="M${HA_n(mz[0])},${HA_n(mz[1] - 7)} L226,236 L230,250 L210,250 L${HA_n(mz[0])},${HA_n(mz[1] + 7)} Z" fill="${c}" opacity="0.85"/>`, spots: [haLane([haST(150, wave(80, 1.5), true, [10, 150]), haST(150, `<g opacity="0.4">${wave(80, 1.2)}</g>` + wave(200, 1.1), true, [140, 260]), haST(160, `<g opacity="0.4">${wave(200, 0.9)}</g>` + wave(300, 0.75), true, [250, 350]), haST(160, `<g opacity="0.4">${wave(300, 0.6)}</g>`)], 10)] }, { act: { ...d, lean: 4 }, ms: 140 }, { act: aim(0, 6), ms: 220 }];
   }
   if (sign === "pisces") {
-    const K = haPiscesKick(wk), wind = K.kick([[104, 196], [112, 210], [98, 228]], 16), sw = K.kick([[104, 196], [134, 212], [164, 222]], -6), f = K.foot(sw);
-    const sweep = haSweep(132, 232, 92, 20, c, 1.6) + K.blade(sw, 1.5, 6), kick4 = (o) => [{ act: wind, ms: o.wind || 150 }, { act: sw, ms: 100, hit: !!o.hit, fxF: sweep, spots: o.spots || null, shots: o.shots || null }, { act: sw, ms: 140, fxF: K.blade(sw, 1.5, 6) }, { act: sw, ms: 200 }];
+    const K = haPiscesKick(wk), B = haPiscesBody(), P = B.P, f = HA_rot([164, 222], -6); /* f：飛ぶ水の刃の出る所（前と同じ道。前の蹴り足の先） */
+    /* 2026-12-19 全身の足技。横＝全身の飛び蹴り（後ろ回し蹴りは2段目へ）／上＝立ったまま足を真上まで→宙返り（体ごと回り、まわりに大きな三日月）／下＝足を頭の上まで上げてかかと落とし */
+    /* 2026-12-19 横＝全身で飛ぶ飛び蹴り（参考画像2）。頭から蹴り足までを一直線に、斜め下へ。後ろから長い光の筋、足先に大きな当たりの光 */
+    const fly = (o) => { const fk = P({ lean: -35, hop: 46, k: 32, r: [60, 60], l: [135, 225], ar: [200, 220], al: [210, 235], x: { ghosts: [[-34, 0.36], [-68, 0.18]] } }), ft = B.foot(fk), f4 = { ...fk, hop: 30, k: 29, ghosts: [[-20, 0.25]] };
+      return [{ act: P({ lean: 14, r: [40, 120], l: [130, 70], ar: [100, 80], al: [110, 90], x: { sq: 14 } }), ms: o.wind || 130, fxB: B.smoke(92, 1.1) },
+        { act: P({ lean: -10, hop: 30, r: [-20, 90], l: [120, 150], ar: [190, 210], al: [200, 220] }), ms: 70, mv: 200, fxB: B.smoke(96, 0.9) },
+        { act: fk, ms: 110, hit: !!o.hit, rch: 250, mv: 340, spots: o.spots || null, shots: o.shots || null, fxB: [[-34, 200, 18], [30, 170, 14]].map(([o, L, w]) => { const A = 25 * Math.PI / 180, nx = -Math.sin(A), ny = Math.cos(A); return B.streak(ft[0] + nx * o - L * Math.cos(A), ft[1] + ny * o - L * Math.sin(A), ft[0] + nx * o - 10, ft[1] + ny * o - 4, w); }).join(""), fxF: B.burst(ft[0] + 12, ft[1] + 4, 42, 0.95) },
+        { act: f4, ms: 120, fxB: [[-34, 180, 14], [30, 150, 10]].map(([o, L, w]) => { const A = 25 * Math.PI / 180, nx = -Math.sin(A), ny = Math.cos(A); return B.streak(ft[0] + nx * o - L * Math.cos(A), ft[1] + 16 + ny * o - L * Math.sin(A), ft[0] + nx * o - 10, ft[1] + 12 + ny * o, w, 0.45); }).join("") }, { act: P({ lean: 10, r: [60, 110], l: [110, 80], ar: [80, -10], al: [60, -20], x: { sq: 10 } }), ms: 160, fxF: B.smoke(110, 1.3) }]; };
+    const flip = (o) => { const rk = P({ lean: -30, k: 32, r: [-30, -32], l: [125, 127], ar: [195, 210], al: [210, 230], x: { ghosts: [[0, 0.3]] } }), r2 = P({ lean: -52, hop: 6, k: 32, r: [-38, -40], l: [147, 149], ar: [205, 220], al: [220, 240] }), fr = B.foot(rk), bs = P({ lean: 0, k: 29, r: [-72, -74], l: [120, 70], ar: [200, 210], al: [210, 225] });
+      return [{ act: P({ lean: 12, r: [40, 120], l: [130, 70], ar: [100, 80], al: [110, 90], x: { sq: 18 } }), ms: Math.max(120, (o.wind || 150) - 60), fxB: B.smoke(96, 1) },
+        { act: rk, ms: 80, hit: !!o.hit, spots: o.spots || null, shots: o.shots || null, fxB: B.wave(rk, -14, 175, 46), fxF: B.burst(fr[0] + 4, fr[1] - 8, 26, 0.85) }, { act: r2, ms: 60, fxB: B.wave(r2, -26, 185, 38, 0.6) }]
+        .concat([[-120, 44], [-230, 52], [-330, 30]].map(([r, lf], i) => ({ act: { ...bs, ...haSpin(r, 150, lf), ghosts: [[0, 0.28]] }, ms: 70, fxB: (i === 1 ? B.glowBall(100, 150 - lf, 118) : "") + B.spinTrail(bs, r, 150, lf, 130 + 50 * i, 40, i === 2 ? 0.7 : 1) })),
+          [{ act: P({ lean: 8, r: [60, 110], l: [110, 80], ar: [80, -10], al: [60, -20], x: { sq: 10 } }), ms: 150, fxF: B.smoke(104, 1.3) }]); };
+    const heel = (o) => { const up = P({ lean: -40, hop: 36, k: 32, r: [-52, -54], l: [135, 145], ar: [200, 220], al: [210, 230] }), dn = P({ lean: 30, hop: 4, k: 32, r: [36, 42], l: [65, 76], ar: [150, 170], al: [160, 180], x: { ghosts: [[0, 0.32]] } }), fd = B.foot(dn);
+      return [{ act: P({ lean: 10, r: [60, 110], l: [100, 85], ar: [60, -20], al: [40, -30] }), ms: 120 }, { act: up, ms: 120, fxB: B.wave(up, -40, 150, 30, 0.5) + B.smoke(96, 1) },
+        { act: dn, ms: 100, hit: !!o.hit, spots: o.spots || null, shots: o.shots || null, fxB: B.fall(dn, -100, 165, 54), fxF: B.burst(fd[0] + 8, 236, 34, 0.9) + B.smoke(fd[0] + 20, 1.2) }, { act: P({ lean: 16, r: [50, 100], l: [120, 70], ar: [190, 200], al: [180, 190], x: { sq: 12 } }), ms: 250, fxF: B.smoke(120, 1.5) }]; };
+    const kick4 = (o) => (dir === "s" ? fly(o) : dir === "u" ? flip(o) : heel(o));
     if (dir === "s") return kick4({ shots: [{ t: "cutter", x: f[0] + 60, y: f[1] - 46, a: 0, v: 600, c: "#3A9AF0", k: 2.6, dmg: 30 }] }); /* 三日月型の大きな水の刃を前へ射出（遠距離） */
     if (dir === "u") { /* 大瀑布：発生は少し長め。三度叩きつける */
       const fall = (w, op, s) => `<path d="M${-w},-280 L${w},-280 L${HA_n(w * 1.2)},0 L${HA_n(-w * 1.2)},0 Z" fill="#3A8AE0" opacity="${op}"/><path d="M${HA_n(-w * 0.5)},-280 L${HA_n(w * 0.5)},-280 L${HA_n(w * 0.6)},0 L${HA_n(-w * 0.6)},0 Z" fill="#6AB8F8" opacity="${op}"/>` + [-0.8, -0.5, -0.2, 0.1, 0.4, 0.7].map((q, i) => `<path d="M${HA_n(w * q)},-280 L${HA_n(w * q * 1.2)},0" stroke="#E8F8FF" stroke-width="${i % 2 ? 2.4 : 4}" opacity="${HA_n(op * 0.9)}" stroke-dasharray="${34 + i * 8} ${16 + i * 4}" stroke-dashoffset="${s * 23 + i * 9}"/>`).join("");
@@ -101594,6 +101609,76 @@ function heroAct3(key, dir) {
   }
   return heroActDef0(key, "l");
 }
+/* ==== 2026-12-19 魚の足技を全身で。Aki「魚の通常攻撃自体がしょぼい。秘奥義の前提動作も範囲が狭い。魚の攻撃が足上げているだけでしょぼいからこんな感じに全身を使ったものにして。画像は魚の参考にしたキャラ。
+   特に全身を使った前回し蹴り、かかと使った後ろ回し蹴り、体の柔軟性。これらを大事に」
+   小＝踏み込みのハイキック（足がまっすぐ上まで）／中＝全身の前回し蹴り（上体を大きく反らし、両腕を後ろへ振り、足は頭の高さ）
+   横の3段目＝かかとの後ろ回し蹴り（いったん背中を向け、かかとから蹴り出す）／上＝立ったまま足を真上まで上げる蹴り→宙返り／下＝足を頭の上まで上げてかかと落とし
+   柔らかさ：蹴り足と軸足がほぼ一直線（開脚）、上体を大きく倒す。蹴り足は少し長く（当たりのコマ 32、その次 29、ふだん 25。速い蹴りで足が伸びて見える）。
+   光：蹴った足先から前へ大きく広がって飛ぶ三日月（足先で太く、前の端で細い。体の後ろに描くので足は隠れない）＋外にうすい三日月をもう一枚（届く範囲を見せる）。かかと落としは上から足先へ落ちる三日月。当たりは足先にぼかした光と細い光の筋（筋は中心まで届かせない＝交わらない）。
+   長さは前と同じ（小 330・中 460・横 590・上 680・下 590・止 630）。届く距離：小 245・中 270・止 200（前は 215・止 170）。数値は仮 ==== */
+function haPiscesBody() { const c = HA_COL.pisces, n = HA_n, D = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10;
+  const ch = (x, y, a1, a2, l1, l2) => { const k = [x + Math.cos(a1 * D) * l1, y + Math.sin(a1 * D) * l1]; return [[x, y], [R1(k[0]), R1(k[1])], [R1(k[0] + Math.cos(a2 * D) * l2), R1(k[1] + Math.sin(a2 * D) * l2)]]; };
+  /* 体の形：r＝蹴り足（腰からの角度2つ。0＝前・90＝下・-90＝上。上体の傾き lean はあとから足される）、l＝軸足、ar・al＝右腕・左腕、k＝蹴り足の長さ。fl＝背中を向ける（左右を返す） */
+  const P = (o) => { const k = o.k || 25; return { wk: 1, legOver: true, lean: o.lean || 0, hop: o.hop || 0, leg1: ch(104, 196, o.r[0], o.r[1], k, k), leg0: ch(94, 192, o.l[0], o.l[1], 23, 23), arm: ch(104, 126, o.ar[0], o.ar[1], 22, 21), armL: ch(100, 124, o.al[0], o.al[1], 22, 21), ...(o.fl ? { fl: true } : {}), ...(o.x || {}) }; };
+  const scr = (a, p) => { const q = HA_rot(p, a.lean || 0); return [R1((a.fl ? 200 - q[0] : q[0]) + (a.dx || 0)), R1(q[1] + (a.dy || 0) + (a.sq || 0) - (a.hop || 0))]; }; /* 体の点 → 画面の点 */
+  const hip = (a) => scr(a, [104, 196]), foot = (a) => scr(a, a.leg1[2]);
+  const blur = `<defs><filter id="pcB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter><filter id="pcB2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>`;
+  /* 三日月：中心 (cx,cy)・半径 r・角度 a0（尾）→ a1（足先）・太さ w。外のふちは正確な円、尾は細く先で太い */
+  const cres = (cx, cy, r, a0, a1, w, op = 1) => { const N = 26, O = [], I = [], H = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, a = (a0 + (a1 - a0) * t) * D, ww = w * (0.1 + 0.9 * Math.pow(t, 1.25)); O.push(`${n(cx + Math.cos(a) * r)},${n(cy + Math.sin(a) * r)}`); I.push(`${n(cx + Math.cos(a) * (r - ww))},${n(cy + Math.sin(a) * (r - ww))}`); H.push(`${n(cx + Math.cos(a) * (r - ww * 0.34))},${n(cy + Math.sin(a) * (r - ww * 0.34))}`); }
+    const poly = O.concat(I.slice().reverse()).join(" "), hp = O.concat(H.slice().reverse()).join(" ");
+    return blur + `<g opacity="${n(op)}"><polygon points="${poly}" fill="${c}" opacity="0.7" filter="url(#pcB)"/><polygon points="${poly}" fill="#9FD6FF" opacity="0.75"/><polygon points="${hp}" fill="#FFFFFF" opacity="0.95"/><polyline points="${O.join(" ")}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></g>`; };
+  /* うず巻きの光：尾 (a0,r0) → 先 (a1,r1)。半径も角度もなめらかに変わる。尾は細く、先で太い。帯は通り道の両側に */
+  const spiral = (cx, cy, a0, r0, a1, r1, w, op = 1, col = null) => { const N = 30, O = [], I = [], H = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, a = (a0 + (a1 - a0) * t) * D, r = r0 + (r1 - r0) * t, ww = w * (0.08 + 0.92 * Math.pow(t, 1.15)) * (t > 0.9 ? 1 - (t - 0.9) * 4 : 1), ca = Math.cos(a), sa = Math.sin(a);
+      O.push(`${n(cx + ca * (r + ww * 0.5))},${n(cy + sa * (r + ww * 0.5))}`); I.push(`${n(cx + ca * (r - ww * 0.5))},${n(cy + sa * (r - ww * 0.5))}`); H.push(`${n(cx + ca * (r + ww * 0.12))},${n(cy + sa * (r + ww * 0.12))}`); }
+    const poly = O.concat(I.slice().reverse()).join(" "), hp = O.concat(H.slice().reverse()).join(" ");
+    return blur + `<g opacity="${n(op)}"><polygon points="${poly}" fill="${col || c}" opacity="0.75" filter="url(#pcB)"/><polygon points="${poly}" fill="${col || "#9FD6FF"}" opacity="0.8"/>${col ? "" : `<polygon points="${hp}" fill="#FFFFFF" opacity="0.95"/>`}<polyline points="${O.join(" ")}" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></g>`; };
+  /* 蹴りの光の波：足先から前へ、大きく広がって飛ぶ三日月（足先で太く、前の端で細い）。aE＝前の端の角度、RE＝前の端の遠さ（腰から）。外にうすい一枚＝届く範囲 */
+  const wave = (a, aE, RE, w, op = 1) => { const h = hip(a), f = foot(a), aS = Math.atan2(f[1] - h[1], f[0] - h[0]) / D, rS = Math.hypot(f[0] - h[0], f[1] - h[1]) + 6;
+    if (h[1] + RE * 1.16 * Math.sin(aE * D) > 226) aE = Math.asin(Math.max(-1, Math.min(1, (226 - h[1]) / (RE * 1.16)))) / D; /* 前の端は地面より上で止める（外の一枚も） */
+    return spiral(h[0], h[1], aE, RE, aS, rS, w, op) + spiral(h[0], h[1], aE + (aE > aS ? 4 : -4), RE * 1.16, aS + (aE > aS ? 10 : -10), rS + 30, w * 0.34, op * 0.5); };
+  /* 上から足先へ落ちてくる三日月（かかと落とし）。a0・r0＝上の端 */
+  const fall = (a, a0, r0, w, op = 1) => { const h = hip(a), f = foot(a), a1 = Math.atan2(f[1] - h[1], f[0] - h[0]) / D, r1 = Math.hypot(f[0] - h[0], f[1] - h[1]) + 8;
+    return spiral(h[0], h[1], a0, r0, a1, r1, w, op) + spiral(h[0], h[1], a0 + 8, r0 + 26, a1 - 10, r1 + 30, w * 0.34, op * 0.5); };
+  /* 体を回すうず（後ろ回し蹴りの回り始め）：腰のまわりの横長の輪 */
+  const swirl = (cx, cy, rx, ry, w, op = 1) => { const N = 30, O = [], I = []; for (let i = 0; i <= N; i++) { const t = i / N, a = (200 + 300 * t) * D, ww = w * (0.1 + 0.9 * t), ca = Math.cos(a), sa = Math.sin(a); O.push(`${n(cx + ca * (rx + ww * 0.5))},${n(cy + sa * (ry + ww * 0.25))}`); I.push(`${n(cx + ca * (rx - ww * 0.5))},${n(cy + sa * (ry - ww * 0.25))}`); }
+    const poly = O.concat(I.slice().reverse()).join(" "); return blur + `<g opacity="${n(op)}"><polygon points="${poly}" fill="${c}" opacity="0.7" filter="url(#pcB)"/><polygon points="${poly}" fill="#CFEAFF" opacity="0.85"/></g>`; };
+  /* 宙返り中の三日月：体の中心 (100, cy−lift) のまわり。rot＝体の回り（haSpin と同じ） */
+  const spinTrail = (a, rot, cy, lift, sw, w, op = 1) => { const f = foot({ ...a, rot: 0, dx: 0, dy: 0 }), r0 = Math.hypot(f[0] - 100, f[1] - cy), a1 = Math.atan2(f[1] - cy, f[0] - 100) / D + rot;
+    return cres(100, cy - lift, r0 + 34, a1 + sw, a1, w, op) + cres(100, cy - lift, r0 + 60, a1 + sw * 0.8, a1 + 6, w * 0.36, op * 0.5); };
+  /* 当たりの光：ぼかした光＋細い光の筋（中心まで届かせない） */
+  const burst = (x, y, R, op = 1) => { let s = blur + `<g opacity="${n(op)}"><circle cx="${n(x)}" cy="${n(y)}" r="${n(R * 0.9)}" fill="${c}" opacity="0.55" filter="url(#pcB2)"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(R * 0.42)}" fill="#FFFFFF" opacity="0.95" filter="url(#pcB)"/>`;
+    for (let i = 0; i < 14; i++) { const a = (i * 360 / 14 + (i % 2 ? 9 : 0)) * D, r0 = R * 0.38, r1 = R * (i % 3 === 0 ? 1.35 : 0.95), w = R * 0.07, ca = Math.cos(a), sa = Math.sin(a);
+      s += `<polygon points="${n(x + ca * r0 - sa * w)},${n(y + sa * r0 + ca * w)} ${n(x + ca * r1)},${n(y + sa * r1)} ${n(x + ca * r0 + sa * w)},${n(y + sa * r0 - ca * w)}" fill="#EAF8FF" opacity="0.9"/>`; }
+    return s + `</g>`; };
+  const smoke = (x, k = 1) => pCloud(x, 236, 16 * k, "#E8F4FF", 0.75) + pCloud(x - 26 * k, 240, 11 * k, "#D8ECFF", 0.6); /* 軸足のしぶき */
+  const glowBall = (x, y, R, op = 1) => blur + `<circle cx="${n(x)}" cy="${n(y)}" r="${n(R)}" fill="${c}" opacity="${n(0.3 * op)}" filter="url(#pcB2)"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(R * 0.7)}" fill="#DFF2FF" opacity="${n(0.22 * op)}" filter="url(#pcB2)"/>`; /* 宙返りを包む光（ぼかす。縁を描かない） */
+  /* 2026-12-19 横に回る輪：かかとの通り道（体の奥を後ろから回って、手前の前でかかとに着く）。th0→th1（度。180＝後ろ、270＝奥、360＝前）、尾は細く先で太い */
+  const orbit = (cx, cy, rx, ry, th0, th1, w, op = 1, col = null) => { const N = 34, O = [], I = [], H = [];
+    for (let i = 0; i <= N; i++) { const t = i / N, a = (th0 + (th1 - th0) * t) * D, ww = w * (0.08 + 0.92 * Math.pow(t, 1.3)), ca = Math.cos(a), sa = Math.sin(a), k = ry / rx;
+      O.push(`${n(cx + ca * (rx + ww * 0.5))},${n(cy + sa * (ry + ww * 0.5 * k + ww * 0.25))}`); I.push(`${n(cx + ca * (rx - ww * 0.5))},${n(cy + sa * (ry - ww * 0.5 * k - ww * 0.25))}`); H.push(`${n(cx + ca * (rx + ww * 0.12))},${n(cy + sa * (ry + ww * 0.05))}`); }
+    const poly = O.concat(I.slice().reverse()).join(" "), hp = O.concat(H.slice().reverse()).join(" ");
+    return blur + `<g opacity="${n(op)}"><polygon points="${poly}" fill="${col || c}" opacity="0.75" filter="url(#pcB)"/><polygon points="${poly}" fill="${col || "#9FD6FF"}" opacity="0.8"/>${col ? "" : `<polygon points="${hp}" fill="#FFFFFF" opacity="0.95"/>`}</g>`; };
+  /* 2026-12-19 虹の帯（秘奥義の始動）：7色を少しずつずらして重ね、まん中に白 */
+  const rbWave = (a, aE, RE, w, op = 1) => { const h = hip(a), f = foot(a), aS = Math.atan2(f[1] - h[1], f[0] - h[0]) / D, rS = Math.hypot(f[0] - h[0], f[1] - h[1]) + 6;
+    if (h[1] + RE * Math.sin(aE * D) > 226) aE = Math.asin(Math.max(-1, Math.min(1, (226 - h[1]) / RE))) / D;
+    return OO_WRB_C.map((col, j) => spiral(h[0], h[1], aE, RE + (j - 3) * w * 0.14, aS, rS + (j - 3) * w * 0.1, w * 0.2, op * 0.9, col)).join("") + spiral(h[0], h[1], aE, RE, aS, rS, w * 0.1, op * 0.8); };
+  const rbOrbit = (cx, cy, rx, ry, th0, th1, w, op = 1) => OO_WRB_C.map((col, j) => orbit(cx, cy, rx + (j - 3) * w * 0.14, ry + (j - 3) * w * 0.06, th0, th1, w * 0.2, op * 0.9, col)).join("") + orbit(cx, cy, rx, ry, th0, th1, w * 0.1, op * 0.8);
+  /* 横に伸びる突きの光（設置の座標：x は設置の中心から、y は地面から上がマイナス）。x0（かかと）で太く、x1（届く端）へ細く。上下にうすい筋を平行に（交わらない） */
+  const thrust = (x0, x1, y, w, op = 1) => { const N = 20, U = [], Lo = [], Hu = [], Hl = []; for (let i = 0; i <= N; i++) { const t = i / N, x = x0 + (x1 - x0) * t, ww = w * (t < 0.12 ? 0.45 + 0.55 * t / 0.12 : 1 - 0.88 * Math.pow((t - 0.12) / 0.88, 1.1)); U.push(`${n(x)},${n(y - ww / 2)}`); Lo.push(`${n(x)},${n(y + ww / 2)}`); Hu.push(`${n(x)},${n(y - ww * 0.16)}`); Hl.push(`${n(x)},${n(y + ww * 0.16)}`); }
+    const poly = U.concat(Lo.slice().reverse()).join(" "), core = Hu.concat(Hl.slice().reverse()).join(" "), line = (dy, k) => `<line x1="${n(x0 + 30)}" y1="${n(y + dy)}" x2="${n(x0 + (x1 - x0) * k)}" y2="${n(y + dy)}" stroke="#DFF2FF" stroke-width="2" stroke-linecap="round" opacity="0.6"/>`;
+    return `<defs><filter id="pcT" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="7"/></filter></defs><g opacity="${n(op)}"><polygon points="${poly}" fill="${c}" opacity="0.8" filter="url(#pcT)"/><polygon points="${poly}" fill="#9FD6FF" opacity="0.85"/><polygon points="${core}" fill="#FFFFFF"/>${line(-w * 0.9, 0.8)}${line(w * 0.9, 0.7)}</g>`; };
+  /* かかとの点：足首から、すねの向きに少し先 */
+  const heelOf = (a) => { const k = scr(a, a.leg1[1]), f = foot(a), dx = f[0] - k[0], dy = f[1] - k[1], L = Math.hypot(dx, dy) || 1; return [R1(f[0] + dx / L * 9), R1(f[1] + dy / L * 9)]; };
+  /* まっすぐな光の筋：尾 (x0,y0) は細く、先 (x1,y1) で太い */
+  const streak = (x0, y0, x1, y1, w, op = 1) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, pts = (k) => `${n(x0)},${n(y0)} ${n(x1 + nx * w * k)},${n(y1 + ny * w * k)} ${n(x1 + dx / L * w * k * 0.8)},${n(y1 + dy / L * w * k * 0.8)} ${n(x1 - nx * w * k)},${n(y1 - ny * w * k)}`;
+    return blur + `<g opacity="${n(op)}"><polygon points="${pts(1.5)}" fill="${c}" opacity="0.7" filter="url(#pcB)"/><polygon points="${pts(1)}" fill="#9FD6FF" opacity="0.85"/><polygon points="${pts(0.42)}" fill="#FFFFFF"/></g>`; };
+  /* 2026-12-19 魚の色の帯（虹のように6段。濃い青→青→水色→白）：宙返りのまわりの横長の輪。足先の角度に先を合わせ、尾は sw 度うしろ */
+  const BLUE6 = ["#1A3F9E", "#2A62D0", "#3E86F0", "#5AA8FF", "#A6D4FF", "#FFFFFF"];
+  const blueSpin = (a, rot, cy, lift, sw, rx, ry, w, op = 1) => { const f = foot({ ...a, rot: 0, dx: 0, dy: 0 }), a1 = Math.atan2(f[1] - cy, f[0] - 100) / D + rot, C = cy - lift;
+    return BLUE6.map((col, j) => orbit(100, C, rx + (j - 2.5) * w * 0.16, ry + (j - 2.5) * w * 0.1, a1 + sw, a1, w * 0.2, op * 0.92, col)).join(""); };
+  return { P, hip, foot, heelOf, cres, spiral, wave, rbWave, fall, swirl, orbit, rbOrbit, thrust, streak, spinTrail, blueSpin, burst, smoke, glowBall, c }; }
 /* 魚：足技。靴の刃を大きく見せ、届く距離を長くする（2026-11-15） */
 function haPiscesKick(wk) {
   const c = HA_COL.pisces;
@@ -102285,9 +102370,9 @@ function heroAct3N(key, dir) {
     if (dir === "u") return old("u");
     if (dir === "d") return KB(old("d").map((f) => (f.spots ? { ...f, quake: 2, spots: f.spots.map((q) => ({ ...q, fr: q.fr.slice(0, 6).map((st, i) => ({ ...st, hit: st.hit && i < 3 })), dmg: 13 })) } : f))); /* 下から波（吹き飛ばし）：寄せる一度で飛ばす */
     /* 止：バク転しながら水の刃で斬る（近距離DPS） */
-    const kk = K.kick([[104, 196], [132, 200], [162, 196]], 0), arc = (i) => haArc([110, 130], 120, -200 + i * 90, -60 + i * 90, i % 2 ? "#DFF4FF" : "#3A9AF0", 2.2, 0.95) + haArc([110, 130], 96, -180 + i * 90, -80 + i * 90, "#FFFFFF", 1, 0.8) + [0, 1, 2].map((j) => { const a = (-130 + i * 90 + j * 26) * Math.PI / 180; return `<circle cx="${HA_n(110 + Math.cos(a) * 140)}" cy="${HA_n(130 + Math.sin(a) * 140)}" r="${4 - j}" fill="#E8F8FF" stroke="#3A8AE0" stroke-width="1"/>`; }).join("");
+    const PB = haPiscesBody(), kk = PB.P({ lean: 0, k: 30, r: [-6, -8], l: [130, 70], ar: [200, 210], al: [210, 225] }), arc0 = (i, r, lf) => PB.blueSpin(kk, r, 150, lf, 160, 236, 118, 44, 0.9) + PB.smoke(100, 0.8); /* 2026-12-19 Aki「ニュートラル通常攻撃三弾目のバク宙も虹っぽく攻撃判定を広げて（色は魚座の青と白）」：前へ 240 まで届く青と白の帯 */ /* 2026-12-19 足をまっすぐ伸ばし、大きな三日月 */ const arcOld = (i) => haArc([110, 130], 120, -200 + i * 90, -60 + i * 90, i % 2 ? "#DFF4FF" : "#3A9AF0", 2.2, 0.95) + haArc([110, 130], 96, -180 + i * 90, -80 + i * 90, "#FFFFFF", 1, 0.8) + [0, 1, 2].map((j) => { const a = (-130 + i * 90 + j * 26) * Math.PI / 180; return `<circle cx="${HA_n(110 + Math.cos(a) * 140)}" cy="${HA_n(130 + Math.sin(a) * 140)}" r="${4 - j}" fill="#E8F8FF" stroke="#3A8AE0" stroke-width="1"/>`; }).join("");
     const fr = [{ act: K.kick([[104, 196], [112, 210], [98, 228]], 16), ms: 130 }];
-    [0, 1, 2, 3].forEach((i) => fr.push({ act: { ...kk, ...haSpin(-(i * 90 + 30), 150, 30 + (i === 1 || i === 2 ? 20 : 0)) }, ms: 75, hit: i < 3, rch: 170, dm: 10, fxF: arc(i) }));
+    [0, 1, 2, 3].forEach((i) => { const r = -(i * 90 + 30), lf = 30 + (i === 1 || i === 2 ? 20 : 0); fr.push({ act: { ...kk, ...haSpin(r, 150, lf), ghosts: [[0, 0.28]] }, ms: 75, hit: i < 3, rch: 240, dm: 10, fxB: arc0(i, r, lf) }); });
     return fr.concat([{ act: K.kick([[104, 196], [122, 208], [118, 232]], 6), ms: 200, fxF: haDust(100, 1.1) }]);
   }
   return dir === "n" ? heroAct3(key, "s") : heroAct3(key, dir);
@@ -102300,11 +102385,23 @@ function heroActDefX(key, z) {
     const alt = [0, 1, 2].map((v) => haPairSpot(v, k, z === "s" ? 8 : 14));
     return [{ act: c0, ms: z === "s" ? 120 : 200, fxF: haOrb(HA_n(h[0] + 14), HA_n(h[1] - 22), 6 * k, "#FFFFFF") }, { act: c1, ms: 90, fxF: haArc([h[0], h[1]], 40 * k, -80, 20, "#FFFFFF", 0.9, 0.7), spotsAlt: alt }, { act: c1, ms: z === "s" ? 150 : 200 }];
   }
-  if (sign === "pisces") {
-    const K = haPiscesKick(wk);
-    if (z === "s") { const k = K.kick([[104, 196], [130, 198], [158, 194]], -6), f = K.foot(k); return [{ act: K.kick([[104, 196], [120, 204], [112, 226]], 4), ms: 100 }, { act: k, ms: 90, hit: true, fxF: K.blade(k, 1.15, -4) + haThrust(f[0] + 50, f[1] - 4, 70, c, 1.1) }, { act: K.kick([[104, 196], [122, 208], [118, 232]], 6), ms: 140 }]; }
-    const k = K.kick([[104, 196], [128, 176], [154, 152]], -18), hp = HA_rot([104, 196], -18), k2 = K.kick([[104, 196], [132, 190], [158, 184]], -8);
-    return [{ act: K.kick([[104, 196], [116, 206], [104, 224]], 8), ms: 120 }, { act: k, ms: 90, hit: true, fxF: haArc(hp, 104, 60, -70, c, 1.7) + K.blade(k, 1.45, -34) }, { act: k2, ms: 110, fxF: haArc(hp, 104, 10, -70, c, 1.1, 0.45) + K.blade(k2, 1.45, -8) }, { act: K.kick([[104, 196], [122, 208], [118, 232]], 6), ms: 140 }];
+  if (sign === "pisces") { /* 2026-12-19 全身の足技（haPiscesBody） */
+    const B = haPiscesBody(), P = B.P;
+    if (z === "s") { /* 小：踏み込みのハイキック。上体を大きく倒し、蹴り足は高く（軸足とほぼ一直線）。足先から前へ光の波 */
+      const f1 = P({ lean: -40, hop: 4, k: 32, r: [-24, -26], l: [135, 138], ar: [175, 155], al: [200, 180], x: { ghosts: [[-20, 0.3]] } }), f2 = P({ lean: -44, hop: 4, k: 29, r: [-40, -42], l: [138, 140], ar: [180, 160], al: [205, 185] }), ft = B.foot(f1);
+      return [{ act: P({ lean: 2, r: [-30, 95], l: [92, 92], ar: [50, -20], al: [40, -30] }), ms: 90, mv: 120, fxB: B.smoke(84, 0.8) },
+        { act: f1, ms: 90, hit: true, rch: 245, mv: 160, fxB: B.wave(f1, 0, 175, 44) + B.smoke(80, 1), fxF: B.burst(ft[0] + 6, ft[1] - 4, 24, 0.85) },
+        { act: f2, ms: 70, fxB: B.wave(f2, 10, 190, 34, 0.5) }, { act: P({ lean: 4, r: [80, 96], l: [95, 92], ar: [60, -30], al: [40, -40] }), ms: 80 }]; }
+    /* 中：かかとの後ろ回し蹴り（2026-12-19 Aki「通常攻撃二段目が一段目と軌道も同じだしかかとを使った後ろ回し蹴りになってない」）
+       踏み込んで体を回す（腰に渦）→ 背中を向けて蹴り足を後ろから振り出す → 上体を前へ倒し、伸ばした足を頭の高さで横に振り抜く（かかとで当てる）→ 振り抜いて戻る。
+       通り道は横に回る輪（体の奥を後ろから回って、前でかかとに着く）＝1段目（下から前へ上がる三日月）とちがう軌道。当たりの光はかかとに */
+    const f2 = P({ fl: true, lean: 48, hop: 8, k: 32, r: [152, 154], l: [37, 52], ar: [-28, -10], al: [-15, 5], x: { ghosts: [[-26, 0.32], [-50, 0.16]] } }), f3 = P({ fl: true, lean: 50, hop: 8, k: 29, r: [168, 172], l: [38, 54], ar: [-20, 0], al: [-10, 10] }), hl = B.heelOf(f2), h2 = B.hip(f2), cx = h2[0] - 6, rx = hl[0] - cx + 4, f3h = B.heelOf(f3);
+    return [{ act: P({ lean: 6, r: [100, 95], l: [80, 92], ar: [60, 30], al: [40, 10] }), ms: 90, mv: 120, fxB: B.smoke(84, 0.8) },
+      { act: P({ fl: true, lean: 26, hop: 6, k: 27, r: [150, 168], l: [60, 75], ar: [-10, 20], al: [0, 30], x: { ghosts: [[-20, 0.3]] } }), ms: 60, mv: 160, fxB: B.smoke(96, 1), fxF: B.swirl(100, 190, 78, 22, 16, 0.85) },
+      { act: f2, ms: 90, hit: true, rch: 300, mv: 180, fxB: B.orbit(cx, hl[1], rx, 46, 170, 362, 50) + B.orbit(cx, hl[1], rx + 44, 60, 190, 356, 16, 0.55), fxF: B.burst(hl[0] + 6, hl[1], 32, 0.9),
+        /* 2026-12-19 Aki「回し蹴りは突きのように少し横長い攻撃判定に」：当たり＝前へ 300（地面の高さ）。かかとから 300 先まで横に伸びる突きの光（光だけ。痛さなし） */
+        spots: [{ at: "near", nx: 200, mir: true, hw: 0, sc: 1, dmg: 0, fr: [haST(90, B.thrust(hl[0] - 300, 100, hl[1] - 250, 34)), haST(80, B.thrust(hl[0] - 300, 112, hl[1] - 250, 26, 0.55)), haST(60, B.thrust(hl[0] - 290, 118, hl[1] - 250, 18, 0.25))] }] },
+      { act: f3, ms: 90, fxB: B.orbit(cx, f3h[1], rx + 10, 50, 200, 372, 40, 0.5) }, { act: P({ lean: 4, r: [84, 96], l: [96, 90], ar: [70, -20], al: [50, -30] }), ms: 130, fxF: B.smoke(110, 1.1) }];
   }
   return heroActDef0(key, z);
 }
@@ -102517,16 +102614,116 @@ function haAquaBits(key, lv2) { const B = AQ_BITS, c = HA_COL.aquarius, n = HA_n
     { act: PH, ms: 150, fxB: haGlowF(c, 1.3), fxF: deploy(1, 1) + glow(1.2) },
     { act: { ...PH, lean: (PH.lean || 0) + 3 }, ms: 90, hbits: { n: N, dmg: lv2 ? B.DMG2 : B.DMG, R, cy: B.CY, a0: B.A0, a1: B.A1 }, fxF: glow(1.6) + haFlash(h[0], h[1] - 12, 1.4, c) },
     { act: PH, ms: 300, fxF: glow(0.8) }, { act: PE, ms: 220 }]; }
+/* ==== 2026-12-18 斜めの溜め。Aki「「①進行方向＋上」「②進行方向＋下」「③逆方向＋上」「④逆方向＋下」適当にそれぞれ足りないと思う技導入して」
+   「じゃあ今あるバフも、逆方向上下に移動して。逆方向下は個人バフ、逆方向上は自星座マーク陣を敷いて範囲バフにして。」
+   溜めを離すとき、左右と上下を同時に押していれば斜め。前＝今向いている方、後＝その反対（③④は振り向かない。前を向いたまま後ろへ跳ぶ）。
+   cfu＝①前上：対空の昇り技（前へ跳びながら2回切り上げて打ち上げる。高い所の敵にも届く）
+   cfd＝②前下：足もとを滑って払う（2回の払い→転ばせる一撃＋地を這う物）
+   cbu＝③後上：後ろへ跳んで、足もとに自分の星座のしるし（MK）の陣を敷く。陣の中にいる味方（自分も）に星座ごとの加護。魚は竪琴の歌も一緒に
+   cbd＝④後下：後ろへ跳んで、じぶんを強化。牡羊（闘志 haAriesBuff）と獅子（オーラ haLeoBuff）は、前の溜め下のバフをそのまま移した
+   2段目は z の末尾に 2。数値はすべて仮（実機の手応えは未確認） ==== */
+const HA_CIRC = { MS: 8000, MS2: 12000, R: 220, R2: 280, UP2: 1.4 };
+/* ③ 陣の加護（陣の中にいる間だけ）。atk＝与える痛さ×／spd＝足×／aspd＝攻撃の速さ×／dr＝受ける痛さ×／armor＝ひるまない／regen＝1秒ごとに最大HPのこの割合を回復 */
+const HA_CB = {
+  aries: { atk: 1.2, nm: ["闘志の陣", "Circle of valor"] },
+  taurus: { dr: 0.7, nm: ["大地の陣", "Circle of earth"] },
+  gemini: { spd: 1.25, aspd: 1.1, nm: ["疾風の陣", "Circle of gales"] },
+  cancer: { dr: 0.6, nm: ["守りの陣", "Circle of shells"] },
+  leo: { atk: 1.15, aspd: 1.15, nm: ["王者の陣", "Circle of the king"] },
+  virgo: { regen: 0.03, nm: ["癒しの陣", "Circle of healing"] },
+  libra: { atk: 1.1, dr: 0.85, nm: ["均衡の陣", "Circle of balance"] },
+  scorpio: { aspd: 1.25, nm: ["毒気の陣", "Circle of venom"] },
+  sagittarius: { aspd: 1.2, spd: 1.1, nm: ["狩人の陣", "Circle of the hunt"] },
+  capricorn: { armor: true, nm: ["不動の陣", "Circle of resolve"] },
+  aquarius: { spd: 1.2, regen: 0.015, nm: ["水の陣", "Circle of water"] },
+  pisces: { regen: 0.02, spd: 1.1, nm: ["歌の陣", "Circle of song"] } };
+/* ④ じぶんの強化（ms＝長さ）。psn＝近くで当てると毒（火傷と同じ仕組みで少しずつ痛い） */
+const HA_PB = {
+  taurus: { ms: 8000, armor: true, dr: 0.6, kind: "armor", nm: ["剛体", "Iron body"] },
+  gemini: { ms: 8000, spd: 1.4, aspd: 1.25, nm: ["疾風", "Gale"] },
+  cancer: { ms: 8000, dr: 0.45, nm: ["甲羅", "Shell"] },
+  virgo: { ms: 8000, regen: 0.04, nm: ["祈り", "Prayer"] },
+  libra: { ms: 10000, atk: 1.2, dr: 0.8, nm: ["釣り合い", "Balance"] },
+  scorpio: { ms: 8000, atk: 1.3, psn: 1, nm: ["毒の刃", "Venom edge"] },
+  sagittarius: { ms: 8000, aspd: 1.35, spd: 1.1, nm: ["集中", "Focus"] },
+  capricorn: { ms: 8000, armor: true, atk: 1.15, kind: "armor", nm: ["不屈", "Resolve"] },
+  aquarius: { ms: 8000, spd: 1.3, dr: 0.8, nm: ["水の衣", "Water veil"] },
+  pisces: { ms: 8000, regen: 0.03, spd: 1.15, nm: ["泡の衣", "Bubble veil"] } };
+/* ① 前上の星座ごとの足し（dm＝痛さの倍率・shot＝斜め上へ飛ぶ物・n＝数） */
+const HA_DU = { aries: { burn: 1, fx: "#FFB040" }, taurus: { sa: true }, gemini: { twin: true }, cancer: { stun: 0.8 }, leo: { dm: 1.25, kb: true }, virgo: { shot: "cutter" },
+  libra: { shot: "moon" }, scorpio: { psn: 1 }, sagittarius: { shot: "arrow", n: 3 }, capricorn: { hop: 46, stun: 1.2 }, aquarius: { shot: "wave" }, pisces: { shot: "cutter", n: 2 } };
+/* ② 前下の星座ごとの足し（burn＝地を這う炎で火傷・ring＝輪・stun＝止める・both＝前後を払う・pinch＝払いの追加回数・launch＝最後を打ち上げ・shot＝地を這う矢・suck＝渦で引き寄せ） */
+const HA_DD = { aries: { burn: 1 }, taurus: { stun: 1.2, quake: 5 }, gemini: { both: true }, cancer: { pinch: 2 }, leo: { ring: true }, virgo: {},
+  libra: { ring: true, quake: 4 }, scorpio: { launch: true }, sagittarius: { shot: "arrow", n: 2 }, capricorn: { stun: 1.2 }, aquarius: { stun: 1 }, pisces: { suck: true } };
+const HA_WHIRL = { ms: 1600, r: 420, off: 200, v: 240, dmg: 3, tick: 250, heal: 0, nm: ["渦潮", "Whirlpool"] }, HA_WHIRL2 = { ms: 2200, r: 520, off: 220, v: 280, dmg: 4, tick: 250, heal: 0, nm: ["渦潮", "Whirlpool"] };
+/* 2段目：効き目を k 倍（×1.2 → ×1.28、受ける痛さ×0.7 → ×0.58）、長さ1.3倍 */
+function haBufUp(B, k) { const o = { ...B }; ["atk", "spd", "aspd"].forEach((q) => { if (o[q]) o[q] = Math.round((1 + (o[q] - 1) * k) * 100) / 100; }); if (o.dr) o.dr = Math.round(Math.max(0.3, 1 - (1 - o.dr) * k) * 100) / 100; if (o.regen) o.regen = Math.round(o.regen * k * 1000) / 1000; if (o.ms) o.ms = Math.round(o.ms * 1.3); return o; }
+/* ぼかした光（輪郭を出さない）：半径を少しずつ小さくした薄い円を重ねて、まん中ほど明るく */
+function haSoftGlow(x, y, r, c, op) { const n = HA_n; return Array.from({ length: 7 }).map((_, i) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * (1 - i * 0.12))}" fill="${i > 4 ? "#FFFFFF" : c}" opacity="${n(op * (i > 4 ? 0.06 : 0.09))}"/>`).join(""); }
+/* 後ろへの小さな跳び（約80。向きは変えない）。残像は前（来た方）に残す */
+function haHopBack(P, c) { return [{ act: { ...P, hop: 30, lean: (P.lean || 0) - 12, ghosts: [[34, 0.32], [68, 0.14]] }, ms: 130, mv: -380, fxB: `<ellipse cx="104" cy="246" rx="44" ry="8" fill="${c}" opacity="0.3"/>` },
+  { act: { ...P, hop: 12, lean: (P.lean || 0) - 6, ghosts: [[26, 0.24]] }, ms: 110, mv: -300 }]; }
+function haDiagZ(key, z) { const d = z.slice(1, 3), lv2 = z.length === 4; return d === "fu" ? haDiagUp(key, lv2) : d === "fd" ? haDiagDown(key, lv2) : d === "bu" ? haCircZ(key, lv2) : haSelfBuffZ(key, lv2); }
+/* ① 前上：しゃがむ → 前へ跳びながら切り上げ（2回。2回目で打ち上げ）→ 着地。aa＝高い所（〜270）の敵にも当たる */
+function haDiagUp(key, lv2) {
+  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", K = lv2 ? 1.35 : 1, X = HA_DU[sign] || {}, { P0, PH, PE } = haPoseOf(key, "lu"), hop = X.hop || 34, h = haHand({ ...PH, hop });
+  const arc = (k, a0, a1, cy) => haArc([110, cy], 112 * k, a0, a1, X.fx || c, 4 * k, 0.9) + haArc([110, cy], 96 * k, a0 + (a1 > a0 ? 12 : -12), a1 + (a1 > a0 ? -12 : 12), "#FFFFFF", 1.6 * k, 0.85);
+  const mot = (i) => [0, 1, 2].map((j) => haMot(sign, 214 + j * 14, 150 - j * 40 - i * 8, 1.1 * K, i + j, 0.9)).join("");
+  const add = { ...(X.sa ? { sa: true } : {}), ...(X.burn ? { burn: X.burn } : {}), ...(X.psn ? { psn: X.psn } : {}) };
+  const shots = X.shot ? Array.from({ length: X.n || 1 }).map((_, i) => ({ t: X.shot, x: h[0] + 12, y: h[1] - 10 - i * 6, a: -28 - i * 14, v: X.shot === "arrow" ? 900 : 720, c, k: 1.2 * K, pierce: true, dmg: Math.round(10 * K), maxT: 1.6 })) : undefined;
+  const hit1 = { act: { ...PH, hop: Math.round(hop * 0.55), lean: (PH.lean || 0) + 4, ghosts: [[-22, 0.34]] }, ms: 110, mv: 300, hit: true, aa: true, rch: 190, dm: Math.round(14 * K * (X.dm || 1)), ...add, fxB: haGlowF(c, 0.9), fxF: arc(1, 70, -60, 190) };
+  const hit2 = { act: { ...PH, hop, lean: (PH.lean || 0) - 8, ghosts: [[-18, 0.3], [-36, 0.14]] }, ms: 140, mv: 160, hit: true, aa: true, launch: !X.kb, kb: !!X.kb, rch: 200, dm: Math.round(20 * K * (X.dm || 1)), quake: 2, ...add, ...(X.stun ? { stun: X.stun } : {}), shots,
+    fxF: arc(1.25, 80, -95, 170) + pBoom(178, 96 - hop * 0.3, 34 * K, c, 0.9) }; /* しるしは弾けと重ねない（重なると目のように見えた） */
+  const fr = [{ act: { ...P0, lean: (P0.lean || 0) + 10 }, ms: 130, fxB: haGlowF(c, 1.05) + `<ellipse cx="104" cy="246" rx="52" ry="9" fill="${c}" opacity="0.35"/>` }, hit1];
+  if (X.twin) fr.push({ ...hit1, act: { ...hit1.act, hop: Math.round(hop * 0.8), ghosts: [[22, 0.3]] }, ms: 100, mv: 200, fxF: arc(1.1, 100, -40, 180) }); /* 双子：もう1回 */
+  return fr.concat([hit2, { act: { ...PH, hop: Math.round(hop * 0.5) }, ms: 150, fxF: mot(1) }, { act: PE, ms: 200 }]);
+}
+/* ② 前下：低く構える → 前へ滑りながら2回払う → 転ばせる一撃（地を這う物つき）→ 起きる。mv は 380（400 以上は折り返しの合図になるので使わない） */
+function haDiagDown(key, lv2) {
+  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", K = lv2 ? 1.35 : 1, X = HA_DD[sign] || {}, n = HA_n, { P0, PH, PE } = haPoseOf(key, "ld"), low = (P, l) => ({ ...P, lean: (P.lean || 0) + l });
+  const dust = (k, i) => [0, 1, 2].map((j) => `<ellipse cx="${n(60 - j * 34 - i * 6)}" cy="${n(244 - j * 3)}" rx="${n((26 - j * 5) * k)}" ry="${n((7 - j) * k)}" fill="${j ? c : "#FFFFFF"}" opacity="${n(0.5 - j * 0.12)}"/>`).join("");
+  const sweep = (k) => `<path d="M60,236 Q150,${n(256 + 6 * k)} ${n(230 + 30 * k)},236" fill="none" stroke="${c}" stroke-width="${n(9 * k)}" stroke-linecap="round" opacity="0.55"/><path d="M80,238 Q150,${n(250 + 4 * k)} ${n(220 + 26 * k)},238" fill="none" stroke="#FFFFFF" stroke-width="${n(3 * k)}" stroke-linecap="round" opacity="0.85"/>`;
+  const slide = (i) => ({ act: { ...low(PH, 20), ghosts: [[-30, 0.38], [-60, 0.18]] }, ms: 110, mv: 380, hit: true, rch: 170, dm: Math.round(10 * K), fxB: dust(1, i) + sweep(0.8) });
+  const sp = haTwistSpot(sign, X.ring ? "ring" : "wave", Math.round(9 * K), 1.15 * K); sp.sc = 1.15 * K; if (X.burn) sp.burn = X.burn; if (X.stun) sp.stun = X.stun;
+  const shots = X.shot ? Array.from({ length: X.n || 1 }).map((_, i) => ({ t: X.shot, x: 200, y: 228 - i * 10, a: 0, v: 950, c, k: 1.3 * K, pierce: true, dmg: Math.round(10 * K), maxT: 1.6 })) : undefined;
+  let fin = { act: low(PH, 12), ms: 140, hit: true, rch: 210, dm: Math.round(18 * K), kb: !X.launch, launch: !!X.launch, quake: X.quake || 3, ...(X.stun ? { stun: X.stun } : {}), spots: [sp], shots, ...(X.suck ? { suck: lv2 ? HA_WHIRL2 : HA_WHIRL } : {}), fxF: sweep(1.25 * K) + pBoom(220, 226, 30 * K, c, 0.85) };
+  if (X.both) { const { hit, rch, ...r } = fin; fin = { ...r, hb: [-210, 210], fxB: `<path d="M100,226 Q20,240 -60,224" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity="0.5"/>` }; } /* 双子：前後を払う */
+  const fr = [{ act: low(P0, 14), ms: 120, fxB: haGlowF(c, 1) }, slide(0), slide(1)];
+  for (let i = 0; i < (X.pinch || 0); i++) fr.push({ ...slide(2 + i), mv: 120, stun: 0.4 }); /* 蟹：挟みを足す */
+  return fr.concat([fin, { act: low(PH, 6), ms: 160 }, { act: PE, ms: 200 }]);
+}
+/* ③ 後上：後ろへ跳ぶ → 片手を上げて、足もとに星座のしるしの陣（circ）。陣は戦いの地面に残り、中にいる味方に加護（axCircSpawn・axCircStep・axDrawCircs） */
+function haCircZ(key, lv2) {
+  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", n = HA_n, { P0, PH, PE } = haPoseOf(key, "lu"), C = HA_CIRC, B = HA_CB[sign] || { atk: 1.1, nm: ["陣", "Circle"] }, h = haHand(PH);
+  const { nm, ...b0 } = B, circ = { r: lv2 ? C.R2 : C.R, ms: lv2 ? C.MS2 : C.MS, buf: lv2 ? haBufUp(b0, C.UP2) : b0, nm, col: c };
+  const mark = (k, op) => `<g opacity="${n(op)}"><ellipse cx="104" cy="246" rx="${n(120 * k)}" ry="${n(22 * k)}" fill="${c}" opacity="0.22"/><ellipse cx="104" cy="246" rx="${n(112 * k)}" ry="${n(20 * k)}" fill="none" stroke="${c}" stroke-width="4"/><ellipse cx="104" cy="246" rx="${n(96 * k)}" ry="${n(17 * k)}" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.8"/>`
+    + `<g transform="translate(104,246) scale(${n(1.7 * k)},${n(0.4 * k)})"><path d="${FD_SIGN_MK[sign] || ""}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${FD_SIGN_MK[sign] || ""}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/></g></g>`;
+  const hop = haHopBack(P0, c);
+  if (sign === "pisces") { const S = haPiscesSong(key, lv2); return hop.concat(S.map((f, i) => (i === 0 ? { ...f, circ, fxB: (f.fxB || "") + mark(0.9, 0.8) } : f))); } /* 魚：陣＋竪琴の歌（前の溜め上） */
+  return hop.concat([{ act: PH, ms: 160, circ, quake: 1, fxB: mark(0.7, 0.8) + haSoftGlow(h[0], h[1] - 8, 30, c, 0.5) }, /* 手の光は体の後ろ（前に置くと顔にかかった） */
+    { act: PH, ms: 220, fxB: mark(1, 0.9) + haSoftGlow(h[0], h[1] - 8, 40, c, 0.6) }, { act: PH, ms: 200, fxB: mark(1.05, 0.5) }, { act: PE, ms: 200 }]);
+}
+/* ④ 後下：後ろへ跳ぶ → 力をためて、じぶんを強化（buff） */
+function haSelfBuffZ(key, lv2) {
+  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", K = lv2 ? 1.2 : 1, { P0, PH, PE } = haPoseOf(key, "ld"), hop = haHopBack(P0, c);
+  if (sign === "aries") return hop.concat(haAriesBuff(key, lv2)); /* 前の溜め下（闘志） */
+  if (sign === "leo") return hop.concat(haLeoBuff(key, lv2)); /* 前の溜め下（オーラ：ひるまない・速く） */
+  const B0 = HA_PB[sign] || { ms: 8000, atk: 1.15, nm: ["強化", "Power up"] }, B = lv2 ? haBufUp(B0, HA_CIRC.UP2) : { ...B0 };
+  const aura = (k, i) => haAura(c, k, i) + [0, 1, 2, 3].map((j) => haMot(sign, 104 + Math.cos(j * 1.57 + i * 0.6) * 66 * k, 150 + Math.sin(j * 1.57 + i * 0.6) * 84 * k, 1.1 * k, i + j, 0.85)).join("");
+  return hop.concat([{ act: { ...P0, lean: (P0.lean || 0) - 4 }, ms: 150, fxB: haSoftGlow(104, 150, 70, c, 0.5) + aura(0.8 * K, 0) },
+    { act: { ...PH, lean: (PH.lean || 0) + 2 }, ms: 160, quake: 1, fxB: haSoftGlow(104, 150, 88, c, 0.65) + aura(K, 1) },
+    { act: PH, ms: 220, buff: B, fxB: haSoftGlow(104, 150, 104 * K, c, 0.8) + aura(1.2 * K, 2) } /* 光の弾け（とがった形）は体に重なると星に見えるので使わない。後ろのやわらかい光だけ */, { act: PE, ms: 200, fxB: aura(0.9 * K, 3) }]);
+}
 function haSwapZ(key, z) {
   const sign = HF_SIGN(key), cha = () => heroActSign(key, "cha"), N2 = (f) => haChgN2(f, sign);
   const noPil = (f) => f.map((q) => (q.spots ? { ...q, spots: q.spots.filter((s) => !s.pil) } : q)); /* 溜め上の「元素の柱」を外す */
   switch (sign) {
-    case "aries": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true); if (z === "cd") return haMusouWrap(haThrustN(key, 12, false), false); if (z === "cd2") return haMusouWrap(haThrustN(key, 12, true), true); if (z === "cu" || z === "cu2") return haPillarGo(haChgZ(key, z), z === "cu2"); return null; /* 2026-12-17 ④ 下＝12連続の直進突き（前の10秒の闘志 haAriesBuff は使わない）・上＝火柱が大きく前へ進み、火傷 */
+    case "aries": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true); if (z === "cd" || z === "cd2") return haAriesSkewer(key, z === "cd2"); /* 2026-12-18 12突き目は串刺し（投げ）→ 爆発 */ if (z === "cu" || z === "cu2") return haPillarGo(haChgZ(key, z), z === "cu2"); return null; /* 2026-12-17 ④ 下＝12連続の直進突き（前の10秒の闘志 haAriesBuff は使わない）・上＝火柱が大きく前へ進み、火傷 */
     case "pisces": if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haBlastZ(key, false); if (z === "cn2") return haBlastZ(key, true);
-      if (z === "cu" || z === "cu2") return haPiscesSong(key, z === "cu2"); /* 2026-12-14 ③ 上＝竪琴の歌（まわりの味方を回復＋加護）。前は敵の真上の滝 */
+      if (z === "cu" || z === "cu2") return noPil(haChgZ(key, z)).map((q) => (q.spots ? { ...q, spots: q.spots.map((sp) => ({ ...sp, anyFoe: true })) } : q)); /* 2026-12-18 歌は後上（cbu）へ移した。上は前の「敵の真上の滝」に戻す */ /* 2026-12-14 ③ 上＝竪琴の歌（まわりの味方を回復＋加護）。前は敵の真上の滝 */
       if (z === "cd") return haPiscesWave(key, false); if (z === "cd2") return haPiscesWave(key, true); return null;
     case "gemini": if (z === "cu" || z === "cu2") return haGeminiSpin(key, z === "cu2").slice(0, -1).concat(haCloudMove(noPil(haChgZ(key, z)), z === "cu2" ? 110 : 90).slice(1)); /* 2026-12-14 ② 上＝前の下（その場の1回転で前後を吹き飛ばす）→ そのまま竜巻（前へゆっくり）。前の上は竜巻だけ */ if (z === "cs") return cha(); if (z === "cs2") return N2(cha()); if (z === "cha") return haTwinSpirit(key, false); if (z === "cn2") return haTwinSpirit(key, true); if (z === "cd") return haGeminiSprite(key, false); if (z === "cd2") return haGeminiSprite(key, true); /* 2026-12-14 ② 下＝羽のある6属性の精霊（haGeminiSprite・AX_SPRT） */ return null;
-    case "leo": if (z === "cs") return haRampArm(cha(), HA_RAMP.K, HA_RAMP.N); if (z === "cs2") return haRampArm(N2(cha()), HA_RAMP.K2, HA_RAMP.N2); if (z === "cha") return haLeoMusou(key, false); if (z === "cn2") return haLeoMusou(key, true); /* 2026-12-17 ③ 横の回転切り＝当たるたびに強く・数回までひるまない／止＝12振りの乱舞（前の振り下ろし haLeoSlam は使わない） */ /* ⑦ 2026-12-12 振り下ろし＋切っ先の爆発 */ if (z === "cd") return haLeoBuff(key, false); if (z === "cd2") return haLeoBuff(key, true); return null;
+    case "leo": if (z === "cs") return haRampArm(cha(), HA_RAMP.K, HA_RAMP.N); if (z === "cs2") return haRampArm(N2(cha()), HA_RAMP.K2, HA_RAMP.N2); if (z === "cha") return haLeoMusou(key, false); if (z === "cn2") return haLeoMusou(key, true); /* 2026-12-17 ③ 横の回転切り＝当たるたびに強く・数回までひるまない／止＝12振りの乱舞（前の振り下ろし haLeoSlam は使わない） */ /* ⑦ 2026-12-12 振り下ろし＋切っ先の爆発 */ if (z === "cd" || z === "cd2") return haLeoAura(key, z === "cd2"); /* 2026-12-18 オーラのバフは後下（cbd）へ移した。下はバフにする前の「オーラを放って前後を吹き飛ばす」に戻す */ return null;
     case "taurus": if (z === "cha") return haArmorAfter(haKD(cha()), 3000); if (z === "cn2") return haArmorAfter(haKD(N2(cha())), 4000); if (z === "cd") return haTaurusVine(key, false); if (z === "cd2") return haTaurusVine(key, true); if (z === "cs" || z === "cs2") return haFlowerPath(haChgZ(key, z), z === "cs2"); if (z === "cu" || z === "cu2") return haWallAfter(haChgZ(key, z), "taurus");
       return null;
     case "cancer": if (z === "cha") return haArmorAfter(haCancerMusou(key, false), 3000); if (z === "cn2") return haArmorAfter(haCancerMusou(key, true), 4000); /* 2026-12-17 ⑤ 止＝12連続で挟みながら進む（技のあとのスーパーアーマーはそのまま） */ if (z === "cd" || z === "cd2") return haSuck(haCapSc(haChgZ(key, z), 1.2), z === "cd2"); if (/^c[ud]2?$/.test(z)) return haCapSc(haChgZ(key, z), 1.2); if (z === "cs" || z === "cs2") return haGrabOnHit(haChgZ(key, z), haCancerGrab(key, z === "cs2")); return null;
@@ -102718,6 +102915,8 @@ function haTaurusLn(fr) { return fr.map((q) => (q.spots ? { ...q, spots: q.spots
 const OO_WRB_C = ["#FF4A4A", "#FF9A3A", "#FFE24A", "#5AE07A", "#4AB8FF", "#8A6AFF", "#E06AFF"];
 function OO_WRB(i) { const k = (i | 0) % 7, C = OO_WRB_C.slice(k).concat(OO_WRB_C.slice(0, k));
   return `<defs><filter id="oo-wrb" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">${C.map((c, j) => `<feMorphology in="SourceAlpha" operator="dilate" radius="${(7 - j) * 1.1 + 0.6}" result="m${j}"/><feFlood flood-color="${c}"/><feComposite in2="m${j}" operator="in" result="c${j}"/>`).join("")}<feMerge result="bd">${C.map((_, j) => `<feMergeNode in="c${j}"/>`).join("")}</feMerge><feGaussianBlur in="bd" stdDeviation="1.6" result="bl"/><feMerge><feMergeNode in="bl"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`; }
+/* 2026-12-18 秘奥義の武器の光（wGl＝{ c: 色3つ（外→内）, s: 揺らぎの種 }）：星座の色の縁を3重に、ふちを揺らがせて（炎のように荒く）、少しぼかす */
+function OO_WGL(G) { const C = (G && G.c) || ["#FFFFFF"], sd = ((G && G.s) | 0) % 97; return `<defs><filter id="oo-wgl" x="-90%" y="-90%" width="280%" height="280%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="${sd}" result="n"/>${C.map((c, j) => `<feMorphology in="SourceAlpha" operator="dilate" radius="${(C.length - j) * 2.4 + 1}" result="m${j}"/><feDisplacementMap in="m${j}" in2="n" scale="${12 - j * 3}" xChannelSelector="R" yChannelSelector="G" result="d${j}"/><feFlood flood-color="${c}" flood-opacity="${0.6 + j * 0.15}"/><feComposite in2="d${j}" operator="in" result="c${j}"/>`).join("")}<feMerge result="bd">${C.map((_, j) => `<feMergeNode in="c${j}"/>`).join("")}</feMerge><feGaussianBlur in="bd" stdDeviation="1.3" result="bl"/><feMerge><feMergeNode in="bl"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`; }
 /* 虹の弧（同じ中心・半径ちがいの弧だけ。交わらない） */
 const haRbArc = (i) => OO_WRB_C.map((c, j) => haArc([150, 150], 66 + j * 7, -70 + i * 23, 60 + i * 23, c, 4.5, 0.7)).join("");
 /* ③ 山羊の溜め下：派手な飛ぶ斬撃を3発（三日月の刃が体の高さで前へ飛ぶ。だんだん大きく） */
@@ -102844,17 +103043,24 @@ function haRampArm(fr, k, n) { return fr.map((f) => ({ ...f, ramp: k, saN: n }))
 function haLeoMusou(key, lv2) { const c = HA_COL.leo, K = lv2 ? 1.25 : 1, M = HA_MUSOU, P = [haPoseOf(key, "s"), haPoseOf(key, "m"), haPoseOf(key, "ls")];
   const fx = (i, k) => { const t = i % 3, a = i % 2 ? "#FFD25A" : c, b = i % 2 ? c : "#FFD25A"; return t === 0 ? haSlash(150, 70, 250, 220, a, 1.3 * k) : t === 1 ? haSlash(150, 230, 260, 90, b, 1.3 * k) : haSweep(150, 150, 120 * k, 34 * k, a, 1.2 * k, 0.9); };
   const fr = [{ act: P[0].P0, ms: 150, fxB: haAura(c, 1.2, 0) }];
-  for (let i = 0; i < M.N; i++) { const last = i === M.N - 1, Q = P[i % 3];
+  for (let i = 0; i < M.N - 1; i++) { const last = false, Q = P[i % 3]; /* 2026-12-18 12振り目は haLeoSlamFin（叩きつけ） */
     fr.push({ act: { ...Q.P0, ghosts: [[-20, 0.3]] }, ms: 40 }, { act: { ...Q.PH, ghosts: [[-26, 0.35], [-52, 0.18]] }, ms: last ? 120 : 75, hit: true, rch: 210, dm: Math.round((last ? 22 : 9) * K), tp: 6, kb: last, quake: last ? 3 : 1, fxF: fx(i, last ? 1.5 : 1) + (i % 4 === 0 ? haMot("leo", 210, 120 + (i % 3) * 30, 1, i, 0.8) : ""), fxB: haAura(c, 1.1 + (i % 2) * 0.1, i) }); }
-  return haMusouWrap(fr.concat([{ act: P[2].PE, ms: 240 }]), lv2); }
+  return haMusouWrap(fr.concat([{ act: P[2].PE, ms: 1 }]), lv2).slice(0, -1).concat(haLeoSlamFin(key, lv2, P[2].PE)); }
 /* ⑤ 蟹の溜め止＝挟みまくり：大鋏を開いて閉じる（高・中・低を順に）を12回くり返しながら前へ。最後の12回目で吹き飛ばす */
 function haCancerMusou(key, lv2) { const c = HA_COL.cancer, K = lv2 ? 1.25 : 1, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, M = HA_MUSOU;
   const big = (open, lean, wa) => ({ ...L.wide, arm: HA_ARM.fw, wa, wk: wk * 2.1, lean, wSvg: haScis(open), face: F("angry") });
   const fx = (p, i, k) => { const t = haTip(p, 80), x = Math.min(310, t[0] - 6), col = i % 2 ? "#FFD25A" : c; return pBoom(x + 6, t[1], 26 * k, "#FFFFFF", 0.8) + haArc([x, t[1]], 22 * k, -60, 60, col, 3, 0.9) + haArc([x, t[1]], 22 * k, 120, 240, col, 3, 0.9); };
   const fr = [{ act: big(40, 4, 0), ms: 160, fxB: haAura(c, 1.2, 0) }];
-  for (let i = 0; i < M.N; i++) { const last = i === M.N - 1, lean = [18, 26, 12][i % 3], wa = [0, 14, -12][i % 3], pc = big(0, lean, wa);
+  for (let i = 0; i < M.N - 1; i++) { const last = false, lean = [18, 26, 12][i % 3], wa = [0, 14, -12][i % 3], pc = big(0, lean, wa); /* 2026-12-18 12回目はつかみ（下） */
     fr.push({ act: big(64, lean - 6, wa), ms: 45 }, { act: { ...pc, ghosts: [[-24, 0.3]] }, ms: last ? 120 : 75, hit: true, rch: 200, dm: Math.round((last ? 22 : 9) * K), tp: 6, kb: last, quake: last ? 3 : 1, fxF: fx(pc, i, last ? 1.5 : 1), fxB: haAura(c, 1.05 + (i % 2) * 0.1, i) }); }
-  return haMusouWrap(fr.concat([{ act: big(30, 6, 0), ms: 240 }]), lv2); }
+  const S = HA_CAN_CUT, snap = (p, k) => { const t = haTip(p, 80); return haSoftGlow(Math.min(300, t[0]), t[1], 46 * k, c, 0.9) + `<circle cx="${HA_n(Math.min(300, t[0]))}" cy="${HA_n(t[1])}" r="${HA_n(7 * k)}" fill="#FFFFFF"/>`; };
+  const fin = haMusouFin([{ act: big(70, 16, 0), ms: 90, gTry: S.REACH, gPull: true, gHold: 2400 }, /* 挟んでつかむ（投げ） */
+    { act: { ...big(0, 24, 0), ghosts: [[-24, 0.3]] }, ms: 110, gk: Math.round(S.PIN * K), quake: 2, fxF: snap(big(0, 24, 0), 0.8) },
+    { act: { ...big(64, 8, -8), ghosts: [[40, 0.3]] }, ms: 420, tp: -70, shd: { ...S.SHD, col: c }, spots: [haCancerMoon()], fxB: haAura(c, 1.3, 2) }, /* 一歩下がって（影が見えるように）三日月が昇り、敵は影に。大鋏を開く（開き方は前の挟みと同じ64） */
+    { act: { ...big(0, 30, 8), ghosts: [[-30, 0.35]] }, ms: 120, quake: 3, fxF: snap(big(0, 30, 8), 1.4) }, /* 閉じる（影に一線） */
+    { act: big(0, 32, 8), ms: 300 }, /* 影が線の両側へずれる */
+    { act: big(0, 32, 8), ms: 60, gk: Math.round(S.FIN * K), gEnd: true, quake: 5 }, { act: big(30, 6, 0), ms: 240 }]);
+  return haMusouWrap(fr.concat([{ act: big(30, 6, 0), ms: 1 }]), lv2).slice(0, -1).concat(fin); }
 /* ④ 牡羊の溜め上：火柱（元素の柱）を1.15倍に大きく（当たりの幅は1.2倍）、前へ進ませ（秒160、2段目200）、当たった敵に火傷（AX_BURN） */
 function haPillarGo(fr, lv2) { return fr.map((f) => (f.spots ? { ...f, spots: f.spots.map((q) => { if (!q.pil) return q; const mid = q.fr.slice(2, q.fr.length - 2); return { ...q, sc: (q.sc || 1) * 1.15, hw: Math.round((q.hw || 50) * 1.2), vx: lv2 ? 200 : 160, burn: lv2 ? 1.3 : 1, fr: q.fr.slice(0, q.fr.length - 2).concat(mid, mid, q.fr.slice(q.fr.length - 2)) }; }) } : f)); } /* 真ん中のコマを2回くり返して長く（およそ1.2秒） */
 /* ⑦ 乙女の溜め止＝竜の息：両手を上げて呼ぶと、6色の光の輪 → 上から大きな竜の顔が下りてきて、前の地面へ息を吐く（属性は火・水・風・地・闇・光から毎回くじ。AX_DRG） */
@@ -102922,6 +103128,31 @@ const HA_SUCK = { ms: 2200, r: 560, off: 220, v: 260, dmg: 4, tick: 250, heal: 0
 function haSuck(fr, lv2) { let done = false; return fr.map((f) => { if (done || !(f.hit || (f.spots && f.spots.length))) return f; done = true; return { ...f, suck: lv2 ? HA_SUCK2 : HA_SUCK }; }); }
 /* ★ 2026-12-12 六度目（Aki の①〜⑦）。数値はすべて仮 */
 const HA_EL8 = ["#FF5A3A", "#3A9AF0", "#6AE07A", "#D8A048", "#FFE040", "#9AE8FF", "#FFF6C8", "#B060F0"]; /* 火・水・風・土・雷・氷・光・闇（射手の魔法矢の色） */
+/* ==== 2026-12-19 筆の軌跡（haBrushTrail）。Aki「虹の始点は薄く擦れて見えて、終点は濃く武器が強調される」「薄さと濃さを二段階で表現するとAIみたいになるからだめ（１２色それぞれ、グラデーションというか稠密的な書き込みにそうしないと軌跡系は躍動感がでない）」
+   帯を細い毛の筋（色ごとに 4本＝7色で 28本、6色で 24本）で描き込む。どの筋も尾（t=0）→ 先（t=1）へ 30 に区切り、少しずつ濃く・太くする（段にしない）。
+   始点：筋ごとに始まりをずらし（ばらけた毛先）、前半はところどころ途切れる（かすれ）。帯の幅も尾で細く。終点：濃く、白い芯が通り、先に光（武器の所）。
+   path(t, off)：中心線の t（0＝尾 → 1＝先）の点を、帯の横へ off ずらした点。筋は同じ向きに並ぶだけ（交わらない） ==== */
+function haBrushTrail(path, cols, o) { const n = HA_n, W = o.W, sd = o.sd || 1, M = o.M || 30, NC = cols.length, K = (o.per || 4) * NC, op = o.op == null ? 1 : o.op, ease = (t) => t * t * (3 - 2 * t), id = "hbT" + (o.fid || "");
+  const widen = (t) => 0.5 + 0.5 * ease(Math.min(1, t * 1.4)); /* 尾は帯が細い */
+  let glow = "", hairs = "", core = "";
+  /* 外の光（ぼかす）：後ろ半分から先へ、だんだん濃く */
+  if (o.glow !== false) for (let m = 0; m < 14; m++) { const t0 = 0.3 + (0.7 * m) / 14, t1 = 0.3 + (0.7 * (m + 1)) / 14, a = path(t0, 0), b = path(t1, 0); glow += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="${o.glowCol || "#FFFFFF"}" stroke-width="${n(W * (1.5 + (o.bst || 0)) * widen(t1))}" stroke-linecap="round" opacity="${n((0.05 + 0.5 * Math.pow(t1, 1.6)) * (1 + 0.6 * (o.bst || 0)) * (o.glowCol ? 1 : 0.55))}"/>`; }
+  for (let k = 0; k < K; k++) { const u = (k + 0.5) / K - 0.5, col = cols[Math.min(NC - 1, Math.floor((u + 0.5) * NC))], t0 = 0.01 + haRnd(k, sd) * 0.3, r2 = haRnd(k, sd + 7), hw = (W / K) * 1.9, white = haRnd(k, sd + 11) < 0.12;
+    let prev = null;
+    for (let m = 0; m <= M; m++) { const t = t0 + ((1 - t0) * m) / M, q = path(t, u * W * widen(t));
+      if (prev && (t > 0.55 || haRnd(k * 61 + m, sd + 3) < 0.25 + 1.4 * t)) hairs += `<path d="M${n(prev[0])},${n(prev[1])} L${n(q[0])},${n(q[1])}" stroke="${white ? "#FFFFFF" : col}" stroke-width="${n(hw * (0.35 + 0.65 * t))}" opacity="${n((0.04 + 0.96 * Math.pow(ease(t), 1.15)) * (0.72 + 0.28 * r2))}"/>`;
+      prev = q; } }
+  /* 白い芯：先の半分に、だんだん太く濃く */
+  for (let m = 0; m < 26; m++) { const t0 = 0.45 + (0.55 * m) / 26, t1 = 0.45 + (0.55 * (m + 1)) / 26, a = path(t0, W * 0.08), b = path(t1, W * 0.08); core += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" stroke="#FFFFFF" stroke-width="${n(W * 0.16 * (0.3 + 0.7 * t1))}" opacity="${n(0.1 + 0.85 * Math.pow((t1 - 0.45) / 0.55, 1.3))}"/>`; }
+  const hp = path(1, 0), head = o.head === false ? "" : `<circle cx="${n(hp[0])}" cy="${n(hp[1])}" r="${n(W * 0.95)}" fill="${o.glowCol || "#FFFFFF"}" opacity="0.55" filter="url(#${id}b)"/><circle cx="${n(hp[0])}" cy="${n(hp[1])}" r="${n(W * 0.45)}" fill="#FFFFFF" opacity="0.9" filter="url(#${id}s)"/><circle cx="${n(hp[0])}" cy="${n(hp[1])}" r="${n(Math.max(3, W * 0.12))}" fill="#FFFFFF"/>`; /* 先（武器の所）の光 */
+  return `<defs><filter id="${id}b" filterUnits="userSpaceOnUse" x="-500" y="-600" width="1400" height="1300"><feGaussianBlur stdDeviation="${n(Math.max(4, W * 0.22))}"/></filter><filter id="${id}s" filterUnits="userSpaceOnUse" x="-500" y="-600" width="1400" height="1300"><feGaussianBlur stdDeviation="${n(Math.max(2, W * 0.1))}"/></filter></defs>`
+    + `<g opacity="${n(op)}"><g filter="url(#${id}b)">${glow}</g>${hairs}${core}${head}</g>`; }
+/* 円の弧の軌跡（角度は度、y 下向き。tail → head） */
+const haRbTrailArc = (c, r, tail, head, W, op, sd, cols, ex) => (Math.abs(head - tail) < 2 ? "" : haBrushTrail((t, off) => { const a = ((tail + (head - tail) * t) * Math.PI) / 180; return [c[0] + Math.cos(a) * (r + off), c[1] + Math.sin(a) * (r + off)]; }, cols || OO_WRB_C, { W, op, sd, ...(ex || {}) }));
+/* まっすぐな軌跡（尾 (x0,y0) → 先 (x1,y1)） */
+const haRbTrailLine = (x0, y0, x1, y1, W, op, sd, cols, ex) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L; return haBrushTrail((t, off) => [x0 + (x1 - x0) * t + nx * off, y0 + (y1 - y0) * t + ny * off], cols || OO_WRB_C, { W, op, sd, M: 18, per: 3, ...(ex || {}) }); };
+/* 横長の楕円の軌跡（体のまわりを回る） */
+const haRbTrailEll = (cx, cy, rx, ry, tail, head, W, op, sd, cols, ex) => (Math.abs(head - tail) < 2 ? "" : haBrushTrail((t, off) => { const a = ((tail + (head - tail) * t) * Math.PI) / 180; return [cx + Math.cos(a) * (rx + off), cy + Math.sin(a) * (ry + off * (ry / rx))]; }, cols || OO_WRB_C, { W, op, sd, ...(ex || {}) }));
 /* 虹の帯：7色の弧を、半径を少しずつずらして重ねる（同心なので線は交わらない） */
 const haRbBand = (c, r, a0, a1, w = 1, op = 0.85) => (Math.abs(a1 - a0) < 2 ? "" : OO_WRB_C.map((col, j) => haArc(c, r - 15 + j * 5, a0, a1, col, w, op)).join(""));
 /* 虹の細い弧（7本の線。同心） */
@@ -102980,23 +103211,23 @@ const HA_RBM = {
   /* 獅子：ゆっくり切り上げる（基準） */
   leo: (key, S) => { const { PH, PE } = haPoseOf(key, "lu"), R = 100, fr = [];
     for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), wa = 60 - 150 * t, lean = 12 - 18 * t, act = { ...PH, wa, lean, hop: Math.round(18 * t), ghosts: [[0, 0.25]] }, h = haHand(act), tp = haTip(act, R);
-      fr.push(haRbHit(act, i, { fxB: haRbBand(h, R + 8, wa + lean, 72, 1.1, 0.8), fxF: pBoom(tp[0], tp[1], 18, "#FFFFFF", 0.8) })); }
+      fr.push(haRbHit(act, i, { fxB: haRbTrailArc(h, R + 8, 72, wa + lean, 40, 0.95, 11), fxF: pBoom(tp[0], tp[1], 18, "#FFFFFF", 0.8) })); }
     const L = fr[fr.length - 1].act, tp = haTip(L, R); return fr.concat([haRbFin(L, { launch: true, fxF: haRbBurst(tp[0], tp[1]) }), { act: PE, ms: 260 }]); },
   /* 牡牛：ゆっくり振り下ろす */
   taurus: (key, S) => { const { PH, PE } = haPoseOf(key, "ls"), R = 96, fr = [];
     for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), wa = -115 + 175 * t, lean = -10 + 34 * t, act = { ...PH, arm: haArmOfWa(wa), wa, lean, hop: Math.round(28 * Math.sin(Math.PI * Math.min(1, t * 1.15))), ghosts: [[0, 0.25]] }, h = haHand(act), tp = haTip(act, R);
-      fr.push(haRbHit(act, i, { fxB: haRbBand(h, R + 8, -125, wa + lean, 1.1, 0.8), fxF: pBoom(tp[0], tp[1], 18, "#FFFFFF", 0.8) + (t > 0.75 ? haDust(Math.min(300, tp[0]), 0.9) : "") })); }
+      fr.push(haRbHit(act, i, { fxB: haRbTrailArc(h, R + 8, -125, wa + lean, 40, 0.95, 13), fxF: pBoom(tp[0], tp[1], 18, "#FFFFFF", 0.8) + (t > 0.75 ? haDust(Math.min(300, tp[0]), 0.9) : "") })); }
     const L = fr[fr.length - 1].act, tp = haTip(L, R), gx = Math.min(300, tp[0]); return fr.concat([haRbFin(L, { fxF: haRbBurst(Math.min(250, gx), 226) + haGround(gx, 1.8, HA_COL.taurus, 0) }), { act: PE, ms: 260 }]); },
   /* 牡羊：ゆっくり突き進む（穂先に虹のドリル） */
   aries: (key, S) => { const { PH, PE } = haPoseOf(key, "ld"), fr = [], n = HA_n;
     const drill = (x, y, i) => [[8, 17], [21, 12], [32, 7]].map(([dx, r], j) => `<ellipse cx="${n(x + dx)}" cy="${n(y)}" rx="4" ry="${r}" fill="none" stroke="${OO_WRB_C[(i + j * 2) % 7]}" stroke-width="3" opacity="0.9"/>`).join("");
     const streak = (x, y, L) => OO_WRB_C.map((col, j) => `<path d="M${n(x)},${n(y - 12 + j * 4)} L${n(x + L)},${n(y - 12 + j * 4)}" stroke="${col}" stroke-width="3.2" stroke-linecap="round" opacity="0.7"/>`).join("");
     for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), act = { ...PH, arm: HA_ARM.fw, wa: Math.round(Math.sin(i * 0.9) * 3), lean: Math.round(18 + 10 * t), ghosts: [[-26, 0.3], [-52, 0.12]] }, tp = haTip(act, 62);
-      fr.push(haRbHit(act, i, { mv: 150, fxB: streak(tp[0] - 160, tp[1], 150 + 30 * t), fxF: haThrust(tp[0] - 40, tp[1], 70 + 50 * t, OO_WRB_C[i % 7], 1.4) + drill(tp[0], tp[1], i) })); }
+      fr.push(haRbHit(act, i, { mv: 150, fxB: haRbTrailLine(tp[0] - 170, tp[1], tp[0] - 14 + 30 * t, tp[1], 30, 0.95, 17), fxF: haThrust(tp[0] - 40, tp[1], 70 + 50 * t, OO_WRB_C[i % 7], 1.4) + drill(tp[0], tp[1], i) })); }
     const L = fr[fr.length - 1].act, tp = haTip(L, 62); return fr.concat([haRbFin(L, { fxF: haRbBurst(Math.min(250, tp[0] + 20), tp[1]) }), { act: PE, ms: 260 }]); },
   /* 双子：ゆっくり回転切り（前後どちらにも当たる） */
   gemini: (key, S) => { const d = heroActDef(key, "ld"), A = d[1].act, B = d[2].act, PE = d[d.length - 1].act, R = 200, fr = [];
-    const ring = (i) => haRbArcS([104, 160], 100, i * 90, i * 90 + 220, 3.6, 0.85) + `<ellipse cx="104" cy="246" rx="120" ry="20" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.7"/>`;
+    const ring = (i) => haRbTrailArc([104, 160], 100, i * 90, i * 90 + 220, 30, 0.95, 19) + `<ellipse cx="104" cy="246" rx="120" ry="20" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.7"/>`;
     for (let i = 0; i < S.N; i++) fr.push(haRbHit({ ...(i % 2 ? B : A), ghosts: [[i % 2 ? 26 : -26, 0.3]] }, i, { hit: false, hb: [-R, R], fxB: ring(i) }));
     return fr.concat([haRbFin(A, { hit: false, hb: [-R - 40, R + 40], fxF: haRbBurst(104, 160, 1.1) }), { act: PE, ms: 260 }]); },
   /* 蟹：鋏をゆっくり閉じて挟む */
@@ -103018,14 +103249,14 @@ const HA_RBM = {
     return fr.concat([haRbFin(A, { rch: 300, fxF: haRbBurst(Math.min(250, t0[0] + 30), t0[1]) }), { act: PE, ms: 260 }]); },
   /* 蠍：ゆっくり横なぎ（後ろから前へ、体のまわりを大きく回る） */
   scorpio: (key, S) => { const { PH, PE } = haPoseOf(key, "ls"), fr = [], n = HA_n;
-    const sweep = (t) => OO_WRB_C.map((col, j) => { const rx = 128 + j * 6, ry = 30 + j * 1.6, a1 = 180 - 180 * t; let d = ""; for (let a = 180; a >= a1 - 0.1; a -= 9) d += `${d ? "L" : "M"}${n(104 + Math.cos((a * Math.PI) / 180) * rx)},${n(150 + Math.sin((a * Math.PI) / 180) * ry)} `; return d.length > 12 ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>` : ""; }).join("");
+    const sweep = (t) => haRbTrailEll(104, 150, 146, 35, 180, 180 - 180 * t, 40, 0.95, 23); /* 2026-12-19 蠍：尾＝後ろ、先＝尾の針 */
     for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), act = { ...PH, arm: t < 0.45 ? HA_ARM.bk : HA_ARM.fw, wa: Math.round(165 - 175 * t), lean: Math.round(-4 + 20 * t), ghosts: [[0, 0.25]] }, tp = haTip(act, 70);
       fr.push(haRbHit(act, i, { fxB: sweep(t), fxF: pBoom(tp[0], tp[1], 16, "#FFFFFF", 0.75) })); }
     const L = fr[fr.length - 1].act, tp = haTip(L, 70); return fr.concat([haRbFin(L, { fxB: sweep(1), fxF: haRbBurst(Math.min(250, Math.max(150, tp[0])), tp[1]) }), { act: PE, ms: 260 }]); },
   /* 射手：超ゆっくりの光の矢（巨大な虹の光の矢が、ゆっくり進みながら当たり続け、最後に爆ぜる。dk＝そのコマだけ痛さ何倍） */
   sagittarius: (key, S) => { const d = heroActDef(key, "ls"), D0 = d[0].act, REL = d[Math.min(3, d.length - 1)].act, PE = d[d.length - 1].act, h = haHand(D0), n = HA_n, NF = 26;
     const glow = (k) => haGlow(h[0] + 8, h[1], 38 * k, "#FFFFFF") + OO_WRB_C.map((col, j) => `<circle cx="${n(h[0] + 8)}" cy="${n(h[1])}" r="${n((10 + j * 5) * k)}" fill="none" stroke="${col}" stroke-width="2" opacity="0.75"/>`).join("");
-    const arrow = (j) => { const p = (j % 4) / 4, y = -110; return OO_WRB_C.map((col, m) => `<path d="M-60,${y - 14 + m * 4.6} L150,${y - 14 + m * 4.6}" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity="${n(0.55 - p * 0.15)}"/>`).join("")
+    const arrowTr = haRbTrailLine(-90, -110, 186, -110, 34, 0.9, 31, null, { head: false }), arrow = (j) => { const p = (j % 4) / 4, y = -110; return arrowTr /* 2026-12-19 射手：矢の後ろの虹（尾は薄く擦れて、矢じりの所で濃く） */
       + `<path d="M0,${y} L230,${y}" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.18"/><path d="M10,${y} L196,${y}" stroke="#E8FFFF" stroke-width="10" stroke-linecap="round" opacity="0.75"/><path d="M20,${y} L190,${y}" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>`
       + `<path d="M238,${y} L186,${y - 24} L198,${y} L186,${y + 24} Z" fill="#FFFFFF" stroke="#7FE6FF" stroke-width="2" stroke-linejoin="round"/><path d="M14,${y} Q-4,${y - 22} -18,${y - 26} Q-8,${y - 8} -6,${y} Q-8,${y + 8} -18,${y + 26} Q-4,${y + 22} 14,${y} Z" fill="#7FE6FF" opacity="0.85"/>`
       + `<circle cx="${n(232)}" cy="${y}" r="${n(18 + p * 10)}" fill="#FFFFFF" opacity="0.4"/>`; };
@@ -103038,7 +103269,7 @@ const HA_RBM = {
     const cuts = (k) => `<g opacity="${n(1 - k * 0.3)}">` + [-70, -125, -180].map((y, j) => `<path d="M0,${y} Q240,${y - 16 - k * 4} 480,${y - 20}" fill="none" stroke="${OO_WRB_C[(j * 2 + k) % 7]}" stroke-width="${n(16 - k * 4)}" stroke-linecap="round" opacity="0.55"/><path d="M0,${y} Q240,${y - 16 - k * 4} 480,${y - 20}" fill="none" stroke="#FFFFFF" stroke-width="${n(5 - k)}" stroke-linecap="round"/>`).join("") + `</g>`;
     const cut = { at: "lane", hw: 0, sc: 1.4, dmg: S.FIN, kb: true, fr: [haST(90, cuts(0), true, [0, 480]), haST(110, cuts(1)), haST(140, cuts(2))] };
     for (let i = 0; i < S.N; i++) { const t = i / (S.N - 1), wa = Math.round(70 - 100 * t), act = { ...TH, arm: t < 0.12 ? HA_ARM.hip : t < 0.35 ? HA_ARM.fwd : HA_ARM.fw, wa, lean: Math.round(30 - 18 * t), ghosts: [[-30, 0.3]] }, h = haHand(act), tp = haTip(act, R);
-      fr.push(haRbHit(act, i, { ms: 110, mv: 110, fxB: OO_WRB_C.map((col, j) => `<path d="M${n(tp[0] - 40 - 120 * t)},${n(tp[1] - 12 + j * 4)} L${n(tp[0] - 4)},${n(tp[1] - 12 + j * 4)}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`).join(""), fxF: pBoom(tp[0], tp[1], 14, "#FFFFFF", 0.7) })); }
+      fr.push(haRbHit(act, i, { ms: 110, mv: 110, fxB: haRbTrailLine(tp[0] - 40 - 120 * t, tp[1], tp[0] - 4, tp[1], 28, 0.95, 29), fxF: pBoom(tp[0], tp[1], 14, "#FFFFFF", 0.7) })); }
     return fr.concat([{ act: { ...ST, lean: 8, wRb: 4 }, ms: 160, quake: 5, spots: [cut], fxF: pBoom(110, 170, 26, "#FFFFFF", 0.9) }, { act: { ...ST, lean: 6 }, ms: 300 }, { act: PE, ms: 240 }]); },
   /* 水瓶：超ゆっくりのビットファンネル（ビットが敵のまわりへ行き、四方から細い光線。最後に全部のビットで一斉射） */
   aquarius: (key, S) => { const c = HA_COL.aquarius, d = heroActDef(key, "ld"), U = d[1].act, PE = d[d.length - 1].act, n = HA_n, NB = 12;
@@ -103050,12 +103281,15 @@ const HA_RBM = {
     const fr = [{ act: { ...U, wRb: 3 }, ms: 160, fxF: deploy(0) }, { act: { ...U, wRb: 4 }, ms: 160, fxF: deploy(1) }];
     for (let i = 0; i < NB; i++) fr.push({ act: { ...U, wRb: 1 + (i % 7), lean: (U.lean || 0) + (i % 2) }, ms: 130, spots: [funnel(i % 3)], fxF: `<g opacity="0.6">${deploy(2 + i * 0.3)}</g>` });
     return fr.concat([{ act: { ...U, wRb: 4 }, ms: 300, quake: 5, spots: [big] }, { act: PE, ms: 240 }]); },
-  /* 魚：ゆっくり回し蹴り（2回、足先に虹の弧。最後に大きく蹴り抜く） */
-  pisces: (key, S) => { const K = haPiscesKick(1), d = heroActDef(key, "ln"), PE = d[d.length - 1].act, fr = [], hip = [104, 196], n = HA_n;
-    const leg = (ph) => { const a = (ph * Math.PI) / 180, b = ((ph - 14) * Math.PI) / 180, kn = [hip[0] + Math.cos(a) * 34, hip[1] + Math.sin(a) * 34]; return [hip, [n(kn[0]), n(kn[1])], [n(kn[0] + Math.cos(b) * 36), n(kn[1] + Math.sin(b) * 36)]]; };
-    for (let i = 0; i < S.N; i++) { const half = i < S.N / 2, t = ((i % (S.N / 2)) / (S.N / 2 - 1)), ph = Math.round(100 - 170 * t), act = { ...K.kick(leg(ph), Math.round(-4 - 12 * t), Math.round(10 * Math.sin(Math.PI * t))), ghosts: [[half ? -20 : 20, 0.25]] }, f = K.foot(act);
-      fr.push(haRbHit(act, i, { rch: 210, fxB: haRbBand(HA_rot(hip, act.lean), 78, ph - 2, 102, 1.1, 0.75), fxF: K.blade(act, 1.1 + 0.6 * t, ph - 10) + pBoom(f[0], f[1], 14, OO_WRB_C[i % 7], 0.8) })); }
-    const L = K.kick(leg(-20), -16, 12), f = K.foot(L); return fr.concat([haRbFin(L, { fxF: K.blade(L, 2.2, -30) + haRbBurst(Math.min(250, f[0] + 40), f[1]) }), { act: PE, ms: 260 }]); },
+  /* 魚：ゆっくりのバク転（2026-12-19 Aki「魚座の秘奥義前提はバク転したほうがいい」）。2回まわる。伸ばした足から虹の光が伸び、その先（当たりの届く所。前へ 210）が体のまわりに横長の虹の輪を描く。
+     輪も光も、尾は薄く擦れて、先（足の光の先）で濃い。1回目は輪と光が少しずつ大きくなる。最後は着地して前へ蹴り抜く（前へ 245 まで虹の光） */
+  pisces: (key, S) => { const B = haPiscesBody(), d = heroActDef(key, "ln"), PE = d[d.length - 1].act, fr = [], RCH = 210, H = S.N / 2, D = Math.PI / 180;
+    const kk = B.P({ lean: 0, k: 30, r: [-6, -8], l: [130, 70], ar: [200, 210], al: [210, 225] }), f0 = B.foot(kk), a0 = Math.atan2(f0[1] - 150, f0[0] - 100) / D;
+    for (let i = 0; i < S.N; i++) { const fl = i < H ? 0 : 1, t = (i % H) / (H - 1), rot = -(20 + 340 * t) - 360 * fl, lift = Math.round(34 + 26 * Math.sin(Math.PI * t)), C = 150 - lift, g = fl ? 1 : 0.6 + 0.4 * t, rx = (100 + RCH - 100) * g, ry = 118 * g;
+      const a1 = a0 + rot, cs = Math.cos(rot * D), sn = Math.sin(rot * D), fx = 100 + (f0[0] - 100) * cs - (f0[1] - 150) * sn, fy = 150 + (f0[0] - 100) * sn + (f0[1] - 150) * cs - lift, tx = 100 + Math.cos(a1 * D) * rx, ty = C + Math.sin(a1 * D) * ry, sw = fl ? 300 : 40 + 260 * t;
+      const act = { ...kk, ...haSpin(rot, 150, lift), ghosts: [[0, 0.28]] };
+      fr.push(haRbHit(act, i, { rch: RCH, fxB: haRbTrailEll(100, C, rx, ry, a1 + sw, a1, 40 * g, 0.95, 37) + haRbTrailLine(fx, fy, tx, ty, 18 * g, 0.9, 41, null, { head: false }), fxF: pBoom(fx, fy, 12, "#FFFFFF", 0.8) })); }
+    const L = { ...kk, hop: 10 }, fL = B.foot(L); return fr.concat([haRbFin(L, { fxB: haRbTrailEll(100, 150, 210, 118, a0 + 330, a0, 46, 0.9, 37, null, { head: false }) + haRbTrailLine(fL[0] - 120, fL[1], 345, fL[1], 40, 1, 43), fxF: haRbBurst(Math.min(250, fL[0] + 40), fL[1]) }), { act: PE, ms: 260 }]); },
 };
 /* 2026-12-12 Aki「虹必殺それ自体がダメージじゃなくって、スローモーションを当てたからすごい技が発動する」「で発動する秘奥義みたいな必殺技は？１２星座用意して」
    → 虹必殺＝星座ごとのゆっくりの動き（獅子の切り上げが基準）でスローモーションを当てる（痛さ0）。動きの当たる所に敵がいたら「スロー！」（世界がゆっくり）。
@@ -103150,7 +103384,7 @@ const HA_OUGI = {
     P3: (j) => kFin3(j, (s) => kPill(90 * s, 270, "#5AA8FF", 0.9) + `<ellipse cx="0" cy="-270" rx="${HA_n(70 * s)}" ry="22" fill="#BFE8FF" opacity="0.8"/>` + [0, 1, 2, 3, 4, 5].map((m) => { const a = ((-160 + m * 28) * Math.PI) / 180; return `<path transform="translate(${HA_n(Math.cos(a) * 110 * s)},${HA_n(-110 + Math.sin(a) * 110 * s)})" d="M0,-12 L7,0 L0,12 L-7,0 Z" fill="#E8F8FF" stroke="#7FC8F0" stroke-width="1.6"/>`; }).join("")) },
 };
 /* 秘奥義の続き（カットイン→①→②→③）。山羊の③は画面を横に断つ（lane） */
-function haOugi(key) { const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", O = HA_OUGI[sign] || HA_OUGI.leo, d = heroActDef(key, "ln"), A = d[0].act, B = d[Math.min(1, d.length - 1)].act, n = HA_n;
+function haOugiV1(key) { /* 2026-12-18 前の秘奥義（星座ごとの①②③ HA_OUGI）。今は使っていない（haOugi を作り直した） */ const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", O = HA_OUGI[sign] || HA_OUGI.leo, d = heroActDef(key, "ln"), A = d[0].act, B = d[Math.min(1, d.length - 1)].act, n = HA_n;
   const aura = (k) => haAura(c, 1.2 * k, 1) + haGlowF(c, 1.1 * k);
   const cut = (k) => `<g opacity="${n(1 - k * 0.3)}">` + [-70, -125, -180].map((y) => `<path d="M0,${y} L480,${y - 10}" stroke="#DCE6F4" stroke-width="${n(18 - k * 5)}" stroke-linecap="round" opacity="0.55"/><path d="M0,${y} L480,${y - 10}" stroke="#FFFFFF" stroke-width="${n(5 - k)}" stroke-linecap="round"/>`).join("") + `</g>`;
   const fin = O.P3 ? { at: "foe", atRb: true, hw: 150, sc: 1.25, dmg: 330, kb: true, fr: [0, 1, 2, 3].map((j) => haST([120, 140, 160, 200][j], KDEF + O.P3(j), j === 0)) } : { at: "lane", hw: 0, sc: 1.4, dmg: 330, kb: true, fr: [haST(120, cut(0), true, [0, 480]), haST(140, cut(1)), haST(180, cut(2))] };
@@ -103159,6 +103393,222 @@ function haOugi(key) { const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF",
     { act: { ...A, wRb: 6 }, ms: 600, spots: [kSp(kPh(6, 100, O.P2), 18)], fxB: aura(1.1) },
     { act: { ...B, lean: (B.lean || 0) + 8, wRb: 4 }, ms: 220, quake: 5, spots: [fin], fxB: aura(1.3), fxF: pBoom(104, 140, 60, "#FFFFFF", 0.6) },
     { act: B, ms: 320 }]; }
+/* ==== 2026-12-18 秘奥義を作り直し。Aki「発動後の３段チャージの必殺技は、「３回武器を使って攻撃＋下欠けバームクーヘン（星座の色で虹っぽい色の軌道）軌道で攻撃＋斜めに突撃＋逆斜めに突撃＋横に突撃＋最後に上から突撃＋星座のマークを表示させてフィニッシュ（全部色は星座固有の色）」
+   流れ：カットイン → ①武器で3回（s・m・横の3段目の構え）→ ②当てた敵のまわりを、下の欠けた輪（バームクーヘン）を描いて回る（6層。どれも星座の色の仲間＝色相を少しずつずらす）
+   → ③斜め（手前の上から奥の下へ）→ ④逆斜め（手前の下から奥の上へ。向きは変えない）→ ⑤横 → ⑥真上から → ⑦星座のしるしが出て弾ける（吹き飛ばし）。
+   ⚠️ 突撃の跡（帯）は1本ずつ。次の跡が出る前に前の跡は消える（重なると × や 十字に見えるため）。輪も③の前に消える。
+   自分の位置は当てた敵からの距離（rbAt：向き基準。マイナス＝手前）と高さ（up）で決める。跡・輪は当てた敵の所の設置（mir：向きで左右を反転）。しるしは反転しない（字が裏返らないように）。
+   虹色の武器（wRb）は使わない（色はすべて星座の色）。
+   痛さ（当てた敵のまわり）：① 20×3 ＋ ② 12×8 ＋ ③④⑤ 40×3 ＋ ⑥ 60 ＋ ⑦ 200 ＝ 536（前の秘奥義 522 と同じくらい）。数字は仮 ==== */
+/* （一度目の HA_OG は二度目で置きかえた） */
+/* 星座の色の仲間を n 色（色相を ±span/2 ずらし、明るさを少しずつ変える） */
+function haPalOf(c, n, span) { const h = String(c).replace("#", ""), v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(...v), mn = Math.min(...v), l = (mx + mn) / 2, dd = mx - mn;
+  let H = 0, S = 0; if (dd > 0) { S = Math.min(1, dd / (1 - Math.abs(2 * l - 1))); H = (mx === v[0] ? ((v[1] - v[2]) / dd + 6) % 6 : mx === v[1] ? (v[2] - v[0]) / dd + 2 : (v[0] - v[1]) / dd + 4) * 60; }
+  const hex = (hh, s, ll) => { const C = (1 - Math.abs(2 * ll - 1)) * s, X = C * (1 - Math.abs(((hh / 60) % 2) - 1)), m = ll - C / 2, k = Math.floor(hh / 60) % 6, rgb = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][k]; return "#" + rgb.map((q) => Math.max(0, Math.min(255, Math.round((q + m) * 255))).toString(16).padStart(2, "0")).join("").toUpperCase(); };
+  return Array.from({ length: n }).map((_, i) => { const t = n < 2 ? 0.5 : i / (n - 1); return hex((H + (t - 0.5) * (span || 50) + 360) % 360, S, Math.max(0.4, Math.min(0.86, l + (0.5 - t) * 0.26))); }); }
+/* ==== 2026-12-18 秘奥義（二度目）。Aki「①欠けバームクーヘンをもう少し厚くして荒々しく（AIで書いた無個性な虹だから）巨大な筆で描いたみたいに（だからと言って文字っぽくしないで）②最初の三段攻撃は通常攻撃と同じ速さでいいが武器及び軌跡が荒々しく輝かせて③「A:三段攻撃」と「B:バームクーヘン攻撃」と「C:突撃４回フィニッシュ」はそれぞれ同じ時間にして（A＝B=C）ね④バームクーヘンはバク宙系の攻撃を当てているモーションで⑤フィニッシュはちゃんとした独立の攻撃ポーズをとらせて⑥フィニッシュはちゃんと敵も発動者も地面に激突させて派手な激突エフェクトも⑦もっと虹は太く（内側にも外側にも太く）⑧フィニッシュはもっと上から降ってくる」
+   流れ：カットイン（0.52秒）→ A → B → C → 余韻（立ち上がり 0.5秒）。A・B・C は同じ長さ T（＝A。星座ごとの通常の s・m・横の3段目の長さの合計。1.38〜1.92秒）。
+   A：通常攻撃（s・m・横の3段目）のコマをそのままの速さで。当たり・飛ぶ物・前進は外し、当てた敵の手前（105）で振る。武器は星座の色で荒々しく光る（wGl：ゆらぐ光の縁）、軌跡も荒く光る（ogR）。当たりは当てた敵の所に筆の一撃
+   B：敵の奥の下から、敵の上を後ろ向きの宙返り（2回転）で越えて手前の下へ。通った跡が下の欠けた輪。輪は巨大な筆で塗ったように：6色の層（星座の色の仲間）・太さ 80（内にも外にも）・
+      かすれ（筆の毛の筋）・ふちのぎざぎざ（feTurbulence でゆがめる）・しぶき。両端は止め・はねの形にせず、細くかすれて散る（字に見せない）
+   C：突撃3回（斜め・逆斜め＝敵を打ち上げる・横＝さらに上へ）→ フィニッシュ：画面の上の外（高さ 430）で振りかぶる → 武器を真下へ向けて落ちる → 空中の敵に当たって敵ごと落ちる
+      → 片ひざで武器を地面に突き立てて激突（敵も地面へ）：くぼみ・ひび・衝撃の輪・土煙・石・光の柱・画面の白い光。激突の所から星座のしるしが昇り、C の終わりに弾けて吹き飛ばす
+   ⚠️ 突撃の跡は1本ずつ（次の跡が出る前に消える）。輪は C の最初の跡が出る前に消える（交わる線を作らない）
+   痛さは前と同じ：A 20×3 ＋ B 12×8 ＋ 突撃 40×3 ＋ 激突 60 ＋ しるし 200 ＝ 536。数字は仮 ==== */
+const HA_OG = { W3: 20, ARC: 12, RUSH: 40, TOP: 60, FIN: 200, R: 125, CY: 150, BW: 80, A0: -55, A1: 235, NB: 20, RS: 1.4, FALL: 430, BC: 106 };
+const haRnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+/* 筆の帯（角度は 0＝前・90＝上。y は上がマイナス）。P＝6色（内→外）。u＝描けた割合 */
+function haBrush(P, o) { const n = HA_n, D2R = Math.PI / 180, { cx, cy, R, W, a0, a1, u, sd } = o, op = o.op == null ? 1 : o.op, ae = a0 + (a1 - a0) * Math.min(1, u), dir = a1 > a0 ? 1 : -1, span = Math.abs(ae - a0), full = Math.abs(a1 - a0); if (span < 2) return "";
+  const N = Math.max(2, Math.ceil(span / 4)), th = (i) => a0 + (ae - a0) * (i / N);
+  const taper = (a) => Math.min(1, 0.35 + Math.abs(a - a0) / 22) * Math.min(1, 0.45 + Math.abs(a1 - a) / 30); /* 両端は細く（とがらせない） */
+  const rad = (j, a, i) => { const s = taper(a), amp = j === 0 || j === 6 ? 9 : 3.5; return R + (-W / 2 + (j * W) / 6 + (haRnd(i + sd, j) - 0.5) * 2 * amp + Math.sin(a * 0.11 + j + sd) * amp * 0.6) * s; };
+  const pt = (a, r) => `${n(cx + Math.cos(a * D2R) * r)},${n(cy - Math.sin(a * D2R) * r)}`;
+  const layer = (j) => { const A = [], B = []; for (let i = 0; i <= N; i++) { const a = th(i); A.push(pt(a, rad(j, a, i))); B.push(pt(a, rad(j + 1, a, i))); } return `<polygon points="${A.concat(B.reverse()).join(" ")}" fill="${P[j]}"/>`; };
+  const mid = []; for (let i = 0; i <= N; i++) mid.push(pt(th(i), R));
+  const glow = `<polyline points="${mid.join(" ")}" fill="none" stroke="${P[2]}" stroke-width="${n(W + 36)}" stroke-linecap="round" stroke-linejoin="round" opacity="0.3" filter="url(#kB)"/>`;
+  const bristle = Array.from({ length: 14 }).map((_, m) => { const r = -W / 2 + 6 + haRnd(m, sd + 3) * (W - 12), s0 = a0 + dir * haRnd(m, sd + 5) * 0.25 * full, s1 = ae - dir * haRnd(m, sd + 7) * 0.2 * full; if ((s1 - s0) * dir < 6) return "";
+    const M = Math.ceil(Math.abs(s1 - s0) / 5), pts = []; for (let i = 0; i <= M; i++) { const a = s0 + ((s1 - s0) * i) / M; pts.push(pt(a, R + r * taper(a))); } const lt = m % 3 !== 0; /* 同じ中心の弧だけ（交わらない） */
+    return `<polyline points="${pts.join(" ")}" fill="none" stroke="${lt ? "#FFFFFF" : "#1A1020"}" stroke-width="${n(1.2 + haRnd(m, sd + 9) * 2.4)}" stroke-dasharray="${n(14 + haRnd(m, 1) * 40)} ${n(3 + haRnd(m, 2) * 12)} ${n(6 + haRnd(m, 3) * 20)} ${n(2 + haRnd(m, 4) * 8)}" stroke-linecap="round" opacity="${lt ? 0.38 : 0.18}"/>`; }).join("");
+  const splat = Array.from({ length: 26 }).map((_, m) => { const a = a0 + (ae - a0) * haRnd(m, sd + 11), out = haRnd(m, sd + 13) > 0.35, r = out ? R + W / 2 + 4 + haRnd(m, sd + 17) * 30 : R - W / 2 - 3 - haRnd(m, sd + 19) * 18, s = 1.6 + haRnd(m, sd + 23) * 5, x = cx + Math.cos(a * D2R) * r, y = cy - Math.sin(a * D2R) * r;
+    return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(s * (out && m % 4 === 0 ? 2.6 : 1))}" ry="${n(s)}" transform="rotate(${n(90 - a)},${n(x)},${n(y)})" fill="${P[m % 6]}" opacity="0.9"/>`; }).join("");
+  return `<g opacity="${n(op)}">${glow}<g filter="url(#brR)">${[0, 1, 2, 3, 4, 5].map(layer).join("")}${bristle}</g>${splat}</g>`; }
+const BR_DEF = (sd) => `<defs><filter id="brR" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="1" seed="${sd | 0}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`;
+/* 軌跡を荒く光らせる（ゆがめて、星座の色の光の縁をつける） */
+const ogRough = (fx, col, sd) => (fx ? `<defs><filter id="ogR" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="${sd | 0}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="12" xChannelSelector="R" yChannelSelector="G" result="d"/><feMorphology in="d" operator="dilate" radius="2.5" result="m"/><feFlood flood-color="${col}" flood-opacity="0.85"/><feComposite in2="m" operator="in" result="g"/><feGaussianBlur in="g" stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="g"/><feMergeNode in="d"/></feMerge></filter></defs><g filter="url(#ogR)">${fx}</g>` : fx);
+/* 長さ T を n コマに分ける（合計がちょうど T） */
+const haSplit = (T, w) => { const s = w.reduce((a, b) => a + b, 0), out = w.map((x) => Math.round((T * x) / s)); out[out.length - 1] += T - out.reduce((a, b) => a + b, 0); return out; };
+/* ==== 2026-12-19 秘奥義の背景と輪（三度目）。Aki が送った背景のイメージ（魚座の色）：「1番目は３連撃（横の線）、２番目は虹（斜めの線）、３番目は連続突撃（軌跡とフィニッシュの予兆）、４番目はフィニッシュ（激しいフィニッシュと白色暗転）。画像の色は魚座の色だから背景やエフェクトの色は調整して。このように派手な背景にした方がいいのではないか？あと背景にとどまらず、虹攻撃は２番目の画像を参考にして修正して。バームクーヘンにいびつにならないように。始点はこすれて書いて、終点ははっきりと書く。」
+   背景（AxOgBg。人と敵の後ろ、いつもの背景の前）：色はすべてその星座の色から作る（濃い・中・明るい＋6色）
+     A：上下に明るい帯、真ん中は濃い色。横向きの速さの線が流れる（向いている方の逆へ）
+     B：斜めの速さの線（左上と右下の隅に多く）。A の線が消えてから出る（線どうしを交わらせない）
+     C（突撃）：濃い一色。当てた敵の所に予兆の光（だんだん大きく明るく）＋短い放射の光。後半に長い光の筋を1本だけ（× にしない）
+     フィニッシュ：明るい放射の光（敵の所から外へ）が強まり、激突でさらに強く → しるしが弾けると画面が白くなって（AxOgWhite）、いつもの背景に戻る
+   虹の輪（haLightRing。B の輪を作り直し）：いびつにしない（ふちは正確な円。太さ一定 80）。6色の層＋白い芯＋外の光＋外への光の筋（放射）
+     始点（敵の奥の下）はこすれて：筆の毛の筋がかすれて並び、だんだん塗りに変わる。終点（手前の下）ははっきり：まっすぐ切れた太い端。描いている間は先が光る ==== */
+const haMix = (a, b, t) => { const p = (h) => [0, 2, 4].map((i) => parseInt(String(h).replace("#", "").slice(i, i + 2), 16) || 0), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("").toUpperCase(); };
+function haLightRing(P, o) { const n = HA_n, D2R = Math.PI / 180, { cx, cy, R, W, a0, a1, u, sd } = o, op = o.op == null ? 1 : o.op, bst = o.bst || 0, dir = a1 > a0 ? 1 : -1, ae = a0 + (a1 - a0) * Math.min(1, u), span = Math.abs(ae - a0); if (span < 2) return "";
+  const pt = (a, r) => [cx + Math.cos(a * D2R) * r, cy - Math.sin(a * D2R) * r];
+  const arc = (r, s, e) => { if ((e - s) * dir < 0.5) return ""; const p0 = pt(s, r), p1 = pt(e, r); return `M${n(p0[0])},${n(p0[1])} A${n(r)},${n(r)} 0 ${Math.abs(e - s) > 180 ? 1 : 0} ${e > s ? 0 : 1} ${n(p1[0])},${n(p1[1])}`; }; /* 正確な円の弧 */
+  const D = 48, sOk = a0 + dir * Math.min(span, D * 0.55), seg = [[sOk, sOk + dir * D * 0.2, 0.35], [sOk + dir * D * 0.2, sOk + dir * D * 0.45, 0.7], [sOk + dir * D * 0.45, ae, 1]].map(([s, e, o2]) => [s, dir > 0 ? Math.min(e, ae) : Math.max(e, ae), o2]);
+  const band = haBrushTrail((t, off) => pt(a0 + (ae - a0) * t, R + off), P, { W, sd, op: 1, per: 4, M: 40, bst, glowCol: P[2], head: false, fid: "r" + sd }); /* 2026-12-19 筆の描き込み：尾は薄く擦れて、先へだんだん濃く（段にしない） */
+  const gl = arc(R, sOk, ae), core = arc(R + W * 0.12, a0 + dir * Math.min(span, D * 0.7), ae), hi = arc(R - W * 0.3, a0 + dir * Math.min(span, D * 0.8), ae);
+  const glow = "", white = ""; /* 外の光と白い芯は band（筆の描き込み）の中で、尾から先へだんだん濃く */
+  const dry = Array.from({ length: 13 }).map((_, k) => { const r = R - W / 2 + 3 + haRnd(k, sd) * (W - 6), s = a0 + dir * haRnd(k, sd + 1) * 10, e0 = a0 + dir * D * (0.6 + 0.55 * haRnd(k, sd + 2)), e = dir > 0 ? Math.min(e0, ae) : Math.max(e0, ae), d = arc(r, s, e); if (!d) return ""; /* 始点のかすれ：同じ中心の弧だけ（交わらない） */
+    return "" && `<path d="${d}" fill="none" stroke="${k % 4 === 0 ? "#FFFFFF" : P[k % 6]}" stroke-width="${n(1.5 + haRnd(k, sd + 3) * 3.5)}" stroke-dasharray="${n(10 + haRnd(k, 5) * 34)} ${n(3 + haRnd(k, 6) * 10)} ${n(4 + haRnd(k, 7) * 18)} ${n(2 + haRnd(k, 8) * 7)}" stroke-linecap="round" opacity="${n(0.45 + haRnd(k, sd + 4) * 0.4)}"/>`; }).join("");
+  const rays = Array.from({ length: 16 }).map((_, k) => { const a = sOk + (ae - sOk) * haRnd(k, sd + 9); if ((ae - sOk) * dir < 4) return ""; const L = (22 + haRnd(k, sd + 10) * 72) * (1 + 1.6 * bst), r0 = R + W / 2 - 2, b0 = pt(a - 1.6, r0), b1 = pt(a + 1.6, r0), tp = pt(a, r0 + L), c0 = pt(a - 2.6, r0), c1 = pt(a + 2.6, r0), t2 = pt(a, r0 + L * 1.08); /* 外への光の筋（放射。交わらない） */
+    return `<polygon points="${n(c0[0])},${n(c0[1])} ${n(t2[0])},${n(t2[1])} ${n(c1[0])},${n(c1[1])}" fill="${P[1]}" opacity="0.35" filter="url(#kS)"/><polygon points="${n(b0[0])},${n(b0[1])} ${n(tp[0])},${n(tp[1])} ${n(b1[0])},${n(b1[1])}" fill="#FFFFFF" opacity="0.6"/>`; }).join("");
+  const dots = Array.from({ length: 10 }).map((_, k) => { const a = a0 + (ae - a0) * haRnd(k, sd + 12), p = pt(a, R + W / 2 + 8 + haRnd(k, sd + 13) * 34); return `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(1.5 + haRnd(k, sd + 14) * 2.5)}" fill="#FFFFFF" opacity="0.8"/>`; }).join("");
+  const head = u < 1 ? (() => { const p = pt(ae, R); return kGl(p[0], p[1], 46, 46, P[0], 0.75) + kGl(p[0], p[1], 22, 22, "#FFFFFF", 0.9) + `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="8" fill="#FFFFFF"/>`; /* 描いている先：明るい光（濃い色で覆わない） */ })() : "";
+  return `<g opacity="${n(op)}">${glow}${rays}${dry}${band}${white}${dots}${head}</g>`; }
+/* 背景（vw×vh は舞台の大きさ、fx は当てた敵の画面の x、gy は地面） */
+function AxOgBg({ G, t, vw, vh, fx, gy }) { const n = HA_n, P = G.P, c = G.col, dk = haMix(c, "#04030C", 0.68), md = haMix(c, "#04030C", 0.38), lt = haMix(c, "#FFFFFF", 0.45), wt = haMix(c, "#FFFFFF", 0.8);
+  const A0 = G.cut, B0 = A0 + G.T, C0 = B0 + (G.TB || G.T), /* 2026-12-19 B は A より短い（TB） */ F0 = G.fin, X0 = G.crash, Z0 = G.burst, END = Z0 + 900; if (!(t >= 0) || t >= END) return null;
+  const op = Math.min(1, t / 200) * (t > Z0 + 300 ? Math.max(0, 1 - (t - Z0 - 300) / 450) : 1), ds = G.dir || 1, fy = gy - 110, TAU = Math.PI * 2;
+  const streak = (N, sd, box, edgeY, lenK) => Array.from({ length: N }).map((_, i) => { const r1 = haRnd(i, sd), r2 = haRnd(i, sd + 1), r3 = haRnd(i, sd + 2), r4 = haRnd(i, sd + 3), r5 = haRnd(i, sd + 4), edge = r1 < 0.64;
+    const y = edge ? (r2 < 0.5 ? box.y0 + (box.y1 - box.y0) * edgeY * r3 : box.y1 - (box.y1 - box.y0) * edgeY * r3) : box.y0 + (box.y1 - box.y0) * (0.3 + 0.4 * r3), len = ((edge ? 130 : 60) + r4 * 330) * lenK, th = edge ? 2 + r5 * 6 : 1 + r5 * 2.4, sp = 1.1 + r2 * 1.9, w = box.x1 - box.x0 + len * 2, x = box.x0 + (((r5 * w - t * sp * ds) % w) + w) % w - len;
+    return <rect key={sd + "-" + i} x={n(x)} y={n(y - th / 2)} width={n(len)} height={n(th)} rx={n(th / 2)} fill={`url(#ogS${i % 3})`} opacity={n((edge ? 0.5 : 0.26) + r1 * 0.4)} />; }); /* 速さの線：同じ向きの平行線だけ */
+  const rays = (N, sd, r0, r1, w0, col, o, rot) => Array.from({ length: N }).map((_, i) => { const a = (i / N) * TAU + (haRnd(i, sd) - 0.5) * 0.25 + rot, L = r0 + (r1 - r0) * (0.55 + 0.45 * haRnd(i, sd + 1)), w = w0 * (0.6 + 0.8 * haRnd(i, sd + 2)), ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca, s0 = r0 * 0.35;
+    return <polygon key={sd + "r" + i} points={`${n(fx + ca * s0 + px * w)},${n(fy + sa * s0 + py * w)} ${n(fx + ca * L)},${n(fy + sa * L)} ${n(fx + ca * s0 - px * w)},${n(fy + sa * s0 - py * w)}`} fill={col} opacity={n(o * (0.5 + 0.5 * haRnd(i, sd + 3)))} />; }); /* 放射（中心から外へ。交わらない） */
+  const fA = (lo, hi) => Math.max(0, Math.min(1, (t - lo) / 120, (hi - t) / 100)); /* 線の出入り（前の線が消えてから次） */
+  let base, body = null;
+  if (t < B0) { base = "url(#ogGA)"; body = <g opacity={n(fA(-200, B0))}>{streak(40, 7, { x0: 0, x1: vw, y0: 0, y1: vh }, 0.3, 1)}</g>; }
+  else if (t < C0) { base = "url(#ogGB)"; body = <g opacity={n(fA(B0 + 100, C0))} transform={`rotate(${35 * ds} ${n(vw / 2)} ${n(vh / 2)})`}>{streak(44, 13, { x0: -vw * 0.4, x1: vw * 1.4, y0: -vh * 0.55, y1: vh * 1.55 }, 0.28, 1.2)}</g>; }
+  else if (t < F0) { const k = Math.min(1, (t - C0) / Math.max(1, F0 - C0)), long = Math.max(0, (k - 0.45) / 0.55), ang = -0.42 * ds, L = vw * 1.1 * long;
+    base = "url(#ogGC)"; body = <g>{rays(18, 21, 40 + 60 * k, 120 + 160 * k, 4 + 4 * k, lt, 0.35 + 0.35 * k, t * 0.0004)}<circle cx={n(fx)} cy={n(fy)} r={n(46 + 70 * k)} fill={lt} opacity={n(0.35 + 0.35 * k)} filter="url(#ogBl)" /><circle cx={n(fx)} cy={n(fy)} r={n(18 + 30 * k)} fill="#FFFFFF" opacity={n(0.55 + 0.4 * k)} filter="url(#ogBs)" />
+      {long > 0 && <g opacity={n(long)}><path d={`M${n(fx - Math.cos(ang) * L / 2)},${n(fy - Math.sin(ang) * L / 2)} L${n(fx + Math.cos(ang) * L / 2)},${n(fy + Math.sin(ang) * L / 2)}`} stroke={lt} strokeWidth="9" strokeLinecap="round" opacity="0.5" filter="url(#ogBs)" /><path d={`M${n(fx - Math.cos(ang) * L / 2)},${n(fy - Math.sin(ang) * L / 2)} L${n(fx + Math.cos(ang) * L / 2)},${n(fy + Math.sin(ang) * L / 2)}`} stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" /></g>}</g>; } /* 長い光の筋は1本だけ */
+  else { const k = Math.min(1, (t - F0) / Math.max(1, X0 - F0)), hit = t >= X0 ? Math.min(1, (t - X0) / 160) : 0, big = 0.6 + 0.4 * k + 0.8 * hit;
+    base = "url(#ogGF)"; body = <g>{rays(40, 31, 60 * big, vw * 0.75 * big, 5 + 9 * hit, wt, 0.4 + 0.4 * hit, 0)}{rays(24, 37, 50 * big, vw * 0.5 * big, 3 + 5 * hit, P[1], 0.35 + 0.3 * hit, 0.13)}<circle cx={n(fx)} cy={n(fy)} r={n(80 + 120 * hit)} fill={wt} opacity={n(0.45 + 0.4 * hit)} filter="url(#ogBl)" /><circle cx={n(fx)} cy={n(fy)} r={n(30 + 70 * hit)} fill="#FFFFFF" opacity={n(0.7 + 0.3 * hit)} filter="url(#ogBs)" /></g>; }
+  return <svg className="ax-ogbg" viewBox={`0 0 ${vw} ${vh}`} preserveAspectRatio="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none", opacity: n(op) }}>
+    <defs>
+      <linearGradient id="ogGA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={lt} /><stop offset="0.1" stopColor={P[1]} /><stop offset="0.24" stopColor={md} /><stop offset="0.5" stopColor={dk} /><stop offset="0.76" stopColor={md} /><stop offset="0.9" stopColor={P[3]} /><stop offset="1" stopColor={lt} /></linearGradient>
+      <linearGradient id="ogGB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={lt} /><stop offset="0.22" stopColor={md} /><stop offset="0.5" stopColor={dk} /><stop offset="0.78" stopColor={md} /><stop offset="1" stopColor={lt} /></linearGradient>
+      <radialGradient id="ogGC" cx={n(fx / vw)} cy={n(fy / vh)} r="0.8"><stop offset="0" stopColor={md} /><stop offset="0.5" stopColor={dk} /><stop offset="1" stopColor={dk} /></radialGradient>
+      <radialGradient id="ogGF" cx={n(fx / vw)} cy={n(fy / vh)} r="0.85"><stop offset="0" stopColor={wt} /><stop offset="0.35" stopColor={lt} /><stop offset="0.75" stopColor={c} /><stop offset="1" stopColor={md} /></radialGradient>
+      {[wt, lt, P[1]].map((col, i) => <linearGradient key={i} id={`ogS${i}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={col} stopOpacity="0" /><stop offset="0.55" stopColor={col} stopOpacity="1" /><stop offset="0.8" stopColor="#FFFFFF" stopOpacity="1" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient>)}
+      <filter id="ogBl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="22" /></filter><filter id="ogBs" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" /></filter>
+    </defs>
+    <rect x="0" y="0" width={vw} height={vh} fill={base} />{body}
+  </svg>; }
+/* しるしが弾けたとき画面を白く（0.08秒で白へ → 0.16秒そのまま → 0.45秒で戻る）。人の前に出す */
+function AxOgWhite({ G, t }) { const Z = G.burst, a = t < Z - 80 ? 0 : t < Z + 40 ? (t - Z + 80) / 120 : t < Z + 200 ? 1 : Math.max(0, 1 - (t - Z - 200) / 450); if (!(a > 0)) return null;
+  return <div style={{ position: "absolute", inset: 0, background: "#FFFFFF", opacity: Math.min(1, a), pointerEvents: "none", zIndex: 7 }} />; }
+function haOugi(key) {
+  const sign = HF_SIGN(key), c = HA_COL[sign] || "#FFFFFF", n = HA_n, G = HA_OG, P = haPalOf(c, 6, 44), d = heroActDef(key, "ln"), A = d[0].act, B = d[Math.min(1, d.length - 1)].act, D2R = Math.PI / 180;
+  const U = haPoseOf(key, "lu"), S3 = haPoseOf(key, "ls"), AD = haAirDash(key), dive = AD[0].act, air = heroActDef(key, "air"), a1 = air[Math.min(1, air.length - 1)].act, L = HA_LEG;
+  const wg = (i) => ({ c: [P[0], P[3], "#FFFFFF"], s: 3 + i * 7 }); /* 武器の荒い光（コマごとに揺らぎを変える） */
+  const sp = (fr, dmg, ex) => ({ at: "foe", atRb: true, mir: true, hw: 130, sc: 1, dmg, fr, ...(ex || {}) });
+  const W1 = (S, v) => `<g transform="scale(${n(1 / S)})">${v}</g>`; /* 設置の中を「戦いの長さ」で描く（sc で大きくする設置用） */
+  const glowB = (k) => haSoftGlow(104, 150, 84 * k, c, 0.6);
+  const gh = [[-34, 0.36], [-68, 0.18]];
+  const fr = [{ act: { ...A, lean: (A.lean || 0) + 6 }, ms: 520, quake: 2, fxB: glowB(1) + haAura(c, 1.2, 1) }];
+  /* ===== A：通常攻撃の速さで3回 ===== */
+  const SW = [[160, -10], [-160, -20], [100, -100]]; let fi = 0;
+  ["s", "m", "ls"].forEach((z, k) => { const src = heroActDef(key, z), hi = Math.max(0, src.findIndex((f) => f.hit || f.hb || (f.spots && f.spots.length) || (f.shots && f.shots.length))), [b0, b1] = SW[k], sd = 11 + k * 13;
+    const slash = (u, op) => KDEF + BR_DEF(sd) + haBrush(P, { cx: 24, cy: -110, R: 78, W: 34, a0: b0, a1: b1, u, sd, op }); /* 敵の所（少し奥）。手前の自分の顔にかからないように */
+    src.forEach((f, i) => { fr.push({ act: { ...f.act, wGl: wg(fi++) }, ms: f.ms, rbAt: -105, fxB: ogRough(f.fxB, P[2], sd + i), fxF: ogRough(f.fxF, P[2], sd + i + 40), spots: i === hi ? [sp([haST(50, slash(0.6, 1), true), haST(70, slash(1, 1)), haST(70, slash(1, 0.45))], G.W3)] : undefined }); }); });
+  const T = fr.slice(1).reduce((a, f) => a + f.ms, 0); /* A の長さ。B・C も同じ長さにする */
+  /* ===== B：後ろ向きの宙返り2回で敵の上を越える（輪＝奥の下 → 上 → 手前の下） ===== */
+  /* 2026-12-19 Aki「虹攻撃をもう少し早くして」→「A＝B＝C をやめる」：宙返りで輪を描く所は A の 2/3 の長さ（前の 1.5倍の速さ）。
+     そのあと手前に着地して輪が光を放つ所を短く 0.18秒（80・60・40）。B の長さ＝A の 2/3＋0.18秒（獅子 1.49秒 → 1.17秒）。A と C は T のまま。
+     当たりは描く間 6回＋光る所 2回＝8回（前と同じ）。宙返りは同じ2回転 */
+  const BT = Math.round((T * 2) / 3), Bms = haSplit(BT, Array(G.NB).fill(1)), BL = [80, 60, 40], TB = BT + 180, ringK = G.NB / 2, Rs = G.RS;
+  const ringSvg = (u, op, bst, uu) => KDEF + W1(Rs, haLightRing(P, { cx: 0, cy: -G.CY, R: G.R, W: G.BW, a0: G.A0, a1: G.A1, u: uu != null ? uu : op > 0.9 ? u : 1, sd: 31, op, bst })); /* 2026-12-19 光の輪（haLightRing） */
+  const ringSp = { ...sp(Array.from({ length: ringK }).map((_, k) => haST(Bms[2 * k] + Bms[2 * k + 1], ringSvg(Math.min(1, (2 * k + 1) / (G.NB - 1)), 1, 0), k >= 4)) /* 2026-12-19 Aki「秘奥義自体の１２キャラの虹もちょっとずつ淡い色から濃くなった方が自然」：濃さ 0.3→1 */
+    .concat([haST(BL[0], ringSvg(1, 1, 0.5), true), haST(BL[1], ringSvg(1, 1, 1), true), haST(BL[2], ringSvg(1, 0.85, 0.6)), haST(35, ringSvg(1, 0.55, 0.3)), haST(35, ringSvg(1, 0.2, 0))]), G.ARC), sc: Rs, hw: 150 };
+  for (let i = 0; i < G.NB; i++) { const t = i / (G.NB - 1), a = (G.A0 + (G.A1 - G.A0) * t) * D2R, x = Math.round(G.R * Math.cos(a)), up = Math.max(0, Math.round(G.CY + G.R * Math.sin(a) - G.BC));
+    fr.push({ act: { ...U.PH, ...L.tuck, ...haSpin(Math.round(-720 * t), 140, 0), ghosts: [[18, 0.3], [36, 0.14]], wGl: wg(fi++) }, ms: Bms[i], rbAt: x, up, spots: i === 0 ? [ringSp] : undefined }); }
+  { const xL = Math.round(G.R * Math.cos(G.A1 * D2R)); fr.push({ act: { ...U.PE, ghosts: [[14, 0.25]], wGl: wg(fi++) }, ms: BL[0], rbAt: xL, up: 0, quake: 2 }, { act: { ...A, lean: (A.lean || 0) - 4, wGl: wg(fi++) }, ms: BL[1] + BL[2], rbAt: xL, up: 0, fxB: glowB(1.1) }); } /* 着地して決め（輪が光る間） */
+  /* ===== C：突撃3回（各 0.18T）＋フィニッシュ（残り） ===== */
+  const r = Math.round(T * 0.18), F = T - 3 * r, RW = haSplit(r, [0.3, 0.12, 0.12, 0.12, 0.34]), fade = Math.round(r * 0.15);
+  const band = (dd, k) => `<path d="${dd}" fill="none" stroke="${P[2]}" stroke-width="${n(48 * k)}" stroke-linecap="round" opacity="0.35" filter="url(#kB)"/>` + [[P[0], 26], [P[2], 17], [P[4], 9]].map(([col, w]) => `<path d="${dd}" fill="none" stroke="${col}" stroke-width="${n(w * k)}" stroke-linecap="round" opacity="0.92"/>`).join("") + `<path d="${dd}" fill="none" stroke="#FFFFFF" stroke-width="${n(3.4 * k)}" stroke-linecap="round"/>`;
+  const trail = (x0, y0, x1, y1, ms, dmg, sd) => { const L0 = Math.hypot(x1 - x0, y1 - y0) || 1, k = Math.max(0, 1 - 45 / L0), ex = x0 + (x1 - x0) * k, ey = y0 + (y1 - y0) * k, line = (u, op) => KDEF + `<g opacity="${n(op)}">` + band(`M${n(x0)},${n(y0)} L${n(x0 + (ex - x0) * u)},${n(y0 + (ey - y0) * u)}`, 1) + `</g>`;
+    return sp([haST(ms[0], line(0.4, 1)), haST(ms[1], line(0.75, 1) + (dmg > 0 ? kGl(0, -110, 70, 50, P[3], 0.45) : ""), dmg > 0), haST(ms[2], line(1, 1)), haST(fade, line(1, 0.55)), haST(fade, line(1, 0.22))], dmg); };
+  const rush = (pose, end, x0, u0, x1, u1, fy, sd) => { const yb = (u) => -(u + G.BC); return [{ act: { ...pose, wGl: wg(fi++) }, ms: RW[0], rbAt: x0, up: u0, fxB: glowB(1) }].concat([1, 2, 3].map((j) => ({ act: { ...pose, ghosts: gh, wGl: wg(fi++) }, ms: RW[j], rbAt: Math.round(x0 + ((x1 - x0) * j) / 3), up: Math.round(u0 + ((u1 - u0) * j) / 3), quake: j === 2 ? 2 : 0, ...(fy ? { rbY: fy[j - 1] } : {}), spots: j === 1 ? [trail(x0, yb(u0), x1, yb(u1), RW.slice(1, 4), G.RUSH, sd)] : undefined })), [{ act: end, ms: RW[4], rbAt: x1, up: u1, ...(fy ? { rbY: fy[2] } : {}) }]); };
+  fr.push(...rush(dive, AD[1].act, -150, 150, 130, 0, null, 41), ...rush({ ...U.PH, lean: (U.PH.lean || 0) - 12 }, U.PE, -150, 0, 130, 150, [30, 60, 90], 43), ...rush({ ...S3.PH, lean: (S3.PH.lean || 0) + 10 }, S3.PE, -165, 130, 150, 130, [110, 125, 140], 47));
+  /* フィニッシュの構え（星座の武器の持ち方はそのまま。魚は足、乙女は拳） */
+  const kick = sign === "pisces", fist = sign === "virgo";
+  const raise = kick ? { ...a1, ...L.tuck, lean: -8 } : fist ? { ...a1, ...L.tuck, armL: HA_ARML.up, lean: -8 } : { ...a1, ...L.tuck, arm: HA_ARM.up, wa: -110, ...(a1.oa != null ? { oa: -100 } : {}), lean: -8 };
+  const plunge = kick ? { ...a1, ...L.up, leg1: [[104, 196], [108, 222], [110, 248]], legOver: true, lean: 4 } : fist ? { ...a1, ...L.up, armL: [[100, 124], [106, 150], [110, 176]], lean: 8 } : { ...a1, ...L.up, arm: HA_ARM.fwd, wa: 72, ...(a1.oa != null ? { oa: 78 } : {}), lean: 8 };
+  const impact = kick ? { ...a1, ...L.kneel, leg1: [[104, 196], [114, 220], [118, 240]], legOver: true, lean: 12 } : fist ? { ...a1, ...L.kneel, armL: [[100, 124], [112, 152], [120, 180]], lean: 24 } : { ...a1, ...L.kneel, arm: HA_ARM.fwd, wa: 58, ...(a1.oa != null ? { oa: 64 } : {}), lean: 24 };
+  const FW = haSplit(F, [0.14, 0.09, 0.09, 0.08, 0.07, 0.53]), X0 = -30;
+  const crashSvg = (j) => { const k = [0.5, 0.8, 1, 1.15, 1.2][j], op = [1, 1, 0.85, 0.55, 0.3][j], S = 1.3;
+    const cracks = [0, 1, 2, 3, 4, 5, 6].map((m) => { const a = (-160 + m * 53) * D2R, x0 = Math.cos(a) * 104 * k, y0 = -2 + Math.sin(a) * 22 * k, L2 = (34 + (m % 3) * 16) * k, p1 = [x0 + Math.cos(a) * L2 * 0.5 + (m % 2 ? 6 : -6), y0 + Math.sin(a) * L2 * 0.11], p2 = [x0 + Math.cos(a) * L2, y0 + Math.sin(a) * L2 * 0.22];
+      return `<polyline points="${n(x0)},${n(y0)} ${n(p1[0])},${n(p1[1])} ${n(p2[0])},${n(p2[1])}" fill="none" stroke="#120C08" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="${n(op)}"/><polyline points="${n(x0)},${n(y0)} ${n(p1[0])},${n(p1[1])} ${n(p2[0])},${n(p2[1])}" fill="none" stroke="${P[2]}" stroke-width="1.4" stroke-linecap="round" opacity="${n(op * 0.9)}"/>`; }).join(""); /* ふちから外へ放射（交わらない） */
+    const dust = [0, 1, 2, 3, 4, 5, 6, 7].map((m) => kGl((m - 3.5) * 40 * k, -14 - j * 12 - (m % 3) * 10, (30 + (m % 3) * 12) * k, (22 + (m % 2) * 8) * k, "#C8B8A0", 0.38 * op)).join("");
+    const rocks = Array.from({ length: 10 }).map((_, m) => { const x = (m - 4.5) * 26 * k, y = -18 - (j + 1) * (16 + (m % 3) * 14) + j * j * 7, s = 4 + (m % 3) * 2; return `<polygon points="${n(x - s)},${n(y)} ${n(x)},${n(y - s)} ${n(x + s)},${n(y + s * 0.3)} ${n(x - s * 0.2)},${n(y + s)}" fill="#8A6A4A" stroke="#3A2A1A" stroke-width="1" opacity="${n(op)}"/>`; }).join("");
+    return KDEF + W1(S, (j === 0 ? kGl(0, -60, 200, 130, "#FFFFFF", 0.75) : "") + (j <= 2 ? kPill(100 * (1 - j * 0.2), 280, P[4], 0.6 * op) : "") + `<ellipse cx="0" cy="-2" rx="${n(100 * k)}" ry="${n(20 * k)}" fill="#1A1410" opacity="${n(0.72 * op)}"/><ellipse cx="0" cy="-2" rx="${n(104 * k)}" ry="${n(22 * k)}" fill="none" stroke="${P[1]}" stroke-width="4" opacity="${n(op)}"/>`
+      + cracks + kRingG(150 * k + j * 34, P[3], 7 - j, op) + kRingG(110 * k + j * 22, "#FFFFFF", 3, op * 0.8) + dust + rocks); };
+  const crashSp = { at: "foe", atRb: true, hw: 160, sc: 1.3, dmg: G.TOP, fr: [haST(60, crashSvg(0), true), haST(90, crashSvg(1)), haST(120, crashSvg(2)), haST(160, crashSvg(3)), haST(220, crashSvg(4))] };
+  const MKP = FD_SIGN_MK[sign] || "", mk = (s, op, y) => `<g opacity="${n(op)}" transform="translate(0,${n(y)}) scale(${n(s)})"><path d="${MKP}" fill="none" stroke="${P[2]}" stroke-width="${n(30 / s)}" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#kB)"/><path d="${MKP}" fill="none" stroke="${P[0]}" stroke-width="${n(16 / s)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${MKP}" fill="none" stroke="${P[4]}" stroke-width="${n(8 / s)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${MKP}" fill="none" stroke="#FFFFFF" stroke-width="${n(3 / s)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const CR = FW[5], MW = haSplit(CR, [0.25, 0.25, 0.5]); /* しるし：激突の所から昇り、C の終わりに弾ける */
+  const mkSp = { at: "foe", atRb: true, hw: 150, sc: 1.15, dmg: G.FIN, kb: true, fr: [haST(MW[0], KDEF + kGl(0, -60, 90, 60, P[2], 0.4) + mk(2.2, 0.6, -70)), haST(MW[1], KDEF + kGl(0, -120, 110, 100, P[2], 0.45) + mk(3, 0.95, -125)), haST(MW[2], KDEF + kGl(0, -150, 120, 120, P[3], 0.5) + mk(3.3, 1, -150) + kRingG(120, P[1], 4, 0.7)),
+    haST(110, KDEF + kGl(0, -150, 150, 150, "#FFFFFF", 0.55) + mk(3.5, 1, -150) + kRingG(150, P[1], 6, 0.9) + kSparks(0, P[3], 140, -150), true), haST(120, KDEF + kGl(0, -150, 140, 140, P[2], 0.35) + mk(3.8, 0.5, -150) + kRingG(190, P[3], 4, 0.55) + kSparks(1, P[4], 170, -150)), haST(120, KDEF + mk(4, 0.2, -150) + kRingG(220, P[4], 3, 0.25))] };
+  const fallTr = trail(X0, -280, X0, -(60 + G.BC), FW.slice(1, 4), 0, 53); /* 上から落ちる跡（痛さは激突で） */
+  const finAt = fr.reduce((a, f) => a + f.ms, 0), crashAt = finAt + FW.slice(0, 5).reduce((a, b) => a + b, 0); /* 2026-12-19 背景の切りかえ */
+  fr.push({ act: { ...raise, wGl: wg(fi++) }, ms: FW[0], rbAt: X0, up: G.FALL, rbY: 140, fxB: glowB(1.2) + haAura(c, 1.3, 2) }, /* 画面の上の外で振りかぶる */
+    { act: { ...plunge, ghosts: [[0, 0.3]], wGl: wg(fi++) }, ms: FW[1], rbAt: X0, up: 330, rbY: 140, spots: [fallTr] }, { act: { ...plunge, ghosts: [[0, 0.3]], wGl: wg(fi++) }, ms: FW[2], rbAt: X0, up: 240, rbY: 140, quake: 2 }, /* 空中の敵に当たる */
+    { act: { ...plunge, wGl: wg(fi++) }, ms: FW[3], rbAt: X0, up: 150, rbY: 70 }, { act: { ...plunge, wGl: wg(fi++) }, ms: FW[4], rbAt: X0, up: 60, rbY: 20 }, /* 敵ごと落ちる */
+    { act: { ...impact, wGl: wg(fi++) }, ms: FW[5], rbAt: X0, up: 0, rbY: 0, rbCrash: true, quake: 6, spots: [crashSp, mkSp], fxB: haDust(60, 1.6) + haDust(150, 1.6) }); /* 激突（敵も地面へ） */
+  const hitAt = fr.reduce((a, f) => a + f.ms, 0); /* C の終わり＝しるしが弾ける */
+  fr.push({ act: { ...impact, wGl: wg(fi++) }, ms: 260, rbAt: X0 }, { act: A, ms: 240 }); /* 余韻 */
+  const tot = fr.reduce((a, f) => a + f.ms, 0);
+  fr[0] = { ...fr[0], ougi: { name: HA_OUGI_NAME[sign] || ["秘奥義", "Mystic Arte"], slow: tot + 300, hold: hitAt - 20, bg: { T, TB, cut: fr[0].ms, fin: finAt, crash: crashAt, burst: hitAt } }, ogT: T, ogTB: TB }; /* 弾ける直前に放す（つかんだままだと吹き飛ばしが消える） */
+  return fr.map((f, i) => (i < fr.length - 1 ? { ...f, sa: true } : f)); } /* 秘奥義の間はひるまない（痛さは入る） */
+/* ③ 2026-12-18 Aki「獅子のチャージのけぞらない連続攻撃のフィニッシュを剣を地面にたたきつけて地面を真っ二つにするエフェクト」：12振り目を、振りかぶって地面へ叩きつける一撃に（振る回数は12のまま）。
+   切っ先から前へ地面の割れ目が走り（約470）、割れ目の上の敵すべてに当たる（2回。2回目で打ち上げ）。割れ目は1本（枝分かれさせない）。中から光がもれ、石が跳ねる。数値は仮 */
+const HA_LEO_FIS = { L: 470, DMG: 16, DMG2: 20 };
+function haLeoFissure(lv2) { const c = HA_COL.leo, n = HA_n, K = lv2 ? 1.2 : 1, S = HA_LEO_FIS;
+  const crack = (L, op, gl) => { const N = Math.max(2, Math.round((L - 60) / 26)), top = [], bot = [], mid = []; for (let i = 0; i <= N; i++) { const x = 60 + ((L - 60) * i) / N, w = (11 - 7 * (i / N)) * K, yo = i % 2 ? -4 : 3; top.push([x, yo - w]); bot.push([x, yo + w * 0.7]); mid.push([x, yo]); }
+    const poly = top.concat(bot.slice().reverse()).map((p) => n(p[0]) + "," + n(p[1])).join(" "), md = "M" + mid.map((p) => n(p[0]) + "," + n(p[1])).join(" L");
+    return `<g opacity="${n(op)}"><ellipse cx="${n((60 + L) / 2)}" cy="0" rx="${n((L - 40) / 2)}" ry="${n(16 * K)}" fill="${c}" opacity="${n(0.35 * gl)}" filter="url(#kB)"/><polygon points="${poly}" fill="${c}" opacity="0.7" filter="url(#kB)"/><polygon points="${poly}" fill="#2A1408" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/><path d="${md}" fill="none" stroke="#FFF2B0" stroke-width="${n(1.8 * K)}" stroke-linecap="round" opacity="${n(gl)}"/></g>`; };
+  const rays = (L, j, op = 1) => [0, 1, 2, 3, 4].map((m) => { const x = 80 + ((L - 100) * (m + 0.5)) / 5, h = (70 + ((m * 37 + j * 23) % 60)) * K; return `<rect x="${n(x - 12)}" y="${n(-h)}" width="24" height="${n(h)}" rx="12" fill="${c}" opacity="${n(0.4 * op)}" filter="url(#kB)"/><rect x="${n(x - 3)}" y="${n(-h * 0.7)}" width="6" height="${n(h * 0.7)}" rx="3" fill="#FFF2B0" opacity="${n(0.55 * op)}" filter="url(#kS)"/>`; }).join("");
+  const rocks = (L, j) => [0, 1, 2, 3, 4, 5].map((m) => { const x = 70 + ((L - 80) * ((m * 0.17 + j * 0.11) % 1)), y = -14 - ((m * 29 + j * 17) % 70), s = 4 + (m % 3) * 2; return `<polygon points="${n(x - s)},${n(y)} ${n(x)},${n(y - s)} ${n(x + s)},${n(y + s * 0.3)} ${n(x - s * 0.2)},${n(y + s)}" fill="#8A6A4A" stroke="#3A2A1A" stroke-width="1"/>`; }).join("");
+  const fr = [0, 1, 2, 3, 4].map((j) => { const L = 90 + ((S.L - 90) * j) / 4; return haST(55, KDEF + crack(L, 1, 0.8) + rays(L, j, 0.5 + j * 0.1) + rocks(L, j), j === 1 || j === 4, [0, L]); });
+  fr.push(haST(110, KDEF + crack(S.L, 1, 1) + rays(S.L, 5) + rocks(S.L, 5)), haST(140, KDEF + crack(S.L, 0.85, 0.7) + rays(S.L, 6, 0.55)), haST(160, KDEF + crack(S.L, 0.4, 0.3) + rays(S.L, 7, 0.2)));
+  return { at: "lane", sc: 1, hw: 0, dmg: lv2 ? S.DMG2 : S.DMG, launch: true, fr }; }
+/* 12連続の技のフィニッシュ（つかみ・叩きつけ）：ひるまない・受ける痛さ半分はそのまま、前へは進まない */
+const haMusouFin = (fr) => fr.map((f) => ({ ...f, sa: true, dr: HA_MUSOU.DR }));
+function haLeoSlamFin(key, lv2, PE) { const c = HA_COL.leo, K = lv2 ? 1.25 : 1, { PH } = haPoseOf(key, "lu"), R = 96 * K;
+  const up = { ...PH, arm: HA_ARM.up, wa: -110, lean: -12, hop: 24 }, mid = { ...PH, arm: haArmOfWa(-20), wa: -20, lean: 8, hop: 12, ghosts: [[0, 0.3]] }, dn = { ...PH, arm: haArmOfWa(60), wa: 60, lean: 26, hop: 0 }, tp = haTip(dn, R), hm = haHand(mid), hu = haHand(up);
+  return haMusouFin([{ act: up, ms: 140, fxB: haAura(c, 1.3, 2) + haSoftGlow(hu[0], hu[1] - 40, 60, c, 0.8) },
+    { act: mid, ms: 45, fxB: haArc(hm, R + 14, -122, -12, "#FF7A2A", 3, 0.35) + haArc(hm, R, -122, -12, c, 2.4, 0.9) },
+    { act: dn, ms: 130, hit: true, rch: 210, dm: Math.round(22 * K), kb: true, quake: 6, spots: [haLeoFissure(lv2)], fxF: haSoftGlow(tp[0], 238, 70, c, 0.9) + haDust(tp[0] - 20, 1.4) + haDust(tp[0] + 30, 1.2) },
+    { act: dn, ms: 300 }, { act: PE, ms: 240 }]); }
+
+/* ④ 2026-12-18 Aki「お羊のチャージのけぞらない連続攻撃のフィニッシュは投げ判定で敵を槍で串刺しにして敵に爆発攻撃をしてフィニッシュ」：12突き目をつかみ（投げ：ガードできない）に（突く回数は12のまま）。
+   目の前（〜230）の敵を槍で貫いて引き寄せ、穂先に掲げる（少し浮かせる）→ 炎が集まり敵ごと爆発（まわりの敵にも当たる）→ 吹き飛ばす。届く所に敵がいなければ空振り。数値は仮 */
+const HA_ARI_SK = { REACH: 230, PIN: 16, BOOM: 20, FIN: 40, LIFT: 50 };
+function haAriesSkewer(key, lv2) {
+  const base = haMusouWrap(haThrustN(key, 12, lv2), lv2), k = base.reduce((a, f, i) => (f.hit ? i : a), -1), c = HA_COL.aries, K = lv2 ? 1.25 : 1, n = HA_n, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, S = HA_ARI_SK;
+  const th = { ...L.wide, arm: HA_ARM.fw, wa: -10, wk, lean: 14, face: F("angry") }, sk = { ...L.wide, arm: HA_ARM.fwh, wa: -46, wk, lean: 16, face: F("angry") }, pull = { ...L.low, arm: HA_ARM.bk, wa: -6, wk, lean: 2, face: F("angry") };
+  /* 穂先が敵を抜けた所（敵の向こうに穂先が少し出る）。穂先の元の所は光で隠す */
+  const pierce = (a, ext, gl) => { const h = haHand(a), t = haTip(a, 30), dx = t[0] - h[0], dy = t[1] - h[1], m = Math.hypot(dx, dy) || 1, ux = dx / m, uy = dy / m, e = [t[0] + ux * ext, t[1] + uy * ext], nx = -uy, ny = ux;
+    return `<path d="M${n(t[0])},${n(t[1])} L${n(e[0] - ux * 14)},${n(e[1] - uy * 14)}" stroke="#5A3A1E" stroke-width="5" stroke-linecap="round" opacity="0.9"/>`
+      + `<path d="M${n(e[0] + ux * 10)},${n(e[1] + uy * 10)} Q${n(e[0] - ux * 4 + nx * 8)},${n(e[1] - uy * 4 + ny * 8)} ${n(e[0] - ux * 16)},${n(e[1] - uy * 16)} Q${n(e[0] - ux * 4 - nx * 8)},${n(e[1] - uy * 4 - ny * 8)} ${n(e[0] + ux * 10)},${n(e[1] + uy * 10)} Z" fill="#F0F0F8" stroke="#6A6A80" stroke-width="1.4"/>`
+      + haSoftGlow(t[0], t[1], 34 * gl, "#FFB040", 0.9) + `<circle cx="${n(t[0])}" cy="${n(t[1])}" r="${n(6 * gl)}" fill="#FFF4C8"/>`; };
+  const gather = (a, i) => { const t = haTip(a, 30); return haSoftGlow(t[0], t[1], 46 + i * 12, c, 0.9) + [0, 1, 2, 3, 4, 5].map((m) => { const an = ((m * 60 + i * 25) * Math.PI) / 180, r = 52 - i * 16, x = t[0] + Math.cos(an) * r, y = t[1] + Math.sin(an) * r * 0.8; return `<g transform="translate(${n(x)},${n(y)}) scale(${n(1.1 - i * 0.2)})"><path d="M0,-12 C6,-4 7,4 0,8 C-7,4 -6,-4 0,-12 Z" fill="${m % 2 ? "#FFB040" : c}"/></g>`; }).join(""); };
+  const ex = (j) => { const kk = [0.5, 0.85, 1.05, 1.15][j], op = [1, 1, 0.65, 0.3][j], y = -(S.LIFT + 90); return `<g opacity="${op}">` + kGl(0, y, 110 * kk, 95 * kk, c, 0.55) + `<circle cx="0" cy="${y}" r="${n(70 * kk)}" fill="${c}" opacity="0.75"/><circle cx="0" cy="${y}" r="${n(46 * kk)}" fill="#FFB040" opacity="0.9"/><circle cx="0" cy="${y}" r="${n(24 * kk)}" fill="#FFF4C8"/>` + kRingG(120 * kk, "#FFB040", 5, 0.8) + kSparks(j, "#FFB040", 110 * kk, y) + `</g>`; };
+  const boom = { at: "foe", atG: true, hw: 120, sc: 1.1, dmg: Math.round(S.BOOM * K), kb: true, fr: [haST(70, KDEF + ex(0), true), haST(90, KDEF + ex(1)), haST(110, KDEF + ex(2)), haST(140, KDEF + ex(3))] };
+  const fin = haMusouFin([{ act: { ...th, lean: 34, ghosts: [[-26, 0.35]] }, ms: 110, gTry: S.REACH, gPull: true, gHold: 2400 }, /* つかむ（投げ） */
+    { act: { ...th, lean: 30 }, ms: 120, gk: Math.round(S.PIN * K), quake: 3, fxF: pierce({ ...th, lean: 30 }, 40, 1.2) }, /* 貫く */
+    { act: sk, ms: 160, gk: Math.round(S.PIN * K * 0.5), gLift: S.LIFT, fxF: pierce(sk, 44, 1) }, /* 掲げる */
+    { act: sk, ms: 220, quake: 1, fxF: pierce(sk, 44, 0.9) + gather(sk, 0) }, { act: sk, ms: 120, fxF: pierce(sk, 44, 1.3) + gather(sk, 2) }, /* 炎が集まる */
+    { act: sk, ms: 60, quake: 5, spots: [boom], fxF: haSoftGlow(haTip(sk, 30)[0], haTip(sk, 30)[1], 80, "#FFFFFF", 0.9) }, /* 爆発（まわりの敵にも） */
+    { act: sk, ms: 50, gk: Math.round(S.FIN * K), gEnd: true }, /* 吹き飛ばす */
+    { act: { ...sk, lean: 4 }, ms: 260 }, { act: pull, ms: 200 }]);
+  return base.slice(0, k).concat(fin); }
+
+/* ⑤ 2026-12-18 Aki「蟹のチャージのけぞらない連続攻撃のフィニッシュは投げ判定で敵を三日月マークの裏で敵を影にして真っ二つに見えるアニメでフィニッシュ」：12回目をつかみ（投げ）に（挟む回数は12のまま）。
+   挟んでつかむ → 敵の前に大きな三日月のしるし（蟹の色。手前が欠けた形で、敵はその内側）が昇り、その裏で敵が影（黒い姿）になる（shd）
+   → 大鋏が閉じると影に光の一線が走り、影が線の両側へずれて真っ二つに見える → 大きな痛さで吹き飛ばす（絵だけ。倒れていなければ元の姿に戻る）。
+   影の時間（ms）：0〜200 で影になる・cut（440）で一線・sep（520〜820）でずれる・840 で痛さ。ボスは影にならない（三日月と一線だけ）。数値は仮 */
+const HA_CAN_CUT = { REACH: 220, PIN: 8, FIN: 56, SHD: { ms: 900, cut: 440, sep: 520 } };
+function haCancerMoon() { const c = HA_COL.cancer, n = HA_n;
+  const moon = (k, op) => { const R = 96 * k, r = 84 * k, cx = 16, cy = -112, ox = cx - 36 * k, oy = cy - 10 * k;
+    return `<defs><mask id="cnMk" maskUnits="userSpaceOnUse" x="-150" y="-280" width="300" height="320"><rect x="-150" y="-280" width="300" height="320" fill="#000"/><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R)}" fill="#FFF"/><circle cx="${n(ox)}" cy="${n(oy)}" r="${n(r)}" fill="#000"/></mask></defs>`
+      + `<g opacity="${n(op)}"><g filter="url(#kB)" opacity="0.7"><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R)}" fill="${c}" mask="url(#cnMk)"/></g><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R)}" fill="${c}" mask="url(#cnMk)"/><circle cx="${n(cx + 4)}" cy="${n(cy - 2)}" r="${n(R - 6)}" fill="#FFFFFF" opacity="0.35" mask="url(#cnMk)"/><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(R)}" fill="none" stroke="#FFFFFF" stroke-width="3" mask="url(#cnMk)"/></g>`; };
+  return { at: "foe", atG: true, mir: true, hw: 0, sc: 1.15, dmg: 0, fr: [haST(80, KDEF + moon(0.7, 0.5)), haST(80, KDEF + moon(0.9, 0.85))].concat([1, 0.95, 1, 0.95].map((op) => haST(180, KDEF + moon(1, op))), [haST(100, KDEF + moon(1.04, 0.6)), haST(80, KDEF + moon(1.08, 0.25))]) }; }
+
 /* 虹必殺の動き（獅子の切り上げを基準にした星座ごとの動き）から痛さを抜く。当たる所に敵がいたら「スロー！」（sHit：向き基準の[手前, 奥]。設置は sHit 旗） */
 function haRbStrip(fr) { return fr.map((f) => { const g = { ...f };
   if (g.hit || g.hb) { g.sHit = g.hb ? [g.hb[0], g.hb[1]] : [-20, g.rch || HA_RBS.rch]; g.hit = false; delete g.hb; g.dm = 0; g.kb = false; g.launch = false; }
@@ -103188,6 +103638,7 @@ function heroActDef(key, z) {
   if (z === "i") return [{ act: { ...HA_STAND, lean: 2 }, ms: 400 }];
   if (z === "w") return [{ act: { lean: 8 }, ms: 150 }, { act: { ...HA_STAND, lean: 5 }, ms: 150 }];
   if (HA_COMMON[z]) return heroActCommon(key, z);
+  if (/^c[fb][ud]2?$/.test(z)) return haDiagZ(key, z); /* 2026-12-18 斜めの溜め */
   { const sw = /^(cha|cn2|c[usd]2?)$/.test(z) ? haSwapZ(key, z) : null; if (sw) return sw; } /* 2026-12-12 溜めの入れかえ（haSwapZ） */
   if (HA_SIGNZ[z]) return heroActSign(key, z);
   if (/^x[usdn]$/.test(z)) return haUpgZ(key, z); /* 2026-12-04 覚醒の3段目 */
@@ -103215,7 +103666,7 @@ function heroActFrames(key, look, z) {
     let svg = null; try { svg = OO_CHARS3.actSVG(key, look, { ...fr.act, id: z + i }, fr.fxB || "", fr.fxF || ""); } catch (e) { svg = null; }
     if (!svg) { res(null); return; }
     const img = new Image();
-    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff, gOn: !!fr.gOn, gSeq: !!fr.gSeq, song: fr.song || null, drg: fr.drg || null, combo: fr.combo || null, ramp: fr.ramp || 0 }); } catch (e) { res(null); } };
+    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff, gOn: !!fr.gOn, gSeq: !!fr.gSeq, song: fr.song || null, drg: fr.drg || null, combo: fr.combo || null, ramp: fr.ramp || 0, circ: fr.circ || null, aa: !!fr.aa, rbAt: fr.rbAt != null ? fr.rbAt : null, shd: fr.shd || null }); } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<animate[^>]*\/>|<animateTransform[^>]*\/>/g, ""));
   });
@@ -103256,12 +103707,12 @@ function TrainingMode({ lang }) {
     const ZS = ["i", "w", "s", "m", "lu", "ls", "ld", "ln"];
     Promise.all(ZS.map((z) => heroActFrames(key, look, z))).then((a) => { if (!live || !a.every(Boolean)) return; const o = {}; ZS.forEach((z, i) => { o[z] = a[i]; }); setFr(o);
       /* 共通モーション（ジャンプ・ガード・回避・被弾など）は、後ろで順に作って足していく */
-      const first = ["jump", "guard", "dodgeb", "chg", "cha", "air", "air3", "thr"], more = first.concat(Object.keys(HA_COMMON).filter((z) => !first.includes(z)), ["cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3"]); let k = 0; /* 2026-12-05 Aki「デバッグモードにも反映させて」：覚醒の3段目・方向つきの溜め・溜め2段目も */
+      const first = ["jump", "guard", "dodgeb", "chg", "cha", "air", "air3", "thr"], more = first.concat(Object.keys(HA_COMMON).filter((z) => !first.includes(z)), ["cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3", "cfu", "cfd", "cbu", "cbd", "cfu2", "cfd2", "cbu2", "cbd2"]); let k = 0; /* 2026-12-05 Aki「デバッグモードにも反映させて」：覚醒の3段目・方向つきの溜め・溜め2段目も */
       const next = () => { if (!live || k >= more.length) return; const z = more[k++]; heroActFrames(key, look, z).then((f) => { if (live && f) setFr((v) => (v ? { ...v, [z]: f } : v)); next(); }); };
       next(); });
     return () => { live = false; };
   }, [key, look]);
-  const hitDummy = (dmg, y, kb) => { const c = g.current, mnow = performance.now(); if (c.mkT > mnow) dmg = Math.round(dmg * AX_MARK.DMG); if (c.buff && c.buff.atk && mnow < c.buff.until) dmg = Math.round(dmg * c.buff.atk); /* 2026-12-14 牡羊の闘志 */ /* 2026-12-13 強襲のマーク */ if (c.st === "atk" && !c.grab && fr && fr[c.z] && fr[c.z][c.fi] && fr[c.z][c.fi].gOn) c.gReq = true; /* 2026-12-13 横チャージのつかみ */ if (c.st === "atk" && c.mkZ) { if (!(c.mkT > mnow)) { c.pops.push({ id: ++c.n, v: ja ? "マーク" : "Marked", t: 0, y: 210, dx: 0, mk: 1 }); MG_SND.ping(); } c.mkT = mnow + AX_MARK.T; } if (kb && !(c.kbT > 0)) { c.kbT = 0.9; c.kbDir = c.dir; c.quake = Math.max(c.quake, 0.3); } c.shake = 0.28; c.total += dmg; c.hits += 1; c.last = performance.now(); if (c.st === "atk" && c.z === "cha") c.stop = 0.05; c.pops.push({ id: ++c.n, v: dmg, t: 0, y: y || 150, dx: (Math.random() - 0.5) * 30 }); MG_SND.thud(); };
+  const hitDummy = (dmg, y, kb) => { const c = g.current, mnow = performance.now(); if (c.mkT > mnow) dmg = Math.round(dmg * AX_MARK.DMG); { const bk = axBfK(c, "atk", mnow); if (bk !== 1) dmg = Math.round(dmg * bk); } /* 2026-12-18 陣の加護も */ /* 2026-12-14 牡羊の闘志 */ /* 2026-12-13 強襲のマーク */ if (c.st === "atk" && !c.grab && fr && fr[c.z] && fr[c.z][c.fi] && fr[c.z][c.fi].gOn) c.gReq = true; /* 2026-12-13 横チャージのつかみ */ if (c.st === "atk" && c.mkZ) { if (!(c.mkT > mnow)) { c.pops.push({ id: ++c.n, v: ja ? "マーク" : "Marked", t: 0, y: 210, dx: 0, mk: 1 }); MG_SND.ping(); } c.mkT = mnow + AX_MARK.T; } if (kb && !(c.kbT > 0)) { c.kbT = 0.9; c.kbDir = c.dir; c.quake = Math.max(c.quake, 0.3); } c.shake = 0.28; c.total += dmg; c.hits += 1; c.last = performance.now(); if (c.st === "atk" && c.z === "cha") c.stop = 0.05; c.pops.push({ id: ++c.n, v: dmg, t: 0, y: y || 150, dx: (Math.random() - 0.5) * 30 }); MG_SND.thud(); };
   const jyOf = (c) => { if (c.mete) return Math.max(0, c.mete.h); if (c.st !== "jump") return 0; const q = Math.max(0, Math.min(1, (c.jt - 70) / 560)); return 118 * 4 * q * (1 - q); };
   const airPress = (c) => { if (!fr || !fr.air || c.mete) return; const n = c.airN || 0, now = performance.now();
     if (c.air && !c.air.done) { if (n < 3) c.airQ = true; return; }
@@ -103273,15 +103724,18 @@ function TrainingMode({ lang }) {
     if (f.sTry) { const d = (TR.DX - c.P) * c.dir; if (d > f.sTry[0] - 30 && d < f.sTry[1] + 30) { c.slowmo = { t0: performance.now(), life: f.slowmo || 3400 }; c.pops.push({ id: ++c.n, v: ja ? "スロー！" : "Slow!", t: 0, y: 240, dx: 0 }); c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } else { const F = fr[c.z] || []; c.fi = F.length - 1; c.ft = 0; c.pops.push({ id: ++c.n, v: ja ? "空振り" : "Missed", t: 0, y: 220, dx: 0 }); MG_SND.swish(); return; } } /* 2026-12-12 虹必殺：スローモーションを当てる */
     if (f.sHit) { const d = (TR.DX - c.P) * c.dir; if (d > f.sHit[0] - 30 && d < f.sHit[1] + 30) { if (!c.rbOk) { c.rbOk = true; c.slowmo = { t0: performance.now(), life: 4000 }; c.pops.push({ id: ++c.n, v: ja ? "スロー！" : "Slow!", t: 0, y: 240, dx: 0 }); c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } } } /* 虹必殺の動き */
     if (f.sGate) c.gateT0 = performance.now();
-    if (f.ougi && c.rbOk) { const t0 = performance.now(); c.cutin = { t0, life: 1300, col: HA_COL[key] || "#FFE070", key, ja, name: f.ougi.name }; c.slowmo = { t0, life: f.ougi.slow }; MG_SND.boom(); } /* 秘奥義 */
-    if (f.gTry) { const d = (TR.DX - c.P) * c.dir; if (d > -20 && d < f.gTry + 30) { c.grab = true; if (!f.gPull) { c.P = Math.max(TR.MINX, Math.min(TR.MAXX, TR.DX - c.dir * 80)); c.cutin = { t0: performance.now(), life: 1100, col: HA_COL[key] || "#FFE070", key, ja }; } if (f.slowmo) c.slowmo = { t0: performance.now(), life: f.slowmo }; c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } else { c.grab = false; const F = fr[c.z] || []; c.fi = F.length - 1; c.ft = 0; MG_SND.swish(); } return; }
+    if (f.ougi && c.rbOk) { const t0 = performance.now(); c.cutin = { t0, life: 1300, col: HA_COL[key] || "#FFE070", key, ja, name: f.ougi.name }; c.slowmo = { t0, life: f.ougi.slow }; if (f.ougi.bg) { const col = HA_COL[key] || "#FFFFFF"; c.ogBg = { ...f.ougi.bg, t0, col, P: haPalOf(col, 6, 44), dir: c.dir, until: t0 + f.ougi.bg.burst + 900 }; } MG_SND.boom(); } /* 秘奥義（2026-12-19 背景も） */
+    if (f.gTry) { const d = (TR.DX - c.P) * c.dir; if (d > -20 && d < f.gTry + 30) { c.grab = true; if (f.gPull) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, TR.DX - c.dir * 100)); /* 2026-12-18 的は引き寄せられないので、自分が的から離れる（重ならないように） */ if (!f.gPull) { c.P = Math.max(TR.MINX, Math.min(TR.MAXX, TR.DX - c.dir * 80)); c.cutin = { t0: performance.now(), life: 1100, col: HA_COL[key] || "#FFE070", key, ja }; } if (f.slowmo) c.slowmo = { t0: performance.now(), life: f.slowmo }; c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } else { c.grab = false; const F = fr[c.z] || []; c.fi = F.length - 1; c.ft = 0; MG_SND.swish(); } return; }
     if (f.gk) { if (c.grab) hitDummy(f.gk, 140, !!f.gEnd); if (f.gEnd) c.grab = false; return; }
+    if (f.rbAt != null && c.rbOk) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, TR.DX + c.dir * f.rbAt)); /* 2026-12-18 秘奥義：的からの位置 */
     if (f.tp) c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.dir * f.tp)); if (f.quake) c.quake = Math.max(c.quake, 0.16 + 0.1 * f.quake);
     if (f.slowmo && !f.gTry && !f.sTry) c.slowmo = { t0: performance.now(), life: f.slowmo };
-    if (f.suck) { const t0 = performance.now(); c.suck = { ...f.suck, x: c.P + c.dir * f.suck.off, t0, until: t0 + f.suck.ms, nx: t0 + 150, got: 0 }; c.pops.push({ id: ++c.n, v: ja ? "吸い込み" : "Vacuum", t: 0, y: 250, dx: 0 }); } /* 蟹の溜め下 */
+    if (f.shd && c.grab) { const t0 = performance.now(); c.shd = { ...f.shd, t0, until: t0 + f.shd.ms, ang: c.dir > 0 ? -28 : -152, col: f.shd.col || "#FFFFFF" }; } /* 2026-12-18 蟹：的を影に */
+    if (f.circ) { const t0 = performance.now(); c.circ = { ...f.circ, sign: HF_SIGN(key), P: c.P, t0, until: t0 + f.circ.ms }; c.pops.push({ id: ++c.n, v: f.circ.nm[ja ? 0 : 1], t: 0, y: 250, dx: 0 }); MG_SND.ping(); } /* 2026-12-18 後上の陣 */
+    if (f.suck) { const t0 = performance.now(); c.suck = { ...f.suck, x: c.P + c.dir * f.suck.off, t0, until: t0 + f.suck.ms, nx: t0 + 150, got: 0 }; c.pops.push({ id: ++c.n, v: f.suck.nm ? f.suck.nm[ja ? 0 : 1] : ja ? "吸い込み" : "Vacuum", t: 0, y: 250, dx: 0 }); } /* 蟹の溜め下 */
     if (f.drg) { const S = AX_DRG, el = HA_SPRT_EL[Math.floor(Math.random() * HA_SPRT_EL.length)], d = (TR.DX - c.P) * c.dir - S.OFF; c.pops.push({ id: ++c.n, v: ja ? S.NAME[el][0] : S.NAME[el][1], t: 0, y: 270, dx: 0 }); if (d >= S.X0 - 40 && d <= (f.drg.lv2 ? S.X2 : S.X1) + 40) hitDummy(Math.round((f.drg.lv2 ? S.DMG2 : S.DMG) * Math.round((f.drg.lv2 ? S.BRE2 : S.BRE) / S.TICK)), 160, false); MG_SND.boom(); } /* 2026-12-17 乙女の竜の息（的には合計の痛さ） */
       if (f.combo) { const els = HA_SPRT_EL.slice().sort(() => Math.random() - 0.5).slice(0, f.combo.lv2 ? AX_COMBO.N2 : AX_COMBO.N); els.forEach((el, i) => { const A = AX_ARTS[AX_SPRT.ART[el]]; if (A) hitDummy(Math.round(A.k * A.hitAt.length * AX_COMBO.K), 140 + i * 30, false); }); c.pops.push({ id: ++c.n, v: (ja ? "合体魔法！ " : "Combined magic: ") + els.map((el) => AX_SPRT.NAME[el][ja ? 0 : 1].replace(/の精霊$| spirit$/, "")).join(ja ? "・" : " / "), t: 0, y: 270, dx: 0 }); MG_SND.boom(); } /* 2026-12-17 天秤の合体魔法 */
-      if (f.song) { const t0 = performance.now(); if (f.song.buff) { c.buff = { ...f.song.buff, t0, until: t0 + f.song.buff.ms }; c.pops.push({ id: ++c.n, v: ja ? "歌の加護" : "Song's blessing", t: 0, y: 240, dx: 0 }); } else c.pops.push({ id: ++c.n, v: ja ? "♪ 回復" : "♪ Heal", t: 0, y: 220, dx: 0 }); MG_SND.good(); } /* 2026-12-14 魚の歌 */ if (f.buff) { const t0 = performance.now(); c.buff = { ...f.buff, t0, until: t0 + f.buff.ms }; c.pops.push({ id: ++c.n, v: f.buff.kind === "armor" ? (ja ? "スーパーアーマー" : "Super armor") : f.buff.kind === "atk" ? (ja ? "闘志！ 攻撃アップ" : "Attack up") : ja ? "強化！" : "Power up", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 獅子の溜め下・牡牛と乙女の溜め止のあと */
+      if (f.song) { const t0 = performance.now(); if (f.song.buff) { c.buff = { ...f.song.buff, t0, until: t0 + f.song.buff.ms }; c.pops.push({ id: ++c.n, v: ja ? "歌の加護" : "Song's blessing", t: 0, y: 240, dx: 0 }); } else c.pops.push({ id: ++c.n, v: ja ? "♪ 回復" : "♪ Heal", t: 0, y: 220, dx: 0 }); MG_SND.good(); } /* 2026-12-14 魚の歌 */ if (f.buff) { const t0 = performance.now(); c.buff = { ...f.buff, t0, until: t0 + f.buff.ms }; c.pops.push({ id: ++c.n, v: f.buff.nm ? f.buff.nm[ja ? 0 : 1] : f.buff.kind === "armor" ? (ja ? "スーパーアーマー" : "Super armor") : f.buff.kind === "atk" ? (ja ? "闘志！ 攻撃アップ" : "Attack up") : ja ? "強化！" : "Power up", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 獅子の溜め下・牡牛と乙女の溜め止のあと */
     if (f.back && c.atkP0 != null && !(f.keepFwd && c.mv && c.mv === c.dir)) c.P = c.atkP0; /* 終わったら元の位置へ（水瓶の溜め横は、進む向きを押したままなら戻らない） */
     if (f.hbits) { const H = f.hbits, jy0 = jyOf(c); c.hbits = (c.hbits || []).concat(Array.from({ length: H.n }).map((_, j) => { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85; return { id: ++c.n, x: c.P + c.dir * (bx - 100), h: 250 - by + jy0, vx: c.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, dmg: H.dmg, tr: [], dir: c.dir }; })); MG_SND.swish(); } /* 2026-12-13 水瓶のビット：的へ向かう */
     if (f.spirit) { const t0 = performance.now(); c.spirit = { t0, until: t0 + f.spirit.ms, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: t0 + 200 }; c.pops.push({ id: ++c.n, v: ja ? "精霊のまとい" : "Spirits", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
@@ -103290,11 +103744,12 @@ function TrainingMode({ lang }) {
     if (f.hit) { const d = (TR.DX - c.P) * c.dir; if (d > 0 && d < (f.rch || TR.REACH)) hitDummy(f.dm || c.dmg, 140, f.kb); else MG_SND.swish(); }
     /* 敵の所に生じる絵：的が前方にあれば的の位置、なければ少し先 */
     const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
-    if (sp) { const d = (TR.DX - c.P) * c.dir, x = d > 30 && d < 440 ? TR.DX : c.P + c.dir * 190; sp.forEach((q) => { const lane = q.at === "lane"; c.spots.push({ id: ++c.n, lane, sHit: !!q.sHit, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), hw: q.hw || 50, sc: q.sc || 1, dir: c.dir, x: lane ? c.P + c.dir * 40 : q.at === "self" ? c.P : q.at === "near" ? c.P + c.dir * (q.nx || 120) : q.rndFoe ? TR.DX + Math.round((Math.random() * 2 - 1) * (q.rnd || 0)) : q.anyFoe || q.atRb || (q.atG && c.grab) ? TR.DX : x, fr: q.fr, dmg: q.dmg, i: 0, t: 0, fresh: true }); }); MG_SND.swish(); }
+    if (sp) { const d = (TR.DX - c.P) * c.dir, x = d > 30 && d < 440 ? TR.DX : c.P + c.dir * 190; sp.forEach((q) => { const lane = q.at === "lane"; c.spots.push({ id: ++c.n, lane, mir: !!q.mir, sHit: !!q.sHit, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), hw: q.hw || 50, sc: q.sc || 1, dir: c.dir, x: lane ? c.P + c.dir * 40 : q.at === "self" ? c.P : q.at === "near" ? c.P + c.dir * (q.nx || 120) : q.rndFoe ? TR.DX + Math.round((Math.random() * 2 - 1) * (q.rnd || 0)) : q.anyFoe || q.atRb || (q.atG && c.grab) ? TR.DX : x, fr: q.fr, dmg: q.dmg, i: 0, t: 0, fresh: true }); }); MG_SND.swish(); }
   };
-  const startAtk = (c, z) => { if (!fr || !fr[z]) return; c.atkP0 = c.P; c.tnN = 0; c.rampN = 0; const nh = Math.max(1, fr[z].filter((f) => f.hit).length); c.dmg = z === "cha" ? TR.CHA : /^c[usdn]2$/.test(z) ? Math.round(TR.CHA * 1.5) : /^c[usd]$/.test(z) ? TR.CHA : z === "thr" ? Math.round(TR.THR / nh) : TR.DMG[z[0]] || 8; c.st = "atk"; c.z = z; c.fi = 0; c.ft = 0; c.queue = false; c.hbDone = {}; c.rbOk = false; c.rushBack = !!c.rushNext; c.mkZ = fr[z].some((f) => f.back) && fr[z].some((f) => (f.tp || 0) >= 300); c.gReq = false; c.grab = false; c.rushNext = false; if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && c.mv && !c.rushBack) c.dir = c.mv; enter(c, fr[z][0]); };
+  const startAtk = (c, z) => { if (!fr || !fr[z]) return; c.atkP0 = c.P; c.tnN = 0; c.rampN = 0; const nh = Math.max(1, fr[z].filter((f) => f.hit).length); c.dmg = z === "cha" ? TR.CHA : /^c(?:[usdn]|[fb][ud])2$/.test(z) ? Math.round(TR.CHA * 1.5) : /^c(?:[usd]|[fb][ud])$/.test(z) ? TR.CHA : z === "thr" ? Math.round(TR.THR / nh) : TR.DMG[z[0]] || 8; c.st = "atk"; c.z = z; c.fi = 0; c.ft = 0; c.queue = false; c.hbDone = {}; c.rbOk = false; c.rushBack = !!c.rushNext; c.mkZ = fr[z].some((f) => f.back) && fr[z].some((f) => (f.tp || 0) >= 300); c.gReq = false; c.grab = false; c.rushNext = false; if ((z === "ls" || z === "xs" || z === "cs" || z === "cs2") && c.mv && !c.rushBack) c.dir = c.mv; enter(c, fr[z][0]); };
   /* 3段目：上下を押していれば 上・下、左右を押していれば 横、何も押していなければ 止（ニュートラル） */
   const dOf = (c) => (c.vy < 0 ? "u" : c.vy > 0 ? "d" : c.mv ? "s" : "n");
+  const dOfC = (c) => (c.vy && c.mv ? (c.mv === c.dir ? "f" : "b") + (c.vy < 0 ? "u" : "d") : dOf(c)); /* 2026-12-18 溜めだけ斜め */
   const zOf = (c, z) => (z === "l" ? (c.awk && fr && fr["x" + dOf(c)] ? "x" : "l") + dOf(c) : z); /* 覚醒の入・切（ボタン）で、3段目が覚醒の3段目に */
   const attack = () => { const c = g.current; if (!fr) return; if (c.st === "atk") { c.queue = true; return; } startAtk(c, performance.now() < c.chainT ? zOf(c, c.chainZ) : "s"); };
   g.current.attack = attack;
@@ -103308,7 +103763,7 @@ function TrainingMode({ lang }) {
     if (c.grd && fr.thr && d > 0 && d < TR.GRAB) { startAtk(c, "thr"); return; }
     c.held = true; c.hT = performance.now(); };
   const release = () => { const c = g.current; if (!c.held) return; c.held = false; if (!fr) return;
-    if (c.st === "chg") { c.st = "idle"; const held = performance.now() - c.hT, d = dOf(c), z1 = d === "n" ? "cha" : "c" + d, z2 = d === "n" ? "cn2" : "c" + d + "2"; /* 離した向きと長さで溜め技（戦いと同じ。TP はなし） */
+    if (c.st === "chg") { c.st = "idle"; const held = performance.now() - c.hT, d = dOfC(c), z1 = d === "n" ? "cha" : "c" + d, z2 = d === "n" ? "cn2" : "c" + d + "2"; /* 離した向きと長さで溜め技（戦いと同じ。TP はなし） */
       if (d === "n" && held >= TR.FULL3 && fr.cn3) { startAtk(c, "cn3"); return; } /* 止だけの溜め3段目「星の獄」 */
       if (held >= TR.FULL2 && fr[z2]) { startAtk(c, z2); return; } if (held >= TR.FULL && (fr[z1] || fr.cha)) { startAtk(c, fr[z1] ? z1 : "cha"); return; } }
     if (c.st === "atk" || c.st === "jump" || c.st === "play") return;
@@ -103330,13 +103785,13 @@ function TrainingMode({ lang }) {
   const bsCtl = (v) => { const c = g.current, now = performance.now(); if (v > 0) { if (fr && fr.crouch && fr.dodgeb && free(c) && c.st !== "chg") { c.bsc = now; c.bscFull = false; } return; } const t = c.bsc ? now - c.bsc : -1; c.bsc = 0; if (v === 0 && t >= AX_BS.FULL && t <= AX_BS.FULL + AX_BS.KEEP) dodgeFar(); };
   const tapi = { move: (mv, vy) => { g.current.mv = mv; g.current.vy = vy; }, upEnter: () => {}, attackHeld: () => !!g.current.held, jumpDown: (back) => { jdown(); const c = g.current; if (back && c.jc != null) c.jc -= back; }, jumpUp: () => jup(), bs: bsCtl, mg: (on) => { g.current.mg = !!on; } };
   g.current.tapi = tapi; if (!g.current.tg) g.current.tg = axGes();
-  if (typeof window !== "undefined") window.__ooTrain = { g, special: (z) => special(z), frames: heroActFrames, spot: haSpotSvg, lane: haLaneSvg, def: heroActDef, act: (k, l, x) => OO_CHARS3.actSVG(k, l, x, "", "") };
+  if (typeof window !== "undefined") window.__ooTrain = { g, special: (z) => special(z), frames: heroActFrames, spot: haSpotSvg, lane: haLaneSvg, def: heroActDef, act: (k, l, x, fb = "", ff = "") => OO_CHARS3.actSVG(k, l, x, fb, ff) };
   useEffect(() => {
     let raf = 0, last = performance.now();
     const loop = (now) => {
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; /* ⚠️ 負にしない（重いとき now が last より前になることがある） */
       const c = g.current;
-      c.shake = Math.max(0, c.shake - dt); c.quake = Math.max(0, c.quake - dt); c.kbT = Math.max(0, c.kbT - dt);
+      c.shake = Math.max(0, c.shake - dt); c.quake = Math.max(0, c.quake - dt); if (c.circ) { if (now >= c.circ.until) { c.circ = null; c.cbuf = null; } else c.cbuf = Math.abs(c.P - c.circ.P) < c.circ.r ? { ...c.circ.buf, until: now + 300 } : null; } /* 2026-12-18 陣 */ c.kbT = Math.max(0, c.kbT - dt);
       if (c.spirit) { if (now >= c.spirit.until) c.spirit = null; else if (now >= c.spirit.nx) { c.spirit.nx = now + c.spirit.tick; if (Math.abs(TR.DX - c.P) < c.spirit.r + 30) hitDummy(c.spirit.dm, 150); } }
       if (c.suck) { const S = c.suck; if (now >= S.until) { if (S.got >= 1) c.pops.push({ id: ++c.n, v: "+" + Math.round(S.got), t: 0, y: 260, dx: 0 }); c.suck = null; } else if (now >= S.nx) { S.nx = now + S.tick; if (Math.abs(TR.DX - S.x) < S.r) { hitDummy(S.dmg, 150); S.got += S.dmg * S.heal; } } }
       if (c.hits && now - c.last > 2600) { c.hits = 0; c.total = 0; }
@@ -103344,7 +103799,7 @@ function TrainingMode({ lang }) {
       if (fr) {
         if (c.st === "atk") {
           /* コマ送り。進む動き（mv）はコマの残り時間ぶんだけ正確に進める（どの星座も同じ距離になるように）。当たった瞬間は少し止める（ヒットストップ） */
-          const F = fr[c.z]; let rest = dt * 1000 * (c.buff && now < c.buff.until ? c.buff.aspd : 1);
+          const F = fr[c.z]; let rest = dt * 1000 * axBfK(c, "aspd", now);
           if (c.stop > 0) { c.stop -= dt; rest = 0; }
           while (c.st === "atk" && rest > 0) {
             if (c.gReq) { c.gReq = false; const gi = F.findIndex((q) => q.gSeq); if (gi > 0) { c.grab = true; c.fi = gi; c.ft = 0; c.hbDone = {}; c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); enter(c, F[gi]); continue; } }
@@ -103384,7 +103839,7 @@ function TrainingMode({ lang }) {
         } else if (c.held && !c.grd && !c.mg && fr.chg && now - c.hT > TR.HOLD) { if (c.st !== "chg") MG_SND.swish(); c.st = "chg";
         } else if ((c.grd || c.mg) && fr.guard) { c.st = "guard"; c.bsc = 0;
         } else if (c.vy > 0 && fr.crouch && !c.mv) { c.st = "crouch";
-        } else if (c.mv) { c.st = "walk"; c.dir = c.mv; c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.mv * TR.SPD * (c.buff && performance.now() < c.buff.until ? c.buff.spd : 1) * dt)); c.wt += dt * 1000; }
+        } else if (c.mv) { c.st = "walk"; c.dir = c.mv; c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + c.mv * TR.SPD * axBfK(c, "spd", performance.now()) * dt)); c.wt += dt * 1000; }
         else { c.st = "idle"; c.wt = 0; }
         { const mgo = c.st === "guard" && !!c.mg; if (mgo && !c.mgOn) c.mgT0 = now; c.mgOn = mgo; } /* 2026-12-13 マジックガードの構え */
         if (c.bsFar) { const B = c.bsFar; if (!((c.st === "play" && c.pz === "dodgeb") || c.st === "idle" || c.st === "walk" || c.st === "guard" || c.st === "crouch")) c.bsFar = null; else { const q = axEaseOut(Math.min(1, (now - B.t0) / AX_BS.T)); c.P = Math.max(TR.MINX, Math.min(TR.MAXX, c.P + B.d * AX_BS.D * (q - B.q))); B.q = q; if (q >= 1) c.bsFar = null; } } /* 遠めのバックステップ（戦いと同じ動き） */
@@ -103457,10 +103912,20 @@ function TrainingMode({ lang }) {
       </div>
       <div className="train-stage" style={c.quake > 0 ? { transform: `translate(${(Math.sin(c.quake * 90) * 5 * Math.min(1, c.quake / 0.2)).toFixed(1)}px, ${(Math.cos(c.quake * 70) * 4 * Math.min(1, c.quake / 0.2)).toFixed(1)}px)` } : undefined}>
         <div className="train-sky" /><div className="train-ground" />
+        {c.ogBg && performance.now() < c.ogBg.until && <AxOgBg G={c.ogBg} t={performance.now() - c.ogBg.t0} vw={TR.W} vh={TR.H} fx={TR.DX - c.cam} gy={310} />}{/* 2026-12-19 秘奥義の背景 */}
         {/* 距離の目盛り（100ごと）。画面が動いているのが分かるように */}
         {Array.from({ length: Math.floor(TR.WW / 100) + 1 }).map((_, i) => (i * 100 < c.cam - 30 || i * 100 > c.cam + TR.W + 30 ? null : <div key={"tk" + i} style={{ position: "absolute", left: X(i * 100), top: pc(i % 5 === 0 ? 290 : 300, TR.H), width: 1, height: pc(i % 5 === 0 ? 20 : 10, TR.H), background: "rgba(255,255,255,.35)", fontSize: 9, color: "rgba(255,255,255,.55)", lineHeight: 1 }}><span style={{ position: "absolute", left: 3, top: 2 }}>{i * 100}</span></div>))}
+        {c.circ && performance.now() < c.circ.until && (() => { const q = c.circ, t = performance.now(), age = t - q.t0, fade = Math.max(0, Math.min(1, age / 350) * Math.min(1, (q.until - t) / 700)), br = 0.8 + 0.2 * Math.sin((age / 3000) * Math.PI * 2), R = q.r, RY = R * 0.14, CY = Math.min(310, TR.H - RY - 3), sc = (R * 0.42) / 26, col = q.col || "#FFFFFF"; /* トレーニングは地面の下が12しかないので、平たくして少し奥へ */ /* 2026-12-18 後上の陣（戦いの axDrawCircs と同じ絵） */
+          return <svg className="tr-circ" viewBox={`${-R} ${-RY} ${2 * R} ${2 * RY}`} preserveAspectRatio="none" style={{ position: "absolute", left: X(q.P - R), top: pc(CY - RY, TR.H), width: pc(2 * R, TR.W), height: pc(2 * RY, TR.H), opacity: fade, pointerEvents: "none", overflow: "visible" }}>
+            <defs><radialGradient id="trCircG"><stop offset="0" stopColor={col} stopOpacity={0.4 * br} /><stop offset="0.7" stopColor={col} stopOpacity="0.16" /><stop offset="1" stopColor={col} stopOpacity="0" /></radialGradient></defs>
+            <ellipse cx="0" cy="0" rx={R} ry={RY} fill="url(#trCircG)" />
+            <ellipse cx="0" cy="0" rx={R * 0.96} ry={RY * 0.96} fill="none" stroke={col} strokeWidth="3" vectorEffect="non-scaling-stroke" />
+            <ellipse cx="0" cy="0" rx={R * 0.84} ry={RY * 0.84} fill="none" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.8" vectorEffect="non-scaling-stroke" />
+            {Array.from({ length: 12 }).map((_, j) => { const a = (j / 12) * Math.PI * 2 + (age / 8000) * Math.PI * 2, f2 = (Math.sin(a) + 1) / 2; return <ellipse key={j} cx={Math.cos(a) * R * 0.9} cy={Math.sin(a) * RY * 0.9} rx={2 + 1.8 * f2} ry={(2 + 1.8 * f2) * 0.6} fill="#FFFFFF" opacity={0.4 + 0.5 * f2} />; })}
+            <g transform={`scale(${sc},${sc * 0.14})`} opacity={0.7 + 0.3 * br}><path d={FD_SIGN_MK[q.sign] || ""} fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /><path d={FD_SIGN_MK[q.sign] || ""} fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" vectorEffect="non-scaling-stroke" /></g>
+          </svg>; })()}
         {/* 的：わら束の丸い的と一本の杭 */}
-        <svg className="train-dummy" viewBox="-50 -150 100 160" style={{ left: X(TR.DX - 50), top: pc(160, TR.H), width: pc(100, TR.W), transform: (() => { const q = c.kbT > 0 ? Math.sin(Math.PI * (1 - c.kbT / 0.9)) : 0; return `translate(${(sh + c.kbDir * 150 * q).toFixed(1)}px, ${(-70 * q).toFixed(1)}px) rotate(${(sh * 0.6 + c.kbDir * 50 * q).toFixed(1)}deg)`; })() }}>
+        <svg className="train-dummy" viewBox="-50 -150 100 160" style={{ left: X(TR.DX - 50), top: pc(160, TR.H), width: pc(100, TR.W), ...(c.shd && performance.now() < c.shd.until ? { opacity: Math.max(0, 1 - (performance.now() - c.shd.t0) / 200) } : {}), transform: (() => { const q = c.kbT > 0 ? Math.sin(Math.PI * (1 - c.kbT / 0.9)) : 0; return `translate(${(sh + c.kbDir * 150 * q).toFixed(1)}px, ${(-70 * q).toFixed(1)}px) rotate(${(sh * 0.6 + c.kbDir * 50 * q).toFixed(1)}deg)`; })() }}>
           <rect x="-5" y="-60" width="10" height="64" rx="3" fill="#7A5A30" stroke="#3A2A14" strokeWidth="2" />
           <ellipse cx="0" cy="4" rx="20" ry="5" fill="#000" opacity="0.3" />
           <circle cx="0" cy="-96" r="42" fill="#E0C078" stroke="#6A4A1C" strokeWidth="3" />
@@ -103469,6 +103934,14 @@ function TrainingMode({ lang }) {
           <circle cx="0" cy="-96" r="5" fill="#FFF6D8" />
           <path d="M-38,-112 q10,6 20,0 M18,-78 q10,6 20,0 M-30,-74 q8,5 16,0" fill="none" stroke="#B8923C" strokeWidth="1.6" />
         </svg>
+        {c.shd && performance.now() < c.shd.until && (() => { const S = c.shd, a = performance.now() - S.t0, fin = Math.min(1, a / 200), th = (S.ang * Math.PI) / 180, vx = Math.cos(th), vy = Math.sin(th), nx = -vy, ny = vx, sep = a < S.sep ? 0 : Math.min(1, (a - S.sep) / 300) * 11, B = 300, cy = -80, L = 70; /* 2026-12-18 蟹のフィニッシュ：的が影になって真っ二つ（戦いの axDrawShdCut と同じ流れ） */
+          const half = (sd) => [[-vx * B, cy - vy * B], [vx * B, cy + vy * B], [vx * B + nx * B * sd, cy + vy * B + ny * B * sd], [-vx * B + nx * B * sd, cy - vy * B + ny * B * sd]].map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+          const sl = a >= S.cut && a < S.cut + 420 ? { p: Math.min(1, (a - S.cut) / 80), o: a < S.cut + 120 ? 1 : Math.max(0, 1 - (a - S.cut - 120) / 300) } : null, ld = sl ? `M${(-vx * L).toFixed(1)},${(cy - vy * L).toFixed(1)} L${(-vx * L + vx * 2 * L * sl.p).toFixed(1)},${(cy - vy * L + vy * 2 * L * sl.p).toFixed(1)}` : "";
+          return <svg className="tr-shd" viewBox="-50 -150 100 160" style={{ position: "absolute", left: X(TR.DX - 50), top: pc(160, TR.H), width: pc(100, TR.W), pointerEvents: "none", overflow: "visible", opacity: fin }}>
+            <defs><clipPath id="trShdA"><polygon points={half(1)} /></clipPath><clipPath id="trShdB"><polygon points={half(-1)} /></clipPath></defs>
+            {[[1, "trShdA"], [-1, "trShdB"]].map(([sd, id]) => <g key={id} clipPath={`url(#${id})`}><g transform={`translate(${(nx * sep * sd).toFixed(1)},${(ny * sep * sd).toFixed(1)})`} style={{ filter: `drop-shadow(0 0 3px ${S.col})` }}><rect x="-5" y="-60" width="10" height="64" rx="3" fill="#0B0A18" /><circle cx="0" cy="-96" r="42" fill="#0B0A18" /></g></g>)}
+            {sl && <g opacity={sl.o}><path d={ld} stroke={S.col} strokeWidth="7" strokeLinecap="round" opacity="0.65" /><path d={ld} stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" /></g>}
+          </svg>; })()}
         {/* 2026-12-13 下の溜め（足元から後ろへ流れる光）・マジックガードの足元の光だまり・遠めのバックステップの残像 */}
         {c.bsc > 0 && performance.now() - c.bsc >= AX_JC.HOLD && <i className={"tr-bsc" + (c.bscFull ? " full" : "")} style={{ left: X(c.dir > 0 ? c.P - 170 : c.P), top: pc(c.bscFull ? 300 : 302, TR.H), width: pc(170, TR.W), height: pc(c.bscFull ? 16 : 11, TR.H), transform: c.dir > 0 ? "none" : "scaleX(-1)" }} />}
         {c.mgOn && <i className="tr-mgpool" style={{ left: X(c.P - 95), top: pc(296, TR.H), width: pc(190, TR.W), height: pc(30, TR.H), "--mgc": HA_COL[HF_SIGN(key)] || "#BFE4FF" }} />}
@@ -103494,9 +103967,10 @@ function TrainingMode({ lang }) {
           return <i key={"sp" + j} className="tr-spirit" style={{ left: X(x - R), top: pc(y - R, TR.H), width: pc(2 * R, TR.W), height: pc(2 * R, TR.H), opacity: fade * (0.55 + 0.45 * d), zIndex: s >= 0 ? 4 : 1, background: `radial-gradient(circle, #FFFFFF 0%, #FFFFFF 14%, ${col} 34%, rgba(0,0,0,0) 70%)` }} />; }); })()}
         {c.shots.map((s) => (s.sx == null ? null : <img key={s.id} className="train-shot" alt="" draggable="false" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(heroShotSvg(s.kind || "orb", s.c, 1))}
           style={{ left: X(s.sx - 70 * (s.k || 1)), top: pc(s.sy - 40 * (s.k || 1), TR.H), width: pc(140 * (s.k || 1), TR.W), transform: `scaleX(${s.dir}) rotate(${s.a || 0}deg)` }} />))}
-        {c.spots.map((q) => <img key={q.id} className="train-shot" alt="" draggable="false" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent((q.lane ? haLaneSvg : haSpotSvg)(q.fr[Math.min(q.i, q.fr.length - 1)].svg))} style={q.lane ? { left: X(q.dir > 0 ? q.x : q.x - 480 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(480 * q.sc, TR.W), transform: `scaleX(${q.dir})` } : { left: X(q.x - 150 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(300 * q.sc, TR.W) }} />)}
+        {c.spots.map((q) => <img key={q.id} className="train-shot" alt="" draggable="false" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent((q.lane ? haLaneSvg : haSpotSvg)(q.fr[Math.min(q.i, q.fr.length - 1)].svg))} style={q.lane ? { left: X(q.dir > 0 ? q.x : q.x - 480 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(480 * q.sc, TR.W), transform: `scaleX(${q.dir})` } : { left: X(q.x - 150 * q.sc), top: pc(310 - 280 * q.sc, TR.H), width: pc(300 * q.sc, TR.W), ...(q.mir ? { transform: `scaleX(${q.dir})` } : {}) }} />)}
         {c.cutin && performance.now() - c.cutin.t0 < c.cutin.life && <AxCutin c={c.cutin} u={(performance.now() - c.cutin.t0) / c.cutin.life} />}
-        {c.slowmo && performance.now() - c.slowmo.t0 < c.slowmo.life && <AxSlow u={(performance.now() - c.slowmo.t0) / c.slowmo.life} />}
+        {c.slowmo && performance.now() - c.slowmo.t0 < c.slowmo.life && !(c.ogBg && performance.now() < c.ogBg.until) && <AxSlow u={(performance.now() - c.slowmo.t0) / c.slowmo.life} />}
+        {c.ogBg && performance.now() < c.ogBg.until && <AxOgWhite G={c.ogBg} t={performance.now() - c.ogBg.t0} />}
         {c.mkT > performance.now() && (() => { const left = c.mkT - performance.now(), u = left / AX_MARK.T; return <div className="tr-mark" style={{ left: X(TR.DX - 20), top: pc(104, TR.H), width: pc(40, TR.W), opacity: Math.min(1, left / 1200) }}><svg viewBox="-20 -18 40 44"><path d="M-14,-14 L14,-14 L0,8 Z" fill={AX_MARK.COL} stroke="#FFFFFF" strokeWidth="3" strokeLinejoin="round" /><rect x="-16" y="16" width="32" height="5" rx="2.5" fill="rgba(0,0,0,.5)" /><rect x="-16" y="16" width={(32 * u).toFixed(1)} height="5" rx="2.5" fill={AX_MARK.COL} /></svg></div>; })()}
         {c.pops.map((p) => <div key={p.id} className={p.mk ? "train-pop mk" : "train-pop"} style={{ left: X(TR.DX + p.dx), top: pc(p.y - 40 - p.t * 60, TR.H), opacity: 1 - p.t / 0.9 }}>{p.v}</div>)}
         {c.st === "chg" && (() => { const t = performance.now() - c.hT, { q, q2, q3 } = axChgLv(t, dOf(c) === "n" && fr && fr.cn3, TR), rb = `linear-gradient(90deg, ${AX_CHG_RB.concat(AX_CHG_RB).join(", ")})`; /* 止で溜め3段目まで溜めると虹色（Aki 2026-12-05） */
@@ -103782,7 +104256,7 @@ function axFrames(key, look, z) {
   if (_axWait[id]) return _axWait[id];
   let def = null; try { def = heroActDef(key, z); } catch (e) { def = null; }
   if (!def || typeof document === "undefined" || !(typeof OO_CHARS3 !== "undefined" && OO_CHARS3.actSVG)) return Promise.resolve(null);
-  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + (/^(capricorn|cancer)$/.test(HF_SIGN(key)) && /^cs2?$/.test(z) ? "g1" : "") + (HF_SIGN(key) === "virgo" && /^cd2?$/.test(z) ? "p1" : "") + ((/^(aries|gemini|virgo)$/.test(HF_SIGN(key)) && /^cd2?$/.test(z)) || (/^(gemini|pisces)$/.test(HF_SIGN(key)) && /^cu2?$/.test(z)) ? "s50" : "") /* 2026-12-14 牡羊・双子・乙女の溜め下、双子・魚の溜め上を描き直した */ + ((HF_SIGN(key) === "aries" && /^c[ud]2?$/.test(z)) || (/^(leo|cancer|virgo|libra)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "libra" && /^cs2?$/.test(z)) ? "s51" : "") /* 2026-12-17 */ + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
+  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + (/^(capricorn|cancer)$/.test(HF_SIGN(key)) && /^cs2?$/.test(z) ? "g1" : "") + (HF_SIGN(key) === "virgo" && /^cd2?$/.test(z) ? "p1" : "") + ((/^(aries|gemini|virgo)$/.test(HF_SIGN(key)) && /^cd2?$/.test(z)) || (/^(gemini|pisces)$/.test(HF_SIGN(key)) && /^cu2?$/.test(z)) ? "s50" : "") /* 2026-12-14 牡羊・双子・乙女の溜め下、双子・魚の溜め上を描き直した */ + ((HF_SIGN(key) === "aries" && /^c[ud]2?$/.test(z)) || (/^(leo|cancer|virgo|libra)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "libra" && /^cs2?$/.test(z)) ? "s51" : "") /* 2026-12-17 */ + (/^c[fb][ud]2?$/.test(z) || (HF_SIGN(key) === "leo" && /^cd2?$/.test(z)) || (HF_SIGN(key) === "pisces" && /^cu2?$/.test(z)) ? "s52" : "") /* 2026-12-18 斜めの溜め・獅子の下・魚の上 */ + (z === "cn3" || (/^(leo|cancer)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "aries" && /^cd2?$/.test(z)) ? "s53" : "") /* 2026-12-18 秘奥義・12連続のフィニッシュ */ + (z === "cn3" ? "s62" : "") /* 2026-12-19 秘奥義（B を短く） */ + (HF_SIGN(key) === "pisces" ? "p62" : "") /* 2026-12-19 魚の足技を全身で（2段目を後ろ回し蹴りに） */ + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
   const fromUrl = (fr, url) => new Promise((res) => { const { act, fxB, fxF, ...meta } = fr; const im = new Image(); const fin = (ok) => res({ ...meta, im: ok ? im : null, ms: fr.ms, shots: fr.shots || [] }); /* 文字列の絵（src）は持たない（重さ対策。戦いは im だけで描く） */ im.onload = () => fin(true); im.onerror = () => fin(false); im.src = url; });
   _axWait[id] = axDbGet(dbId).then((urls) => {
     if (Array.isArray(urls) && urls.length === def.length) return Promise.all(def.map((fr, i) => fromUrl(fr, urls[i]))).then((fs) => { if (AX_ACT.has(key + "@" + look)) axPreFx(fs); _axPng[id] = fs; delete _axWait[id]; return fs; });
@@ -103835,7 +104309,7 @@ function axForget(k, l) { const pre = k + "|" + l + "|"; Object.keys(_axPng).for
 /* 2026-12-04 新しい技（溜めの方向・覚醒・溜め2段目）は最後に作る（今までの技の絵が先にそろうように） */
 /* ⚠️ 2026-12-07 Aki「獅子の上チャージがニュートラルチャージになってる　なんでこんなにチャージバグ多いの？」：技の絵は後ろで少しずつ作るので、まだ無い向きの溜めは止（ニュートラル）にすり替わっていた（溜めの絵が無い間は溜めにも入らず、ふつうの攻撃になった）。
    → 後ろで作る順を、溜めの絵（溜め・止・上・横・下・2段目・3段目）を先にする（AX_Z_BG）。さらに、離したときに出す技の絵がまだ無ければ、その場で作らせて溜めの姿のまま待ち（1.5秒まで）、できたらその技を出す（axChargeGo） */
-const AX_Z_CHG = ["chg", "cha", "cu", "cs", "cd", "cn2", "cu2", "cs2", "cd2", "cn3"];
+const AX_Z_CHG = ["chg", "cha", "cu", "cs", "cd", "cfu", "cfd", "cbu", "cbd", "cn2", "cu2", "cs2", "cd2", "cfu2", "cfd2", "cbu2", "cbd2", "cn3"]; /* 2026-12-18 斜めの溜めも先に作る */
 const AX_Z_MORE = ["ln", "ls", "lu", "ld", "guard", "dodgeb", "jump", "down", "run", "cha", "chg", "air", "air3", "thr", "gstun", "hith", "hita", "ko", "win", "crouch", "cast", "castx", "item", "xfrz", "xslp", "cu", "cs", "cd", "xn", "xs", "xu", "xd", "cn2", "cu2", "cs2", "cd2", "cn3"];
 const AX_Z_BG = AX_Z_CHG.concat(AX_Z_MORE.filter((z) => !AX_Z_CHG.includes(z))); /* 後ろで作る順（溜めが先） */
 
@@ -112533,7 +113007,7 @@ function fdStep(F, dt, ja) {
     if (Math.abs(L.x - o.x) < 80) { L.x = o.x + side * 80; if (!F.msg || F.t - F.msg.t > 3000) F.msg = { text: FD_TEXT[ja ? "ja" : "en"][axLocked(F, "cha") ? "hayNo" : "hayCan"], t: F.t }; }
     const reach = (L.x - o.x) * -L.dir;
     if (L.st === "atk" && reach > -10 && reach < 190) {
-      if (L.z === "cha" || /^c[nusd][23]?$/.test(L.z || "")) { o.gone = true; F.S.hay = 1; /* 2026-12-05 方向つき・2段目・3段目の溜めでも崩れる（溜めを長く押すと cn2 になり崩せなかった） */ F.quake = 0.35; MG_SND.boom(); for (let i = 0; i < 12; i++) F.fx.push({ id: ++F.n, k: "bit", x: o.x, h: 40 + (i % 3) * 20, a: (i / 12) * 6.28, col: i % 2 ? "#E8C860" : "#C8A040", t: 0, life: 0.6 }); F.msg = { text: FD_TEXT[ja ? "ja" : "en"].hayBroke, t: F.t }; fdSave(F.S); }
+      if (L.z === "cha" || /^c(?:[nusd]|[fb][ud])[23]?$/.test(L.z || "")) { o.gone = true; F.S.hay = 1; /* 2026-12-05 方向つき・2段目・3段目の溜めでも崩れる（溜めを長く押すと cn2 になり崩せなかった） */ F.quake = 0.35; MG_SND.boom(); for (let i = 0; i < 12; i++) F.fx.push({ id: ++F.n, k: "bit", x: o.x, h: 40 + (i % 3) * 20, a: (i / 12) * 6.28, col: i % 2 ? "#E8C860" : "#C8A040", t: 0, life: 0.6 }); F.msg = { text: FD_TEXT[ja ? "ja" : "en"].hayBroke, t: F.t }; fdSave(F.S); }
       else if (!o.pokeT || F.t - o.pokeT > 600) { o.pokeT = F.t; F.pops.push({ id: ++F.n, x: o.x, h: 120, v: ja ? "びくともしない" : "Won't budge", col: "#FFFFFF", t: 0 }); }
     }
   });
@@ -115232,14 +115706,14 @@ function axDamage0(W, att, tgt, val, o = {}) {
   if (tgt.side === "e" && att && att.side === "p" && tgt.ev > 0 && o.fixed == null && !o.unblock && axEvade(W, att, tgt, o)) return 0; /* 2026-12-06 回避率 */
   const A = o.mag ? att.st8.mind : att.st8.power, D = o.mag ? tgt.st8.vital : tgt.st8.guard;
   let dmg = (val / 16) * A * A / (A + D);
-  if (att && att.side === "p" && att.buff && att.buff.atk && W.t < att.buff.until) dmg *= att.buff.atk; /* 2026-12-14 牡羊の闘志 */
+  if (att && att.side === "p") dmg *= axBfK(att, "atk", W.t); /* 2026-12-18 陣の加護も */ /* 2026-12-14 牡羊の闘志 */
   if (att && att.side === "p" && att.st === "atk") { const q = att.fr && att.fr[att.z] && att.fr[att.z][att.fi]; if (q && q.ramp) dmg *= 1 + Math.min(AX_RAMP_MAX, (att.rampN || 0) * q.ramp); } /* 2026-12-17 獅子の回転切り：当たるたびに強く */
   const sk = att.st8.skill, crit = Math.random() < Math.min(0.3, 0.05 + 0.25 * sk / (sk + tgt.st8.luck)) + (W.gim && att.side !== "x" && W.gim.zones.some((z) => z.k === "moon" && axgIn(z, att.x)) ? 0.15 : 0);
   if (crit) dmg *= 1.5;
   if (att.spellZ && att.st === "atk" && att.z === att.spellZ) dmg *= 1.5 * axMagePow(att); /* 星の術（水瓶・天秤は1.3倍。2026-12-12） */
   if (tgt.type === "boss" && tgt.st === "stag") dmg *= 1.5; /* よろけ中は胸の核が開く（弱点） */
   if (tgt.side === "p") dmg *= W.D.dmg;
-  if (tgt.side === "p" && tgt.st === "atk") { const q = tgt.fr && tgt.fr[tgt.z] && tgt.fr[tgt.z][tgt.fi]; if (q && q.dr) dmg *= q.dr; } /* 2026-12-17 12連続の技の間は受ける痛さ半分 */
+  if (tgt.side === "p" && tgt.st === "atk") { const q = tgt.fr && tgt.fr[tgt.z] && tgt.fr[tgt.z][tgt.fi]; if (q && q.dr) dmg *= q.dr; } /* 2026-12-17 12連続の技の間は受ける痛さ半分 */ if (tgt.side === "p") dmg *= Math.max(AX_DR_MIN, axBfK(tgt, "dr", W.t)); /* 2026-12-18 受ける痛さ（甲羅・守りの陣など。重なっても AX_DR_MIN まで） */
   if (att.side === "e" && att.buffT > W.t) dmg *= AZ_TYPE.support.buff; /* 支援に強められた敵 */
   if (att.side === "e" && att.weakT > W.t) dmg *= AX_POT.WEAK; /* 2026-12-13 乙女の薬：弱り */
   if (att.type === "boss") dmg *= AB_STAGE.atk[abStage(att)];
@@ -115403,7 +115877,7 @@ function axFoeHurt(W, f, o, dir) {
   if (flinch && f.st !== "broken") { axFoeSet(W, f, "hurt"); f.hurtT = (f.size === "sm" ? 0.28 : 0.32) * (f.lady === "sei" ? AXL.sei.hurtK : 1); f.x = axClampX(f.x + dir * (f.size === "sm" ? 22 : 12)); }
 }
 function axHeroHurt(W, h, o, dir) {
-  if (h.hp > 0 && h.buff && h.buff.armor && W.t < h.buff.until) { h.flash = 0.15; return; } /* スーパーアーマー：ひるまない（痛さは入る） */
+  if (h.hp > 0 && axBfHas(h, "armor", W.t)) { h.flash = 0.15; return; } /* スーパーアーマー：ひるまない（痛さは入る） */
   if (h.hp > 0 && h.st === "atk") { const q = h.fr && h.fr[h.z] && h.fr[h.z][h.fi]; if (q && (q.sa || (q.saN && (h.saHit || 0) < q.saN))) { if (!q.sa) h.saHit = (h.saHit || 0) + 1; h.flash = 0.15; return; } } /* 2026-12-17 12連続の技はけっしてひるまない（sa）／獅子の回転切りは saN 回まで */
   h.held = false; h.queue = false; h.air = null; h.ai.relAt = 0; h.castK = null; h.itemK = null; h.spellZ = null;
   if (h.stat.slp > 0) { h.stat.slp = 0; } /* 睡眠は殴られると起きる */
@@ -115428,6 +115902,8 @@ function axMeleeOK(e, f, up) { const jy = axJy(e); if (e.st === "jump") return M
 /* 2026-12-13 CPU が溜め止を使う距離。溜め止が強襲のワープ（牡牛）なら、ワープの距離（650）の前後 100。それ以外は今までどおり 230〜450 */
 function axChaIn(e, ad) { const F = e.fr && e.fr.cha; let w = 0; if (F) for (const f of F) if ((f.tp || 0) > w) w = f.tp; return w >= HA_WPD ? ad > w - 100 && ad < w + 100 : ad > 230 && ad < 450; }
 function axEnter(W, e, f) {
+  if (f.rbAt != null && e.rbOk) e.x = axClampX(axRbX(W, e, e.x) + e.dir * f.rbAt); /* 2026-12-18 秘奥義：当てた敵からの位置（向き基準。マイナス＝手前） */
+  if (e.rbOk && (f.rbY != null || f.rbCrash)) { const t = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (t && t.type !== "boss" && t.size !== "xl") { if (f.rbY != null) { t.y = f.rbY; t.vy = 0; } if (f.rbCrash) t.shake = 0.4; } if (f.rbCrash) W.flash = { t: 0, life: 0.14, a: 0.6, col: "#FFFFFF" }; } /* 2026-12-18 秘奥義：当てた敵を打ち上げる・地面に叩きつける（つかまれている間は落ちない） */
   const x0 = e.x;
   if (f.gTry || f.gk || f.gWhiff) { axGrabStep(W, e, f); if (f.gTry || f.gk) return; }
   if (f.sTry && !axSlowTry(W, e, f)) return; /* 2026-12-12 虹必殺：スローモーションを当てる（外れたら空振り） */
@@ -115436,9 +115912,11 @@ function axEnter(W, e, f) {
   if (f.ougi && e.rbOk) axOugiStart(W, e, f.ougi); /* 秘奥義 */
   if (f.tp) e.x = axClampX(e.x + e.dir * f.tp); if (f.quake) W.quake = Math.max(W.quake, 0.16 + 0.1 * f.quake);
   if (f.slowmo && !f.gTry && !f.sTry) W.slowmo = { t0: W.t, life: f.slowmo };
-  if (f.suck) { e.suck = { ...f.suck, x: axClampX(e.x + e.dir * f.suck.off), until: W.t + f.suck.ms, t0: W.t, nx: W.t + 150, got: 0 }; axPop(W, e.x, 250, W.ja === false ? "Vacuum" : "吸い込み", "#7AD8F0"); } /* 2026-12-12 蟹の溜め下 */
-  if (f.buff) { e.buff = { ...f.buff, until: W.t + f.buff.ms, t0: W.t }; axPop(W, e.x, 240, f.buff.kind === "armor" ? (W.ja === false ? "Super armor" : "スーパーアーマー") : f.buff.kind === "atk" ? (W.ja === false ? "Attack up" : "闘志！ 攻撃アップ") : W.ja === false ? "Power up" : "強化！", f.buff.kind === "armor" ? "#C8E8FF" : "#FFB02A"); MG_SND.ping(); } /* 2026-12-12 獅子の溜め下・牡牛と乙女の溜め止のあと */
+  if (f.suck) { e.suck = { ...f.suck, x: axClampX(e.x + e.dir * f.suck.off), until: W.t + f.suck.ms, t0: W.t, nx: W.t + 150, got: 0 }; axPop(W, e.x, 250, f.suck.nm ? f.suck.nm[W.ja === false ? 1 : 0] : W.ja === false ? "Vacuum" : "吸い込み", "#7AD8F0"); } /* 2026-12-12 蟹の溜め下 */
+  if (f.buff) { e.buff = { ...f.buff, until: W.t + f.buff.ms, t0: W.t }; axPop(W, e.x, 240, f.buff.nm ? f.buff.nm[W.ja === false ? 1 : 0] : f.buff.kind === "armor" ? (W.ja === false ? "Super armor" : "スーパーアーマー") : f.buff.kind === "atk" ? (W.ja === false ? "Attack up" : "闘志！ 攻撃アップ") : W.ja === false ? "Power up" : "強化！", f.buff.kind === "armor" ? "#C8E8FF" : "#FFB02A"); MG_SND.ping(); } /* 2026-12-12 獅子の溜め下・牡牛と乙女の溜め止のあと */
   if (f.hbits) axHBitSpawn(W, e, f.hbits); /* 2026-12-13 水瓶の溜め上 */
+  if (f.circ) axCircSpawn(W, e, f.circ); /* 2026-12-18 後上の陣 */
+  if (f.shd && e.grab) { const t = W.ents.find((o) => o.id === e.grab); if (t) t.shd = { t0: W.t, until: W.t + f.shd.ms, cut: f.shd.cut, sep: f.shd.sep, col: f.shd.col || "#FFFFFF", ang: e.dir > 0 ? -28 : -152 }; } /* 2026-12-18 蟹：つかんだ敵を影に */
   if (f.wall) axWallSpawn(W, e, f.wall); if (f.pot) axPotThrow(W, e, f.pot); if (f.song) axSong(W, e, f.song); /* 2026-12-14 魚の歌 */ if (f.drg) axDrgSpawn(W, e, f.drg); if (f.combo) axComboMagic(W, e, f.combo); /* 2026-12-17 乙女の竜・天秤の合体魔法 */ /* 2026-12-13 壁（山羊・牡牛）・薬（乙女） */
   if (f.back && e.atkX0 != null && !(f.keepFwd && e.inp && e.inp.mv && e.inp.mv === e.dir)) { e.x = e.atkX0; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.35, col: "#FFFFFF" }); } /* 2026-12-12 終わったら元の位置へ */
   if (W.cam != null && e.idx === W.lead && Math.abs(e.x - x0) >= 300) W.cam = Math.max(0, Math.min(Math.max(0, _axWW - AX.W), W.cam + (e.x - x0) * 0.5)); /* 2026-12-13 長いワープ（650）：着いた所・戻った所が画面の外にならないよう、カメラを半分だけ先に動かす（残りはいつもどおり追う） */
@@ -115450,7 +115928,7 @@ function axEnter(W, e, f) {
     const F = e.fr[e.z] || [], last = F.length && f === F[F.reduce((a, q, i) => (q.hit ? i : a), -1)];
     let got = 0;
     if (W.shots && e.z !== "thr") axCutShots(W, e, -25, f.rch || AX.REACH);
-    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; if (e.z === "thr" && t.id !== e.grab) return; const d = (t.x - e.x) * e.dir; if (d > -25 && d < (f.rch || AX.REACH) + t.w / 2 && axMeleeOK(e, t, e.z === "lu")) { got++; axDamage(W, e, t, f.dm || e.dmg, { melee: true, stun: f.stun, kb: f.kb || (e.z === "thr" && last), kbK: (f.kbR ? 0.9 + Math.random() * 1.5 : 1) * (f.kbX || 1), heavy: e.z === "m" || e.z[0] === "l" || e.z[0] === "x" || e.z[0] === "c" || e.z === "thr", brk: f.kb || e.z[0] === "c" || e.z === "thr", launch: !!f.launch || (e.st === "atk" && (e.z === "lu" || e.z === "xu") && e.idx === W.lead), air: e.st === "jump" }); } });
+    W.ents.forEach((t) => { if (!axFoeAlive(t)) return; if (e.z === "thr" && t.id !== e.grab) return; const d = (t.x - e.x) * e.dir; if (d > -25 && d < (f.rch || AX.REACH) + t.w / 2 && axMeleeOK(e, t, e.z === "lu" || !!f.aa)) { got++; axDamage(W, e, t, f.dm || e.dmg, { melee: true, stun: f.stun, kb: f.kb || (e.z === "thr" && last), kbK: (f.kbR ? 0.9 + Math.random() * 1.5 : 1) * (f.kbX || 1), heavy: e.z === "m" || e.z[0] === "l" || e.z[0] === "x" || e.z[0] === "c" || e.z === "thr", brk: f.kb || e.z[0] === "c" || e.z === "thr", launch: !!f.launch || (e.st === "atk" && (e.z === "lu" || e.z === "xu") && e.idx === W.lead), air: e.st === "jump" }); if (f.burn) axBurnSet(W, t, e, f.burn); if (f.psn || axBfHas(e, "psn", W.t)) axBurnSet(W, t, e, f.psn || 1, "psn"); /* 2026-12-18 */ } });
     if (W.gim) axgHitObj(W, e, f.rch || AX.REACH);
     if (!got) MG_SND.swish();
     if (got && e.st === "jump" && W.fun && !e.bounce) { e.bounce = true; e.jt = Math.min(e.jt, 200); e.air = null; if (axfB(W, "quake")) { W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 140, t: 0, life: 0.35, col: "#C8A050" }); W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < 140) { axDamage(W, e, t, 6, { mag: true, noEl: true, spot: true }); if (axfB(W, "rumble") && t.size === "sm") axfPos(W, t, 999); } }); } axPop(W, e.x, 260, W.ja === false ? "Bounce" : "踏み台", "#C8E8FF"); }
@@ -115458,14 +115936,14 @@ function axEnter(W, e, f) {
   const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
   if (sp) {
     let tx = e.x + e.dir * 190, bd = 1e9; W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const d = (t.x - e.x) * e.dir; if (d > 30 && d < 440 && d < bd) { bd = d; tx = t.x; } });
-    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0, q.sHit) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb && (!q.sHit || (axRbOk(W, e, t) && axRbAimOk(e, t)))) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; /* 2026-12-14 スローの設置は前の敵だけ */ W.spots.push({ id: ++W.n, lane, sigil: !!q.sigil, sHit: !!q.sHit, dispel: !!q.dispel, burn: q.burn || 0, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
+    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0, q.sHit) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb && (!q.sHit || (axRbOk(W, e, t) && axRbAimOk(e, t)))) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; /* 2026-12-14 スローの設置は前の敵だけ */ W.spots.push({ id: ++W.n, lane, mir: !!q.mir, sigil: !!q.sigil, sHit: !!q.sHit, dispel: !!q.dispel, burn: q.burn || 0, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
     MG_SND.swish();
   }
 }
 function axStartAtk(W, e, z) {
   const fr = e.fr; if (!fr || !fr[z] || axLocked(W, z)) return false;
   const nh = Math.max(1, fr[z].filter((f) => f.hit).length);
-  e.dmg = z === "cha" ? AX.CHA : /^c[usdn]2$/.test(z) ? Math.round(AX.CHA * 1.5) : /^c[usd]$/.test(z) ? AX.CHA : z[0] === "x" ? AX.DMG.l : z === "thr" ? Math.round(AX.THR / nh) : AX.DMG[z[0]] || 8;
+  e.dmg = z === "cha" ? AX.CHA : /^c(?:[usdn]|[fb][ud])2$/.test(z) ? Math.round(AX.CHA * 1.5) : /^c(?:[usd]|[fb][ud])$/.test(z) ? AX.CHA : z[0] === "x" ? AX.DMG.l : z === "thr" ? Math.round(AX.THR / nh) : AX.DMG[z[0]] || 8;
   if (!e.rushAgain) e.rushBack = false; e.rushAgain = false;
   e.st = "atk"; e.z = z; e.fi = 0; e.ft = 0; e.queue = false; e.hbDone = {}; e.rbOk = false; e.rbFoe = null; e.rbFoes = []; e.spellZ = null; e.atkT0 = W.t; e.atkX0 = e.x; e.tnN = 0; e.rampN = 0; e.saHit = 0; /* 2026-12-17 回転切りの伸び・ひるまない回数 */
   e.heatK = 1; e.mkZ = !!(fr[z] && fr[z].some((f) => f.back) && fr[z].some((f) => (f.tp || 0) >= 300)); /* 2026-12-13 強襲して戻る技（マークを付ける） */
@@ -115476,6 +115954,8 @@ function axStartAtk(W, e, z) {
   axEnter(W, e, fr[z][0]); return true;
 }
 const axDirOf = (e) => (e.inp.vy < 0 ? "u" : e.inp.vy > 0 ? "d" : e.inp.mv ? "s" : "n");
+/* 2026-12-18 溜めを離す向きだけ斜めを見る（前上 fu・前下 fd・後上 bu・後下 bd。前＝今向いている方）。3段目（axZOf）は今までどおり axDirOf */
+const axChgDirOf = (e) => { const v = e.inp.vy, m = e.inp.mv; if (v && m) return (m === e.dir ? "f" : "b") + (v < 0 ? "u" : "d"); return axDirOf(e); };
 /* オーバーヒート中は3段目が出ない（null） */
 const axZOf = (e, z, W) => { if (z !== "l") return z; const aw = W && e.awkT > W.t; if (e.oh && !aw) return null; const dd = axDirOf(e), d = "l" + dd; if (aw && e.fr && e.fr["x" + dd]) return "x" + dd; /* 覚醒中は上位互換（オーバーヒートしない） */ return W && axLocked(W, d) ? "ln" : d; };
 function axOhSay(W, e) { if (W.t - (e.ohSay || -9999) < 700) return; e.ohSay = W.t; axPop(W, e.x, 230, W.ja === false ? "Overheated" : "オーバーヒート中", "#FF8A5A"); MG_SND.tick(); }
@@ -115568,7 +116048,7 @@ function axPress(W, e) { if (e) e.bsc = 0; /* 2026-12-13 下の溜め中に攻�
 function axFrameNow(e, z) { e._req = e._req || {}; if (e._req[z] || !e.key) return; e._req[z] = 1; try { axFrames(e.key, e.look, z).then((f) => { if (f && e.fr && !e.fr[z]) e.fr[z] = f; }); } catch (x) {} } /* その技の絵をすぐ作らせる */
 function axChargeGo(W, e, w) {
   const held = w ? w.held : W.t - e.hT; if (held < AX.FULL || axLocked(W, "cha")) return false;
-  const d = w ? w.d : axDirOf(e), z1 = d === "n" ? "cha" : "c" + d, z2 = d === "n" ? "cn2" : "c" + d + "2";
+  const d = w ? w.d : axChgDirOf(e), z1 = d === "n" ? "cha" : "c" + d, z2 = d === "n" ? "cn2" : "c" + d + "2";
   const cost = (n) => (W.field ? 0 : n); /* ⚠️ 2026-12-05 Aki「戦闘でない通常の移動MAPのチャージ攻撃もTPを消費している」→ フィールドでは使わない */
   /* 出したい技（向き・段・TP で決まる）。絵がまだ無ければ作らせて待つ（すり替えない） */
   const want = d === "n" && held >= AX.FULL3 && e.tp >= cost(AX_TP.CHA3) ? "cn3" : held >= AX.FULL2 && e.tp >= cost(AX_TP.CHA2) ? z2 : e.tp >= cost(AX_TP.CHA) ? z1 : null;
@@ -115617,7 +116097,7 @@ const AX_RB_AIM = [0, 700];
 const axRbOk = (W, e, o) => axFoeAlive(o) && !o.trap && !(o.brwT > W.t) && axMeleeOK(e, o, true);
 const axRbAimOk = (e, o) => { const d = (o.x - e.x) * e.dir; return d >= AX_RB_AIM[0] && d <= AX_RB_AIM[1]; };
 function axRbHitChk(W, e, r) { axRbTrig(W, e, W.ents.filter((o) => { if (!axRbOk(W, e, o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > r[0] - w && d < r[1] + w; })); }
-function axOugiStart(W, e, O) { W.cutin = { t0: W.t, life: 1300, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja, name: O.name }; W.slowmo = { t0: W.t, life: O.slow }; (e.rbFoes || []).forEach((id) => { const t = W.ents.find((o) => o.id === id); if (t && axFoeAlive(t)) t.gHeld = W.t + O.hold; }); MG_SND.boom(); }
+function axOugiStart(W, e, O) { W.cutin = { t0: W.t, life: 1300, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja, name: O.name }; W.slowmo = { t0: W.t, life: O.slow }; if (O.bg) { const col = HA_COL[HF_SIGN(e.key)] || "#FFFFFF", tg = W.ents.find((o) => o.id === e.rbFoe); W.ogBg = { ...O.bg, t0: W.t, col, P: haPalOf(col, 6, 44), dir: e.dir, foe: e.rbFoe, fx0: tg ? tg.x : e.x + e.dir * 120, until: W.t + O.bg.burst + 900 }; } /* 2026-12-19 秘奥義の背景 */ (e.rbFoes || []).forEach((id) => { const t = W.ents.find((o) => o.id === id); if (t && axFoeAlive(t)) t.gHeld = W.t + O.hold; }); MG_SND.boom(); }
 const axRbX = (W, e, tx) => { const t = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (t) return t.x; let bx = tx, bb = 1e9; W.ents.forEach((o) => { if (axFoeAlive(o) && Math.abs(o.x - e.x) < bb) { bb = Math.abs(o.x - e.x); bx = o.x; } }); return bx; };
 function axGrabStep(W, e, f) {
   if (f.gTry) { let t = null, bd = 1e9; W.ents.forEach((o) => { if (!axFoeAlive(o) || (o.y || 0) > 40) return; const d = (o.x - e.x) * e.dir; if (d > -20 && d < f.gTry + (o.w || 60) / 2 && d < bd) { bd = d; t = o; } });
@@ -115823,7 +116303,7 @@ function axDodge(W, e) { if (!e.fr || !axFree(e) || (W.phase !== "fight" && W.ph
 /* ---- 主人公を1コマ進める（トレーニングと同じ動き。入力は e.inp。CPU も人も同じ入口） ---- */
 function axHeroStep(W, e, dt) {
   const fr = e.fr; if (!fr) return;
-  if (e.buff && (W.t >= e.buff.until || e.st === "ko")) e.buff = null;
+  if (e.buff && (W.t >= e.buff.until || e.st === "ko")) e.buff = null; if (e.cbuf && (W.t >= e.cbuf.until || e.st === "ko")) e.cbuf = null; axRegenStep(W, e); /* 2026-12-18 陣の加護・回復 */
   if (e.suck) { const S = e.suck; if (W.t >= S.until || e.st === "ko") { if (S.got >= 1) axPop(W, e.x, 260, "+" + Math.round(S.got), "#6AE07A"); e.suck = null; } /* 吸い込み：引き寄せと、体力を吸う */
     else { W.ents.forEach((t) => { if (!axFoeAlive(t) || t.type === "boss" || t.size === "xl" || t.gHeld > W.t || t.st === "fly") return; const d = S.x - t.x; if (Math.abs(d) < S.r && Math.abs(d) > 24) t.x = axClampX(t.x + Math.sign(d) * Math.min(Math.abs(d) - 20, S.v * dt)); });
       if (W.t >= S.nx) { S.nx = W.t + S.tick; let sum = 0; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(S.x - t.x) < S.r && t.y < 300) { axDamage(W, e, t, S.dmg, { mag: true, spot: true, noTp: true, noEl: true, x: S.x }); sum += S.dmg; } }); if (sum > 0 && e.hp > 0) { const h = sum * S.heal; e.hp = Math.min(e.hpMax, e.hp + h); S.got += h; } } } }
@@ -115852,7 +116332,7 @@ function axHeroStep(W, e, dt) {
   }
   if (e.st === "atk") {
     if (e.autoHold) e.queue = true;
-    const F = fr[e.z]; let rest = ms * (e.buff ? e.buff.aspd : 1) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1); /* 自己強化：攻撃が速く。鈍りは遅く */
+    const F = fr[e.z]; let rest = ms * axBfK(e, "aspd", W.t) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1); /* 自己強化：攻撃が速く。鈍りは遅く */
     while (e.st === "atk" && rest > 0 && e.stop <= 0) {
       if (e.gReq != null) { const gi = F.findIndex((q) => q.gSeq), gt = W.ents.find((o) => o.id === e.gReq); e.gReq = null; if (gi > 0 && gt && axFoeAlive(gt)) { axGrabOn(W, e, gt, F[gi]); e.fi = gi; e.ft = 0; e.hbDone = {}; axEnter(W, e, F[gi]); continue; } } /* 2026-12-13 横チャージで当たった敵をつかむ */
       const f = F[e.fi];
@@ -115874,7 +116354,7 @@ function axHeroStep(W, e, dt) {
     if (e.mete) axMeteorStep(W, e, dt); /* 2026-12-12 空中3連の3回目：流れ星 */
     else if (e.dive && !e.dive.done) { const t = W.t - e.dive.t0; if (!e.dive.fired && t >= AX_DIVE.FIRE) { e.dive.fired = true; axDiveFire(W, e); } if (t >= AX_DIVE.HOLD) e.dive.done = true; } /* 宙で止まって真下へ放つ（その間は落ちない・動かない） */
     else if (e.airN && ((e.air && !e.air.done) || W.t < (e.airHold || 0))) { if (inp.mv) e.dir = inp.mv; } /* 空中3連の間は宙にとどまる */
-    else { e.jt += ms * (W.gim && W.gim.lowg ? W.gim.lowg : 1); if (inp.mv) e.x = axClampX(e.x + inp.mv * AX.SPD * (e.buff ? e.buff.spd : 1) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1) * dt); }
+    else { e.jt += ms * (W.gim && W.gim.lowg ? W.gim.lowg : 1); if (inp.mv) e.x = axClampX(e.x + inp.mv * AX.SPD * axBfK(e, "spd", W.t) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1) * dt); }
     if (e.st === "jump" && e.air && !e.air.done && !e.air.hold && fr.air) { const A = fr.air, q = e.air; q.ft += ms; while (!q.done && q.ft >= A[q.fi].ms) { q.ft -= A[q.fi].ms; q.fi += 1; if (q.fi >= A.length) q.done = true; else axEnter(W, e, A[q.fi]); }
       if (q.done && e.airN) { e.airHold = W.t + AX_AIRC.HOLD; if (e.airQ) { e.airQ = false; axAirPress(W, e); } } }
     if (e.st === "jump" && !e.mete && e.jt >= 720 * (e.jd || 1)) { e.st = "idle"; e.jt = 0; e.air = null; e.jh = 1; e.jd = 1; e.airN = 0; }
@@ -115891,7 +116371,7 @@ function axHeroStep(W, e, dt) {
     if (!e.gcArm && !inp.mg && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM && e.tp < AX_GC.TP) { if (!e.gcNo) { e.gcNo = true; axPop(W, e.x, 235, W.ja === false ? "Not enough TP" : "TPが足りない", "#B8B8C8"); } }
     else if (!e.gcArm && !inp.mg && W.phase === "fight" && e.idx === W.lead && !W.auto && W.t - e.grdT0 >= AX_GC.ARM) { e.gcArm = true; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 80, t: 0, life: 0.45, col: "#FFD040" }); axPop(W, e.x, 235, W.ja === false ? "Counter stance" : "カウンター構え", "#FFD040"); MG_SND.ping(); } /* 2026-12-06 押し続けでカウンター構え */ if (inp.face) e.dir = inp.face;
   } else if (inp.vy > 0 && fr.crouch && !inp.mv) { e.st = "crouch";
-  } else if (inp.mv) { e.st = "walk"; e.dir = inp.mv; e.runT += ms; e.x = axClampX(e.x + inp.mv * (e.runT > 400 && fr.run ? AX.RUN : AX.SPD) * (e.buff ? e.buff.spd : 1) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1) * dt); e.wt += ms;
+  } else if (inp.mv) { e.st = "walk"; e.dir = inp.mv; e.runT += ms; e.x = axClampX(e.x + inp.mv * (e.runT > 400 && fr.run ? AX.RUN : AX.SPD) * axBfK(e, "spd", W.t) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1) * dt); e.wt += ms;
   } else { e.st = "idle"; e.wt = 0; e.runT = 0; if (inp.face) e.dir = inp.face; }
   if (!inp.mv) e.runT = 0;
   { const mgo = e.st === "guard" && !!inp.mg && W.phase === "fight"; if (mgo && !e.mgOn) e.mgT0 = W.t; e.mgOn = mgo; } axBsStep(W, e); /* 2026-12-13 マジックガードの構え・下の溜め */
@@ -115918,7 +116398,7 @@ function axDrawFx(g, W, kx, ky, cw) {
   W.spots.forEach((q) => { const st = q.fr[Math.min(q.i, q.fr.length - 1)], im = axSpotIm(st, q.lane); if (!axImOk(im)) return;
     const S = q.sc || 1, w = (q.lane ? 480 : 300) * S * kx, h = 320 * S * ky, y = (AX.GY - 280 * S) * ky, x0 = (q.lane ? (q.dir > 0 ? q.x : q.x - 480 * S) : q.x - 150 * S) - W.cam, x = x0 * kx; /* sc＝上位互換で大きく */
     if (x > cw || x + w < 0) return;
-    if (q.lane && q.dir < 0) { g.save(); g.translate(x + w / 2, 0); g.scale(-1, 1); g.drawImage(im, -w / 2, y, w, h); g.restore(); } else g.drawImage(im, x, y, w, h); });
+    if ((q.lane || q.mir) && q.dir < 0) { g.save(); g.translate(x + w / 2, 0); g.scale(-1, 1); g.drawImage(im, -w / 2, y, w, h); g.restore(); } else g.drawImage(im, x, y, w, h); }); /* 2026-12-18 mir＝向きで反転する設置（秘奥義の跡など） */
   W.shots.forEach((s) => {
     if (s.side === "e" && s.bk === "grd") { const cx = (s.ex - W.cam) * kx, cy = (AX.GY - s.eh) * ky, r = 17 * kx; g.save(); g.fillStyle = "#5A1420"; g.strokeStyle = "#FF5A4A"; g.lineWidth = 4 * kx; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = "#FF5A4A"; for (let i = 0; i < 6; i++) { const a0 = (i / 6) * Math.PI * 2 + s.t * 6; g.beginPath(); g.moveTo(cx + Math.cos(a0 - 0.22) * r, cy + Math.sin(a0 - 0.22) * r); g.lineTo(cx + Math.cos(a0) * (r + 9 * kx), cy + Math.sin(a0) * (r + 9 * kx)); g.lineTo(cx + Math.cos(a0 + 0.22) * r, cy + Math.sin(a0 + 0.22) * r); g.fill(); } g.fillStyle = "#FFB0A0"; g.beginPath(); g.arc(cx - 5 * kx, cy - 5 * kx, 4 * kx, 0, Math.PI * 2); g.fill(); g.restore(); return; } /* 硬い弾（消せない。ガード） */
     if (s.side === "e" && s.bk === "brk") { const cx = (s.ex - W.cam) * kx, cy = (AX.GY - s.eh) * ky; g.save(); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3 * kx; g.beginPath(); g.arc(cx, cy, 20 * kx, 0, Math.PI * 2); g.stroke(); g.restore(); } /* 消せる弾：しずくに白い輪 */
@@ -116016,11 +116496,57 @@ function axSong(W, e, S) { W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: S.r, t: 
   MG_SND.good(); }
 /* ==== 2026-12-17 火傷（牡羊の火柱）・竜の息（乙女）・合体魔法（天秤）・回転切りの伸び（獅子）。数字は仮 ==== */
 const AX_RAMP_MAX = 1.2; /* 獅子の回転切り：技の中で痛さは最大 2.2倍 */
-const AX_BURN = { T: 4000, TICK: 500, DMG: 4, COL: "#FF7A3A" };
-function axBurnSet(W, f, own, k) { if (!axFoeAlive(f)) return; const fresh = !(f.brnT > W.t); f.brnT = W.t + AX_BURN.T; f.brnOwn = own ? own.id : null; f.brnK = k || 1; if (fresh) { f.brnNx = W.t + AX_BURN.TICK; axPop(W, f.x, (f.h || 120) + 34, W.ja === false ? "Burn" : "火傷", AX_BURN.COL); } }
+const AX_BURN = { T: 4000, TICK: 500, DMG: 4, COL: "#FF7A3A", PSN: "#B45AE0" };
+/* ==== 2026-12-18 蟹のフィニッシュの影（shd）：0〜200ms で黒い姿へ → cut で光の一線 → sep から線の両側へずれる（12まで）。影の色は "#0B0A18"、縁に星座の色の光 ==== */
+let _axShdCv = null;
+function axDrawShdCut(g, W, f, im, x, y, w, hh, dpr, drawN) { const S = f.shd, a = W.t - S.t0; if (a < 0) return false;
+  if (!_axShdCv && typeof document !== "undefined") _axShdCv = document.createElement("canvas"); const sc = _axShdCv; if (!sc) return false;
+  const cw = Math.max(1, Math.round(w)), ch = Math.max(1, Math.round(hh)); if (sc.width !== cw || sc.height !== ch) { sc.width = cw; sc.height = ch; }
+  const q = sc.getContext("2d"); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, cw, ch);
+  if (f.dir < 0) { q.save(); q.translate(cw, 0); q.scale(-1, 1); q.drawImage(im, 0, 0, cw, ch); q.restore(); } else q.drawImage(im, 0, 0, cw, ch);
+  q.globalCompositeOperation = "source-in"; q.fillStyle = "#0B0A18"; q.fillRect(0, 0, cw, ch); q.globalCompositeOperation = "source-over";
+  const fin = Math.min(1, a / 200), a0 = g.globalAlpha, cx = x + w / 2, cy = y + hh * 0.55, th = (S.ang * Math.PI) / 180, vx = Math.cos(th), vy = Math.sin(th), nx = -vy, ny = vx, sep = a < S.sep ? 0 : Math.min(1, (a - S.sep) / 300) * 16 * dpr, B = (w + hh) * 2;
+  if (fin < 1) { g.globalAlpha = a0 * (1 - fin); drawN(); }
+  g.save(); g.shadowColor = S.col; g.shadowBlur = 12 * dpr;
+  [1, -1].forEach((sd) => { g.save(); g.beginPath(); g.moveTo(cx - vx * B, cy - vy * B); g.lineTo(cx + vx * B, cy + vy * B); g.lineTo(cx + vx * B + nx * B * sd, cy + vy * B + ny * B * sd); g.lineTo(cx - vx * B + nx * B * sd, cy - vy * B + ny * B * sd); g.closePath(); g.clip();
+    g.globalAlpha = a0 * fin; g.drawImage(sc, x + nx * sep * sd, y + ny * sep * sd, w, hh); g.restore(); });
+  g.restore();
+  if (a >= S.cut && a < S.cut + 420) { const p = Math.min(1, (a - S.cut) / 80), fade = a < S.cut + 120 ? 1 : Math.max(0, 1 - (a - S.cut - 120) / 300), L = Math.max(w, hh) * 0.7, x0 = cx - vx * L, y0 = cy - vy * L;
+    g.save(); g.globalAlpha = a0 * fade; g.lineCap = "round"; g.strokeStyle = axHexA(S.col, 0.65); g.lineWidth = 9 * dpr; g.shadowColor = S.col; g.shadowBlur = 14 * dpr; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + vx * 2 * L * p, y0 + vy * 2 * L * p); g.stroke(); g.shadowBlur = 0; g.strokeStyle = "#FFFFFF"; g.lineWidth = 3 * dpr; g.stroke(); g.restore(); }
+  g.globalAlpha = a0; return true; }
+/* ==== 2026-12-18 後上の陣（自分の星座のしるし）。中にいる味方（自分も）に HA_CB の加護（cbuf。陣を出ると0.3秒で切れる）。一人1つ（敷き直すと前の陣は消える） ==== */
+const AX_DR_MIN = 0.35; /* じぶんの強化と陣が重なっても、受ける痛さは0.35倍より下げない（蟹の甲羅0.45×守りの陣0.6＝0.27 になるのを止める）。仮 */
+function axBfK(h, k, t) { let v = 1; const a = h && h.buff, b = h && h.cbuf; if (a && t < a.until && a[k]) v *= a[k]; if (b && t < b.until && b[k]) v *= b[k]; return v; } /* じぶんの強化×陣の加護 */
+function axBfHas(h, k, t) { const a = h && h.buff, b = h && h.cbuf; return !!((a && t < a.until && a[k]) || (b && t < b.until && b[k])); }
+function axCircSpawn(W, e, C) { const sign = HF_SIGN(e.key), col = C.col || HA_COL[sign] || "#FFFFFF"; W.circs = (W.circs || []).filter((q) => q.own !== e.id);
+  W.circs.push({ id: ++W.n, own: e.id, x: e.x, r: C.r, t0: W.t, until: W.t + C.ms, buf: C.buf || {}, nm: C.nm || ["陣", "Circle"], col, sign }); W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: C.r, t: 0, life: 0.5, col }); MG_SND.ping(); }
+function axCircStep(W) { if (!W.circs || !W.circs.length) return; W.circs = W.circs.filter((q) => W.t < q.until); if (!W.circs.length) return;
+  axHeroes(W).forEach((h) => { if (!axHeroAlive(h)) return; const qs = W.circs.filter((q) => Math.abs(h.x - q.x) < q.r); if (!qs.length) return;
+    const b = { until: W.t + 300, t0: h.cbuf && h.cbuf.until > W.t ? h.cbuf.t0 : W.t };
+    qs.forEach((q) => { const B = q.buf; ["atk", "spd", "aspd", "dr"].forEach((k) => { if (B[k]) b[k] = (b[k] || 1) * B[k]; }); if (B.armor) b.armor = true; if (B.regen) b.regen = (b.regen || 0) + B.regen; });
+    if (!(h.cbuf && h.cbuf.until > W.t) && W.t >= (h.cbPop || 0)) { const q = qs[qs.length - 1]; axPop(W, h.x, 226, q.nm[W.ja === false ? 1 : 0], q.col); h.cbPop = W.t + 2500; } /* 陣に入ったとき */
+    h.cbuf = b; }); }
+/* 回復（regen：じぶんの強化と陣の加護の合計。0.5秒ごと。数字は1.5秒ごとにまとめて出す） */
+function axRegenStep(W, e) { if (W.t < (e.rgNx || 0)) return; e.rgNx = W.t + 500; const rg = (e.buff && W.t < e.buff.until && e.buff.regen ? e.buff.regen : 0) + (e.cbuf && W.t < e.cbuf.until && e.cbuf.regen ? e.cbuf.regen : 0);
+  if (rg > 0 && e.hp > 0 && e.st !== "ko" && e.hp < e.hpMax) { const v = e.hpMax * rg * 0.5; e.hp = Math.min(e.hpMax, e.hp + v); e.rgAcc = (e.rgAcc || 0) + v; }
+  if ((e.rgAcc || 0) >= 1 && W.t >= (e.rgPop || 0)) { axPop(W, e.x, 206, "+" + Math.round(e.rgAcc), "#8AF0A8"); e.rgAcc = 0; e.rgPop = W.t + 1500; } }
+/* 陣の絵：地面に平たい円（ぼかした光・外の輪・内の白い輪）、輪の上を12の光の粒がゆっくり回る（8秒で1周）、真ん中に星座のしるし、上へ立ちのぼる粒。明るさは3秒の呼吸 */
+function axDrawCircs(g, W, kx, ky, dpr) { if (!W.circs || !W.circs.length) return; const TAU = Math.PI * 2;
+  W.circs.forEach((q) => { const age = W.t - q.t0, fade = Math.min(1, age / 350) * Math.min(1, (q.until - W.t) / 700); if (!(fade > 0)) return;
+    const cx = (q.x - W.cam) * kx, cy = Math.min(AX.GY, AX.H - q.r * 0.2 - 4) * ky, rx = q.r * kx, ry = q.r * 0.2 * ky, /* 地面の下の余白（60）に手前の半分が収まるように */ br = 0.8 + 0.2 * Math.sin((age / 3000) * TAU);
+    g.save(); g.globalAlpha = fade;
+    g.save(); g.translate(cx, cy); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, axHexA(q.col, 0.38 * br)); gr.addColorStop(0.7, axHexA(q.col, 0.16)); gr.addColorStop(1, axHexA(q.col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill(); g.restore();
+    g.lineWidth = 3 * dpr; g.strokeStyle = q.col; g.shadowColor = q.col; g.shadowBlur = 10 * dpr; g.beginPath(); g.ellipse(cx, cy, rx * 0.96, ry * 0.96, 0, 0, TAU); g.stroke(); g.shadowBlur = 0;
+    g.lineWidth = 1.4 * dpr; g.strokeStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(cx, cy, rx * 0.84, ry * 0.84, 0, 0, TAU); g.stroke();
+    for (let j = 0; j < 12; j++) { const a = (j / 12) * TAU + (age / 8000) * TAU, fr = (Math.sin(a) + 1) / 2; g.fillStyle = axHexA("#FFFFFF", 0.4 + 0.5 * fr); g.beginPath(); g.arc(cx + Math.cos(a) * rx * 0.9, cy + Math.sin(a) * ry * 0.9, (2 + 1.8 * fr) * dpr, 0, TAU); g.fill(); } /* 手前（下）ほど大きく明るい */
+    if ((!q.pth || q.pk !== kx) && !q.noP) { try { const s = (q.r * 0.42) / 26, M = new Path2D(); M.addPath(new Path2D(FD_SIGN_MK[q.sign] || ""), new DOMMatrix([s * kx, 0, 0, s * 0.2 * ky, 0, 0])); q.pth = M; q.pk = kx; } catch (e) { q.pth = null; q.noP = true; } }
+    if (q.pth) { g.save(); g.translate(cx, cy); g.lineCap = "round"; g.lineJoin = "round"; g.globalAlpha = fade * (0.7 + 0.3 * br); g.strokeStyle = q.col; g.lineWidth = 6 * dpr; g.shadowColor = q.col; g.shadowBlur = 14 * dpr * br; g.stroke(q.pth); g.shadowBlur = 0; g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 2 * dpr; g.stroke(q.pth); g.restore(); }
+    for (let j = 0; j < 8; j++) { const u = (age / 1800 + j / 8) % 1, px = cx + Math.sin(j * 2.4) * rx * 0.75, py = cy + Math.cos(j * 1.7) * ry * 0.6 - u * 110 * ky; g.globalAlpha = fade * 0.7 * (1 - u); g.fillStyle = j % 2 ? "#FFFFFF" : q.col; g.beginPath(); g.arc(px, py, (3 - u * 1.5) * dpr, 0, TAU); g.fill(); }
+    g.restore(); }); }
+function axBurnSet(W, f, own, k, kd) { if (!axFoeAlive(f)) return; const fresh = !(f.brnT > W.t) || f.brnKd !== (kd || "fire"); f.brnT = W.t + AX_BURN.T; f.brnOwn = own ? own.id : null; f.brnK = k || 1; f.brnKd = kd || "fire"; if (fresh) { f.brnNx = W.t + AX_BURN.TICK; const P = f.brnKd === "psn"; axPop(W, f.x, (f.h || 120) + 34, P ? (W.ja === false ? "Poison" : "毒") : W.ja === false ? "Burn" : "火傷", P ? AX_BURN.PSN : AX_BURN.COL); } } /* 2026-12-18 kd＝"psn" で毒（同じ仕組み。色と文字だけ違う） */
 function axBurnStep(W) { W.ents.forEach((f) => { if (f.side !== "e" || !(f.brnT > W.t) || !axFoeAlive(f) || W.t < (f.brnNx || 0)) return; f.brnNx = W.t + AX_BURN.TICK; const own = W.ents.find((o) => o.id === f.brnOwn); if (own) axDamage(W, own, f, AX_BURN.DMG * (f.brnK || 1), { mag: true, spot: true, noEl: true, dot: true }); }); }
 function axDrawBurns(g, W, kx, ky) { W.ents.forEach((f) => { if (f.side !== "e" || !(f.brnT > W.t) || !axFoeAlive(f) || f.gone) return; const x = (f.x - W.cam) * kx, top = (AX.GY - (f.y || 0) - (f.h || 120) * 0.9) * ky;
-  for (let j = 0; j < 3; j++) { const q = ((W.t / 700) + j / 3) % 1, px = x + (j - 1) * 16 * kx, py = top + (1 - q) * 30 * ky, r = (7 - q * 3) * kx; g.globalAlpha = 0.8 * (1 - q); g.fillStyle = j % 2 ? "#FFB040" : AX_BURN.COL; g.beginPath(); g.moveTo(px, py - r * 2); g.quadraticCurveTo(px + r, py - r * 0.4, px, py + r); g.quadraticCurveTo(px - r, py - r * 0.4, px, py - r * 2); g.fill(); } g.globalAlpha = 1; }); }
+  for (let j = 0; j < 3; j++) { const q = ((W.t / 700) + j / 3) % 1, px = x + (j - 1) * 16 * kx, py = top + (1 - q) * 30 * ky, r = (7 - q * 3) * kx; g.globalAlpha = 0.8 * (1 - q); if (f.brnKd === "psn") { g.fillStyle = j % 2 ? "#E0A8F8" : AX_BURN.PSN; g.beginPath(); g.arc(px, py, r * 0.8, 0, Math.PI * 2); g.fill(); continue; } /* 毒＝紫の泡 */ g.fillStyle = j % 2 ? "#FFB040" : AX_BURN.COL; g.beginPath(); g.moveTo(px, py - r * 2); g.quadraticCurveTo(px + r, py - r * 0.4, px, py + r); g.quadraticCurveTo(px - r, py - r * 0.4, px, py - r * 2); g.fill(); } g.globalAlpha = 1; }); }
 /* 竜の息：顔が DESC 秒で下りてくる → BRE 秒（2段目 BRE2）、口の前 X0〜X1（2段目 X2）の地面へ息。TICK 秒ごとにその範囲の敵へ痛さ → RISE 秒で上へ戻る */
 const AX_DRG = { DESC: 0.45, BRE: 1.3, BRE2: 1.7, RISE: 0.4, TICK: 0.16, DMG: 12, DMG2: 13, OFF: 90, X0: 0, X1: 420, X2: 520, H: 250, SC: 1,
   NAME: { fire: ["炎の竜の息", "Fire dragon's breath"], water: ["水の竜の息", "Water dragon's breath"], wind: ["風の竜の息", "Wind dragon's breath"], earth: ["地の竜の息", "Earth dragon's breath"], dark: ["闇の竜の息", "Dark dragon's breath"], light: ["光の竜の息", "Light dragon's breath"] } };
@@ -116087,7 +116613,7 @@ function axDrawHeroes(cv, W) {
   const g = cv.getContext("2d"); g.clearRect(0, 0, cw, ch);
   const kx = cw / AX.W, ky = ch / AX.H, H = W.ents.filter((e) => e.side === "p"), lead = H.find((h) => h.idx === W.lead); W.kyx = ky / kx; /* 2026-12-12 戦いの画面は縦が約1.24倍に伸びて見える（天駆の45°を画面の上で合わせるのに使う） */
   const cy0 = (W.camY || 0) * ky; if (cy0) { g.save(); g.translate(0, cy0); } /* 2026-12-06 高いジャンプで画面を少し上へ（W.camY） */
-  axDrawFields(g, W, kx, ky, dpr); axDrawRains(g, W, kx, ky, dpr);
+  axDrawFields(g, W, kx, ky, dpr); axDrawCircs(g, W, kx, ky, dpr); /* 2026-12-18 陣（地面。人より奥） */ axDrawRains(g, W, kx, ky, dpr);
   W.ents.forEach((f) => {
     if (f.side !== "e" || f.type === "boss" || f.gone || f.trap || f.brwT > W.t) return;
     const pz = azPose(W, f); let im = azRaster(f.skin || f.type, pz[0], pz[1]); if (!im) im = azRaster(f.skin || f.type, "idle", 0) || azRaster(f.skin || f.type, "move", 0); if (!im) return; /* 2026-12-05 まだ絵ができていない姿は立ち姿で（消えない） */
@@ -116099,6 +116625,7 @@ function axDrawHeroes(cv, W) {
     const drawAt = (xx) => { if (f.dir < 0) { g.save(); g.translate(xx + w / 2, 0); g.scale(-1, 1); g.drawImage(im, -w / 2, y, w, hh); g.restore(); } else g.drawImage(im, xx, y, w, hh); }, draw = () => drawAt(x);
     if (f.evT && W.t - f.evT < 320 && f.evX0 != null) { const u = (W.t - f.evT) / 320, a0 = g.globalAlpha, gx = (f.evX0 - 80 * SC - W.cam) * kx; /* 回避の残像：元いた所から2枚、ぼかして薄く消える */
       try { g.filter = `blur(${Math.round(2 * dpr)}px)`; } catch (e) {} [0, 0.5].forEach((m) => { g.globalAlpha = a0 * (m ? 0.55 : 0.35) * (1 - u); drawAt(gx + (x - gx) * m); }); try { g.filter = "none"; } catch (e) {} g.globalAlpha = a0; }
+    if (f.shd && W.t < f.shd.until && axDrawShdCut(g, W, f, im, x, y, w, hh, dpr, draw)) { g.globalAlpha = 1; return; } /* 2026-12-18 蟹のフィニッシュ：影になって真っ二つ */
     if (glow) { g.shadowColor = glow; g.shadowBlur = (f.st === "wind" && T.heavy ? 14 : 9) * dpr; }
     draw(); g.shadowBlur = 0; g.shadowColor = "transparent";
     if (f.flash > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.55; draw(); g.globalCompositeOperation = "source-over"; }
@@ -120753,7 +121280,7 @@ function axStep(W, dt) {
     W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const ok = q.lane ? (() => { const d = (t.x - q.x) * q.dir; return st.hx && d >= st.hx[0] - t.w / 2 && d <= st.hx[1] + t.w / 2; })() : Math.abs(t.x - q.x) < (q.hw || 50) + t.w / 2; if (ok && t.y < 300 && q.sHit) { if (own && own.side === "p" && !t.trap && !(t.brwT > W.t)) axRbTrig(W, own, [t]); return; } /* 2026-12-14 罠・潜った蠍には当たらない */ /* 虹必殺：設置が触れたらスロー（痛さ0） */ if (ok && t.y < 300) { if (q.vx && !fin && t.type !== "boss" && t.size !== "xl") t.x = axClampX(t.x + q.dir * 36); /* 進む波は敵を前へ運ぶ */ axDamage(W, own, t, q.dmg * (st.dk || 1), { mag: true, spot: true, evk: "s" + q.id, evz: q.evz, kb: q.kb && fin, kbK: (q.kbR ? 0.9 + Math.random() * 1.5 : 1) * (q.kbX || 1), launch: q.launch && fin, brk: q.kb && fin, hk: q.hk, stun: q.stun }); if (q.dispel) axDispel(W, t); if (q.burn && own && own.side === "p") axBurnSet(W, t, own, q.burn); /* 2026-12-17 牡羊の火柱 */ } }); };
   W.spots.forEach((q) => { if (q.vx) q.x = axClampX(q.x + q.dir * q.vx * dt); /* 前へ進む設置（魚の大波） */ if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
   W.spots = W.spots.filter((q) => q.i < q.fr.length);
-  axWallStep(W); axPotStep(W, dt); axPthStep(W, dt); axRainStep(W); axBurnStep(W); axDrgStep(W, dt); /* 2026-12-17 火傷・竜の息 */ /* 2026-12-13 壁・乙女の薬・テーマのバフ・矢の雨 */
+  axWallStep(W); axPotStep(W, dt); axPthStep(W, dt); axRainStep(W); axBurnStep(W); axDrgStep(W, dt); axCircStep(W); /* 2026-12-18 陣 */ /* 2026-12-17 火傷・竜の息 */ /* 2026-12-13 壁・乙女の薬・テーマのバフ・矢の雨 */
   /* 飛ぶ物 */
   W.shots.forEach((s) => { s.t += dt; });
   W.shots = W.shots.filter((s) => {
@@ -121550,6 +122077,7 @@ function ActionMode({ lang }) {
           <div className="ax-boss-stg"><b style={{ width: pc(b.st === "stag" ? 100 : b.stg, 100), background: b.st === "stag" ? "#FFFFFF" : W.t < b.stgCool ? "#8A8AA0" : "#F0D060" }} /></div></div>; })()}
       <div className={`train-stage ax-stage${W.as && W.as.signs ? " big" : ""}${W.cmd ? " axc-on" : ""}`} style={qk}>
         {W.theme ? <FdBack th={W.theme} we={W.weather} cam={W.cam} Y={Y} vb={W.volc} /> : <><div className="ax-sky" /><div className="ax-hill" style={{ backgroundPositionX: `${-W.cam * 0.25}px` }} /><div className="ax-ground" style={{ top: Y(AX.GY) }} /></>}
+        {W.ogBg && W.t < W.ogBg.until && (() => { const tg = W.ents.find((o) => o.id === W.ogBg.foe); return <AxOgBg G={W.ogBg} t={W.t - W.ogBg.t0} vw={AX.W} vh={AX.H} fx={(tg ? tg.x : W.ogBg.fx0) - W.cam} gy={AX.GY} />; })()}{/* 2026-12-19 秘奥義の背景（人と敵の後ろ） */}
         {foes.filter((f) => f.type === "boss").map((b) => <div key={b.id}>
           {b.marks.map((m, i) => { const r = m.col === "r", g = m.col === "g", st = { borderColor: r ? "#FF4A4A" : g ? "#FFB020" : "#FFE070", borderWidth: g ? 4 : undefined, background: r ? "rgba(255,60,60,.26)" : g ? "rgba(255,180,30,.34)" : "rgba(255,230,120,.22)", opacity: 0.6 + 0.4 * Math.abs(Math.sin(W.t / 90)) };
             if (m.k === "fan") return <i key={i} className="ax-zone" style={{ ...st, left: X(m.dir > 0 ? m.x : m.x - m.len), top: Y(AX.GY - 10), width: pc(m.len, AX.W) }} />;
@@ -121623,7 +122151,8 @@ function ActionMode({ lang }) {
         {(() => { const tn = axArtTint(W); return tn ? <div style={{ position: "absolute", inset: 0, background: tn.c, opacity: tn.o, mixBlendMode: "multiply", pointerEvents: "none", zIndex: 4 }} /> : null; })()}
         {W.dim && <div style={{ position: "absolute", inset: 0, background: "#0A0614", opacity: W.dim.a * Math.sin(Math.min(1, W.dim.t / W.dim.life) * Math.PI), pointerEvents: "none", zIndex: 4 }} />}
         {W.cutin && W.t - W.cutin.t0 < W.cutin.life && <AxCutin c={W.cutin} u={(W.t - W.cutin.t0) / W.cutin.life} />}
-        {W.slowmo && W.t - W.slowmo.t0 < W.slowmo.life && <AxSlow u={(W.t - W.slowmo.t0) / W.slowmo.life} />}
+        {W.slowmo && W.t - W.slowmo.t0 < W.slowmo.life && !(W.ogBg && W.t < W.ogBg.until) && <AxSlow u={(W.t - W.slowmo.t0) / W.slowmo.life} />}{/* 秘奥義の背景の間は虹のふちを出さない（色は星座の色だけ） */}
+        {W.ogBg && W.t < W.ogBg.until && <AxOgWhite G={W.ogBg} t={W.t - W.ogBg.t0} />}
         {W.flash && <div style={{ position: "absolute", inset: 0, background: W.flash.col, opacity: W.flash.a * (1 - W.flash.t / W.flash.life), mixBlendMode: "screen", pointerEvents: "none", zIndex: 6 }} />}
         {(W.arts || []).map((q) => <AxArtImg key={"af" + q.id} q={q} front={true} X={X} Y={Y} pc={pc} />)}
         {(W.arts || []).map((q) => <AxArtImg key={"ao" + q.id} q={q} front="over" X={X} Y={Y} pc={pc} />)}
@@ -142636,7 +143165,7 @@ const OO_CHARS3 = (function () {
       return place(inner);
     };
     /* ---------- 持ち物を置く ---------- */
-    const weaponAt = (A, layer) => { const s = weaponAt0(A, layer); return S && __ACT && __ACT.wRb && s ? OO_WRB(__ACT.wRb) + `<g filter="url(#oo-wrb)">${s}</g>` : s; }; /* 2026-12-12 星の獄：武器を虹色に */
+    const weaponAt = (A, layer) => { const s = weaponAt0(A, layer); return S && __ACT && __ACT.wRb && s ? OO_WRB(__ACT.wRb) + `<g filter="url(#oo-wrb)">${s}</g>` : S && __ACT && __ACT.wGl && s ? OO_WGL(__ACT.wGl) + `<g filter="url(#oo-wgl)">${s}</g>` : s; }; /* 2026-12-18 秘奥義：星座の色で荒々しく（wGl） */ /* 2026-12-12 星の獄：武器を虹色に */
     const weaponAt0 = (A, layer) => {
       const [hx, hy] = A[2];
       const wp = P.weapon;
@@ -143287,7 +143816,7 @@ const OO_CHARS3 = (function () {
     let body = "";
     try { body = f(K, "side", look); } finally { __ACT = sv; }
     /* ★ 体ごとの動き：hop＝浮く／sq＝腰を落とす（脚は別に曲げる）／dx・dy＝ずらす／rot＝体ごと回す（吹き飛び・ダウン）／alpha＝薄く／ghosts＝残像 [[横のずれ, 濃さ]] */
-    const A = act || {}, hop = A.hop || 0, tr = (gx) => `translate(${(A.dx || 0) + gx},${(A.dy || 0) + (A.sq || 0) - hop}) rotate(${A.rot || 0} 100 200)`;
+    const A = act || {}, hop = A.hop || 0, tr = (gx) => `translate(${(A.dx || 0) + gx},${(A.dy || 0) + (A.sq || 0) - hop}) rotate(${A.rot || 0} 100 200)${A.fl ? " translate(200 0) scale(-1 1)" : ""}`; /* 2026-12-19 fl＝背中を向ける（魚の後ろ回し蹴り） */
     const ghosts = (A.ghosts || []).map(([gx, op]) => `<g transform="${tr(gx)}" opacity="${op}">${body}</g>`).join("");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -60 420 322" width="420" height="322"><defs>${K.defs.join("")}</defs>`
       + `<ellipse cx="${100 + (A.dx || 0) + (A.rot ? -Math.sign(A.rot) * Math.min(40, Math.abs(A.rot) * 0.5) : 0)}" cy="250" rx="${(A.rot && Math.abs(A.rot) > 60 ? 76 : 46) - Math.min(20, hop * 0.3)}" ry="6" fill="#000" opacity="${0.26 - Math.min(0.12, hop * 0.003)}"/>${fxB || ""}`
