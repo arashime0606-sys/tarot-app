@@ -102576,6 +102576,11 @@ function haBlastZ(key, lv2) {
     fr.push({ act: { ...poseH, ghosts: [[-18, 0.3]] }, ms: 130, tp: 14, hit: true, rch: 200, dm: Math.round(12 * K), quake: i === N - 1 ? 3 : 1, spots: fire ? [flame(i)] : undefined, shots: fire ? undefined : cutter(i), fxF: pBoom(190, 150, 30 + (i % 2) * 10, i % 2 ? "#FFFFFF" : c, 0.9) + glow(0.9) });
     fr.push({ act: { ...pose0, lean: (pose0.lean || 0) - 3 }, ms: i === N - 1 ? 120 : 80 });
   }
+  if (sign === "pisces") { /* 2026-12-20 最後の1発：溜め（水が手もとに渦を巻いて集まる）→ 大きな水の刃。当たるとつかみ（axSliceHit） */
+    const swirl = (k) => [0, 1, 2].map((j) => `<ellipse cx="200" cy="150" rx="${HA_n((70 - j * 16) * k)}" ry="${HA_n((26 - j * 5) * k)}" transform="rotate(${-20 + j * 35} 200 150)" fill="none" stroke="${j % 2 ? "#FFFFFF" : c}" stroke-width="${HA_n(5 - j)}" opacity="${HA_n(0.75 - j * 0.12)}"/>`).join("") + `<circle cx="200" cy="150" r="${HA_n(22 * k)}" fill="#FFFFFF" opacity="0.85"/>`;
+    fr.push({ act: { ...pose0, lean: (pose0.lean || 0) - 10 }, ms: 160, fxB: glow(1.3), fxF: swirl(0.6) }, { act: { ...pose0, lean: (pose0.lean || 0) - 12 }, ms: 200, fxB: glow(1.6), fxF: swirl(1) },
+      { act: { ...poseH, ghosts: [[-24, 0.35], [-48, 0.18]] }, ms: 170, tp: 14, quake: 4, shots: [{ ...cutT, x: (cutT.x || 200) + 10, y: cutT.y || 160, a: 0, v: 780, k: 3.4 * K, pierce: false, dmg: Math.round(10 * K), maxT: 2.4, slice: { lv2: !!lv2 } }], fxF: pBoom(200, 150, 60, "#FFFFFF", 1) + glow(1.4) },
+      { act: { ...pose0, lean: (pose0.lean || 0) - 3 }, ms: 160 }); }
   fr.push({ act: poseE, ms: 220 });
   return fr;
 }
@@ -102891,6 +102896,79 @@ function haVirgoPotion(key, lv2) { const c = HA_COL.virgo, L = HA_LEG, F = HA_FA
   const fr = [{ act: { ...L.low, arm: HA_ARM.bk, wa: 0, wk, lean: 4, noW: true, face: F("joy") }, ms: 150, fxB: haAura(c, 1.1, 1), fxF: inHand({ ...L.low, arm: HA_ARM.bk, wa: 0, wk, lean: 4 }, 0) }];
   for (let i = 0; i < N; i++) fr.push({ act: wind, ms: 90, fxF: inHand(wind, i) }, { act: toss, ms: 110, pot: { i, lv2: !!lv2 }, fxF: trail(i) });
   return fr.concat([{ act: { ...L.low, arm: HA_ARM.fw, wa: 0, wk, lean: 6, noW: true, face: F("proud") }, ms: 220 }]); }
+/* 2026-12-20 牡羊の前下の溜め：左手で爆弾を次々に放る（bomb のコマで1個飛ぶ＝axABombThrow）。爆弾は黒い玉に導火線の火（星形にしない） */
+const AX_ABOMB = { N: 6, N2: 9, FLY: 0.5, NEAR: 120, FAR: 460, R: 95, R2: 115, DMG: 9, DMG2: 12, BOOM: 0.45 };
+function haBomb(x, y, k = 1, t = 0) { const n = HA_n; return `<g transform="translate(${n(x)},${n(y)}) scale(${k})"><circle cx="0" cy="2" r="9" fill="#2A2630" stroke="#0E0C12" stroke-width="1.4"/><circle cx="-3" cy="-1" r="2.6" fill="#8A8494" opacity="0.8"/><rect x="-3" y="-10" width="6" height="4" rx="1" fill="#6A6470"/><path d="M0,-10 Q4,-16 8,-15" fill="none" stroke="#C8A060" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.5" cy="-15.5" r="${n(3 + (t % 2))}" fill="#FFD050"/><circle cx="8.5" cy="-15.5" r="1.6" fill="#FFFFFF"/></g>`; }
+function haAriesBombs(key, lv2) { const c = HA_COL.aries, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, N = lv2 ? AX_ABOMB.N2 : AX_ABOMB.N;
+  const wind = { ...L.wide, arm: HA_ARM.bk, armL: HA_ARML.up, wa: 10, wk, lean: -6, face: F("angry") }, toss = { ...L.wide, arm: HA_ARM.bk, armL: HA_ARML.fw, wa: 10, wk, lean: 14, face: F("joy") };
+  const inHand = (a, i) => { const h = haHand(a, true); return haBomb(h[0], h[1] - 6, 1.25, i); }, h2 = haHand(toss, true);
+  const trail = (i) => `<path d="M${HA_n(h2[0] - 50)},${HA_n(h2[1] + 30)} Q${HA_n(h2[0])},${HA_n(h2[1] - 36)} ${HA_n(h2[0] + 60)},${HA_n(h2[1] - 26)}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity="0.55"/>` + haBomb(h2[0] + 64, h2[1] - 30, 1.25, i);
+  const fr = [{ act: { ...L.low, arm: HA_ARM.bk, armL: HA_ARML.dn, wa: 10, wk, lean: 4, face: F("angry") }, ms: 140, fxB: haAura(c, 1.1, 1), fxF: inHand({ ...L.low, arm: HA_ARM.bk, armL: HA_ARML.dn, wa: 10, wk, lean: 4 }, 0) }];
+  for (let i = 0; i < N; i++) fr.push({ act: wind, ms: 60, fxF: inHand(wind, i) }, { act: toss, ms: 75, bomb: { i, lv2: !!lv2 }, fxF: trail(i) });
+  return fr.concat([{ act: { ...L.low, arm: HA_ARM.fw, armL: HA_ARML.fw, wa: 0, wk, lean: 6, face: F("proud") }, ms: 220 }]); }
+/* 2026-12-21 魚の前上：くるくる回って渦を出す（vtx のコマで渦が出る）。回る間、体のまわりに水の輪（2本の弧。交わらない） */
+const AX_VTX = { STOP: 50, LIFE: 2.4, LIFE2: 3.2, R: 420, R2: 520, PULL: 260, TICK: 0.25, DMG: 3, DMG2: 4, NEAR: 2.0, FAR: 0.4 };
+const AX_BUB = { NEAR: 60, FAR: 460, FAR2: 560, N: 3, N2: 5, LIFE: 3.0, LIFE2: 4.0, BOSS: 1.2, H: 150, TICK: 0.3, DMG: 5, DMG2: 7 };
+function haPiscesVortex(key, lv2) { const c = HA_COL.pisces, n = HA_n, { P0, PH, PE } = haPoseOf(key, "lu");
+  const eA = (cy, rx, ry, a0, a1, col, w, op) => { const p = (a) => [104 + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180)], [x0, y0] = p(a0), [x1, y1] = p(a1); return `<path d="M${n(x0)},${n(y0)} A${n(rx)},${n(ry)} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${n(x1)},${n(y1)}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" opacity="${op}"/>`; };
+  /* 体を巻く水の輪（腰と膝の2本）。奥の半分は体の後ろ（fxB）、手前の半分は前（fxF）に描き、明るい筋が回る。輪どうしは高さが違うので交わらない */
+  const hl = (cy, rx, ry, ph, front) => { const s = ((ph % 360) + 360) % 360; return front ? (s < 150 ? eA(cy, rx, ry, s, s + 30, "#FFFFFF", 3, 0.95) : "") : (s >= 180 && s < 330 ? eA(cy, rx, ry, s, s + 30, "#FFFFFF", 2.4, 0.7) : ""); };
+  const rings = (i, front) => [[118, 66, 15, 0], [196, 86, 20, 140]].map(([cy, rx, ry, o]) => { const ph = i * 62 + o; return (front ? eA(cy, rx, ry, 2, 178, c, 5.5, 0.85) : eA(cy, rx, ry, 182, 358, c, 4, 0.4)) + hl(cy, rx, ry, ph, front); }).join("")
+    + (front ? [0, 1, 2, 3].map((j) => { const a = (i * 62 + j * 90) * Math.PI / 180; return `<circle cx="${n(104 + Math.cos(a) * 104)}" cy="${n(160 + Math.sin(a) * 26 - j * 6)}" r="${n(3.2 - j * 0.4)}" fill="#DFF6FF" opacity="0.9"/>`; }).join("") : "");
+  const fr = [{ act: { ...P0, lean: -6 }, ms: 150, fxB: haAura(c, 1.1, 1) }];
+  for (let i = 0; i < (lv2 ? 8 : 6); i++) fr.push({ act: { ...PH, fl: i % 2 === 1, lean: 4, ghosts: [[-14, 0.25]] }, ms: 80, vtx: i === 0 ? { lv2: !!lv2 } : undefined, fxB: rings(i, false), fxF: rings(i, true) });
+  return fr.concat([{ act: PE, ms: 220, fxB: haAura(c, 0.8, 0.6) }]); }
+/* 魚の前下：両手を前へ押し出し、泡の群れを飛ばす（bub のコマで泡が敵をつつむ） */
+function haPiscesBubble(key, lv2) { const c = HA_COL.pisces, { P0, PH, PE } = haPoseOf(key, "ld");
+  const bubs = (k) => [[170, 150, 16], [205, 128, 11], [232, 160, 14], [262, 136, 9], [196, 178, 8], [286, 158, 12]].map(([x, y, r], i) => { const rr = r * k * (0.8 + (i % 3) * 0.15); return `<circle cx="${HA_n(x + (k - 1) * 40)}" cy="${HA_n(y)}" r="${HA_n(rr)}" fill="${c}" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.9"/><circle cx="${HA_n(x + (k - 1) * 40 - rr * 0.35)}" cy="${HA_n(y - rr * 0.35)}" r="${HA_n(rr * 0.25)}" fill="#FFFFFF" opacity="0.85"/>`; }).join("");
+  return [{ act: { ...P0, lean: -4 }, ms: 160, fxB: haAura(c, 1, 1), fxF: bubs(0.5) }, { act: { ...PH, ghosts: [[-16, 0.3]] }, ms: 130, bub: { lv2: !!lv2 }, quake: 1, fxF: bubs(1) }, { act: PH, ms: 160, fxF: bubs(1.3) }, { act: PE, ms: 220 }]; }
+/* 渦（戦い）：引き寄せ・発動者に近いほど大きい痛さ */
+function axVtxSpawn(W, e, P) { if (W.field || W.pf) return; (W.vtx = W.vtx || []).push({ id: ++W.n, own: e.id, x: e.x, t: 0, nx: 0.1, lv2: !!P.lv2, dir: e.dir }); MG_SND.boom(); }
+function axVtxStep(W, dt) { if (!W.vtx || !W.vtx.length) return; const Z = AX_VTX;
+  W.vtx.forEach((v) => { v.t += dt; const own = W.ents.find((o) => o.id === v.own), R = v.lv2 ? Z.R2 : Z.R, life = v.lv2 ? Z.LIFE2 : Z.LIFE; if (own && own.hp > 0) v.x = own.x; if (v.t > life) return; const k = Math.min(1, v.t / 0.3) * Math.min(1, (life - v.t) / 0.3);
+    W.ents.forEach((f) => { if (!axFoeAlive(f) || f.type === "boss" || f.size === "xl" || f.gHeld > W.t || (f.y || 0) > 260) return; const d = v.x - f.x; if (Math.abs(d) < R && Math.abs(d) > Z.STOP) f.x = axClampX(f.x + Math.sign(d) * Math.min(Math.abs(d) - Z.STOP, Z.PULL * k * dt)); }); /* 自分の方へ吸い寄せる */
+    if (v.t >= v.nx && own) { v.nx += Z.TICK; W.ents.forEach((f) => { if (!axFoeAlive(f) || Math.abs(f.x - v.x) > R + (f.w || 60) / 2 || (f.y || 0) > 300) return; const q = Math.min(1, Math.abs(f.x - v.x) / R), m = Z.NEAR + (Z.FAR - Z.NEAR) * q; axDamage(W, own, f, (v.lv2 ? Z.DMG2 : Z.DMG) * m, { mag: true, spot: true, noTp: true, noEl: true, x: v.x }); }); } });
+  W.vtx = W.vtx.filter((v) => v.t < (v.lv2 ? Z.LIFE2 : Z.LIFE) + 0.1); }
+/* 泡（戦い）：近い敵を泡につつんで浮かせる */
+function axBubSpawn(W, e, P) { if (W.field || W.pf) return; const Z = AX_BUB, far = P.lv2 ? Z.FAR2 : Z.FAR, n = P.lv2 ? Z.N2 : Z.N, busy = new Set((W.bubs || []).map((b) => b.tg));
+  const L = W.ents.filter((f) => axFoeAlive(f) && !busy.has(f.id) && (f.x - e.x) * e.dir > Z.NEAR - (f.w || 60) / 2 && (f.x - e.x) * e.dir < far + (f.w || 60) / 2).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x)).slice(0, n);
+  L.forEach((f, i) => { const big = f.type === "boss" || f.size === "xl", life = big ? Z.BOSS : P.lv2 ? Z.LIFE2 : Z.LIFE; if (!big) { f.gHeld = W.t + life * 1000; f.st = "hurt"; f.t = 0; f.hurtT = life; f.vx = 0; }
+    (W.bubs = W.bubs || []).push({ id: ++W.n, own: e.id, tg: f.id, x: f.x, lx: f.x, hh: f.h || 120, y0: f.y || 0, y: f.y || 0, r: Math.max(f.w || 60, f.h || 120) * 0.6 + 14, t: -i * 0.06, life, nx: 0.2, lv2: !!P.lv2, big }); });
+  if (L.length) { axPop(W, L[0].x, (L[0].h || 120) + 40, W.ja === false ? "Bubbled!" : "泡につつんだ！", "#9AD8FF"); MG_SND.good(); } }
+function axBubStep(W, dt) { if (!W.bubs || !W.bubs.length) return; const Z = AX_BUB;
+  W.bubs.forEach((b) => { b.t += dt; if (b.t < 0) return; const f = W.ents.find((o) => o.id === b.tg), own = W.ents.find((o) => o.id === b.own);
+    if (!f || !axFoeAlive(f)) { b.t = Math.max(b.t, b.life); }
+    else if (b.t < b.life) { if (!b.big) f.x = b.lx; /* 泡の中は押されても動かない */ b.x = f.x; if (!b.big) { const want = Z.H + Math.sin(b.t * 3 + b.id) * 10; f.y += (want - f.y) * Math.min(1, dt * 4); f.vx = 0; } b.y = f.y || 0;
+      if (b.t >= b.nx && own) { b.nx += Z.TICK; axDamage(W, own, f, b.lv2 ? Z.DMG2 : Z.DMG, { mag: true, spot: true, noTp: true, noEl: true, unblock: true, x: f.x }); if (!b.big) { f.st = "hurt"; f.hurtT = 9; } } }
+    if (!b.pop && b.t >= b.life) { b.pop = b.t; if (f && axFoeAlive(f) && !b.big) { f.gHeld = 0; f.vx = 0; f.vy = 0; if ((f.y || 0) > 2) axFoeSet(W, f, "fly"); } W.fx.push({ id: ++W.n, k: "ring", x: b.x, r: b.r + 20, t: 0, life: 0.35, col: "#CFF4FF" }); } });
+  W.bubs = W.bubs.filter((b) => !b.pop || b.t - b.pop < 0.35); }
+/* 渦の絵（戦い・練習で同じ）：同じらせんを4本、等しい角度ずつずらして重ねる（同じ形を回しただけなので、腕どうしは交わらない）。
+   外側は太く淡く、中心へ行くほど細く明るく、速く回る。真ん中は暗い穴、まわりのしぶきが渦へ吸いこまれる。地面に寝かせるので縦は 0.3 倍 */
+function axPaintVtx(g, L, X, Y, kx, ky) { const Z = AX_VTX; L.forEach((v) => { const life = v.lv2 ? Z.LIFE2 : Z.LIFE, R = v.lv2 ? Z.R2 : Z.R, a = Math.min(1, v.t / 0.3) * Math.max(0, Math.min(1, (life - v.t) / 0.35)), cx = X(v.x), cy = Y(30), sp = -(v.dir || 1), R0 = R * 0.7, FL = 0.3 * (ky / kx);
+    if (a <= 0) return; g.save();
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R0 * kx); gr.addColorStop(0, `rgba(6,24,60,${0.8 * a})`); gr.addColorStop(0.18, `rgba(20,80,160,${0.55 * a})`); gr.addColorStop(0.6, `rgba(60,150,230,${0.22 * a})`); gr.addColorStop(1, "rgba(90,168,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, R0 * kx, R0 * 0.3 * ky, 0, 0, Math.PI * 2); g.fill();
+    g.lineCap = "round"; const TH = 3.2 * Math.PI, K = Math.log(R0 / 26) / TH, rot = v.t * 2 * Math.PI * 0.9 * sp;
+    for (let j = 0; j < 4; j++) { const ph = rot + j * Math.PI / 2; let px = null, py = null;
+      for (let s = 0; s <= 48; s++) { const th = (s / 48) * TH, r = R0 * Math.exp(-K * th), an = ph + th * sp, x = cx + Math.cos(an) * r * kx, y = cy + Math.sin(an) * r * FL * kx, q = s / 48;
+        if (px !== null) { g.strokeStyle = `rgba(150,220,255,${0.22 * a})`; g.lineWidth = Math.max(1, (16 - 11 * q) * kx); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+          g.strokeStyle = `rgba(${Math.round(120 + 135 * q)},${Math.round(200 + 55 * q)},255,${(0.35 + 0.55 * q) * a})`; g.lineWidth = Math.max(1, (5 - 3 * q) * kx); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); }
+        px = x; py = y; } }
+    for (let i = 0; i < 16; i++) { const q = (v.t * 0.8 + i / 16) % 1, th = q * TH, r = R0 * 1.05 * Math.exp(-K * th), an = rot + i * 1.9 + th * sp, px = cx + Math.cos(an) * r * kx, py = cy + Math.sin(an) * r * FL * kx - Math.sin(q * Math.PI) * 26 * ky;
+      g.fillStyle = `rgba(225,247,255,${0.85 * a * (1 - q * 0.6)})`; g.beginPath(); g.arc(px, py, (1.8 + 2.4 * (1 - q)) * kx, 0, Math.PI * 2); g.fill(); }
+    g.restore(); }); }
+/* 泡の絵：大きな透ける泡（ふちが光る）、上へのぼる小さな泡、はじけるとき輪としずく */
+function axPaintBubs(g, L, X, Y, kx, ky) { L.forEach((b) => { if (b.t < 0) return; const cx = X(b.x), cy = Y(b.y + (b.hh || 120) * 0.5), r = b.r * kx * (b.pop ? 1 + (b.t - b.pop) * 1.5 : Math.min(1, b.t / 0.15)) * (1 + Math.sin(b.t * 6) * 0.03); g.save();
+    if (!b.pop) { const gr = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r); gr.addColorStop(0, "rgba(255,255,255,0.10)"); gr.addColorStop(0.75, "rgba(140,210,255,0.16)"); gr.addColorStop(1, "rgba(200,240,255,0.55)"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = Math.max(1.2, 2.4 * kx); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.strokeStyle = "rgba(255,190,240,0.55)"; g.lineWidth = Math.max(1, 3 * kx); g.beginPath(); g.arc(cx, cy, r * 0.92, 0.3, 1.4); g.stroke(); g.strokeStyle = "rgba(140,255,230,0.5)"; g.beginPath(); g.arc(cx, cy, r * 0.92, 3.4, 4.3); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.ellipse(cx - r * 0.42, cy - r * 0.45, r * 0.16, r * 0.09, -0.7, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(cx - r * 0.2, cy - r * 0.6, r * 0.05, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 5; i++) { const q = (b.t * 0.7 + i / 5) % 1, px = cx + (i - 2) * r * 0.32 + Math.sin(b.t * 4 + i) * 4 * kx, py = cy + r * 0.8 - q * r * 1.9; g.strokeStyle = `rgba(255,255,255,${0.7 * (1 - q)})`; g.lineWidth = Math.max(1, 1.2 * kx); g.beginPath(); g.arc(px, py, (3 + (i % 3)) * kx, 0, Math.PI * 2); g.stroke(); } }
+    else { const q = Math.min(1, (b.t - b.pop) / 0.35); g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - q)})`; g.lineWidth = Math.max(1, 2 * kx); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); for (let i = 0; i < 10; i++) { const a = i * 0.628 + b.id, d = r * (1 + q * 0.6); g.fillStyle = `rgba(200,240,255,${1 - q})`; g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3 * kx * (1 - q) + 0.5, 0, Math.PI * 2); g.fill(); } }
+    g.restore(); }); }
+/* 2026-12-20 練習の画面に重ねるキャンバス（爆弾・切り刻み）。座標は練習の舞台（幅 TR.W・地面 310） */
+function trFxPaint(cv, c) { if (!cv || !c) return; const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+  if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch; const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); const kx = cw / TR.W, ky = ch / TR.H, X = (x) => (x - c.cam) * kx, Y = (h) => (310 - h) * ky;
+  if (c.abombs && c.abombs.length) axPaintABombs(g, c.abombs, X, Y, kx, ky); if (c.slices && c.slices.length) axPaintSlices(g, c.slices, X, Y, kx, ky); if (c.vtx && c.vtx.length) axPaintVtx(g, c.vtx, X, Y, kx, ky); if (c.bubs && c.bubs.length) axPaintBubs(g, c.bubs, X, Y, kx, ky); }
 /* 山羊の溜め横：牙突のような、まっすぐ突っ込む一突き */
 function haGatotsu(key, lv2) { const c = HA_COL.capricorn, L = HA_LEG, F = HA_FACE_OF, wk = 1.5, K = lv2 ? 1.3 : 1;
   const stance = { ...L.low, arm: HA_ARM.bk, armL: HA_ARML.fw, wa: 0, wk, lean: 20, face: F("angry") }, dash = { ...L.wide, arm: HA_ARM.fw, wa: 0, wk, lean: 36, face: F("angry") }, t = haTip(dash, 64);
@@ -103638,6 +103716,8 @@ function heroActDef(key, z) {
   if (z === "i") return [{ act: { ...HA_STAND, lean: 2 }, ms: 400 }];
   if (z === "w") return [{ act: { lean: 8 }, ms: 150 }, { act: { ...HA_STAND, lean: 5 }, ms: 150 }];
   if (HA_COMMON[z]) return heroActCommon(key, z);
+  if (/^cfd2?$/.test(z) && HF_SIGN(key) === "aries") return haAriesBombs(key, z === "cfd2"); /* 2026-12-20 牡羊の前下：爆弾 */
+  if (/^cf[ud]2?$/.test(z) && HF_SIGN(key) === "pisces") return z[2] === "u" ? haPiscesVortex(key, z.length === 4) : haPiscesBubble(key, z.length === 4); /* 2026-12-21 魚の前上：渦／前下：泡 */
   if (/^c[fb][ud]2?$/.test(z)) return haDiagZ(key, z); /* 2026-12-18 斜めの溜め */
   { const sw = /^(cha|cn2|c[usd]2?)$/.test(z) ? haSwapZ(key, z) : null; if (sw) return sw; } /* 2026-12-12 溜めの入れかえ（haSwapZ） */
   if (HA_SIGNZ[z]) return heroActSign(key, z);
@@ -103666,7 +103746,7 @@ function heroActFrames(key, look, z) {
     let svg = null; try { svg = OO_CHARS3.actSVG(key, look, { ...fr.act, id: z + i }, fr.fxB || "", fr.fxF || ""); } catch (e) { svg = null; }
     if (!svg) { res(null); return; }
     const img = new Image();
-    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff, gOn: !!fr.gOn, gSeq: !!fr.gSeq, song: fr.song || null, drg: fr.drg || null, combo: fr.combo || null, ramp: fr.ramp || 0, circ: fr.circ || null, aa: !!fr.aa, rbAt: fr.rbAt != null ? fr.rbAt : null, shd: fr.shd || null }); } catch (e) { res(null); } };
+    img.onload = () => { try { const cv = document.createElement("canvas"); cv.width = 840; cv.height = 644; cv.getContext("2d").drawImage(img, 0, 0, 840, 644); res({ src: cv.toDataURL("image/png"), ms: fr.ms, shots: fr.shots || [], hit: !!fr.hit, mv: fr.mv || 0, tp: fr.tp || 0, up: fr.up || 0, hb: fr.hb || null, dm: fr.dm || 0, kb: !!fr.kb, rch: fr.rch || 0, ctl: !!fr.ctl, brk: !!fr.brk, end: !!fr.end, quake: fr.quake || 0, spots: fr.spots || null, spotsAlt: fr.spotsAlt || null, spirit: fr.spirit || null, back: !!fr.back, keepFwd: !!fr.keepFwd, hbits: fr.hbits || null, stun: fr.stun || 0, buff: fr.buff || null, suck: fr.suck || null, sTry: fr.sTry || null, sHit: fr.sHit || null, sGate: fr.sGate || 0, ougi: fr.ougi || null, gPull: !!fr.gPull, gHold: fr.gHold || 0, slowmo: fr.slowmo || 0, tn: fr.tn || null, launch: !!fr.launch, gTry: fr.gTry || 0, gk: fr.gk || 0, gEnd: !!fr.gEnd, gWhiff: !!fr.gWhiff, gOn: !!fr.gOn, gSeq: !!fr.gSeq, song: fr.song || null, drg: fr.drg || null, combo: fr.combo || null, ramp: fr.ramp || 0, circ: fr.circ || null, aa: !!fr.aa, rbAt: fr.rbAt != null ? fr.rbAt : null, shd: fr.shd || null, bomb: fr.bomb || null, vtx: fr.vtx || null, bub: fr.bub || null }); /* 2026-12-21 爆弾・渦・泡を練習にも */ } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<animate[^>]*\/>|<animateTransform[^>]*\/>/g, ""));
   });
@@ -103737,8 +103817,11 @@ function TrainingMode({ lang }) {
       if (f.combo) { const els = HA_SPRT_EL.slice().sort(() => Math.random() - 0.5).slice(0, f.combo.lv2 ? AX_COMBO.N2 : AX_COMBO.N); els.forEach((el, i) => { const A = AX_ARTS[AX_SPRT.ART[el]]; if (A) hitDummy(Math.round(A.k * A.hitAt.length * AX_COMBO.K), 140 + i * 30, false); }); c.pops.push({ id: ++c.n, v: (ja ? "合体魔法！ " : "Combined magic: ") + els.map((el) => AX_SPRT.NAME[el][ja ? 0 : 1].replace(/の精霊$| spirit$/, "")).join(ja ? "・" : " / "), t: 0, y: 270, dx: 0 }); MG_SND.boom(); } /* 2026-12-17 天秤の合体魔法 */
       if (f.song) { const t0 = performance.now(); if (f.song.buff) { c.buff = { ...f.song.buff, t0, until: t0 + f.song.buff.ms }; c.pops.push({ id: ++c.n, v: ja ? "歌の加護" : "Song's blessing", t: 0, y: 240, dx: 0 }); } else c.pops.push({ id: ++c.n, v: ja ? "♪ 回復" : "♪ Heal", t: 0, y: 220, dx: 0 }); MG_SND.good(); } /* 2026-12-14 魚の歌 */ if (f.buff) { const t0 = performance.now(); c.buff = { ...f.buff, t0, until: t0 + f.buff.ms }; c.pops.push({ id: ++c.n, v: f.buff.nm ? f.buff.nm[ja ? 0 : 1] : f.buff.kind === "armor" ? (ja ? "スーパーアーマー" : "Super armor") : f.buff.kind === "atk" ? (ja ? "闘志！ 攻撃アップ" : "Attack up") : ja ? "強化！" : "Power up", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 獅子の溜め下・牡牛と乙女の溜め止のあと */
     if (f.back && c.atkP0 != null && !(f.keepFwd && c.mv && c.mv === c.dir)) c.P = c.atkP0; /* 終わったら元の位置へ（水瓶の溜め横は、進む向きを押したままなら戻らない） */
-    if (f.hbits) { const H = f.hbits, jy0 = jyOf(c); c.hbits = (c.hbits || []).concat(Array.from({ length: H.n }).map((_, j) => { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85; return { id: ++c.n, x: c.P + c.dir * (bx - 100), h: 250 - by + jy0, vx: c.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, dmg: H.dmg, tr: [], dir: c.dir }; })); MG_SND.swish(); } /* 2026-12-13 水瓶のビット：的へ向かう */
+    if (f.hbits) { const H = f.hbits, jy0 = jyOf(c); c.hbits = (c.hbits || []).concat(Array.from({ length: H.n }).map((_, j) => { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85; return { id: ++c.n, x: c.P + c.dir * (bx - 100), h: 250 - by + jy0, vx: c.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, k: j, n: H.n, aq: c.aqF || 1, acc: 0, dmg: H.dmg, tr: [], dir: c.dir }; })); MG_SND.swish(); } /* 2026-12-13 水瓶のビット：的へ向かう */
     if (f.spirit) { const t0 = performance.now(); c.spirit = { t0, until: t0 + f.spirit.ms, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: t0 + 200 }; c.pops.push({ id: ++c.n, v: ja ? "精霊のまとい" : "Spirits", t: 0, y: 240, dx: 0 }); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
+    if (f.vtx) (c.vtx = c.vtx || []).push({ id: ++c.n, x: c.P, t: 0, nx: 0.1, lv2: !!f.vtx.lv2, dir: c.dir }); /* 2026-12-21 魚の渦（練習） */
+    if (f.bub) { const q = (TR.DX - c.P) * c.dir; if (q > AX_BUB.NEAR - 40 && q < (f.bub.lv2 ? AX_BUB.FAR2 : AX_BUB.FAR) + 40) (c.bubs = c.bubs || []).push({ id: ++c.n, x: TR.DX, y: 20, hh: 120, r: 86, t: 0, life: f.bub.lv2 ? AX_BUB.LIFE2 : AX_BUB.LIFE, nx: 0.2, lv2: !!f.bub.lv2 }); } /* 2026-12-21 魚の泡（練習。的は浮かないので、泡だけ浮かせて見せる） */
+    if (f.bomb) { const x1 = c.P + c.dir * (AX_ABOMB.NEAR + Math.random() * (AX_ABOMB.FAR - AX_ABOMB.NEAR)); (c.abombs = c.abombs || []).push({ id: ++c.n, x0: c.P + c.dir * 30, h0: 170, x1, t: 0, fly: AX_ABOMB.FLY + Math.random() * 0.15, lv2: !!f.bomb.lv2, dir: c.dir, spin: 2 + Math.random() * 3 }); } /* 2026-12-20 牡羊の爆弾（練習） */
     const oy = jyOf(c) + (f.up || 0); (f.shots || []).forEach((s) => c.shots.push({ ...s, y: s.y - oy, kind: s.t, ...(s.sprt ? axSprtPick() : {}), id: ++c.n, t: 0, P: c.P, dir: c.dir }));
     if (f.shots && f.shots.length) MG_SND.swish();
     if (f.hit) { const d = (TR.DX - c.P) * c.dir; if (d > 0 && d < (f.rch || TR.REACH)) hitDummy(f.dm || c.dmg, 140, f.kb); else MG_SND.swish(); }
@@ -103846,7 +103929,11 @@ function TrainingMode({ lang }) {
         if (c.bsc) { const t = now - c.bsc; if ((c.st !== "crouch" && t > 90) || t > AX_BS.FULL + AX_BS.KEEP) c.bsc = 0; else if (!c.bscFull && t >= AX_BS.FULL) { c.bscFull = true; c.pops.push({ id: ++c.n, v: ja ? "バックステップ" : "Back step", t: 0, y: 105, dx: c.P - TR.DX }); MG_SND.ping(); } } /* 下の溜め */
         /* 2026-12-13「的が術を撃つ」：マジックガードを試すための術の玉（小・ふつう・大・ガードできない）。2.6秒ごと */
         if (c.esp && now >= (c.espNx || 0)) { c.espNx = now + 2600; const side = Math.sign(c.P - TR.DX) || -1, bk = !!c.espBk && (c.espI = (c.espI || 0) + 1) % 2 === 0; (c.eshots = c.eshots || []).push({ id: ++c.n, x: bk ? c.P + side * 380 : TR.DX + side * 40, h: c.esp === "p" ? 34 : 150, vx: (bk ? -side : side) * 300, m: c.esp }); } /* 向き「前と後ろ」：1発おきに背中側から */
-        if (c.hbits && c.hbits.length) c.hbits = c.hbits.filter((s) => { s.t += dt; if (s.dead != null) return s.t - s.dead < 0.28; if (s.t < s.go) return true; const u = s.t - s.go, sp = Math.min(AX_HB.VMAX, AX_HB.OUT + AX_HB.ACC * u), dx = TR.DX - s.x, dh = 130 - s.h, L = Math.hypot(dx, dh) || 1, k = Math.min(1, dt * AX_HB.TURN * (1 + u * 2)); s.vx += ((dx / L) * sp - s.vx) * k; s.vh += ((dh / L) * sp - s.vh) * k; s.tr.push([s.x, s.h]); if (s.tr.length > AX_HB.TR) s.tr.shift(); s.x += s.vx * dt; s.h += s.vh * dt; if (Math.abs(s.x - TR.DX) < 40 && s.h > 10 && s.h < 250) { hitDummy(s.dmg, 150); c.hbHit = (c.hbHit || 0) + 1; s.dead = s.t; return true; } return u < AX_HB.LIFE; }); /* 2026-12-13 水瓶のビット */
+        if (c.hbits && c.hbits.length) c.hbits = c.hbits.filter((s) => { s.t += dt; if (s.dead != null) return s.t - s.dead < (s.big ? 0.55 : 0.28); if (s.t < s.go) return true; s.tr.push([s.x, s.h]); if (s.tr.length > AX_HB.TR) s.tr.shift(); s.tx = TR.DX; s.th = 130; const R = axHBitMove(s, dt, TR.DX, 130); if (R.tick) { s.acc += R.tick; if (s.acc >= 1) { const v = Math.floor(s.acc); s.acc -= v; hitDummy(v, 150); } } if (R.boom) { hitDummy(Math.round(R.boom + s.acc), 150); c.hbHit = (c.hbHit || 0) + 1; s.dead = s.t; s.big = true; return true; } return s.t - s.go < AX_HB2.CAP; }); /* 2026-12-20 レーザー→1周→爆発（axHBitMove）。練習の的は小数を出さないよう、レーザーは1にたまってから出す */ /* 2026-12-13 水瓶のビット */
+        if (c.abombs && c.abombs.length) { c.abombs.forEach((b) => { b.t += dt; if (b.boom == null && b.t >= b.fly) { b.boom = b.t; if (Math.abs(b.x1 - TR.DX) <= (b.lv2 ? AX_ABOMB.R2 : AX_ABOMB.R) + 30) hitDummy(b.lv2 ? AX_ABOMB.DMG2 : AX_ABOMB.DMG, 120, false); if (b.id % 2 === 0) MG_SND.boom(); } }); c.abombs = c.abombs.filter((b) => b.boom == null || b.t - b.boom < AX_ABOMB.BOOM); }
+        if (c.vtx && c.vtx.length) { const Z = AX_VTX; c.vtx.forEach((v) => { v.t += dt; v.x = c.P; const R = v.lv2 ? Z.R2 : Z.R; while (v.t >= v.nx && v.t < (v.lv2 ? Z.LIFE2 : Z.LIFE)) { v.nx += Z.TICK; if (Math.abs(TR.DX - v.x) < R + 30) { const q = Math.min(1, Math.abs(TR.DX - c.P) / R); hitDummy(Math.max(1, Math.round((v.lv2 ? Z.DMG2 : Z.DMG) * (Z.NEAR + (Z.FAR - Z.NEAR) * q))), 120, false); } } }); c.vtx = c.vtx.filter((v) => v.t < (v.lv2 ? Z.LIFE2 : Z.LIFE) + 0.1); }
+        if (c.bubs && c.bubs.length) { const Z = AX_BUB; c.bubs.forEach((b) => { b.t += dt; if (b.t < b.life) { b.y += (Z.H * 0.55 - b.y) * Math.min(1, dt * 4); while (b.t >= b.nx && b.nx < b.life) { b.nx += Z.TICK; hitDummy(b.lv2 ? Z.DMG2 : Z.DMG, 160, false); } } else if (!b.pop) b.pop = b.t; }); c.bubs = c.bubs.filter((b) => !b.pop || b.t - b.pop < 0.35); } /* 2026-12-21 練習：渦・泡 */
+        if (c.slices && c.slices.length) { c.slices.forEach((q) => { q.t += dt; while (q.t >= q.nx && q.nx <= AX_SLICE.LIFE) { q.nx += AX_SLICE.TICK; hitDummy(q.lv2 ? AX_SLICE.DMG2 : AX_SLICE.DMG, 150, false); } }); c.slices = c.slices.filter((q) => q.t < AX_SLICE.LIFE + 0.35); } /* 2026-12-20 練習：爆弾・切り刻み */
         if (c.eshots && c.eshots.length) { const jd2 = c.jd || 1, jq2 = c.st === "jump" ? Math.max(0, Math.min(1, (c.jt - 70 * jd2) / (560 * jd2))) : 0, jyNow = c.mete ? Math.max(0, c.mete.h) : c.st === "jump" ? 118 * (c.jh || 1) * 4 * jq2 * (1 - jq2) : 0;
           c.eshots = c.eshots.filter((s) => { s.x += s.vx * dt; if (Math.abs(s.x - c.P) > 34 || jyNow > (s.m === "p" ? 50 : 120) || s.done) return s.x > TR.MINX - 420 && s.x < TR.MAXX + 420;
             const sz = s.m === "u" || s.m === "p" ? "b" : s.m, from = -Math.sign(s.vx) || -c.dir, col = TR_ESP_COL[s.m] || "#BFE4FF", pop = (v) => c.pops.push({ id: ++c.n, v, t: 0, y: 105, dx: c.P - TR.DX });
@@ -103858,7 +103945,7 @@ function TrainingMode({ lang }) {
       }
       /* 効果の当たり：敵の位置の絵は的の上にあれば当たる。前へ伸びる帯は、そのコマの範囲（hx）に的があれば当たる */
       const spHit = (q, st) => { if (!st.hit) return; if (q.sHit) { const d = (TR.DX - q.x) * q.dir; if (q.lane ? st.hx && d >= st.hx[0] && d <= st.hx[1] : Math.abs(q.x - TR.DX) < (q.hw || 50)) { if (!c.rbOk) { c.rbOk = true; c.slowmo = { t0: performance.now(), life: 4000 }; c.pops.push({ id: ++c.n, v: ja ? "スロー！" : "Slow!", t: 0, y: 240, dx: 0 }); c.quake = Math.max(c.quake, 0.2); MG_SND.boom(); } } return; } const kb = q.kb && (q.lh == null || q.lh < 0 || q.i === q.lh); /* 2026-12-12 吹き飛ばしは最後の当たりだけ（的が宙に浮いたままにならない） */ if (q.lane) { const d = (TR.DX - q.x) * q.dir; if (st.hx && d >= st.hx[0] && d <= st.hx[1]) hitDummy(q.dmg * (st.dk || 1), 150, kb); } else if (Math.abs(q.x - TR.DX) < (q.hw || 50)) hitDummy(q.dmg * (st.dk || 1), 150, kb); };
-      c.spots.forEach((q) => { if (q.vx) q.x += q.dir * q.vx * dt; if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
+      c.spots.forEach((q) => { if (q.vx) q.x += q.dir * q.vx * dt; if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000 * (q.spd || 1); while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
       c.spots = c.spots.filter((q) => q.i < q.fr.length);
       /* 舞台は横に長い（TR.WW）。画面は主人公を追う */
       { const tg = Math.max(0, Math.min(TR.WW - TR.W, c.mete ? axMeteCam(c.cam, c.P, TR.W) : c.P + c.dir * 70 - TR.W / 2)); c.cam += (tg - c.cam) * Math.min(1, dt * 9); /* 天駆のあいだは止める */ }
@@ -103870,6 +103957,7 @@ function TrainingMode({ lang }) {
         if (s.sprt) { if (s.el) s.kind = "sprt_" + s.el + "_" + (Math.floor(s.t * 8) % 2); if (Math.abs(sx - TR.DX) < 50 && sy > 40 && sy < 320) { const S = AX_SPRT, A = AX_ARTS[S.ART[s.el]]; hitDummy(s.dmg || TR.SHOT, sy, false); if (A) hitDummy(Math.round(A.k * A.hitAt.length), sy - 50, false); c.pops.push({ id: ++c.n, v: ja ? S.NAME[s.el][0] : S.NAME[s.el][1], t: 0, y: 270, dx: TR.DX - c.P }); MG_SND.boom(); return false; } return sx > -80 && sx < TR.WW + 80 && s.t < (s.maxT || 1.6); } /* 2026-12-14 双子の精霊（的には投げ＋術の痛さ） */
         if (s.life && s.t * 1000 > s.life) return false;
         if (s.stopY != null && by > s.stopY) { if (Math.abs(sx - TR.DX) < 44) hitDummy(TR.SHOT, 200); return false; }
+        if (s.slice && Math.abs(sx - TR.DX) < 34 && sy > 40 && sy < 320) { hitDummy(s.dmg || TR.SHOT, sy, false); (c.slices = c.slices || []).push({ id: ++c.n, x: TR.DX, h: 140, t: 0, nx: AX_SLICE.TICK, lv2: !!s.slice.lv2 }); c.pops.push({ id: ++c.n, v: ja ? "切り刻む！" : "Shredded!", t: 0, y: 270, dx: TR.DX - c.P }); MG_SND.boom(); return false; } /* 2026-12-20 魚の大きな水の刃（練習） */
         if (s.stopY == null && Math.abs(sx - TR.DX) < 24 && sy > 60 && sy < 300 && s.v > 0 && !s.hitDone) { hitDummy(s.dmg || TR.SHOT, sy, s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear)); if (!s.pierce) return false; s.hitDone = true; }
         return sx > -80 && sx < TR.WW + 80 && sy < TR.H + 20 && s.t < (s.maxT || 1.6);
       });
@@ -103951,8 +104039,10 @@ function TrainingMode({ lang }) {
         {c.mgOn && <i className="tr-mg" style={{ left: X(c.P - 92), top: pc(310 - 285 - jy, TR.H), width: pc(184, TR.W), height: pc(300, TR.H), "--mgc": HA_COL[HF_SIGN(key)] || "#BFE4FF" }} />}
         {(c.mgFx || []).filter((q) => performance.now() - q.t0 < 900).map((q) => <i key={"mr" + q.id} className={"tr-mgrip" + (q.just ? " j" : "")} style={{ left: X(c.P + (q.sd || c.dir) * 86 - 40), top: pc(310 - 210 - jy, TR.H), width: pc(80, TR.W), height: pc(160, TR.H) }} />)}
         {(c.mgFx || []).filter((q) => performance.now() - q.t0 < 900).flatMap((q) => Array.from({ length: q.n }).map((_, i) => <i key={"mb" + q.id + "-" + i} className="tr-mgbit" style={{ left: X(c.P), top: pc(310 - 140 - jy, TR.H), "--c": q.col, "--x0": `${(q.sd || c.dir) * (60 + ((i * 37) % 24))}px`, "--y0": `${((i * 53) % 100) - 50}px`, "--x2": `${((i * 29) % 60) - 30}px`, animationDelay: `${(i % 4) * 30}ms` }} />))}
-        {(c.hbits || []).flatMap((s) => { const hc = HA_COL[HF_SIGN(key)] || "#2EE0E0"; if (s.dead != null) return [<i key={"hx" + s.id} className="tr-hbx" style={{ left: X(s.x - 30), top: pc(310 - s.h - 30, TR.H), width: pc(60, TR.W), height: pc(60, TR.H), "--c": hc }} />];
+        {(c.hbits || []).some((s) => s.ph === "beam" && s.dead == null) && <svg className="tr-hbl" viewBox={`0 0 ${TR.W} ${TR.H}`} preserveAspectRatio="none" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none", overflow: "visible" }} aria-hidden="true">{c.hbits.filter((s) => s.ph === "beam" && s.dead == null).map((s) => { const hc = HA_COL[HF_SIGN(key)] || "#2EE0E0", d = `M${(s.x - c.cam).toFixed(1)},${(310 - s.h).toFixed(1)} L${(TR.DX - c.cam).toFixed(1)},${(310 - 130).toFixed(1)}`; return <g key={"hl" + s.id}><path d={d} stroke={hc} strokeWidth="10" opacity="0.35" strokeLinecap="round" /><path d={d} stroke="#FFFFFF" strokeWidth="2.6" opacity="0.95" strokeLinecap="round" /></g>; })}</svg>}
+        {(c.hbits || []).flatMap((s) => { const hc = HA_COL[HF_SIGN(key)] || "#2EE0E0", bz = s.big ? 80 : 30; if (s.dead != null) return [<i key={"hx" + s.id} className="tr-hbx" style={{ left: X(s.x - bz), top: pc(310 - s.h - bz, TR.H), width: pc(bz * 2, TR.W), height: pc(bz * 2, TR.H), "--c": hc }} />];
           return s.tr.map((p, i) => <i key={"ht" + s.id + "-" + i} className="tr-hbt" style={{ left: X(p[0] - 8), top: pc(310 - p[1] - 8, TR.H), width: pc(16, TR.W), height: pc(16, TR.H), opacity: 0.15 + 0.1 * i, "--c": hc }} />).concat([<i key={"hb" + s.id} className="tr-hbit" style={{ left: X(s.x - 15), top: pc(310 - s.h - 15, TR.H), width: pc(30, TR.W), height: pc(30, TR.H), transform: `rotate(${Math.atan2(-s.vh, s.vx)}rad)`, "--c": hc }} />]); })}
+        {((c.abombs && c.abombs.length) || (c.slices && c.slices.length) || (c.vtx && c.vtx.length) || (c.bubs && c.bubs.length)) ? <canvas className="tr-fxcv" ref={(cv) => trFxPaint(cv, c)} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 4 }} aria-hidden="true" /> : null}
         {(c.eshots || []).map((s) => { const R = s.m === "s" ? 14 : s.m === "n" ? 20 : 28, RH = s.m === "p" ? 13 : R; return <i key={"es" + s.id} className={"tr-espell" + (s.m === "u" ? " u" : s.m === "p" ? " p" : "")} style={{ left: X(s.x - R), top: pc(310 - s.h - RH, TR.H), width: pc(2 * R, TR.W), height: pc(2 * RH, TR.H), "--c": TR_ESP_COL[s.m] || "#BFE4FF" }} />; })}
         {c.suck && performance.now() < c.suck.until && <i className="tr-suck" style={{ left: X(c.suck.x - 150), top: pc(310 - 190, TR.H), width: pc(300, TR.W), height: pc(190, TR.H) }} />}
         {c.buff && performance.now() < c.buff.until && <i className="tr-buff" style={{ left: X(c.P - 95), top: pc(310 - 250 - jy, TR.H), width: pc(190, TR.W), height: pc(250, TR.H), ...(c.buff.kind === "armor" ? { background: `radial-gradient(ellipse at 50% 55%, rgba(235,248,255,.55) 0%, ${HA_COL[HF_SIGN(key)] || "#C8E8FF"}66 42%, rgba(255,255,255,0) 72%)` } : {}) }} />}
@@ -104139,7 +104229,7 @@ function axPthDeb(W, att, h) { const D = axPthPool(W, "deb"); if (!D.length) ret
   if (k === "dsp") { if (h.buff || h.bar > 0) { h.buff = null; h.bar = 0; axPop(W, h.x, 220, ja ? "強化を消された" : "Buff removed", "#C8A0FF"); } return; }
   if (k === "push") { h.x = axClampX(h.x - Math.sign(att.x - h.x || 1) * 150); axPop(W, h.x, 200, ja ? "押し戻し" : "Pushed", "#9AF0C8"); return; }
   if (k === "fall") { const s0 = h.st; axStunHero(W, h, 0.5); if (h.st === "stun" && s0 !== "stun") axPop(W, h.x, 210, W.ja === false ? "Knocked down" : "転倒", "#D8B0FF"); } else axGiveStat(W, h, k); }
-function axPthGlow(W, f) { if (f.grtT > W.t) return "#F0F0FF"; if (f.rageOn) return "#FF5A3A"; if (f.decoy) return null; for (const k in AX_PTH_BUFF) { const B = AX_PTH_BUFF[k]; if (f[B.f] > W.t) return B.c; } return null; }
+function axPthGlow(W, f) { if (f.p2) return f.p2; /* 2026-12-20 第二形態の光 */ if (f.grtT > W.t) return "#F0F0FF"; if (f.rageOn) return "#FF5A3A"; if (f.decoy) return null; for (const k in AX_PTH_BUFF) { const B = AX_PTH_BUFF[k]; if (f[B.f] > W.t) return B.c; } return null; }
 function axPthStep(W, dt) { if (!W.pth || W.phase !== "fight") return; const P = AX_PTH[W.pth];
   if (W.pthBuffN < W.pthBuffMax && W.t >= W.pthBuffAt) { const al = W.ents.filter((o) => axFoeAlive(o) && o.type !== "boss");
     const BL = axPthPool(W, "buff"); if (al.length && BL.length) { const c = al[Math.floor(Math.random() * al.length)], k = BL[Math.floor(Math.random() * BL.length)], B = AX_PTH_BUFF[k];
@@ -104256,7 +104346,7 @@ function axFrames(key, look, z) {
   if (_axWait[id]) return _axWait[id];
   let def = null; try { def = heroActDef(key, z); } catch (e) { def = null; }
   if (!def || typeof document === "undefined" || !(typeof OO_CHARS3 !== "undefined" && OO_CHARS3.actSVG)) return Promise.resolve(null);
-  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + (/^(capricorn|cancer)$/.test(HF_SIGN(key)) && /^cs2?$/.test(z) ? "g1" : "") + (HF_SIGN(key) === "virgo" && /^cd2?$/.test(z) ? "p1" : "") + ((/^(aries|gemini|virgo)$/.test(HF_SIGN(key)) && /^cd2?$/.test(z)) || (/^(gemini|pisces)$/.test(HF_SIGN(key)) && /^cu2?$/.test(z)) ? "s50" : "") /* 2026-12-14 牡羊・双子・乙女の溜め下、双子・魚の溜め上を描き直した */ + ((HF_SIGN(key) === "aries" && /^c[ud]2?$/.test(z)) || (/^(leo|cancer|virgo|libra)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "libra" && /^cs2?$/.test(z)) ? "s51" : "") /* 2026-12-17 */ + (/^c[fb][ud]2?$/.test(z) || (HF_SIGN(key) === "leo" && /^cd2?$/.test(z)) || (HF_SIGN(key) === "pisces" && /^cu2?$/.test(z)) ? "s52" : "") /* 2026-12-18 斜めの溜め・獅子の下・魚の上 */ + (z === "cn3" || (/^(leo|cancer)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "aries" && /^cd2?$/.test(z)) ? "s53" : "") /* 2026-12-18 秘奥義・12連続のフィニッシュ */ + (z === "cn3" ? "s62" : "") /* 2026-12-19 秘奥義（B を短く） */ + (HF_SIGN(key) === "pisces" ? "p62" : "") /* 2026-12-19 魚の足技を全身で（2段目を後ろ回し蹴りに） */ + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
+  const dbId = AX_ART_VZ(z) + (/^(cha|cn2|cn3|c[usd]2?|ln|xn)$/.test(z) ? "m17" : "") + (HF_SIGN(key) === "aquarius" && /^(cha|cn2|c[us]2?)$/.test(z) ? "q1" : "") + (/^(capricorn|cancer)$/.test(HF_SIGN(key)) && /^cs2?$/.test(z) ? "g1" : "") + (HF_SIGN(key) === "virgo" && /^cd2?$/.test(z) ? "p1" : "") + ((/^(aries|gemini|virgo)$/.test(HF_SIGN(key)) && /^cd2?$/.test(z)) || (/^(gemini|pisces)$/.test(HF_SIGN(key)) && /^cu2?$/.test(z)) ? "s50" : "") /* 2026-12-14 牡羊・双子・乙女の溜め下、双子・魚の溜め上を描き直した */ + ((HF_SIGN(key) === "aries" && /^c[ud]2?$/.test(z)) || (/^(leo|cancer|virgo|libra)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "libra" && /^cs2?$/.test(z)) ? "s51" : "") /* 2026-12-17 */ + (/^c[fb][ud]2?$/.test(z) || (HF_SIGN(key) === "leo" && /^cd2?$/.test(z)) || (HF_SIGN(key) === "pisces" && /^cu2?$/.test(z)) ? "s52" : "") /* 2026-12-18 斜めの溜め・獅子の下・魚の上 */ + (z === "cn3" || (/^(leo|cancer)$/.test(HF_SIGN(key)) && /^(cha|cn2)$/.test(z)) || (HF_SIGN(key) === "aries" && /^cd2?$/.test(z)) ? "s53" : "") /* 2026-12-18 秘奥義・12連続のフィニッシュ */ + (z === "cn3" ? "s62" : "") /* 2026-12-19 秘奥義（B を短く） */ + (HF_SIGN(key) === "pisces" ? "p62" : "") /* 2026-12-19 魚の足技を全身で（2段目を後ろ回し蹴りに） */ + ((HF_SIGN(key) === "pisces" && /^cf[ud]2?$/.test(z)) || (HF_SIGN(key) === "aries" && /^cfd2?$/.test(z)) ? "s67" : "") /* 2026-12-21 魚の渦・泡／牡羊の爆弾は練習のコマに印が入ったので作り直す */ + ((HF_SIGN(key) === "aries" && /^cfd2?$/.test(z)) || (HF_SIGN(key) === "pisces" && /^(cha|cn2)$/.test(z)) ? "s65" : "") /* 2026-12-20 牡羊の爆弾・魚の大きな水の刃 */ + "|" + id; /* 2026-12-13 水瓶の溜めの組み替え */ /* 2026-12-12 溜めの入れかえ（二度目は全部の星座） */
   const fromUrl = (fr, url) => new Promise((res) => { const { act, fxB, fxF, ...meta } = fr; const im = new Image(); const fin = (ok) => res({ ...meta, im: ok ? im : null, ms: fr.ms, shots: fr.shots || [] }); /* 文字列の絵（src）は持たない（重さ対策。戦いは im だけで描く） */ im.onload = () => fin(true); im.onerror = () => fin(false); im.src = url; });
   _axWait[id] = axDbGet(dbId).then((urls) => {
     if (Array.isArray(urls) && urls.length === def.length) return Promise.all(def.map((fr, i) => fromUrl(fr, urls[i]))).then((fs) => { if (AX_ACT.has(key + "@" + look)) axPreFx(fs); _axPng[id] = fs; delete _axWait[id]; return fs; });
@@ -104272,13 +104362,16 @@ let _axRasN = 0, _axBlobOk = true;
    30コマごとに大きな空の ArrayBuffer を一瞬つくって捨て、ゴミ集めを促す（中身に触れないので実際のメモリはほとんど使わない） */
 function axGcNudge() { try { let b = new ArrayBuffer(160 * 1024 * 1024); b = null; } catch (e) {} }
 /* 読み込み口（Image とキャンバス1組）。主人公のコマ用と、技の設置の絵用（戦いですぐ要るので、主人公のコマを作っている列に並ばせない）の2つ */
-function axRasterLane() { let Q = Promise.resolve(), img = null, cv = null;
+function axRasterLane(bm) { let Q = Promise.resolve(), img = null, cv = null;
   return (svg, w, h) => { if (++_axRasN % 30 === 0) axGcNudge();
     const job = Q.then(() => new Promise((res) => {
       if (!img) { img = new Image(); cv = document.createElement("canvas"); } if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; let done = false;
       const body = svg.replace(/<animate[^>]*\/>|<animateTransform[^>]*\/>/g, ""); let bu = null;
       const fin = (v) => { if (done) return; done = true; img.onload = null; img.onerror = null; if (bu) { try { URL.revokeObjectURL(bu); } catch (e) {} } res(v); };
-      img.onload = () => { try { const g = cv.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); fin(cv.toDataURL("image/png")); } catch (e) { fin(null); } };
+      img.onload = () => { try { const g = cv.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+          if (bm && typeof createImageBitmap === "function") { createImageBitmap(cv).then((b) => fin(b), () => fin(cv.toDataURL("image/png"))); return; } /* 2026-12-20 ① 設置の絵は ImageBitmap */
+          if (!bm && cv.toBlob && typeof FileReader !== "undefined") { cv.toBlob((bl) => { if (!bl) { fin(cv.toDataURL("image/png")); return; } const fr = new FileReader(); fr.onload = () => fin(fr.result); fr.onerror = () => fin(null); fr.readAsDataURL(bl); }, "image/png"); return; } /* 2026-12-20 ② 書き出しは裏で */
+          fin(cv.toDataURL("image/png")); } catch (e) { fin(null); } };
       /* ⚠️ 2026-12-05 重さ対策（実測）：SVG を data: の URL で読むと、ブラウザが URL ごとに中身（1コマ約40万字）を覚えておき、コマを作るほど端末のメモリが増えた
          （作った絵を捨てても増えた）。→ 読み込みの一瞬だけ blob の URL を使い、読み終わったらすぐ消す。blob が使えない環境では従来どおり data: */
       const useData = () => { if (bu) { try { URL.revokeObjectURL(bu); } catch (e) {} bu = null; } img.onerror = () => fin(null); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(body); };
@@ -104287,7 +104380,7 @@ function axRasterLane() { let Q = Promise.resolve(), img = null, cv = null;
       } else useData();
     }));
     Q = job.then(() => null, () => null); return job; }; }
-const _axRasHero = typeof document !== "undefined" ? axRasterLane() : null, _axRasFx = typeof document !== "undefined" ? axRasterLane() : null;
+const _axRasHero = typeof document !== "undefined" ? axRasterLane(false) : null, _axRasFx = typeof document !== "undefined" ? axRasterLane(true) : null;
 function axRasterPng(svg, w = 420, h = 322) { return _axRasHero ? _axRasHero(svg, w, h) : Promise.resolve(null); }
 function axFramesMake(key, look, z, def) {
   const one = (fr, i) => {
@@ -104303,7 +104396,7 @@ function axFramesMake(key, look, z, def) {
 /* 先に作る動き（これがそろったら戦いを始める）と、戦いながら後ろで作る動き。無い間は近い動きで代わりに見せる（3段目が無ければ連続技は中で終わる） */
 const AX_Z_CORE = ["i", "w", "s", "m", "hit"];
 /* 戦いのパーティーの候補（今の4人のほかに、絵を作っておく組の数）と、戦いが終わるたびに入れ替える数。2026-12-05 重さ対策 */
-const AX_POOL_EXTRA = 4, AX_POOL_ADD = 2;
+const AX_POOL_EXTRA = 4, AX_POOL_ADD = 2, AX_POOL_RDY = 2; /* 2026-12-20 作り終わった候補は2組残す */
 /* 手元（メモリ）に持っている、ある組の絵を捨てる（端末の保存 IndexedDB は残す） */
 function axForget(k, l) { const pre = k + "|" + l + "|"; Object.keys(_axPng).forEach((id) => { if (id.indexOf(pre) === 0) { axUnFx(_axPng[id]); delete _axPng[id]; } }); }
 /* 2026-12-04 新しい技（溜めの方向・覚醒・溜め2段目）は最後に作る（今までの技の絵が先にそろうように） */
@@ -110220,7 +110313,8 @@ function AxCastImg({ W, q, front, X, Y, pc }) {
   const f = W.ents.find((e) => e.id === q.fid) || { x: q.x, y: 0 }, fr = Math.min(AX_CAST.fr, Math.floor((q.t / AX_CAST.life) * AX_CAST.fr)), S = q.sc;
   return <img className="train-shot" alt="" src={axSvgUrl(`cast|${q.col}|${fr}|${front ? 1 : 0}`, () => axCastSvg(q.col, fr, front))} style={{ left: X(f.x - 130 * S), top: Y(AX.GY - f.y - 84 * S), width: pc(260 * S, AX.W), transform: "translateY(-50%)", zIndex: front ? 5 : undefined }} />;
 }
-function axSvgUrl(id, mk) { if (!_axSvgU[id]) { let v = ""; try { v = mk(); } catch (e) { v = ""; } _axSvgU[id] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v); } return _axSvgU[id]; }
+const _axArtKeys = []; /* 2026-12-20 術の絵の作り置きの順番（古いものから捨てる） */
+function axSvgUrl(id, mk) { if (!_axSvgU[id]) { let v = ""; try { v = mk(); } catch (e) { v = ""; } _axSvgU[id] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v); if (id.charCodeAt(0) === 97 && id.startsWith("art|")) { _axArtKeys.push(id); if (_axArtKeys.length > 900) _axArtKeys.splice(0, 200).forEach((k) => { delete _axSvgU[k]; }); } } return _axSvgU[id]; }
 const AX_WATER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="40" height="40"><circle cx="0" cy="0" r="12" fill="#7AC4FF" stroke="#FFFFFF" stroke-width="2.4"/><circle cx="-4" cy="-4" r="3.4" fill="#FFFFFF"/></svg>`);
 
 /* ---- 演習の編成（SPEC_zako.md §4）。波は残り1体になったら次が来る ---- */
@@ -110254,7 +110348,7 @@ const AX_FORMS = [
   /* 2026-12-04 Aki「今まで作ったの全部実装してつなげて MAP 敵」→ 星座の神殿（temple_<星座>）の守り手：その星座の姫・女神・聖女・お嬢の4人（役は演習「女神・姫・聖女・お嬢」と同じ AXL）。
      ⚠️ 演習と同じ体力10倍だと、実機（牡羊座の神殿・Lv8・CPU 4人おまかせ）で18〜33秒で全滅（体力3倍・1.5倍でも全滅。痛さが大きすぎた）。
      体力3倍・攻め0.4倍（atkK）で実機5戦：Lv8 4勝（52〜98秒、残りの体力 約半分〜）・Lv5 1勝（70秒）。仮の値。演習の「女神・姫・聖女・お嬢」は体力10倍のまま */
-  ...["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"].map((sg) => ({ key: "ladies_" + sg, name: [(AX_SIGN_JA[sg] || sg) + "の四人", "The Four of " + sg[0].toUpperCase() + sg.slice(1)], hpK: 3, atkK: 0.4, saCast: true, ladyKit: true, ladies: sg,
+  ...["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"].map((sg) => ({ key: "ladies_" + sg, name: [(AX_SIGN_JA[sg] || sg) + "の四人", "The Four of " + sg[0].toUpperCase() + sg.slice(1)], hpK: 3, atkK: 0.4, saCast: true, ladyKit: true, ladies: sg, p2: true,
     waves: [[["grunt", 1, null, "pr_" + sg], ["caster", 1, null, "god_" + sg], ["support", 1, null, "sei_" + sg], ["grunt", 1, null, "oj_" + sg]]] })),
   { key: "mix", name: ["混成", "Mixed"], waves: [[["grunt", 1], ["archer", 1], ["flyer", 1], ["shield", 1]], [["grunt", 2], ["swarm", 2]], [["shield", 1], ["archer", 1], ["flyer", 1]]] },
 ];
@@ -110658,6 +110752,44 @@ const AX_POT = { FLY: 0.55, NEAR: 140, FAR: 480, R: 130, R2: 160, /* 2026-12-14 
 const axHexA = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
 function axPotThrow(W, e, P) { if (W.field || W.pf) return; const ks = ["poi", "slow", "weak"], kind = ks[Math.floor(Math.random() * ks.length)], x1 = axClampX(e.x + e.dir * (AX_POT.NEAR + Math.random() * (AX_POT.FAR - AX_POT.NEAR)));
   (W.pots = W.pots || []).push({ id: ++W.n, own: e.id, x0: e.x + e.dir * 30, h0: 170, x1, t: 0, kind, lv2: !!P.lv2, dir: e.dir }); }
+/* 2026-12-20 牡羊の爆弾（戦い）。落ちた所で爆発：半径の中の敵に痛さ＋小さく吹き飛ばす。爆発の絵は 0.45 秒 */
+function axABombThrow(W, e, P) { if (W.field || W.pf) return; const x1 = axClampX(e.x + e.dir * (AX_ABOMB.NEAR + Math.random() * (AX_ABOMB.FAR - AX_ABOMB.NEAR)));
+  (W.abombs = W.abombs || []).push({ id: ++W.n, own: e.id, x0: e.x + e.dir * 30, h0: 170, x1, t: 0, fly: AX_ABOMB.FLY + Math.random() * 0.15, lv2: !!P.lv2, dir: e.dir, spin: 2 + Math.random() * 3 }); }
+function axABombStep(W, dt) { if (!W.abombs || !W.abombs.length) return;
+  W.abombs.forEach((b) => { b.t += dt; if (b.boom == null && b.t >= b.fly) { b.boom = b.t; const own = W.ents.find((o) => o.id === b.own), r = b.lv2 ? AX_ABOMB.R2 : AX_ABOMB.R;
+      if (own) W.ents.forEach((f) => { if (!axFoeAlive(f) || Math.abs(f.x - b.x1) > r + (f.w || 60) / 2 || (f.y || 0) > 200) return; axDamage(W, own, f, b.lv2 ? AX_ABOMB.DMG2 : AX_ABOMB.DMG, { spot: true, x: b.x1, kb: true, kbK: 0.7 }); });
+      W.quake = Math.max(W.quake || 0, 0.1); if ((b.id % 2) === 0) MG_SND.boom(); } });
+  W.abombs = W.abombs.filter((b) => b.boom == null || b.t - b.boom < AX_ABOMB.BOOM); }
+/* 爆弾と爆発の絵（戦い・練習で同じ。X・Y は世界の位置→画面、k は倍率） */
+function axPaintABombs(g, L, X, Y, kx, ky) { L.forEach((b) => { if (b.boom == null) { const u = Math.min(1, b.t / b.fly), x = b.x0 + (b.x1 - b.x0) * u, h = b.h0 * (1 - u) + 210 * 4 * u * (1 - u), px = X(x), py = Y(h), s = kx * 1.6;
+      g.save(); g.translate(px, py); g.rotate(u * b.spin * b.dir); g.fillStyle = "#2A2630"; g.strokeStyle = "#0E0C12"; g.lineWidth = 1.4 * s; g.beginPath(); g.arc(0, 2 * s, 9 * s, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = "rgba(170,160,190,0.8)"; g.beginPath(); g.arc(-3 * s, -1 * s, 2.6 * s, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#6A6470"; g.fillRect(-3 * s, -10 * s, 6 * s, 4 * s); g.strokeStyle = "#C8A060"; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo(0, -10 * s); g.quadraticCurveTo(4 * s, -16 * s, 8 * s, -15 * s); g.stroke();
+      const sp = 3 + Math.sin(b.t * 40) * 1.2; g.fillStyle = "#FFD050"; g.beginPath(); g.arc(8.5 * s, -15.5 * s, sp * s, 0, Math.PI * 2); g.fill(); g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(8.5 * s, -15.5 * s, 1.5 * s, 0, Math.PI * 2); g.fill(); g.restore(); return; }
+    const q = Math.min(1, (b.t - b.boom) / AX_ABOMB.BOOM), r = (b.lv2 ? AX_ABOMB.R2 : AX_ABOMB.R) * (0.45 + 0.75 * Math.sqrt(q)), px = X(b.x1), py = Y(30);
+    g.save(); const gr = g.createRadialGradient(px, py, 0, px, py, r * kx); gr.addColorStop(0, `rgba(255,255,230,${0.95 * (1 - q)})`); gr.addColorStop(0.35, `rgba(255,170,60,${0.85 * (1 - q)})`); gr.addColorStop(0.75, `rgba(200,60,20,${0.55 * (1 - q)})`); gr.addColorStop(1, "rgba(80,20,10,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(px, py, r * kx, r * 0.8 * ky, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = `rgba(255,255,255,${0.8 * (1 - q)})`; g.lineWidth = Math.max(1.5, 3 * kx); g.beginPath(); g.ellipse(px, Y(4), r * 1.1 * kx, r * 0.28 * ky, 0, 0, Math.PI * 2); g.stroke();
+    for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.1 + 0.8 * (i / 6)), d = r * (0.6 + 0.7 * q); g.fillStyle = i % 2 ? `rgba(90,80,90,${0.7 * (1 - q)})` : `rgba(255,200,90,${0.9 * (1 - q)})`; g.beginPath(); g.arc(px + Math.cos(a) * d * kx, py + Math.sin(a) * d * 0.8 * ky, (6 - 3 * q) * kx, 0, Math.PI * 2); g.fill(); } g.restore(); }); }
+/* 2026-12-20 魚の大きな水の刃のつかみ：当てた敵をその場に止め（ボス・大きい敵は止めない）、小さな水の刃 N 枚が、それぞれ傾いた輪の上を回って敵を切り刻む（立体の輪を平面に写す。手前は大きく濃く、奥は小さく薄く）。
+   TICK ごとに DMG（2段目 DMG2）。最後に白くはじける。数値は仮 */
+const AX_SLICE = { N: 14, LIFE: 1.3, TICK: 0.08, DMG: 2, DMG2: 3, R: 105 };
+function axSliceHit(W, e, t, s) { if (t.type !== "boss" && t.size !== "xl") { t.st = "hurt"; t.t = 0; t.hurtT = 9; t.vx = 0; } t.gHeld = W.t + AX_SLICE.LIFE * 1000 + 250;
+  axDamage(W, e, t, s.dmg || 10, { unblock: true, heavy: true, x: e.x }); (W.slices = W.slices || []).push({ id: ++W.n, own: e.id, tg: t.id, x: t.x, h: (t.y || 0) + (t.h || 120) * 0.55, t: 0, nx: AX_SLICE.TICK, lv2: !!(s.slice && s.slice.lv2) });
+  axPop(W, t.x, (t.h || 120) + 40, W.ja === false ? "Shredded!" : "切り刻む！", "#9AD8FF"); W.flash = { t: 0, life: 0.15, a: 0.35, col: "#E8F8FF" }; MG_SND.boom(); }
+function axSliceStep(W, dt) { if (!W.slices || !W.slices.length) return;
+  W.slices.forEach((q) => { q.t += dt; const tg = W.ents.find((o) => o.id === q.tg), own = W.ents.find((o) => o.id === q.own); if (tg) { q.x = tg.x; q.h = (tg.y || 0) + (tg.h || 120) * 0.55; }
+    while (q.t >= q.nx && q.nx <= AX_SLICE.LIFE) { q.nx += AX_SLICE.TICK; if (tg && own && axFoeAlive(tg)) { axDamage(W, own, tg, q.lv2 ? AX_SLICE.DMG2 : AX_SLICE.DMG, { unblock: true, spot: true, x: own.x }); if (tg.type !== "boss" && tg.size !== "xl") { tg.st = "hurt"; tg.hurtT = 9; tg.vx = 0; } } }
+    if (!q.end && q.t >= AX_SLICE.LIFE) { q.end = true; if (tg) tg.gHeld = 0; W.fx.push({ id: ++W.n, k: "ring", x: q.x, r: 120, t: 0, life: 0.45, col: "#BFEFFF" }); W.quake = Math.max(W.quake || 0, 0.2); } });
+  W.slices = W.slices.filter((q) => q.t < AX_SLICE.LIFE + 0.35); }
+function axPaintSlices(g, L, X, Y, kx, ky) { const Z = AX_SLICE; L.forEach((q) => { const cx = X(q.x), cy = Y(q.h), live = q.t < Z.LIFE, fin = live ? 0 : Math.min(1, (q.t - Z.LIFE) / 0.35), R = Z.R * (live ? Math.min(1, q.t / 0.18) : 1 + fin * 0.6);
+    g.save(); g.globalCompositeOperation = "lighter";
+    const pts = []; for (let j = 0; j < Z.N; j++) { const th = 0.35 + (j * Math.PI) / Z.N, ps = j * 0.9 + 0.4, w = 10 + (j % 3) * 2.5, ph = q.t * w + j * 1.7, P3 = (a) => { const X0 = R * Math.cos(a), Y0 = R * Math.sin(a) * Math.cos(th), Z0 = R * Math.sin(a) * Math.sin(th); return [X0 * Math.cos(ps) + Z0 * Math.sin(ps), Y0, -X0 * Math.sin(ps) + Z0 * Math.cos(ps)]; };
+      const p = P3(ph), p2 = P3(ph - 0.35), p3 = P3(ph - 0.7); pts.push([p, p2, p3, j]); }
+    pts.sort((a, b) => a[0][2] - b[0][2]).forEach(([p, p2, p3, j]) => { const dep = (p[2] / R + 1) / 2, al = (0.35 + 0.65 * dep) * (1 - fin), sc = (0.7 + 0.5 * dep) * kx, x = cx + p[0] * kx, y = cy - p[1] * 0.85 * ky, xb = cx + p2[0] * kx, yb = cy - p2[1] * 0.85 * ky, xc = cx + p3[0] * kx, yc = cy - p3[1] * 0.85 * ky;
+      g.strokeStyle = `rgba(90,190,255,${0.55 * al})`; g.lineWidth = Math.max(1, 10 * sc); g.lineCap = "round"; g.beginPath(); g.moveTo(xc, yc); g.quadraticCurveTo(xb, yb, x, y); g.stroke(); g.strokeStyle = `rgba(255,255,255,${0.75 * al})`; g.lineWidth = Math.max(1, 2.6 * sc); g.beginPath(); g.moveTo(xb, yb); g.lineTo(x, y); g.stroke();
+      const a = Math.atan2(y - yb, x - xb); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = `rgba(200,240,255,${0.95 * al})`; g.beginPath(); g.arc(0, 0, 17 * sc, -1.25, 1.25); g.arc(-8 * sc, 0, 12 * sc, 1.1, -1.1, true); g.closePath(); g.fill(); g.fillStyle = `rgba(255,255,255,${al})`; g.beginPath(); g.arc(2 * sc, 0, 2.4 * sc, 0, Math.PI * 2); g.fill(); g.restore(); });
+    if (live && Math.floor(q.t / Z.TICK) % 2 === 0) { const a = (q.t * 7) % Math.PI; g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineWidth = Math.max(1.5, 3 * kx); g.beginPath(); g.moveTo(cx - Math.cos(a) * 46 * kx, cy - Math.sin(a) * 40 * ky); g.lineTo(cx + Math.cos(a) * 46 * kx, cy + Math.sin(a) * 40 * ky); g.stroke(); } /* 切れ目の一閃（1本だけ。交わらない） */
+    if (fin > 0) { const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 120 * kx); gr.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - fin)})`); gr.addColorStop(1, "rgba(150,220,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 120 * kx, 0, Math.PI * 2); g.fill(); }
+    g.restore(); }); }
 function axPotStep(W, dt) {
   if (W.pots && W.pots.length) { W.pots.forEach((p) => { p.t += dt; if (!p.done && p.t >= AX_POT.FLY) { p.done = true; const r = p.lv2 ? AX_POT.R2 : AX_POT.R; (W.pflds = W.pflds || []).push({ id: ++W.n, own: p.own, x: p.x1, r, life: p.lv2 ? AX_POT.LIFE2 : AX_POT.LIFE, kind: p.kind, t: 0, nx: 0, seen: {}, lv2: p.lv2 }); W.fx.push({ id: ++W.n, k: "ring", x: p.x1, r, t: 0, life: 0.4, col: AX_POT.KIND[p.kind].c }); MG_SND.pop(); } }); W.pots = W.pots.filter((p) => !p.done); }
   if (!W.pflds || !W.pflds.length) return;
@@ -111757,16 +111889,26 @@ const axArtScene = (W) => { let best = null; (W.arts || []).forEach((q) => { con
 /* 画面の色かぶせ（術の間、画面全体を属性の色で沈める。始め0.3秒で入り、終わり0.5秒で抜ける） */
 const axArtTint = (W) => { let best = null; (W.arts || []).forEach((q) => { const A = AX_ARTS[q.a]; if (!A.tint) return; const o = A.tint[1] * Math.min(1, q.t / 0.3) * (1 - Math.max(0, Math.min(1, (q.t - (A.life - 0.5)) / 0.5))); if (!best || o > best.o) best = { c: A.tint[0], o }; }); return best; };
 /* 術の絵：幅900・高さ520（地面 y=0 は上から480） */
-function AxArtImg({ q, front, X, Y, pc }) {
+/* 2026-12-20 術の絵の重さ（4つのコマで測った奥＋手前＋上の SVG の長さのいちばん大きい値 ÷ 30000）。術ごとに一度だけ測る */
+const _axArtW = {}, AX_ART_BUD = { phone: 1.6, pc: 4 };
+function axArtWeight(id) { if (_axArtW[id] == null) { let L = 0; try { const A = AX_ARTS[id], N = Math.round(A.life * AX_ART_FR); [0.25, 0.45, 0.6, 0.8].forEach((u) => { const fr = Math.min(N - 1, Math.floor(N * u)); L = Math.max(L, axArtSvgStr(id, fr, true, 0).length + axArtSvgStr(id, fr, false, 0).length + (axArtOver[id] ? axArtSvgStr(id, fr, "over", 0).length : 0)); }); } catch (e) { L = 30000; } _axArtW[id] = Math.max(0.2, Math.min(4, L / 30000)); } return _axArtW[id]; }
+/* 画面に絵を出す術（新しい順に重さを足し、上限まで。いちばん新しい術は必ず出す）。W._artVis に1コマ分だけ覚える */
+function axArtVis(W) { const L = W.arts || []; if (W._artVisT === W.t && W._artVisN === L.length) return W._artVis; const bud = (axDevGet() === "phone" || (axDevGet() == null && axTouchDev())) ? AX_ART_BUD.phone : AX_ART_BUD.pc, ids = L.map((q) => q.id).sort((a, b) => b - a), on = new Set(); let sum = 0;
+  ids.forEach((id, i) => { const q = L.find((o) => o.id === id), w = axArtWeight(q.a); if (i === 0 || sum + w <= bud) { on.add(id); sum += w; } }); W._artVis = on; W._artVisT = W.t; W._artVisN = L.length; return on; }
+const axArtUsesD = (id) => !!((axArtSvg[id] && axArtSvg[id].length >= 4) || (axArtOver[id] && axArtOver[id].length >= 3)); /* 術者との距離を使う絵か */
+function AxArtImg({ q, front, X, Y, pc, W }) {
   const A = AX_ARTS[q.a], fr = Math.min(Math.round(A.life * AX_ART_FR) - 1, Math.floor(q.t * AX_ART_FR)), ov = front === "over";
   if (ov && !axArtOver[q.a]) return null;
-  return <img className="train-shot" alt="" src={axSvgUrl(`art|${q.a}|${fr}|${ov ? "o" : front ? 1 : 0}|${q.D}`, () => axArtSvgStr(q.a, fr, front, q.D))} style={{ left: X(q.x - 450), top: Y(AX.GY), width: pc(900, AX.W), transform: "translateY(-92.31%)", mixBlendMode: front === true ? "screen" : undefined, zIndex: ov ? 6 : front ? 5 : undefined }} />; /* 奥＝普通、手前＝光の足し合わせ、over＝人物より手前（普通） */
+  if (W && !axArtVis(W).has(q.id)) return null; /* 2026-12-20 重いときは絵を出さない（当たりはそのまま） */
+  const D = axArtUsesD(q.a) ? q.D : 0;
+  return <img className="train-shot" alt="" src={axSvgUrl(`art|${q.a}|${fr}|${ov ? "o" : front ? 1 : 0}|${D}`, () => axArtSvgStr(q.a, fr, front, D))} style={{ left: X(q.x - 450), top: Y(AX.GY), width: pc(900, AX.W), transform: "translateY(-92.31%)", mixBlendMode: front === true ? "screen" : undefined, zIndex: ov ? 6 : front ? 5 : undefined }} />; /* 奥＝普通、手前＝光の足し合わせ、over＝人物より手前（普通） */
 }
 /* ① 2026-12-12 Aki「水瓶、天秤は詠唱をほかキャラより早く、魔法を強くして」「（溜め下の）陣の中では、すべての自キャラの魔法の詠唱が半分、TPも半分」
    ② Aki「魚は回復魔法の詠唱を早くして」。数字は仮：水瓶・天秤＝詠唱0.6倍・術の痛さ1.3倍（星の術も）／魚の回復（癒やしの光・蘇り・回復の術）＝詠唱0.5倍／
    陣の中（天秤・水瓶の溜め下の設置 sigil の半径の中）＝詠唱0.5倍・TP 0.5倍（星座の倍率と重なる）。詠唱の長さは唱え始めに決める（途中で陣を出入りしても変わらない） */
 const AX_MAGE = { libra: { cast: 0.6, pow: 1.3 }, aquarius: { cast: 0.6, pow: 1.3 } }, AX_HEALER = { pisces: 0.5 }, AX_SIGIL = { cast: 0.5, tp: 0.5 };
 const axIsHealSpell = (k) => k === "heal" || k === "rev" || !!(AX_SPELL[k] && AX_SPELL[k].art && AX_ARTS[AX_SPELL[k].art] && AX_ARTS[AX_SPELL[k].art].heal);
+const axAqSig = (W, e) => !!(W && W.spots && e && e.side === "p" && HF_SIGN(e.key) === "aquarius" && W.spots.some((q) => { if (!q.sigil || Math.abs(e.x - q.x) > q.hw) return false; const o = W.ents.find((x) => x.id === q.own); return !!o && HF_SIGN(o.key) === "aquarius"; })); /* 2026-12-20 水瓶が、水瓶の陣の中（天秤の陣では速くならない） */
 const axInSigil = (W, e) => !!(W && W.spots && e && e.side === "p" && W.spots.some((q) => q.sigil && Math.abs(e.x - q.x) <= q.hw));
 function axSpellCost(W, e, k) { const c = AX_SPELL[k].cost; return axInSigil(W, e) ? Math.ceil(c * AX_SIGIL.tp) : c; }
 function axCastTime(W, e, k) { const s = HF_SIGN(e.key), M = AX_MAGE[s]; let t = AX_SPELL[k].time * (M ? M.cast : 1); if (AX_HEALER[s] && axIsHealSpell(k)) t *= AX_HEALER[s]; if (axInSigil(W, e)) t *= AX_SIGIL.cast; return t; }
@@ -112845,7 +112987,7 @@ const AX_CAP = { hp: 15, hpL: 9, tp: 15, tpL: 9, cure: 15, revive: 3, elixir: 3 
 const AX_INN = 0.5; /* × 人数 */
 const LS_AX_SAVE = "oo_ax_save";
 function fdLoad() { try { const v = JSON.parse(localStorage.getItem(LS_AX_SAVE) || "null"); if (v && v.v === 1 && (FD_AREAS[v.area] || dgArea(v.area))) return v; } catch (e) {} try { const v = JSON.parse(localStorage.getItem(LS_AX_SAVE + "_prev") || "null"); if (v && v.v === 1 && (FD_AREAS[v.area] || dgArea(v.area))) return v; } catch (e) {} return null; }
-function fdSave(S) { try { const cur = localStorage.getItem(LS_AX_SAVE); if (cur) localStorage.setItem(LS_AX_SAVE + "_prev", cur); localStorage.setItem(LS_AX_SAVE, JSON.stringify(S)); } catch (e) {} }
+function fdSave(S) { if (S && S.prac) return; try { const cur = localStorage.getItem(LS_AX_SAVE); if (cur) localStorage.setItem(LS_AX_SAVE + "_prev", cur); localStorage.setItem(LS_AX_SAVE, JSON.stringify(S)); } catch (e) {} }
 function fdNewSave(keys, look) { return { v: 1, lv: 1, exp: 0, keys, look, area: "town1", x: 200, hp: {}, tp: {}, bag: { hp: 3, cure: 1 }, gold: 100, chest: {}, boss: {} }; }
 /* 場所を作る（同じ場所なら同じ中身） */
 /* 2026-12-04 Aki「とりあえず今はダンジョンなし。で先に進むだけ」→ ダンジョンの入口を出さない（中身は残してある。true で戻る） */
@@ -112870,7 +113012,7 @@ function fdWorld(S, frs) {
   if (A.boss && !S.boss[A.boss[1]]) add({ k: "boss", x: A.boss[0], form: A.boss[1], dir: -1 });
   /* 2026-12-04 星座の神殿の守り手（その星座の姫・女神・聖女・お嬢）。通り道をふさがないよう、近づいて「調べる」と戦い。倒すともう出ない（S.boss） */
   if (/^temple_/.test(S.area) && AX_SIGN_ELS[S.area.slice(7)] && !S.boss["ladies_" + S.area.slice(7)]) add({ k: "guard4", x: Math.round(A.len * 0.38), form: "ladies_" + S.area.slice(7), sg: S.area.slice(7) });
-  { const m = /^temple_(\w+)$/.exec(S.area); if (m && FD_VILLAGE[m[1]]) add({ k: "wdoor", x: A.len - FD_WDOOR_X, sg: m[1], c: m[1], open: !!S.boss["ladies_" + m[1]] }); } /* 神殿の奥（右の端）の、村へのワープ扉 */
+  { const m = /^temple_(\w+)$/.exec(S.area); if (m && FD_VILLAGE[m[1]]) { const nk0 = fdKeyHere(S.area); add({ k: "wdoor", x: A.len - FD_WDOOR_X, sg: m[1], c: m[1], open: !!S.boss["ladies_" + m[1]] && (!nk0 || !!(S.skey && S.skey[nk0])) }); } } /* 2026-12-20 オーブを手に取ってから開く */ /* 神殿の奥（右の端）の、村へのワープ扉 */
   if (S.area === "ztr_fire" && S.skey && S.skey.aries && !S.homeW) add({ k: "wdoor", x: 160, sg: "aries", c: "aries", open: true, home: 1 }); /* ★ 2026-12-11 Aki「初期MAPの黄道神殿で牡羊座のカギ取ったら１度だけ初期村にワープできるようにして」 */
   if (A.hay && !S.hay) add({ k: "hay", x: A.hay });
   if (A.henge) add({ k: "henge", x: A.henge });
@@ -112905,10 +113047,10 @@ const FD_ROUL = [
   { p: 0.2, t: AXB_TIERS[3], items: ["revive"] },
   { p: 0.1, t: AXB_TIERS[4], items: ["elixir"] },
 ];
-const FD_ROUL_SPIN = 2200, FD_ROUL_AUTO = 5000; /* 回る時間（ms）・止まってから自動で閉じるまで */
+const FD_ROUL_SPIN = 1100, FD_ROUL_AUTO = 1300; /* 回る時間（ms）・止まってから自動で消えるまで。2026-12-20 Aki「宝箱を開けたら勝手にルーレットが止まってすぐゲームを進行できるように。テンポを落とさない」：2200/5000 → 1100/1300。ゲームは止めない（F.roul に置く。F.menu にしない） */
 function fdRoulRoll() { let r = Math.random(), i = 0; for (; i < FD_ROUL.length - 1; i++) { if (r < FD_ROUL[i].p) break; r -= FD_ROUL[i].p; } const T = FD_ROUL[i]; return { tier: i, item: T.items[Math.floor(Math.random() * T.items.length)], off: Math.random() * 0.6 - 0.3 }; }
-function fdRoulClose(F) { const M = F.menu; if (!M || M.k !== "roul") return; F.menu = null; F.msg = { text: M.msg, t: F.t }; }
-function fdRoulTap(F) { const M = F.menu; if (!M || M.k !== "roul") return; if (F.t - M.t0 < FD_ROUL_SPIN) M.t0 = F.t - FD_ROUL_SPIN; else fdRoulClose(F); } /* 回っている間に押すとすぐ止まる。止まったあとに押すと閉じる */
+function fdRoulClose(F) { const M = F.roul; if (!M) return; F.roul = null; F.msg = { text: M.msg, t: F.t }; }
+function fdRoulTap(F) { const M = F.roul; if (!M) return; if (F.t - M.t0 < FD_ROUL_SPIN) M.t0 = F.t - FD_ROUL_SPIN; else fdRoulClose(F); } /* 回っている間に押すとすぐ止まる。止まったあとに押すと閉じる */
 function FdRoul({ M, now, ja, onTap }) {
   const L2 = (a) => (ja ? a[0] : a[1]), r = 104;
   const u = Math.max(0, Math.min(1, (now - M.t0) / FD_ROUL_SPIN)), done = u >= 1, ez = 1 - Math.pow(1 - u, 3);
@@ -112919,7 +113061,7 @@ function FdRoul({ M, now, ja, onTap }) {
   const T = FD_ROUL[M.tier], col = T.t.c, it = AX_ITEM[M.item];
   const glow = done ? 0.16 + 0.16 * (0.5 + 0.5 * Math.sin(((now - M.t0 - FD_ROUL_SPIN) / 2400) * Math.PI * 2)) : 0; /* 止まったら当たりの段が呼吸くらいの速さで光る */
   if (done && !M.snd) { M.snd = 1; MG_SND.good(); if (M.tier >= 2) MG_SND.ping(); }
-  return <div className="fd-roul" onClick={(e) => { e.stopPropagation(); onTap(); }}>
+  return <div className="fd-roul mini" aria-live="polite">
     <div className="fd-roul-p">
       <svg className="fd-roul-w" viewBox="-128 -134 256 262" aria-hidden="true">
         <defs>
@@ -112946,7 +113088,6 @@ function FdRoul({ M, now, ja, onTap }) {
       <div className="fd-roul-r" style={{ color: done ? col : "#B8B0D0" }}>{done ? <><b>{L2(T.t.n)}</b>{L2(it.name)}</> : (ja ? "……" : "...")}</div>
       <div className="fd-roul-g">{done && M.got.length ? M.got.join(ja ? "・" : " · ") : " "}</div>
       <div className="fd-roul-l">{FD_ROUL.map((q, i) => <span key={i}><i style={{ background: q.t.c }} />{L2(q.t.n)} {Math.round(q.p * 100)}%</span>)}</div>
-      <div className="fd-roul-t">{done ? (ja ? "タップで閉じる" : "Tap to close") : (ja ? "タップですぐ止める" : "Tap to stop now")}</div>
       </div>
     </div>
   </div>;
@@ -112959,7 +113100,7 @@ function fdInteract(F, ja) {
   if (o.k === "sign") say(FD_TEXT[L2][o.t]);
   if (o.k === "npc") say(FD_TEXT[L2][o.say]);
   if (o.k === "guard4") { F.enc = { form: o.form, start: "even", oid: o.id, boss: true }; MG_SND.thud(); return null; }
-  if (o.k === "orb") { const nk = o.sg, nm = AX_STAGE_NAME[nk]; F.S.skey = F.S.skey || {}; F.S.skey[nk] = 1; o.gone = true; fdSave(F.S); F.fx.push({ id: ++F.n, k: "ring", x: o.x, r: 90, t: 0, life: 0.6, col: FD_SIGN_COL[nk] }); MG_SND.good();
+  if (o.k === "orb") { const nk = o.sg, nm = AX_STAGE_NAME[nk]; F.S.skey = F.S.skey || {}; F.S.skey[nk] = 1; o.gone = true; fdSave(F.S); { const sg0 = F.area.slice(7); let op = false; if (/^temple_/.test(F.area) && F.S.boss["ladies_" + sg0]) F.objs.forEach((q) => { if (q.k === "wdoor" && !q.home && !q.open) { q.open = true; op = true; } }); if (op) F.msg2 = { text: L2 === "ja" ? "神殿の奥で、村へ通じる扉が開いた。" : "Deep in the temple, a door to the village opened.", t: F.t + 2600 }; } /* 2026-12-20 オーブで扉が開く */ F.fx.push({ id: ++F.n, k: "ring", x: o.x, r: 90, t: 0, life: 0.6, col: FD_SIGN_COL[nk] }); MG_SND.good();
     const d = FD_SDOOR_AT[nk], dn = d && FD_AREAS[d[0]] ? FD_AREAS[d[0]].name : null; say(L2 === "ja" ? `光るオーブを手に取った。……${nm[0]}の鍵だ。${dn ? dn[0] + "の、" : ""}${nm[0]}の印の扉で使える。` : `You take the glowing orb... the ${nm[1]} key.${dn ? " It opens the " + nm[1] + " door in " + dn[1] + "." : ""}`); return null; }
   if (o.k === "edoor") { const to = "ztr_" + o.el; if (FD_AREAS[to]) F.go = [to, FD_AREAS[to].len - 200]; }
   if (o.k === "bigdoor") say(L2 === "ja" ? "十二の印が輪になって刻まれた、大きな扉。びくともしない。光っている印は、鍵を手にした星座。" : "A great door ringed with the twelve signs. It will not budge. The glowing signs are those whose keys you hold.");
@@ -112984,7 +113125,7 @@ function fdInteract(F, ja) {
     const R = fdRoulRoll(); F.bag[R.item] = Math.min(AX_CAP[R.item] || 9, (F.bag[R.item] || 0) + 1); /* 2026-12-13 品物はルーレットの段で決める（c.item は使わない） */
     if (Math.random() < 0.3) { const nc = axfGainCard(F.S); if (nc != null) got.push((ja ? "札：" : "Card: ") + (ja ? MAJOR_NAME[nc] : majorName(nc, "en"))); } /* 札をときどき（SPEC_battle_fun.md §3.7） */
     const itN = ja ? AX_ITEM[R.item].name[0] : AX_ITEM[R.item].name[1];
-    F.menu = { k: "roul", t0: F.t, ...R, got, msg: (ja ? "宝箱を開けた：" : "Opened: ") + [itN].concat(got).join("・") };
+    F.roul = { k: "roul", t0: F.t, ...R, got, msg: (ja ? "宝箱を開けた：" : "Opened: ") + [itN].concat(got).join("・") };
     F.fx.push({ id: ++F.n, k: "chestfx", x: o.x, t: 0, life: 1.0 }); MG_SND.good(); btEventF(F, "chest"); return "save";
   }
   if (o.k === "inn" || o.k === "shop" || o.k === "board" || o.k === "dojo") { if (o.k === "board") { say(FD_TEXT[L2].board); return null; } F.menu = { k: o.k }; return "menu"; }
@@ -115642,6 +115783,11 @@ function axWorldFrom(F, form, start, ja, keys, frk) {
   if (W.form.bonus) { const T = AXB_TIERS[W.form.bonus.tier]; W.banner = { text: [`${T.n[0]}パーティー！`, `${T.n[1]} Party!`], t: 0 }; }
   return W;
 }
+/* 2026-12-20 第二形態（神殿の守り手）。⚠️ 仮の値 */
+const AX_P2 = { HP: 0.6, ATK: 1.35 };
+function axP2Start(W) { W.p2On = true; W.saidLast = false; const wi = W.wi; W.wi = 0; W.p2K = AX_P2; axSpawnWave(W); W.p2K = null; W.wi = wi; const col = HA_COL[W.form.ladies] || "#FFE070", lead = W.ents[W.lead] || W.ents[0];
+  W.ents.forEach((f) => { if (f.side === "e" && f.st === "spawn") { f.p2 = col; f.t -= 0.9; W.fx.push({ id: ++W.n, k: "ring", x: f.x, r: 130, t: 0, life: 0.9, col }); } });
+  axPop(W, lead ? lead.x : AX.WW / 2, 300, W.ja === false ? "Second form!" : "第二形態！", col, true); W.flash = { t: 0, life: 0.3, a: 0.7, col: "#FFFFFF" }; W.quake = Math.max(W.quake || 0, 0.5); MG_SND.boom(); }
 function axSpawnWave(W) {
   const wave = W.form.waves[W.wi]; if (!wave) return;
   const lead = W.ents[W.lead] || W.ents[0], right = W.wi % 2 === 0 ? lead.x < AX.WW - 400 : lead.x < 400;
@@ -115652,9 +115798,9 @@ function axSpawnWave(W) {
     const type = axPthType(W, type0, skin), T = AZ_TYPE[type], x = W.gim && W.gim.spot ? W.gim.spot + (k % 2 ? 1 : -1) * (20 + k * 25) : right ? AX.WW - 140 - k * 70 : 140 + k * 70; k++;
     const K = W.lvK || 1; /* 敵も同じ倍率で伸びる（育成を難度に効かせない） */
     const rk = W.rkMap != null && !W.form.boss && !W.form.bonus && !W.form.ladyKit && !W.form.ladyMods ? azRkJit(W.rkMap) : null, R = rk ? azRk(rk) : null; /* 2026-12-06 段（1〜12）：MAP の段 ±1 */
-    const aK = W.form.atkK || 1; /* 2026-12-04 編成ごとの攻めの倍率（神殿の守り手） */
+    const aK = (W.form.atkK || 1) * (W.p2K ? W.p2K.ATK : 1); /* 2026-12-04 編成ごとの攻めの倍率（神殿の守り手）。2026-12-20 第二形態はさらに AX_P2.ATK */
     const rA = R ? R.atk : 1, st8 = { power: 20 * T.atkK * K * aK * rA, guard: 20 * K, speed: 20 * K, vital: 20 * K, skill: 12 * K, mind: 20 * T.atkK * K * aK * rA, spirit: 20 * K, luck: 12 * K };
-    const hp = Math.round(AX.FOE_HP * T.hpK * W.D.hp * K * (W.form.hpK || 1) * (R ? R.hp : 1) * (skin && W.form.bonus ? AXB_TIERS[(AZ_SKIN[skin] && AZ_SKIN[skin].princess ? W.form.bonus.tier : axbTierOf()[skin]) || 0].hp : 1)), isB = !!(skin && W.form.bonus);
+    const hp = Math.round(AX.FOE_HP * T.hpK * W.D.hp * K * (W.form.hpK || 1) * (R ? R.hp : 1) * (W.p2K ? W.p2K.HP : 1) * (skin && W.form.bonus ? AXB_TIERS[(AZ_SKIN[skin] && AZ_SKIN[skin].princess ? W.form.bonus.tier : axbTierOf()[skin]) || 0].hp : 1)), isB = !!(skin && W.form.bonus);
     W.ents.push({ id: "e" + (++W.n), side: "e", type, size: T.size, w: T.w, h: T.h, x, y: type === "flyer" ? T.hover : 0, vx: 0, vy: 0, dir: right ? -1 : 1, st: "spawn", t: -k * 0.12, hp, hpMax: hp, st8, elem: elem || null, mv: 0, tgt: null, tok: false, cd: 0, think: 0, lastHit: -9999, flash: 0, shake: 0, mark: 0, hurtT: 0, windN: 0, sa: !!(W.form.saCast && type === "caster") || !!(R && R.sa), rk: rk || 0, rkK: R, ev: azEvOf(W, type, rk), ...(W.form.ladyKit && skin ? { lady: axLadyRole(skin) } : W.form.ladyMods && skin ? axLadyMods(skin) : {}), ...(skin ? { skin, bonus: isB, bonusT: (AZ_SKIN[skin] && AZ_SKIN[skin].princess && W.form.bonus ? W.form.bonus.tier : axbTierOf()[skin]) || 0 } : {}) }); if (!skin) axfShiny(W, W.ents[W.ents.length - 1]); axPthUnit(W, W.ents[W.ents.length - 1]);
   } });
   if (W.skinSt) W.ents.forEach((e) => { if (e.side === "e" && e.type !== "boss" && e.skin === undefined) e.skin = azPickSkin(W.skinSt, e.type, Math.random(), W.skinArea); });
@@ -115683,6 +115829,7 @@ function axSpark(W, x, h, kind, col) { W.fx.push({ id: ++W.n, k: "spark", x, h, 
 function axDamage(W, att, tgt, val, o = {}) {
   const hp0 = tgt ? tgt.hp : 0, v = axDamage0(W, att, tgt, val, o);
   if (tgt && hp0 > tgt.hp && att && att.side === "p" && tgt.side === "e" && att.st === "atk") { const q = att.fr && att.fr[att.z] && att.fr[att.z][att.fi]; if (q && q.ramp) att.rampN = (att.rampN || 0) + 1; } /* 2026-12-17 */
+  if (tgt && hp0 > tgt.hp && att && att.side === "p" && tgt.side === "e" && att.st === "atk") { const q = att.fr && att.fr[att.z] && att.fr[att.z][att.fi]; if (q && q.push) (att.carry || (att.carry = {}))[tgt.id] = 1; } /* 2026-12-20 12連続の技で当てた敵を覚える（一緒に運ぶ） */
   if (tgt && hp0 > tgt.hp && att && att.side === "p" && tgt.side === "e" && att.st === "atk" && att.mkZ) axMarkSet(W, tgt); /* 2026-12-13 強襲で痛さを与えた敵にマーク */
   if (tgt && hp0 > tgt.hp && att && att.side === "p" && tgt.side === "e" && att.st === "atk" && o.melee && !att.grab && att.gReq == null) { const Fz = att.fr && att.fr[att.z], fq = Fz && Fz[att.fi]; if (fq && fq.gOn) att.gReq = tgt.id; } /* 2026-12-13 つかみの合図 */
   if (tgt && tgt.side === "e" && W.pth && !tgt.rageOn && tgt.hp > 0 && tgt.hp < tgt.hpMax / 2 && axPthHas(W, "rage")) { tgt.rageOn = true; axPop(W, tgt.x, (tgt.h || 120) + 40, W.ja === false ? "Fury" : "猛り", "#FF5A3A", true); } /* 牡羊のテーマ：猛り */
@@ -115691,6 +115838,7 @@ function axDamage(W, att, tgt, val, o = {}) {
 }
 function axDamage0(W, att, tgt, val, o = {}) {
   if (!tgt || tgt.gone || tgt.hp <= 0) return 0;
+  if (tgt.side === "p" && axOgOn(tgt)) return 0; /* 2026-12-20 秘奥義中は無敵 */
   if (tgt.side === "p" && (tgt.inv > 0 || tgt.st === "ko")) { if (tgt.inv > 0 && tgt.st !== "ko") axfJustDodge(W, tgt, att); return 0; }
   if (tgt.side === "e" && tgt.lctr > W.t && att && att.side === "p" && axFoeAlive(tgt)) { axHimeCounter(W, tgt, att); return 0; } /* 姫のカウンター構え：受けた攻撃は無効、すぐ突き返す */
   if (att && att.side === "e" && tgt.side === "p" && !o.spell && W.walls && W.walls.length && Math.abs(att.x - tgt.x) < 300) { const w = W.walls.find((q) => q.hp > 0 && (att.x - q.x) * (tgt.x - q.x) < 0); if (w) { axWallHurt(W, w); return 0; } } /* 2026-12-13 壁ごしの近い物理は壁が受ける */
@@ -115917,7 +116065,7 @@ function axEnter(W, e, f) {
   if (f.hbits) axHBitSpawn(W, e, f.hbits); /* 2026-12-13 水瓶の溜め上 */
   if (f.circ) axCircSpawn(W, e, f.circ); /* 2026-12-18 後上の陣 */
   if (f.shd && e.grab) { const t = W.ents.find((o) => o.id === e.grab); if (t) t.shd = { t0: W.t, until: W.t + f.shd.ms, cut: f.shd.cut, sep: f.shd.sep, col: f.shd.col || "#FFFFFF", ang: e.dir > 0 ? -28 : -152 }; } /* 2026-12-18 蟹：つかんだ敵を影に */
-  if (f.wall) axWallSpawn(W, e, f.wall); if (f.pot) axPotThrow(W, e, f.pot); if (f.song) axSong(W, e, f.song); /* 2026-12-14 魚の歌 */ if (f.drg) axDrgSpawn(W, e, f.drg); if (f.combo) axComboMagic(W, e, f.combo); /* 2026-12-17 乙女の竜・天秤の合体魔法 */ /* 2026-12-13 壁（山羊・牡牛）・薬（乙女） */
+  if (f.wall) axWallSpawn(W, e, f.wall); if (f.pot) axPotThrow(W, e, f.pot); if (f.bomb) axABombThrow(W, e, f.bomb); /* 2026-12-20 牡羊の爆弾 */ if (f.vtx) axVtxSpawn(W, e, f.vtx); if (f.bub) axBubSpawn(W, e, f.bub); /* 2026-12-21 魚の渦・泡 */ if (f.song) axSong(W, e, f.song); /* 2026-12-14 魚の歌 */ if (f.drg) axDrgSpawn(W, e, f.drg); if (f.combo) axComboMagic(W, e, f.combo); /* 2026-12-17 乙女の竜・天秤の合体魔法 */ /* 2026-12-13 壁（山羊・牡牛）・薬（乙女） */
   if (f.back && e.atkX0 != null && !(f.keepFwd && e.inp && e.inp.mv && e.inp.mv === e.dir)) { e.x = e.atkX0; W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.35, col: "#FFFFFF" }); } /* 2026-12-12 終わったら元の位置へ */
   if (W.cam != null && e.idx === W.lead && Math.abs(e.x - x0) >= 300) W.cam = Math.max(0, Math.min(Math.max(0, _axWW - AX.W), W.cam + (e.x - x0) * 0.5)); /* 2026-12-13 長いワープ（650）：着いた所・戻った所が画面の外にならないよう、カメラを半分だけ先に動かす（残りはいつもどおり追う） */
   if (f.spirit) { e.spirit = { until: W.t + f.spirit.ms, t0: W.t, r: f.spirit.r, dm: f.spirit.dm, tick: f.spirit.tick, nx: W.t + 200 }; axPop(W, e.x, 240, W.ja === false ? "Spirits" : "精霊のまとい", "#FFE070"); MG_SND.ping(); } /* 2026-12-12 双子の溜め止 */
@@ -115936,7 +116084,7 @@ function axEnter(W, e, f) {
   const sp = f.spotsAlt ? f.spotsAlt[Math.floor(Math.random() * f.spotsAlt.length)] : f.spots;
   if (sp) {
     let tx = e.x + e.dir * 190, bd = 1e9; W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const d = (t.x - e.x) * e.dir; if (d > 30 && d < 440 && d < bd) { bd = d; tx = t.x; } });
-    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0, q.sHit) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb && (!q.sHit || (axRbOk(W, e, t) && axRbAimOk(e, t)))) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; /* 2026-12-14 スローの設置は前の敵だけ */ W.spots.push({ id: ++W.n, lane, mir: !!q.mir, sigil: !!q.sigil, sHit: !!q.sHit, dispel: !!q.dispel, burn: q.burn || 0, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
+    sp.forEach((q) => { const lane = q.at === "lane", ax = q.atG && e.grab ? (W.ents.find((o) => o.id === e.grab) || { x: tx }).x : q.atRb ? axRbX(W, e, tx) : q.rndFoe ? axRndFoeX(W, e, q.rnd || 0, q.sHit) : q.anyFoe ? (() => { let bx = tx, bb = 1e9; W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(t.x - e.x) < bb && (!q.sHit || (axRbOk(W, e, t) && axRbAimOk(e, t)))) { bb = Math.abs(t.x - e.x); bx = t.x; } }); return bx; })() : tx; /* 2026-12-14 スローの設置は前の敵だけ */ W.spots.push({ id: ++W.n, spd: e.st === "atk" && e.aqF ? e.aqF : 1, lane, mir: !!q.mir, sigil: !!q.sigil, sHit: !!q.sHit, dispel: !!q.dispel, burn: q.burn || 0, stun: q.stun || 0, vx: q.vx || 0, kb: !!q.kb, lh: (q.fr || []).reduce((a, s, i) => (s.hit ? i : a), -1), kbR: !!q.kbR, kbX: q.kbX || 1, launch: !!q.launch, sc: q.sc || 1, hw: q.hw || 50, dir: e.dir, x: lane ? e.x + e.dir * 40 : q.at === "self" ? e.x : q.at === "near" ? e.x + e.dir * (q.nx || 120) : ax, fr: q.fr, dmg: q.dmg || 6, i: 0, t: 0, fresh: true, own: e.id, hk: e.st === "atk" ? e.heatK || 1 : 1, evz: e.st === "atk" && /^[cx]/.test(e.z || "") ? AZ_EV.big : 1 }); if (q.sigil) axPop(W, e.x, 250, W.ja === false ? "Cast & TP x1/2" : "詠唱・TP半分", "#C8B8FF"); });
     MG_SND.swish();
   }
 }
@@ -115945,7 +116093,7 @@ function axStartAtk(W, e, z) {
   const nh = Math.max(1, fr[z].filter((f) => f.hit).length);
   e.dmg = z === "cha" ? AX.CHA : /^c(?:[usdn]|[fb][ud])2$/.test(z) ? Math.round(AX.CHA * 1.5) : /^c(?:[usd]|[fb][ud])$/.test(z) ? AX.CHA : z[0] === "x" ? AX.DMG.l : z === "thr" ? Math.round(AX.THR / nh) : AX.DMG[z[0]] || 8;
   if (!e.rushAgain) e.rushBack = false; e.rushAgain = false;
-  e.st = "atk"; e.z = z; e.fi = 0; e.ft = 0; e.queue = false; e.hbDone = {}; e.rbOk = false; e.rbFoe = null; e.rbFoes = []; e.spellZ = null; e.atkT0 = W.t; e.atkX0 = e.x; e.tnN = 0; e.rampN = 0; e.saHit = 0; /* 2026-12-17 回転切りの伸び・ひるまない回数 */
+  e.st = "atk"; e.z = z; e.fi = 0; e.ft = 0; e.queue = false; e.hbDone = {}; e.rbOk = false; e.rbFoe = null; e.rbFoes = []; e.ogF = null; e.ogFx = null; e.carry = null; e.aqF = /^(cha|cn2|cu|cu2)$/.test(z) && axAqSig(W, e) ? 2 : 0; if (e.aqF) axPop(W, e.x, 262, W.ja === false ? "Rapid fire" : "高速照射", "#8AF8FF"); e.spellZ = null; e.atkT0 = W.t; e.atkX0 = e.x; e.tnN = 0; e.rampN = 0; e.saHit = 0; /* 2026-12-17 回転切りの伸び・ひるまない回数 */
   e.heatK = 1; e.mkZ = !!(fr[z] && fr[z].some((f) => f.back) && fr[z].some((f) => (f.tp || 0) >= 300)); /* 2026-12-13 強襲して戻る技（マークを付ける） */
   e.gReq = null; if (e.grab) { const g0 = W.ents.find((o) => o.id === e.grab); if (g0) g0.gHeld = 0; e.grab = null; }
   if (z[0] === "l") { const h0 = e.heat || 0, mkd = axMarkAim(W, e); e.heatK = 1 - AX_HEAT.DROP * Math.min(100, h0) / 100; e.heat = Math.min(100, h0 + AX_HEAT.ADD * (mkd ? AX_MARK.HEAT : 1)); e.heatT = W.t;
@@ -116084,9 +116232,9 @@ function AxCutin({ c, u }) {
    そこに敵がいれば世界をゆっくり（slowmo）にして続き（大技）へ。当たった敵は一瞬ひるむ（主は除く）。いなければ最後のコマ（空振り）へ飛ぶ。痛さは無い */
 function axSlowTry(W, e, f) { const [a, b] = f.sTry, hit = W.ents.filter((o) => { if (!axFoeAlive(o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > a - w && d < b + w; });
   if (!hit.length) { const F = e.fr[e.z]; e.fi = F.length - 1; e.ft = 0; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); MG_SND.swish(); return false; }
-  W.slowmo = { t0: W.t, life: f.slowmo || 3400 }; hit.forEach((o) => { if (o.type !== "boss" && o.st !== "fly") { o.st = "hurt"; o.t = 0; o.hurtT = Math.max(o.hurtT || 0, 0.5); } }); axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); return true; }
+  e.ogF = e.fr && e.fr[e.z]; e.ogFx = null; W.slowmo = { t0: W.t, life: f.slowmo || 3400 }; hit.forEach((o) => { if (o.type !== "boss" && o.st !== "fly") { o.st = "hurt"; o.t = 0; o.hurtT = Math.max(o.hurtT || 0, 0.5); } }); axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); return true; }
 /* 2026-12-12 虹必殺→秘奥義。axRbTrig＝スローを当てた（最初の1回だけ「スロー！」、当てた敵を覚える）。axOugiStart＝秘奥義の始め（カットインに名前、世界をゆっくり、当てた敵を③の手前まで止める） */
-function axRbTrig(W, e, list) { if (!e || !list.length) return; if (!e.rbOk) { e.rbOk = true; e.rbFoe = list[0].id; W.slowmo = { t0: W.t, life: 4000 }; axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); }
+function axRbTrig(W, e, list) { if (!e || !list.length) return; if (!e.rbOk) { e.rbOk = true; e.ogF = e.fr && e.fr[e.z]; e.ogFx = null; e.rbFoe = list[0].id; W.slowmo = { t0: W.t, life: 4000 }; axPop(W, e.x, 240, W.ja === false ? "Slow!" : "スロー！", "#E8D0FF"); W.quake = Math.max(W.quake, 0.2); MG_SND.boom(); }
   list.forEach((o) => { if (!(e.rbFoes || (e.rbFoes = [])).includes(o.id)) e.rbFoes.push(o.id); if (o.type !== "boss" && o.st !== "fly") { o.st = "hurt"; o.t = 0; o.hurtT = Math.max(o.hurtT || 0, 0.5); } }); }
 /* ⚠️ 2026-12-14 Aki「秘奥義はスロー攻撃が敵に当たらなきゃ発動しないように」
    確かめた（ui_ougi_chk.cjs、12星座 × 敵の位置）：水瓶のビットは「1000 の中のどれかの敵」に飛ぶので、後ろ・遠く（950）の敵でも、
@@ -116097,8 +116245,12 @@ const AX_RB_AIM = [0, 700];
 const axRbOk = (W, e, o) => axFoeAlive(o) && !o.trap && !(o.brwT > W.t) && axMeleeOK(e, o, true);
 const axRbAimOk = (e, o) => { const d = (o.x - e.x) * e.dir; return d >= AX_RB_AIM[0] && d <= AX_RB_AIM[1]; };
 function axRbHitChk(W, e, r) { axRbTrig(W, e, W.ents.filter((o) => { if (!axRbOk(W, e, o)) return false; const d = (o.x - e.x) * e.dir, w = (o.w || 60) / 2; return d > r[0] - w && d < r[1] + w; })); }
-function axOugiStart(W, e, O) { W.cutin = { t0: W.t, life: 1300, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja, name: O.name }; W.slowmo = { t0: W.t, life: O.slow }; if (O.bg) { const col = HA_COL[HF_SIGN(e.key)] || "#FFFFFF", tg = W.ents.find((o) => o.id === e.rbFoe); W.ogBg = { ...O.bg, t0: W.t, col, P: haPalOf(col, 6, 44), dir: e.dir, foe: e.rbFoe, fx0: tg ? tg.x : e.x + e.dir * 120, until: W.t + O.bg.burst + 900 }; } /* 2026-12-19 秘奥義の背景 */ (e.rbFoes || []).forEach((id) => { const t = W.ents.find((o) => o.id === id); if (t && axFoeAlive(t)) t.gHeld = W.t + O.hold; }); MG_SND.boom(); }
-const axRbX = (W, e, tx) => { const t = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (t) return t.x; let bx = tx, bb = 1e9; W.ents.forEach((o) => { if (axFoeAlive(o) && Math.abs(o.x - e.x) < bb) { bb = Math.abs(o.x - e.x); bx = o.x; } }); return bx; };
+function axOugiStart(W, e, O) { { let t0 = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (!t0) { let bd = 1e9; W.ents.forEach((o) => { if ((e.rbFoes || []).includes(o.id) && axFoeAlive(o) && Math.abs(o.x - e.x) < bd) { bd = Math.abs(o.x - e.x); t0 = o; } }); if (t0) e.rbFoe = t0.id; } e.ogF = e.fr && e.fr[e.z]; e.ogFx = t0 ? t0.x : axClampX(e.x + e.dir * 120); } W.cutin = { t0: W.t, life: 1300, col: HA_COL[HF_SIGN(e.key)] || "#FFE070", key: e.key, ja: W.ja, name: O.name }; W.slowmo = { t0: W.t, life: O.slow }; if (O.bg) { const col = HA_COL[HF_SIGN(e.key)] || "#FFFFFF", tg = W.ents.find((o) => o.id === e.rbFoe); W.ogBg = { ...O.bg, t0: W.t, col, P: haPalOf(col, 6, 44), dir: e.dir, foe: e.rbFoe, fx0: tg ? tg.x : e.x + e.dir * 120, until: W.t + O.bg.burst + 900 }; } /* 2026-12-19 秘奥義の背景 */ (e.rbFoes || []).forEach((id) => { const t = W.ents.find((o) => o.id === id); if (t && axFoeAlive(t)) t.gHeld = W.t + O.hold; }); MG_SND.boom(); }
+/* 2026-12-20 Aki「秘奥義中は発動者は無敵に（中断された）」「致命的：秘奥義発動中複数の敵同士に距離があると画面を往復して変になるから秘奥義発動した位置からワープしないように」
+   axOgOn＝スローを当ててから、その技（同じコマ列）が終わるまで。この間は痛さを受けない（ジャスト回避も出さない）。
+   axRbX は秘奥義の間、始めた時点の当てた敵の位置（e.ogFx）に固定する。以前は当てた敵が倒れる・飛ぶと「いちばん近い敵」に切り替わり、離れた敵の間を行き来していた */
+const axOgOn = (e) => !!(e && e.ogF && e.st === "atk" && e.fr && e.fr[e.z] === e.ogF);
+const axRbX = (W, e, tx) => { if (axOgOn(e) && e.ogFx != null) return e.ogFx; const t = W.ents.find((o) => o.id === e.rbFoe && axFoeAlive(o)); if (t) return t.x; let bx = tx, bb = 1e9; W.ents.forEach((o) => { if (axFoeAlive(o) && Math.abs(o.x - e.x) < bb) { bb = Math.abs(o.x - e.x); bx = o.x; } }); return bx; };
 function axGrabStep(W, e, f) {
   if (f.gTry) { let t = null, bd = 1e9; W.ents.forEach((o) => { if (!axFoeAlive(o) || (o.y || 0) > 40) return; const d = (o.x - e.x) * e.dir; if (d > -20 && d < f.gTry + (o.w || 60) / 2 && d < bd) { bd = d; t = o; } });
     if (!t) { const F = e.fr[e.z]; e.fi = F.length - 1; e.ft = 0; e.grab = null; axPop(W, e.x, 220, W.ja === false ? "Missed" : "空振り", "#C8C8D0"); return; }
@@ -116311,6 +116463,7 @@ function axHeroStep(W, e, dt) {
   e.inv = Math.max(0, e.inv - dt); e.gst = Math.max(0, e.gst - dt); e.flash = Math.max(0, e.flash - dt);
   axStatStep(W, e, dt);
   if (e.heat > 0 && e.st !== "atk" && e.st !== "chg" && e.st !== "cast" && W.t - (e.heatT || 0) > AX_HEAT.WAIT) { e.heat = Math.max(0, e.heat - AX_HEAT.COOL * dt); if (e.oh && e.heat <= AX_HEAT.CLEAR) e.oh = false; }
+  if (e.st === "chg" && axAqSig(W, e)) e.hT -= dt * 1000; /* 2026-12-20 水瓶の陣の中：溜めが倍の速さ */
   if (e.st === "chg" && !e.c2 && W.t - e.hT >= AX.FULL2) { e.c2 = true; axPop(W, e.x, 230, W.ja === false ? "Charge II" : "溜め2段", "#FFD040"); W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.4, col: "#FFD040" }); MG_SND.ping(); } /* 溜め2段目の合図 */
   if (e.st === "chg" && !e.c3 && W.t - e.hT >= AX.FULL3 && axDirOf(e) === "n" && e.fr.cn3) { e.c3 = true; axPop(W, e.x, 250, W.ja === false ? "Charge III" : "溜め3段", "#FFFFFF", true); ["#FF5A5A", "#FFB040", "#FFE860", "#6AE07A", "#5AB8FF", "#B07AFF"].forEach((col, i) => W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 60 + i * 14, t: 0, life: 0.4 + i * 0.05, col })); MG_SND.boom(); } /* 止の溜め3段目の合図（虹の輪） */
   if ((e.awkG || 0) >= 100 && !(e.awkT > W.t) && (e.idx !== W.lead || W.auto) && W.phase === "fight" && axFree(e)) axAwaken(W, e); /* CPU は満タンで自分で覚醒 */
@@ -116332,7 +116485,7 @@ function axHeroStep(W, e, dt) {
   }
   if (e.st === "atk") {
     if (e.autoHold) e.queue = true;
-    const F = fr[e.z]; let rest = ms * axBfK(e, "aspd", W.t) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1); /* 自己強化：攻撃が速く。鈍りは遅く */
+    const F = fr[e.z]; let rest = ms * (e.aqF || 1) * axBfK(e, "aspd", W.t) * (e.stat && (e.stat.slw > 0 || e.stat.grv > 0) ? 0.7 : 1); /* 自己強化：攻撃が速く。鈍りは遅く */
     while (e.st === "atk" && rest > 0 && e.stop <= 0) {
       if (e.gReq != null) { const gi = F.findIndex((q) => q.gSeq), gt = W.ents.find((o) => o.id === e.gReq); e.gReq = null; if (gi > 0 && gt && axFoeAlive(gt)) { axGrabOn(W, e, gt, F[gi]); e.fi = gi; e.ft = 0; e.hbDone = {}; axEnter(W, e, F[gi]); continue; } } /* 2026-12-13 横チャージで当たった敵をつかむ */
       const f = F[e.fi];
@@ -116340,7 +116493,7 @@ function axHeroStep(W, e, dt) {
       if (f.brk && (inp.mv === -e.dir || e.queue || inp.grd)) { const k = F.findIndex((q) => q.end); if (k > e.fi) { e.fi = k; e.ft = 0; e.queue = false; axEnter(W, e, F[k]); continue; } }
       if (f.tn && e.idx === W.lead && !W.auto && inp.mv === -e.dir && (e.tnN || 0) < f.tn[1]) { e.dir = -e.dir; e.tnN = (e.tnN || 0) + 1; e.fi = f.tn[0]; e.ft = 0; e.hbDone = {}; axPop(W, e.x, 230, W.ja === false ? "Turn" : "切り返し", "#FFE070"); axEnter(W, e, F[e.fi]); continue; } /* 2026-12-12 居合の切り返し */
       const step = Math.min(rest, f.ms - e.ft); rest -= step; e.ft += step;
-      if (f.mv) { const dx = e.dir * (f.ctl ? (inp.vy > 0 ? 0 : inp.mv === -e.dir ? -1 : 1) : 1) * f.mv * step / 1000, bk = f.push && dx ? W.ents.find((o) => o.side === "e" && axFoeAlive(o) && !o.trap && (o.x - e.x) * e.dir > 0 && (o.x - e.x) * e.dir < 95 && (o.y || 0) < 200) : null; if (!(bk && (bk.type === "boss" || bk.size === "lg" || bk.size === "xl"))) { if (bk) bk.x = axClampX(bk.x + dx); e.x = axClampX(e.x + dx); } } /* 2026-12-17 12連続の技（push）：前の敵を押して進む。ボス・大きい敵は押せず止まる */
+      if (f.mv) { const dx = e.dir * (f.ctl ? (inp.vy > 0 ? 0 : inp.mv === -e.dir ? -1 : 1) : 1) * f.mv * step / 1000, mov = []; let blk = false; if (f.push && dx) W.ents.forEach((o) => { if (o.side !== "e" || !axFoeAlive(o) || o.trap || (o.y || 0) >= 200) return; const d = (o.x - e.x) * e.dir, near = d > 0 && d < 95, car = !!(e.carry && e.carry[o.id]) && d > -40 && d < 300; if (!near && !car) return; if (o.type === "boss" || o.size === "lg" || o.size === "xl") { if (near) blk = true; return; } mov.push(o); }); if (!blk) { mov.forEach((o) => { o.x = axClampX(o.x + dx); }); e.x = axClampX(e.x + dx); } } /* 2026-12-20 当てた敵も一緒に運ぶ */ /* 2026-12-17 12連続の技（push）：前の敵を押して進む。ボス・大きい敵は押せず止まる */
       if (f.hb && W.shots) axCutShots(W, e, f.hb[0], f.hb[1]);
       if (f.hb) W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const k = e.fi + "|" + t.id; if (e.hbDone[k]) return; const d = (t.x - e.x) * e.dir; if (d >= f.hb[0] - t.w / 2 && d <= f.hb[1] + t.w / 2 && t.y < 200) { e.hbDone[k] = 1; axDamage(W, e, t, f.dm || e.dmg, { melee: true, heavy: true, brk: true, kb: f.kb, stun: f.stun }); } });
       if (e.ft >= f.ms - 0.001) {
@@ -116381,19 +116534,19 @@ const axIdle = (fn) => (typeof window !== "undefined" && window.requestIdleCallb
    その場で img を作ると、絵を読み終える前に効果が終わって見えないことがあった。技の絵を作ったときに前もって読み、キャンバスに描く（キャラより手前） */
 /* ⚠️ 2026-12-05 重さ対策（実測）：設置の絵を SVG のまま Image にすると1枚ごとにブラウザの中に「SVGの文書」ができ、1枚約2MBで、4人ぶんで数百枚たまった。
    → 1.5倍の大きさの PNG にしてから持つ（主人公のコマと同じ作り方。使い回しの読み込み口で1枚ずつ）。できるまでの一瞬は描かない（今までも読み込み中は描いていない） */
-function axSpotIm(st, lane) { if (!st._im) { const im = new Image(); st._im = im; (_axRasFx ? _axRasFx((lane ? haLaneSvg : haSpotSvg)(st.svg), lane ? 720 : 450, 480) : Promise.resolve(null)).then((u) => { if (u && st._im === im) im.src = u; }); } return st._im; }
+function axSpotIm(st, lane) { if (!st._im) { const im = new Image(); st._im = im; (_axRasFx ? _axRasFx((lane ? haLaneSvg : haSpotSvg)(st.svg), lane ? 720 : 450, 480) : Promise.resolve(null)).then((u) => { if (!u || st._im !== im) { if (u && typeof u.close === "function") u.close(); return; } if (typeof u === "string") im.src = u; else st._im = u; }); } return st._im; } /* 2026-12-20 u は ImageBitmap（そのまま描く）か data: の文字列 */
 const _axShotIm = {};
 function axShotIm(kind, c) { const id = (kind || "orb") + "|" + c; if (!_axShotIm[id]) { const im = new Image(); im.src = axSvgUrl("shot|" + id, () => heroShotSvg(kind || "orb", c, 1)); if (im.decode) im.decode().catch(() => {}); _axShotIm[id] = im; } return _axShotIm[id]; }
 let _axWaterIm = null;
 /* ⚠️ 2026-12-05 重さ対策（実測）：技の設置の絵（SVG）は1枚ごとにブラウザの中で「SVGの文書」になり重い。これまでは作った組すべての技の設置の絵を先に読んでいたので、
    後ろで絵を作るほど端末のメモリが増え続けた（ゴミ集めの後も残る）。→ 先に読むのは「今、戦い・フィールドに出ている組」（AX_ACT）だけ。外れた組の設置の絵は放す */
 const AX_ACT = new Set();
-function axUnFx(fs) { (fs || []).forEach((f) => { [f.spots].concat(f.spotsAlt || []).forEach((sp) => (sp || []).forEach((q) => (q.fr || []).forEach((st) => { if (st._im) { st._im.onload = null; st._im.src = ""; } delete st._im; delete st._u; }))); }); }
+function axUnFx(fs) { (fs || []).forEach((f) => { [f.spots].concat(f.spotsAlt || []).forEach((sp) => (sp || []).forEach((q) => (q.fr || []).forEach((st) => { if (st._im) { if (typeof st._im.close === "function") st._im.close(); else { st._im.onload = null; st._im.src = ""; } } delete st._im; delete st._u; }))); }); }
 function axSetActive(ids, boxOf) { const nx = new Set(ids);
   AX_ACT.forEach((id) => { if (!nx.has(id)) { const box = boxOf(id); if (box) Object.values(box).forEach(axUnFx); } });
   AX_ACT.clear(); nx.forEach((id) => { AX_ACT.add(id); const box = boxOf(id); if (box) Object.values(box).forEach((fs) => axPreFx(fs)); }); }
 function axPreFx(fs) { (fs || []).forEach((f) => { [f.spots].concat(f.spotsAlt || []).forEach((sp) => (sp || []).forEach((q) => (q.fr || []).forEach((st) => axSpotIm(st, q.at === "lane")))); (f.shots || []).forEach((sh) => axShotIm(sh.t, sh.c)); }); }
-const axImOk = (im) => im && im.complete && im.naturalWidth > 0;
+const axImOk = (im) => !!im && (typeof im.close === "function" ? im.width > 0 : im.complete && im.naturalWidth > 0); /* 2026-12-20 ImageBitmap も */
 function axDrawFx(g, W, kx, ky, cw) {
   W.spots.forEach((q) => { const st = q.fr[Math.min(q.i, q.fr.length - 1)], im = axSpotIm(st, q.lane); if (!axImOk(im)) return;
     const S = q.sc || 1, w = (q.lane ? 480 : 300) * S * kx, h = 320 * S * ky, y = (AX.GY - 280 * S) * ky, x0 = (q.lane ? (q.dir > 0 ? q.x : q.x - 480 * S) : q.x - 150 * S) - W.cam, x = x0 * kx; /* sc＝上位互換で大きく */
@@ -116574,29 +116727,48 @@ function axComboMagic(W, e, C) { const els = HA_SPRT_EL.slice().sort(() => Math.
     (W.arts = W.arts || []).push({ id: ++W.n, a: id, x, t: 0, src: e.id, att: e, fe: false, ek: 0, hit: 0, k: AX_COMBO.K, D: Math.max(-440, Math.min(440, Math.round((e.x - x) / 40) * 40)), fl: 0 }); nm.push(AX_SPRT.NAME[el][W.ja === false ? 1 : 0].replace(/の精霊$| spirit$/, "")); });
   W.dim = { t: 0, life: 0.2, a: 0.32 }; axPop(W, e.x, 270, (W.ja === false ? "Combined magic: " : "合体魔法！ ") + nm.join(W.ja === false ? " / " : "・"), "#E8D8FF"); MG_SND.boom(); }
 const AX_HB = { GO: 0.06, STAG: 0.045, OUT: 380, VMAX: 1150, ACC: 2600, TURN: 6, LIFE: 2.4, RANGE: 1100, SEEK: 600, LOST: 0.7, TR: 6 }; /* SEEK：狙いが倒れたとき、ビットから SEEK 以内の敵を狙い直す。LOST：狙いが無いまま LOST 秒で弾けて消える（画面の外の敵まで飛んで行かない） */
+/* 2026-12-20 ビットの動き（戦い・練習で同じ）。out＝狙いの斜め上の持ち場へ → beam＝持ち場からレーザー（LZ 秒、NT 回に分けて痛さ）→ orb＝敵のまわりを1周（ORB 秒）→ dive＝近づいて弾ける。
+   s.aq＝水瓶の陣の中で撃ったとき 2（レーザーの長さが半分・刻みも半分。回数と痛さの合計は同じ）。返り値 tick＝この刻みのレーザーの痛さ、boom＝爆発の痛さ */
+const AX_HB2 = { HOV: 190, OUT_T: 0.5, LZ: 1.0, NT: 5, LZK: 0.5, ORB: 0.6, ORX: 125, ORY: 72, DIVE: 0.16, CAP: 4.5, K: 0.78 }; /* K：レーザーで敵がひるみ続ける（ガードできない）ぶん合計が増えるので、今までの合計（Lv10・30 で実測）に合わせる倍率 */
+function axHBitMove(s, dt, tx, th) { const Z = AX_HB2, aq = s.aq || 1, r = { tick: 0, boom: 0 }, px = s.x, ph = s.h, u0 = s.t - s.go;
+  if (!s.ph) { s.ph = "out"; s.side = s.x <= tx ? -1 : 1; }
+  const f = s.n > 1 ? s.k / (s.n - 1) : 0.5, phi = ((12 + 66 * f) * Math.PI) / 180, gx = tx + s.side * Z.HOV * Math.cos(phi), gh = th + 30 + Z.HOV * 0.75 * Math.sin(phi);
+  if (s.ph === "out") { if (u0 < 0.1) { s.x += s.vx * dt; s.h += s.vh * dt; } else { const k = Math.min(1, dt * 8); s.x += (gx - s.x) * k; s.h += (gh - s.h) * k; }
+    if (u0 > Z.OUT_T || (u0 > 0.15 && Math.hypot(gx - s.x, gh - s.h) < 14)) { s.ph = "beam"; s.lz = 0; s.ti = 0; } }
+  else if (s.ph === "beam") { const k = Math.min(1, dt * 8); s.x += (gx - s.x) * k; s.h += (gh - s.h) * k; s.lz += dt * aq;
+    while (s.ti < Z.NT && s.lz >= ((s.ti + 1) * Z.LZ) / Z.NT) { s.ti++; r.tick += (s.dmg * Z.K * Z.LZK) / Z.NT; }
+    if (s.lz >= Z.LZ) { s.ph = "orb"; s.p0 = s.t; s.a0 = Math.atan2(s.h - th, s.x - tx); s.d0 = Math.hypot(s.x - tx, s.h - th); } }
+  else if (s.ph === "orb") { const u = Math.min(1, (s.t - s.p0) / Z.ORB), e = Math.min(1, u * 1.6), a = s.a0 + s.side * Math.PI * 2 * u, rx = s.d0 + (Z.ORX - s.d0) * e, ry = s.d0 + (Z.ORY - s.d0) * e;
+    s.x = tx + Math.cos(a) * rx; s.h = th + Math.sin(a) * ry; if (u >= 1) { s.ph = "dive"; s.p0 = s.t; s.dx0 = s.x - tx; s.dh0 = s.h - th; } }
+  else if (s.ph === "dive") { const u = Math.min(1, (s.t - s.p0) / Z.DIVE), q = 1 - u * u; s.x = tx + s.dx0 * q; s.h = th + s.dh0 * q; if (u >= 1) { r.boom = s.dmg * Z.K * (1 - Z.LZK); s.ph = "done"; } }
+  if (dt > 0) { s.vx = (s.x - px) / dt || s.vx; s.vh = (s.h - ph) / dt || s.vh; }
+  return r; }
 function axHBitSpawn(W, e, H) { if (W.pf) return; const jy = axJy(e) + 0, col = HA_COL[HF_SIGN(e.key)] || "#2EE0E0";
   const foes = (W.ents || []).filter((t) => t.side === "e" && axFoeAlive(t) && Math.abs(t.x - e.x) < AX_HB.RANGE).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x));
   W.hbit = W.hbit || [];
   for (let j = 0; j < H.n; j++) { const a = ((H.a0 + ((H.a1 - H.a0) * j) / Math.max(1, H.n - 1)) * Math.PI) / 180, bx = 100 + Math.cos(a) * H.R, by = H.cy + Math.sin(a) * H.R * 0.85;
-    W.hbit.push({ id: ++W.n, own: e.id, x: e.x + e.dir * (bx - 100), h: 250 - by + jy, vx: e.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, tg: foes.length ? foes[j % foes.length].id : null, dmg: H.dmg, col, tr: [], hk: e.heatK || 1, dir: e.dir }); }
+    W.hbit.push({ id: ++W.n, own: e.id, x: e.x + e.dir * (bx - 100), h: 250 - by + jy, vx: e.dir * Math.cos(a) * AX_HB.OUT, vh: -Math.sin(a) * AX_HB.OUT, t: 0, go: AX_HB.GO + j * AX_HB.STAG, tg: foes.length ? foes[j % foes.length].id : null, k: j, n: H.n, aq: e.aqF || 1, dmg: H.dmg, col, tr: [], hk: e.heatK || 1, dir: e.dir }); }
   MG_SND.swish(); }
 function axHBitStep(W, dt) { if (!W.hbit || !W.hbit.length) return;
   W.hbit = W.hbit.filter((s) => { s.t += dt;
-    if (s.dead != null) return s.t - s.dead < 0.28;
+    if (s.dead != null) return s.t - s.dead < (s.big ? 0.55 : 0.28);
     if (s.t < s.go) return true;
     let tg = s.tg != null ? W.ents.find((x) => x.id === s.tg) : null;
-    if (!tg || !axFoeAlive(tg)) { tg = W.ents.filter((t) => t.side === "e" && axFoeAlive(t) && Math.abs(t.x - s.x) < AX_HB.SEEK).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0] || null; s.tg = tg ? tg.id : null; }
+    if (s.ph === "orb" || s.ph === "dive") tg = tg && axFoeAlive(tg) ? tg : null; /* 1周・突っ込みの途中で狙いが倒れたら、そこで弾ける（別の敵へ飛ばない） */
+    if ((!tg || !axFoeAlive(tg)) && s.ph !== "orb" && s.ph !== "dive") { tg = W.ents.filter((t) => t.side === "e" && axFoeAlive(t) && Math.abs(t.x - s.x) < AX_HB.SEEK).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0] || null; s.tg = tg ? tg.id : null; }
     if (!tg) { if (s.lostT == null) s.lostT = s.t; if (s.t - s.lostT > AX_HB.LOST) { s.dead = s.t; return true; } } else s.lostT = null;
-    const u = s.t - s.go, sp = Math.min(AX_HB.VMAX, AX_HB.OUT + AX_HB.ACC * u);
-    if (tg) { const dx = tg.x - s.x, dh = (tg.y || 0) + (tg.h || 120) * 0.55 - s.h, L = Math.hypot(dx, dh) || 1, k = Math.min(1, dt * AX_HB.TURN * (1 + u * 2)); s.vx += ((dx / L) * sp - s.vx) * k; s.vh += ((dh / L) * sp - s.vh) * k; }
-    else { s.vx += (s.dir * sp - s.vx) * Math.min(1, dt * 3); s.vh *= Math.exp(-3 * dt); }
+    const u = s.t - s.go;
+    if (!tg && (s.ph === "orb" || s.ph === "dive")) { s.dead = s.t; s.big = true; return true; }
+    if (tg) { s.tx = tg.x; s.th = (tg.y || 0) + (tg.h || 120) * 0.55; }
     s.tr.push([s.x, s.h]); if (s.tr.length > AX_HB.TR) s.tr.shift();
-    s.x += s.vx * dt; s.h += s.vh * dt;
-    if (tg && Math.abs(tg.x - s.x) < (tg.w || 60) / 2 + 10 && s.h > (tg.y || 0) - 10 && s.h < (tg.y || 0) + (tg.h || 120) + 10) { const own = W.ents.find((x) => x.id === s.own); if (own) axDamage(W, own, tg, s.dmg, { mag: true, x: s.x - (Math.sign(s.vx) || s.dir), evk: "hb" + s.id, hk: s.hk, evz: AZ_EV.big }); W.hbitHit = (W.hbitHit || 0) + 1; s.dead = s.t; return true; }
-    return u < AX_HB.LIFE && s.h > -40 && s.h < 900; }); }
+    const R = axHBitMove(s, dt, s.tx != null ? s.tx : s.x + s.dir * 200, s.th != null ? s.th : s.h), own = W.ents.find((x) => x.id === s.own);
+    if (tg && own && R.tick) { axDamage(W, own, tg, R.tick, { mag: true, x: own.x, evk: "hb" + s.id, hk: s.hk, evz: AZ_EV.big }); W.hbitTick = (W.hbitTick || 0) + 1; }
+    if (R.boom) { if (tg && own) axDamage(W, own, tg, R.boom, { mag: true, x: own.x, /* 当たりの向きは撃った人の側（1周のあと後ろから当たっても、背後の倍率は付けない） */ evk: "hb" + s.id, hk: s.hk, evz: AZ_EV.big }); W.hbitHit = (W.hbitHit || 0) + 1; s.dead = s.t; s.big = true; W.quake = Math.max(W.quake || 0, 0.12); return true; }
+    return u < AX_HB2.CAP && s.h > -40 && s.h < 900; }); }
 function axDrawHBits(g, W, kx, ky) { const L = W.hbit; if (!L || !L.length) return; const X = (x) => (x - W.cam) * kx, Y = (h) => (AX.GY - h) * ky, blob = (x, y, r, a, c) => { g.globalAlpha = a; const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, "#FFFFFF"); rg.addColorStop(0.45, c); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
   g.save(); g.globalCompositeOperation = "lighter";
-  L.forEach((s) => { if (s.dead != null) { const u = Math.min(1, (s.t - s.dead) / 0.28), r = (12 + 44 * u) * kx; blob(X(s.x), Y(s.h), r, (1 - u) * 0.9, s.col); g.globalAlpha = 1 - u; g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(1.5, 3 * kx); g.beginPath(); g.ellipse(X(s.x), Y(s.h), r * 0.8, r * 0.65, 0, 0, Math.PI * 2); g.stroke(); return; }
+  L.forEach((s) => { if (s.ph === "beam" && s.dead == null && s.tx != null) { const x0 = X(s.x), y0 = Y(s.h), x1 = X(s.tx), y1 = Y(s.th), fl = 0.75 + 0.25 * Math.sin(s.t * 40 + s.k); g.lineCap = "round"; g.globalAlpha = 0.35 * fl; g.strokeStyle = s.col; g.lineWidth = Math.max(3, 11 * kx); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = 0.95; g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(1, 2.6 * kx); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); blob(x1, y1, 16 * kx * fl, 0.7, s.col); } }); /* 2026-12-20 ビットのレーザー */
+  L.forEach((s) => { if (s.dead != null) { const D = s.big ? 0.55 : 0.28, u = Math.min(1, (s.t - s.dead) / D), r = (s.big ? 18 + 86 * Math.sqrt(u) : 12 + 44 * u) * kx; blob(X(s.x), Y(s.h), r, (1 - u) * 0.95, s.col); if (s.big) blob(X(s.x), Y(s.h), r * 0.55, (1 - u) * 0.9, "#FFFFFF"); g.globalAlpha = 1 - u; g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(1.5, (s.big ? 4 : 3) * kx); g.beginPath(); g.ellipse(X(s.x), Y(s.h), r * 0.8, r * 0.65, 0, 0, Math.PI * 2); g.stroke(); if (s.big) { for (let i = 0; i < 8; i++) { const a = i * 0.785 + s.k, d = r * (0.7 + 0.5 * u); blob(X(s.x) + Math.cos(a) * d, Y(s.h) + Math.sin(a) * d * 0.8, 6 * kx * (1 - u) + 1, (1 - u) * 0.8, i % 2 ? "#FFFFFF" : s.col); } } return; }
     s.tr.forEach(([x, h], i) => { const q = (i + 1) / (s.tr.length + 1); blob(X(x), Y(h), (5 + 9 * q) * kx, 0.55 * q, s.col); });
     blob(X(s.x), Y(s.h), 20 * kx, 0.55, s.col); });
   g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
@@ -116630,7 +116802,7 @@ function axDrawHeroes(cv, W) {
     draw(); g.shadowBlur = 0; g.shadowColor = "transparent";
     if (f.flash > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.55; draw(); g.globalCompositeOperation = "source-over"; }
   });
-  g.globalAlpha = 1; axDrawWalls(g, W, kx, ky, dpr); axDrawPots(g, W, kx, ky, dpr); axDrawMarks(g, W, kx, ky, dpr); axDrawPth(g, W, kx, ky, dpr); axDrawBurns(g, W, kx, ky); /* 2026-12-17 火傷の炎 */
+  g.globalAlpha = 1; axDrawWalls(g, W, kx, ky, dpr); axDrawPots(g, W, kx, ky, dpr); { const X = (x) => (x - W.cam) * kx, Y = (h) => (AX.GY - h) * ky; if (W.abombs && W.abombs.length) axPaintABombs(g, W.abombs, X, Y, kx, ky); if (W.slices && W.slices.length) axPaintSlices(g, W.slices, X, Y, kx, ky); if (W.vtx && W.vtx.length) axPaintVtx(g, W.vtx, X, Y, kx, ky); if (W.bubs && W.bubs.length) axPaintBubs(g, W.bubs, X, Y, kx, ky); } /* 2026-12-21 魚の渦・泡 */ /* 2026-12-20 牡羊の爆弾・魚の切り刻み */ axDrawMarks(g, W, kx, ky, dpr); axDrawPth(g, W, kx, ky, dpr); axDrawBurns(g, W, kx, ky); /* 2026-12-17 火傷の炎 */
   H.filter((h) => h !== lead).concat(lead ? [lead] : []).forEach((h) => {
     if (h.pfHide) return; /* 足場ステージの対の扉の中 */
     let cur = axCur(W, h); if (!cur || !cur.im || !cur.im.complete || !cur.im.naturalWidth) cur = h.fr && h.fr.i && h.fr.i[0]; if (!cur || !cur.im || !cur.im.complete || !cur.im.naturalWidth) return; /* 2026-12-05 絵が無いコマは立ち姿で（消えない） */
@@ -118098,6 +118270,612 @@ function axbStep(W) { /* ボーナスのパーティーは 40秒で逃げる */
   if (!W.form || !W.form.bonus || W.phase !== "fight" || W.fled) return;
   if (W.t >= AXB_FLEE) { W.fled = true; W.ents.forEach((e) => { if (axFoeAlive(e)) { W.fx.push({ id: ++W.n, k: "ring", x: e.x, r: 70, t: 0, life: 0.5, col: "#FFFFFF" }); e.hp = 0; e.st = "gone"; e.gone = true; } }); W.banner = { text: ["逃げられた…", "They got away..."], t: W.t }; }
 }
+/* ==GODDESS:BEGIN== 生身の女神の絵（2026-12-22。gart/goddess2.js と burp.js をそのまま。顔・髪・色・口・げっぷ・味のマーク） */
+/* 2026-12-21 女神の絵（顔の中心が原点、y は下向き。顔の幅約172・あごまで約124）。
+   o = { hair 0〜11, eye 0〜11, cover 0〜5, acc 0〜7, mouth（休みの口）, pal（色）, op（口の開き 0〜1）, sq（吸う力み 0〜1）, t（秒） }
+   歯は描かない。口は円にしない（上唇の山と厚い下唇、左右少し非対称）。交わる線・×・十字・五つの角の星は使わない */
+function pfGoddess(g, o) {
+  const P = o.lip === "dark" && !o.pal.stone ? Object.assign({}, o.pal, { lip: "#B85A72", lipD: "#7E3048", lipU: "#A04A62" }) : o.pal, hair = o.hair | 0, eye = o.eye | 0, cover = o.cover | 0, acc = o.acc | 0, op = Math.max(0, Math.min(1, o.op || 0)), sq = Math.max(0, Math.min(1, o.sq || 0)), t = o.t || 0, inh = op > 0.04, ie = o.exprIn ? inh : false, LK = o.look || [0, 0]; /* 2026-12-22 Aki「吸引時は表情が変わらない方がいい」：目・眉は ie（ふだんは変えない） */
+  const path = (pts) => { if ((pts.length - 2) % 6) console.warn('path', pts.length, pts.slice(0, 4)); g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) g.bezierCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pts[i + 4], pts[i + 5]); g.closePath(); };
+  const st = (col, w, fn) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); fn(); g.stroke(); };
+  const mir = (d, pts) => pts.map((v, i) => (i % 2 === 0 ? v * d : v));
+  const fillHair = (pts, lw) => { path(pts); g.fillStyle = HG; g.fill(); g.strokeStyle = P.hrl; g.lineWidth = lw || 2; g.stroke(); };
+  const ell = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+  const HG = g.createLinearGradient(0, -200, 0, 340); HG.addColorStop(0, P.hr0); HG.addColorStop(0.5, P.hr1); HG.addColorStop(1, P.hr2);
+  g.save();
+  if (!P.stone) { const gl = g.createRadialGradient(0, -20, 30, 0, -20, 320); gl.addColorStop(0, P.glow); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(-340, -360, 680, 720); }
+  /* ---- 後ろ髪（髪型ごと） ---- */
+  const backLong = (wide, wav) => fillHair([0, -186, 96, -186, 150, -120, 146, -30, 142, 40, 150 + wide * 0.3 + wav, 100, 150 + wide * 0.5, 170, 150 + wide * 0.6 - wav, 240, 146 + wide * 0.5, 280, 160 + wide * 0.7, 340, 90, 350, -90, 350, -160 - wide * 0.7, 340, -146 - wide * 0.5, 280, -150 - wide * 0.6 + wav, 240, -150 - wide * 0.5, 170, -150 - wide * 0.3 - wav, 100, -142, 40, -146, -30, -150, -120, -96, -186, 0, -186], 2.2);
+  if (hair === 0 || hair === 4 || hair === 9) backLong(10, 0);
+  else if (hair === 1) fillHair([0, -186, 96, -186, 146, -124, 144, -30, 144, 80, 146, 200, 148, 344, 60, 352, -60, 352, -148, 344, -146, 200, -144, 80, -144, -30, -146, -124, -96, -186, 0, -186], 2.2);
+  else if (hair === 2) { fillHair([0, -186, 96, -186, 148, -122, 142, -30, 138, 40, 146, 110, 150, 170, 80, 186, -80, 186, -150, 170, -146, 110, -138, 40, -142, -30, -148, -122, -96, -186, 0, -186], 2.2); }
+  else if (hair === 3) { ell(0, -194, 62, 44, P.hr1); st(P.hrl, 2, () => { g.ellipse(0, -194, 62, 44, 0, 0, Math.PI * 2); }); st(P.hrl, 1.6, () => { g.moveTo(-40, -200); g.quadraticCurveTo(0, -226, 40, -200); g.moveTo(-30, -180); g.quadraticCurveTo(0, -200, 34, -182); });
+    fillHair([0, -184, 92, -184, 140, -120, 132, -40, 128, 10, 118, 60, 96, 100, 40, 118, -40, 118, -96, 100, -118, 60, -128, 10, -132, -40, -140, -120, -92, -184, 0, -184], 2.2); }
+  else if (hair === 5) { fillHair([-40, -176, -110, -210, -196, -160, -200, -80, -206, 0, -180, 80, -196, 190, -170, 140, -154, 60, -160, -10, -164, -90, -120, -150, -40, -150, -40, -160, -40, -170, -40, -176], 2.2); /* ポニーテール（後ろで左へ流れる） */
+    fillHair([0, -184, 92, -184, 140, -120, 132, -40, 128, 10, 118, 60, 96, 96, 40, 114, -40, 114, -96, 96, -118, 60, -128, 10, -132, -40, -140, -120, -92, -184, 0, -184], 2.2); }
+  else if (hair === 6) fillHair([0, -190, 110, -192, 176, -120, 166, -30, 156, 30, 200, 70, 194, 140, 188, 200, 222, 230, 202, 300, 188, 340, 100, 352, -100, 352, -188, 340, -202, 300, -222, 230, -188, 200, -194, 140, -200, 70, -156, 30, -166, -30, -176, -120, -110, -192, -50, -194, 0, -190], 2.2);
+  else if (hair === 7) fillHair([0, -186, 100, -186, 150, -120, 146, -40, 144, 30, 140, 90, 112, 126, 60, 140, -60, 140, -112, 126, -140, 90, -144, 30, -146, -40, -150, -120, -100, -186, 0, -186], 2.2);
+  else if (hair === 8) { [-1, 1].forEach((d) => fillHair(mir(d, [100, -150, 170, -170, 224, -110, 214, -20, 206, 60, 236, 140, 216, 250, 196, 200, 182, 120, 180, 40, 176, -40, 150, -100, 108, -116, 104, -130, 102, -142, 100, -150]), 2.2));
+    fillHair([0, -184, 92, -184, 140, -120, 132, -40, 128, 10, 118, 60, 96, 96, 40, 114, -40, 114, -96, 96, -118, 60, -128, 10, -132, -40, -140, -120, -92, -184, 0, -184], 2.2); }
+  else if (hair === 10) { const hg2 = g.createLinearGradient(0, -210, 0, 340); hg2.addColorStop(0, P.cl0); hg2.addColorStop(1, P.cl1); g.fillStyle = hg2;
+    path([0, -206, 100, -206, 176, -150, 170, -40, 166, 60, 196, 170, 232, 360, 120, 380, -120, 380, -232, 360, -196, 170, -166, 60, -170, -40, -176, -150, -100, -206, 0, -206]); g.fill(); st(P.cll, 2.2, () => { g.moveTo(-232, 360); g.bezierCurveTo(-196, 170, -166, 60, -170, -40); g.bezierCurveTo(-176, -150, -100, -206, 0, -206); g.bezierCurveTo(100, -206, 176, -150, 170, -40); g.bezierCurveTo(166, 60, 196, 170, 232, 360); }); } /* フード（髪の代わりに布） */
+  else if (hair === 11) { fillHair([0, -190, 110, -194, 184, -160, 214, -96, 198, -50, 236, 10, 216, 60, 250, 130, 222, 170, 248, 250, 206, 300, 160, 352, 0, 356, -160, 352, -206, 300, -248, 250, -222, 170, -250, 130, -216, 60, -236, 10, -198, -50, -214, -96, -184, -160, -110, -194, 0, -190], 2.2);
+    st(P.hrs, 2.2, () => { [-1, 1].forEach((d) => { [[150, -120, 200, 20, 222, 200], [130, -60, 170, 80, 186, 300], [160, -20, 214, 100, 236, 240]].forEach(([a, b2, c, e, f, h]) => { g.moveTo(d * a, b2); g.bezierCurveTo(d * (a + 30), b2 + 70, d * c, e, d * f, h); }); }); }); } /* 風になびく髪の筋（広がる髪だけ。前は全部の髪型に出ていた） */
+  if (hair === 0 || hair === 1 || hair === 6 || hair === 11 || hair === 4 || hair === 9) st(P.hrs, 2, () => { [-1, 1].forEach((d) => { [[120, -50, 136, 80, 150, 240], [104, 20, 118, 140, 124, 300]].forEach(([a, b2, c, e, f, h]) => { g.moveTo(d * a, b2); g.bezierCurveTo(d * (a + 14), b2 + 70, d * (c - 4), e, d * f, h); }); }); }); /* 後ろ髪の流れ（交わらない） */
+  /* ---- 首・肩・衣（ふつうの体つき。肩幅は顔の約2.3倍） ---- */
+  const SG = g.createLinearGradient(0, 80, 0, 380); SG.addColorStop(0, P.sk1); SG.addColorStop(1, P.sk2); g.fillStyle = SG;
+  if (o.noBody) { g.beginPath(); g.moveTo(-29, 84); g.lineTo(-32, 150); g.lineTo(32, 150); g.lineTo(29, 84); g.closePath(); g.fill(); } else {
+  g.beginPath(); g.moveTo(-29, 84); g.lineTo(-31, 138); g.bezierCurveTo(-66, 158, -120, 168, -160, 186); /* 2026-12-22 首を短く太く */ g.bezierCurveTo(-192, 206, -204, 260, -208, 380); g.lineTo(208, 380); g.bezierCurveTo(204, 260, 192, 206, 160, 190); g.bezierCurveTo(120, 168, 66, 158, 31, 138); g.lineTo(29, 84); g.closePath(); g.fill();
+  { const ng = g.createLinearGradient(0, 88, 0, 132); ng.addColorStop(0, P.shd); ng.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = ng; g.fillRect(-32, 88, 64, 40); }
+  if (o.gulp > 0) { const gy = 96 + 46 * Math.min(1, o.gulp), gg = g.createRadialGradient(0, gy, 2, 0, gy, 24); gg.addColorStop(0, P.stone ? "rgba(255,255,255,0.35)" : "rgba(255,250,246,0.9)"); gg.addColorStop(0.6, P.stone ? "rgba(160,150,140,0.25)" : "rgba(210,170,160,0.35)"); gg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gg; g.beginPath(); g.ellipse(0, gy, 22, 16, 0, 0, Math.PI * 2); g.fill(); } /* 2026-12-22 ごくん：のどのふくらみが下へ動く */
+  st(P.sln, 2, () => { g.moveTo(-34, 176); g.quadraticCurveTo(-68, 170, -100, 180); g.moveTo(34, 176); g.quadraticCurveTo(68, 170, 100, 180); }); /* 鎖骨 */
+  if (hair !== 10) { const DG = g.createLinearGradient(0, 220, 0, 380); DG.addColorStop(0, P.dr0); DG.addColorStop(1, P.dr1); g.fillStyle = DG;
+    g.beginPath(); g.moveTo(-208, 380); g.lineTo(-176, 232); g.bezierCurveTo(-130, 226, -90, 246, -60, 266); g.quadraticCurveTo(0, 300, 60, 266); g.bezierCurveTo(90, 246, 130, 226, 176, 232); g.lineTo(208, 380); g.closePath(); g.fill();
+    st(P.ac, 3, () => { g.moveTo(-176, 232); g.bezierCurveTo(-130, 226, -90, 246, -60, 266); g.quadraticCurveTo(0, 300, 60, 266); g.bezierCurveTo(90, 246, 130, 226, 176, 232); }); }
+  st(P.ac, 1.8, () => { g.moveTo(-38, 156); g.quadraticCurveTo(0, 206, 38, 156); }); g.fillStyle = P.gem; g.beginPath(); g.moveTo(0, 206); g.bezierCurveTo(7, 214, 7, 222, 0, 226); g.bezierCurveTo(-7, 222, -7, 214, 0, 206); g.closePath(); g.fill(); /* 首飾り */ } /* noBody ここまで */
+  /* 三つ編み（前に垂らす）：ふくらみを順に重ねる */
+  const braid = (pts, r) => { for (let i = pts.length - 1; i >= 0; i--) { const [x, y] = pts[i], rr = r * (1 - i * 0.05); g.fillStyle = HG; g.beginPath(); g.ellipse(x, y, rr, rr * 0.72, i % 2 ? 0.5 : -0.5, 0, Math.PI * 2); g.fill(); g.strokeStyle = P.hrl; g.lineWidth = 1.6; g.stroke(); } };
+  /* ---- 顔 ---- */
+  const tilt = eye === 6 && ie ? -0.06 * sq : eye === 11 ? 0.05 : eye === 35 || eye === 41 ? 0.07 : 0; g.save(); g.translate(0, 40); g.rotate(tilt); g.translate(0, -40);
+  const FG = g.createRadialGradient(-18, -14, 12, 0, 0, 150); FG.addColorStop(0, P.sk0); FG.addColorStop(0.62, P.sk1); FG.addColorStop(1, P.sk2); g.fillStyle = FG;
+  path([0, -122, 52, -122, 82, -88, 81, -34, 81, 4, 77, 32, 63, 56, 47, 80, 23, 96, 0, 101, -23, 96, -47, 80, -63, 56, -77, 32, -81, 4, -81, -34, -82, -88, -52, -122, 0, -122]); g.fill(); /* 2026-12-21 あごまでを短く・細いあごに（大人びすぎない顔） */
+  if (false && P.blush) [-1, 1].forEach((d) => { const cg = g.createRadialGradient(d * 50, 34, 2, d * 50, 34, 28); cg.addColorStop(0, P.blush); cg.addColorStop(1, "rgba(240,160,165,0)"); g.fillStyle = cg; g.beginPath(); g.arc(d * 50, 34, 28, 0, Math.PI * 2); g.fill(); });
+  { const sh = g.createLinearGradient(0, -100, 0, -54); sh.addColorStop(0, P.shd); sh.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = sh; g.fillRect(-88, -102, 176, 50); }
+  const hidden = cover === 1 || cover === 2 || cover === 3 || cover === 4 || cover === 5;
+  /* 眉：[上げ, 内側の傾き（+で八の字・−で怒り）, 片方だけ上げ] */
+  const BR = [[0, 0, 0], [0, 0, 0], [-4, 0, 0], [-6, -2, 0], [-2, 0, 0], [0, 0, 0], [2, 1, 0], [-2, 6, 0], [-10, 0, 0], [0, -2, 1], [2, -7, 0], [-2, 0, 0], [0, -11, 1], [1, -11, 0], [-2, 3, 0], [0, -10, 0], [-4, 3, 0], [-2, 5, 0], [-4, 2, 0], [0, 0, 0], [0, 1, 0], [2, 0, 0], [-3, 5, 0], [-2, 4, 0], [-4, -3, 1], [-3, 9, 0], [-3, 10, 0], [3, 1, 0], [0, -1, 0], [-3, 0, 0], [-7, 3, 0], [1, -7, 0], [0, -2, 0], [-4, 5, 0], [-8, 2, 0], [-6, 1, 0], [0, -6, 0], [-2, 1, 1], [-3, 0, 1], [-3, 6, 0], [-4, 3, 0], [-6, 0, 1], [0, -2, 0], [0, -14, 0], [-4, 4, 0], [-10, 0, 0], [-3, 5, 0], [-5, 2, 0], [-2, 1, 0], [-1, -2, 0], [0, -6, 0], [-3, 3, 0], [3, 1, 0], [-3, 2, 0], [-3, 6, 0], [-5, 3, 0], [0, -5, 0], [-4, 9, 0], [-2, -8, 1], [-3, 6, 0], [-5, -3, 1], [1, -10, 0]][eye] || [0, 0, 0]; if (ie && eye >= 16 && eye <= 18) BR[0] = 0, BR[1] = -11; /* 2026-12-21 吸うと怒り眉へ（ギャップ） */
+  if (!hidden) [-1, 1].forEach((d) => { const up = BR[0] - (BR[2] && d > 0 ? 8 : 0) - (ie && eye === 0 ? 3 * sq : 0), ti = BR[1]; st(P.brow, 2.6, () => { g.moveTo(d * 64, -38 + up + ti * 0.3); g.quadraticCurveTo(d * 44, -52 + up, d * 18, -45 + up - ti); }); });
+  /* 目 */
+  const LN = P.line;
+  const eClosed = (cx) => { const d = Math.sign(cx); st(LN, 4, () => { g.moveTo(cx - d * 20, -18); g.quadraticCurveTo(cx - d * 2, -4, cx + d * 23, -17); }); st(LN, 2.4, () => { [0, 1, 2].forEach((k) => { const x = cx + d * (12 + k * 5), y = -11 - k * 2.6; g.moveTo(x, y); g.lineTo(x + d * (5 + k), y + 5 + k * 0.6); }); }); };
+  const eHappy = (cx) => st(LN, 3.6, () => { g.moveTo(cx - 19, -9); g.quadraticCurveTo(cx, -31, cx + 19, -9); });
+  const eSqueeze = (cx) => { const d = Math.sign(cx); st(LN, 3.6, () => { g.moveTo(cx - d * 15, -27); g.lineTo(cx + d * 13, -17); g.lineTo(cx - d * 15, -7); }); };
+  const eSleepy = (cx) => { st(LN, 3.4, () => { g.moveTo(cx - 20, -15); g.quadraticCurveTo(cx, -11, cx + 20, -15); }); st(P.sln, 2, () => { g.moveTo(cx - 14, -8); g.quadraticCurveTo(cx, -3, cx + 14, -8); }); };
+  const eYawn = (cx) => { const d = Math.sign(cx); st(LN, 3.6, () => { g.moveTo(cx - 20, -12); g.quadraticCurveTo(cx, -24, cx + 20, -12); }); ell(cx + d * 23, -7, 3.4, 5, P.tear || "rgba(170,225,240,0.9)"); };
+  /* ひらいた目：sz 大きさ、lid まぶたの下がり（0〜0.7）、up 目じりの上がり、hl ハイライトの数、tear 涙、small 黒目を小さく */
+  let EY = { cx: 40, d: 1, es: 1.22, oy: -7 };
+  const eOpen = (cx, sz, lid, up, hl, tear, small, fx) => { fx = fx || {}; const d = Math.sign(cx), W = 19 * sz, H = 17 * sz, cy = -14, gk = fx.follow ? 1.7 : 1, dy = (fx.dy || 0) + LK[1] * 4 * gk, gxs = (fx.gx || 0) + LK[0] * 5 * gk;
+    g.save(); g.beginPath(); g.ellipse(cx, cy + 1, W * 0.92, H, d * up * 0.12, 0, Math.PI * 2); g.clip();
+    ell(cx, cy + 1, W, H + 2, fx.dark ? "#2B1D33" : "#FFFFFF");
+    const ig = g.createLinearGradient(0, cy - H, 0, cy + H); ig.addColorStop(0, fx.odd ? P.oddA || "#A87A1E" : fx.dark ? P.eglow || P.iris1 : P.iris0); ig.addColorStop(1, fx.odd ? P.oddB || "#FFE08A" : P.iris1); g.fillStyle = ig; g.beginPath(); g.ellipse(cx + gxs, cy + 2 + dy, (fx.glass ? 14 : small ? 7 : 12.5) * sz, (small ? 8 : H * 0.95), 0, 0, Math.PI * 2); g.fill();
+    if (fx.nohl) { ell(cx + gxs, cy + 2 + dy, (small ? 7 : 12.5) * sz, (small ? 8 : H * 0.95), "rgba(20,0,20,0.32)"); st("rgba(20,0,20,0.45)", 1.6, () => { g.ellipse(cx + gxs, cy + 2 + dy, (small ? 6 : 10.5) * sz, (small ? 7 : H * 0.8), 0, 0, Math.PI * 2); }); } /* 光のない目：濃くして輪だけ */
+    if (fx.slit) ell(cx + gxs, cy + 2 + dy, 1.9 * sz, (small ? 6.5 : H * 0.78), P.pupil); else if (fx.pin) ell(cx + gxs, cy + 3 + dy, 1.7 * sz, 2.3 * sz, P.pupil); else if (fx.dil) ell(cx + gxs, cy + 3 + dy, 8 * sz, H * 0.62, P.pupil); else if (!fx.glass) ell(cx + gxs, cy + 3 + dy, (small ? 3 : 5) * sz, (small ? 3.6 : H * 0.42), P.pupil);
+    if (fx.ring) { st(P.stone ? "rgba(255,255,255,0.45)" : "rgba(255,250,220,0.85)", 1.8 * sz, () => { g.ellipse(cx + gxs, cy + 2 + dy, 8.6 * sz, H * 0.66, 0, 0, Math.PI * 2); }); } /* 光輪の瞳（黒目の中に光の輪） */
+    if (fx.glass) { st("rgba(255,255,255,0.55)", 2, () => { g.ellipse(cx + gxs, cy + 2 + dy, 9 * sz, H * 0.7, 0, Math.PI * 1.1, Math.PI * 1.45); }); } /* ガラス玉の目：瞳を描かず、弧の映りこみだけ */
+    if (fx.spark && !P.stone) { ell(cx + gxs - 5 * sz, cy - 5 * sz + dy, 5.4 * sz, 5.4 * sz, "#FFFFFF"); ell(cx + gxs + 5 * sz, cy + 5 * sz + dy, 3 * sz, 3 * sz, "#FFFFFF"); ell(cx + gxs + 6 * sz, cy - 7 * sz + dy, 2 * sz, 2 * sz, "#FFFFFF"); ell(cx + gxs - 6 * sz, cy + 8 * sz + dy, 1.6 * sz, 1.6 * sz, "#FFFFFF"); } /* 食べたくてたまらない目（丸い光をたくさん） */ /* 縦の瞳（獲物を見る目） */
+    if (fx.nohl || fx.glass || fx.spark) {} else if (P.stone) ell(cx - 3 + gxs, cy - 5 + dy, 3 * sz, 3 * sz, "rgba(255,255,255,0.55)"); else { ell(cx - 4 * sz + gxs, cy - 6 * sz + dy, 4.2 * sz, 4.2 * sz, "#FFFFFF"); if (hl > 1) ell(cx + 5 * sz + gxs, cy + 6 * sz + dy, 2 * sz, 2 * sz, "#FFFFFF"); if (hl > 2) ell(cx + 4 * sz + gxs, cy - 8 * sz + dy, 1.6 * sz, 1.6 * sz, "#FFFFFF"); }
+    const skin = () => { const u0 = (-18 - (EY.cx - 2 * EY.d)) / EY.es + EY.cx, v0 = (-14 - EY.oy) / EY.es - 14, gr = g.createRadialGradient(u0, v0, 12 / EY.es, u0, v0, 150 / EY.es); gr.addColorStop(0, P.sk0); gr.addColorStop(0.62, P.sk1); gr.addColorStop(1, P.sk2); return gr; }; /* 2026-12-22 まぶたは顔と同じグラデーションで塗る（一色だとクマに見えた） */
+    if (lid > 0) { g.fillStyle = skin(); g.beginPath(); g.moveTo(cx - W - 4, cy - H - 6); g.lineTo(cx + W + 4, cy - H - 6); g.lineTo(cx + W + 4, cy - H + 2 * H * lid - d * up * (fx.ang || 4)); g.quadraticCurveTo(cx, cy - H + 2 * H * lid + 4, cx - W - 4, cy - H + 2 * H * lid + d * up * (fx.ang || 4)); g.closePath(); g.fill(); }
+    if (fx.low) { /* 2026-12-22 Aki「目細めているキャラとかクマが不自然だし老けて見える」：下まぶたを上げる形は使わない（印も外した） */ g.fillStyle = skin(); g.beginPath(); g.moveTo(cx - W - 4, cy + H + 6); g.lineTo(cx + W + 4, cy + H + 6); g.lineTo(cx + W + 4, cy + H - 2 * H * fx.low + 4); g.quadraticCurveTo(cx, cy + H - 2 * H * fx.low - 6, cx - W - 4, cy + H - 2 * H * fx.low + 4); g.closePath(); g.fill(); } /* 下まぶたを上げる（目が笑う） */
+    g.restore();
+    const ly = cy - H + 2 * H * lid, ag = lid > 0 && fx.ang ? up * (fx.ang - 4) : 0; st(LN, 4.2, () => { g.moveTo(cx - d * W * 0.95, ly + H * (lid > 0 ? 0.25 : 0.5) + ag); g.quadraticCurveTo(cx, ly - (lid > 0 ? 3 : 7), cx + d * W * 1.05, ly + H * (lid > 0 ? 0.15 : 0.35) - up * 6 - ag); }); /* 上のまつげの線 */
+    st(LN, 2.4, () => { const ex = cx + d * W * 1.02, ey = ly + H * (lid > 0 ? 0.15 : 0.35) - up * 6; g.moveTo(ex, ey); g.lineTo(ex + d * (6 + up * 3), ey - 5 - up * 2); }); /* 目じりのはね */
+    { const lo = fx.low ? -2 * H * fx.low + 2 : 0; st(fx.low ? "rgba(150,120,110,0.35)" : P.sln, fx.low ? 1.4 : 1.8, () => { g.moveTo(cx - d * W * 0.5, cy + H + 1 + lo); g.quadraticCurveTo(cx + d * W * 0.2, cy + H + 3 + lo, cx + d * W * 0.85, cy + H - 3 + lo); }); } /* 下まつげ */
+    if (fx.sweat) { g.fillStyle = P.tear || "rgba(160,220,245,0.95)"; const sx = cx + d * (W + 12), sy = cy - H - 4; g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(sx + 6, sy + 9, sx + 6, sy + 15, sx, sy + 17); g.bezierCurveTo(sx - 6, sy + 15, sx - 6, sy + 9, sx, sy); g.fill(); } /* 汗 */
+    if (tear) { g.fillStyle = P.tear || "rgba(160,220,245,0.95)"; g.beginPath(); g.moveTo(cx + d * W * 0.7, cy + H); g.bezierCurveTo(cx + d * W * 0.7 + 5, cy + H + 7, cx + d * W * 0.7 + 4, cy + H + 12, cx + d * W * 0.7, cy + H + 13); g.bezierCurveTo(cx + d * W * 0.7 - 4, cy + H + 12, cx + d * W * 0.7 - 5, cy + H + 7, cx + d * W * 0.7, cy + H); g.fill(); } };
+  if (!hidden) [-1, 1].forEach((d) => { const cx = d * 40, es = o.young ? 1.34 : 1.22; EY = { cx, d, es, oy: o.young ? -4 : -7 }; g.save(); g.translate(cx - d * 2, o.young ? -4 : -7); g.scale(es, es); g.translate(-cx, 14); /* young：童顔（目を少し大きく・低く。体つきは大人のまま） */ /* 2026-12-21 目を大きく・少し下へ */
+    switch (eye) {
+      case 0: eClosed(cx); break;
+      case 1: eOpen(cx, 1, ie ? 0.15 : 0.28, 0, 2, false); break;
+      case 2: eOpen(cx, 1.12, 0, 0, 3, false); break;
+      case 3: eOpen(cx, 1, ie ? 0.2 : 0.38, 1, 2, false); break;
+      case 4: (ie && sq > 0.5 ? eSqueeze : eHappy)(cx); break;
+      case 5: if (ie && sq > 0.5) eOpen(cx, 1.12, 0, 0, 2, false, true); else if (d < 0) eOpen(cx, 1.05, 0, 0, 2, false); else eHappy(cx); break;
+      case 6: (ie && sq > 0.5 ? eYawn : eSleepy)(cx); break;
+      case 7: eOpen(cx, 1.12, 0.05, -0.5, 3, d > 0); break;
+      case 8: eOpen(cx, 1.15, 0, 0, 2, false, true); break;
+      case 9: eOpen(cx, 1, d > 0 ? 0.3 : 0.45, 0.6, 2, false); break;
+      case 10: (ie && sq > 0.5 ? eSqueeze : (c2) => eOpen(c2, 1, 0.35, -0.6, 2, false))(cx); break;
+      case 11: if (d > 0) eSqueeze(cx); else eOpen(cx, 1.05, 0, 0, 2, false); break;
+      /* 2026-12-21 スリルの目（Aki「加虐的で本当に食べそう」「残酷」「ミステリアス」） */
+      case 12: if (ie) eOpen(cx, 1.06, 0.3, 0.9, 1, false, true, { dy: 3, ang: 10 }); else eOpen(cx, 1, 0.32, 0.9, 1, false, false, { dy: 3, ang: 10 }); break; /* 見下す（吸うと黒目が小さく） */
+      case 13: eOpen(cx, 1.04, 0.3, 0.8, 1, false, false, { ang: 10 }); break; /* 鋭い目（三白眼は極端なのでやめた） */
+      case 14: eOpen(cx, ie ? 1.14 : 1.08, ie ? 0 : 0.12, 0, 0, false, false, { nohl: 1 }); break; /* 光のない目 */
+      case 15: eOpen(cx, ie ? 1.12 : 1.05, ie ? 0.12 : 0.34, 0.9, 1, false, false, { slit: 1, ang: 9 }); break; /* 縦の瞳 */
+      case 16: if (ie) eOpen(cx, 1.12, 0, 0.4, 0, false, true, { nohl: 1 }); else eOpen(cx, 1, 0.66, 0.6, 0, false); break; /* 細目で笑う → 吸うと見ひらく */
+      case 17: if (ie) eOpen(cx, 1.08, 0.26, 0.9, 0, false, true, { nohl: 1, ang: 10 }); else eOpen(cx, 1.12, 0, -0.5, 3, false); break; /* 純真 → 吸うと豹変 */
+      case 18: if (ie) eOpen(cx, 1.1, 0.1, 0.8, 1, false, false, { slit: 1 }); else eHappy(cx); break; /* にっこり → 吸うと縦の瞳 */
+      /* 2026-12-22 3回目（Aki「無表情とか善意とかやさしさとかにやにやとか、いやいや吸い込む顔、日常・業務で吸い込む顔、食べたくて仕方なさそうな顔、残酷そうな顔」「目が重要」） */
+      case 19: eOpen(cx, 1.04, 0.14, 0, 1, false); break; /* 無表情 */
+      case 20: eOpen(cx, 1.14, 0.02, 0, 0, false, false, { glass: 1 }); break; /* ガラス玉の目 */
+      case 21: eOpen(cx, 1, 0.3, 0, 1, false); break; /* 半目の無表情 */
+      case 22: eOpen(cx, 1.08, 0.12, -0.7, 3, false, false, {}); break; /* やさしいタレ目 */
+      case 23: eOpen(cx, 1.06, 0.16, -0.5, 3, false); break; /* 善意の微笑み（目は細めない） */
+      case 24: eOpen(cx, 1.04, 0.24, 0.5, 2, false, false, { ang: 7 }); break; /* にやにや */
+      case 25: eOpen(cx, 1, 0.2, -0.3, 2, false, false, { sweat: d > 0 }); break; /* いやいや（こっちを見たまま・汗）。2026-12-22 目をそらすのはやめた */
+      case 26: eOpen(cx, 1.06, 0.18, -0.4, 3, d > 0, false); break; /* いやいや（涙目。こっちを見たまま） */
+      case 27: eOpen(cx, 1, 0.32, -0.2, 2, false); break; /* 日常（だるそう・よそ見） */
+      case 28: eOpen(cx, 1, 0.22, 0.3, 1, false); break; /* 業務（すまし顔） */
+      case 29: eHappy(cx); break; /* 営業スマイル */
+      case 30: eOpen(cx, 1.14, 0, 0, 3, false, false, { spark: 1 }); break; /* 食べたくてたまらない */
+      case 31: eOpen(cx, 1.02, 0.3, 0.6, 1, false, false, { ang: 8, dy: 3 }); break; /* 残酷（冷たく見下ろす）。2026-12-22 三白眼は極端なので黒目はふつうの大きさ */
+      case 32: eOpen(cx, 1.1, 0.04, 0.2, 2, false, true, { follow: 1 }); break; /* じっと見る（目が追ってくる） */
+      /* 2026-12-22 4回目（Aki「引き続き新しい表情の多様性の候補が見たい」「目が重要」）。目を細めない・目をそらさない・涙なし */
+      case 33: eOpen(cx, 1.1, 0.16, -0.4, 3, false, false, { dy: -3 }); break; /* うっとり */
+      case 34: eOpen(cx, 1.16, 0, 0, 3, false, false, { spark: 1 }); break; /* わくわく */
+      case 35: eOpen(cx, 1.12, 0, 0, 2, false, true); break; /* きょとん（首かしげ） */
+      case 36: eOpen(cx, 1.04, 0.16, 0.3, 2, false); break; /* ふくれっ面 */
+      case 37: eOpen(cx, 1.02, 0.2, 0.2, 2, false); break; /* 余裕の微笑み */
+      case 38: if (d > 0) eHappy(cx); else eOpen(cx, 1.08, 0.06, 0.3, 3, false); break; /* 小悪魔のウインク */
+      case 39: eOpen(cx, 1.06, 0.2, -0.6, 3, false, false, { dy: 4 }); break; /* 慈悲（やさしく見下ろす） */
+      case 40: eOpen(cx, 1.12, 0, 0, 2, false, false, { dil: 1 }); break; /* はらぺこ（瞳孔が開く） */
+      case 41: eOpen(cx, 1.12, 0, 0, 3, false); break; /* 好奇心（首かしげ） */
+      case 42: eOpen(cx, 1, 0.2, 0.4, 1, false); break; /* 冷静 */
+      case 43: eOpen(cx, 1.08, 0.08, 0.8, 1, false, false, { pin: 1 }); break; /* 怒り */
+      case 44: eOpen(cx, 1.12, 0, 0, 0, false, false, { nohl: 1, pin: 1 }); break; /* 狂気の笑み */
+      case 45: eOpen(cx, 1.18, 0, 0, 2, false, true); break; /* 驚き */
+      case 46: eHappy(cx); break; /* あらあら（母性） */
+      case 47: eOpen(cx, 1.16, 0, -0.3, 3, false, false, { spark: 1 }); break; /* 無邪気 */
+      case 48: eOpen(cx, 1.1, 0.1, 0, 1, false, false, { ring: 1 }); break; /* 光輪の瞳（神秘） */
+      case 49: eOpen(cx, 1.08, 0.12, 0.3, 2, false, false, { odd: d > 0 }); break; /* オッドアイ */
+      case 50: eOpen(cx, 1.06, 0.16, 0.7, 1, false, false, { dark: 1 }); break; /* 魔性の瞳（黒い白目） */
+      case 51: eOpen(cx, 1.1, 0.08, -0.5, 2, false, false, { glass: 1 }); break; /* ぽやぽや */
+      case 52: eOpen(cx, 1, 0.26, -0.2, 1, false); break; /* 退屈（はぁ） */
+      case 53: eOpen(cx, 1.04, 0.12, 0, 1, false, false, { nohl: 1 }); break; /* 目が笑っていない営業スマイル */
+      case 54: eOpen(cx, 1.06, 0.14, -0.6, 0, false, false, { nohl: 1 }); break; /* 慈愛＋光のない目 */
+      case 55: eOpen(cx, 1.08, 0.08, -0.2, 3, false); break; /* 目を開けたままにっこり */
+      case 56: eOpen(cx, 1.1, 0.12, 0.6, 1, false, false, { pin: 1 }); break; /* 獲物を待つ（瞳孔が点） */
+      case 57: eOpen(cx, 1.04, 0.22, -0.4, 2, false, false, { dy: 4 }); break; /* 恥ずかしい（目を伏せる。そらさない） */
+      /* 2026-12-22 Aki「おなかさする直前は勝ち誇ったような顔とか満足げな顔とか目を下に向けながらどや顔とか加虐的な顔」：おなかをさする前の一瞬だけの顔 */
+      case 58: eOpen(cx, 1.04, 0.26, 0.7, 1, false, false, { ang: 8, dy: 1 }); break; /* 勝ち誇る（片眉を上げてまっすぐ見る） */
+      case 59: eHappy(cx); break; /* 満足げ（にっこり目を閉じる） */
+      case 60: eOpen(cx, 1.04, 0.34, 0.5, 1, false, false, { dy: 6 }); break; /* 目を下に向けてどや顔（おなかを見る） */
+      case 61: eOpen(cx, 1.06, 0.24, 0.9, 1, false, false, { ang: 10, dy: 4, pin: 1 }); break; /* 加虐的（見下ろす・瞳孔が点） */ } g.restore(); });
+  if (o.shade && !hidden) { g.save(); path([0, -122, 52, -122, 82, -88, 81, -34, 81, 4, 77, 32, 63, 56, 47, 80, 23, 96, 0, 101, -23, 96, -47, 80, -63, 56, -77, 32, -81, 4, -81, -34, -82, -88, -52, -122, 0, -122]); g.clip();
+    const sg3 = g.createLinearGradient(0, -110, 0, 26); sg3.addColorStop(0, P.shade || "rgba(30,10,40,0.7)"); sg3.addColorStop(0.75, P.shade || "rgba(30,10,40,0.7)"); sg3.addColorStop(1, "rgba(30,10,40,0)"); g.fillStyle = sg3; g.fillRect(-90, -130, 180, 160); g.restore(); } /* 顔の上半分に影（まんがの「影がさす」） */
+  if (o.glow) [-1, 1].forEach((d) => { const gx = d * 38, rg = g.createRadialGradient(gx, -5, 0, gx, -5, 16); rg.addColorStop(0, P.eglow || "rgba(255,120,150,0.95)"); rg.addColorStop(1, "rgba(255,120,150,0)"); g.fillStyle = rg; g.beginPath(); g.arc(gx, -5, 16, 0, Math.PI * 2); g.fill(); ell(gx, -5, 2.6, ie ? 2 : 4.4, "rgba(255,240,240,0.95)"); }); /* 光る目 */
+  /* 鼻 */
+  st(P.nose, 2, () => { g.moveTo(4, 22); g.quadraticCurveTo(7, 28, 2, 32); }); /* 2026-12-21 鼻は小さな影だけ */
+  /* 口 */
+  const MY = 58, M = o.mouth || "smile"; const MS = 0.875 * (o.ms || 1); /* 2026-12-22 Aki「大き目が普通の大きさに見える」：ふつう（1.0）を前の 1.25 倍の大きさに */ g.save(); g.translate(0, MY); g.scale(MS, MS); g.translate(0, -MY); /* 2026-12-22 Aki「キャラによって口の大きさを変えてもいいかも（判定は同じ）」：ms は見た目だけの倍率。吸いこむ判定は変えない */ /* 2026-12-21 口は小さく（口紅のような厚い唇にしない） */
+  const lipsRestOld = (sm, dx) => { g.save(); g.translate(dx || 0, 0); g.fillStyle = P.lip; g.beginPath(); g.moveTo(-20, MY); g.bezierCurveTo(-11, MY + 10 + 2 * sm, 11, MY + 10 + 2 * sm, 20, MY); g.bezierCurveTo(10, MY + 4, -10, MY + 4, -20, MY); g.closePath(); g.fill();
+    g.fillStyle = P.lipU; g.beginPath(); g.moveTo(-21, MY); g.bezierCurveTo(-12, MY - 6, -5, MY - 6, 0, MY - 3); g.bezierCurveTo(5, MY - 6, 12, MY - 6, 21, MY); g.bezierCurveTo(10, MY + 1 - 3 * sm, -10, MY + 1 - 3 * sm, -21, MY); g.closePath(); g.fill();
+    st(P.lipD, 1.7, () => { g.moveTo(-22, MY - 1 - sm); g.bezierCurveTo(-10, MY + 2 - 3 * sm, 10, MY + 2 - 3 * sm, 22, MY - 1 - sm); }); if (!P.stone) st("rgba(255,240,240,0.8)", 1.6, () => { g.moveTo(-6, MY + 6); g.quadraticCurveTo(0, MY + 7.5, 6, MY + 6); }); g.restore(); };
+  const lipsRest = (sm, dx) => { g.save(); g.translate(dx || 0, 0); g.globalAlpha = 0.6; g.fillStyle = P.lip; g.beginPath(); g.moveTo(-9, MY + 4); g.quadraticCurveTo(0, MY + 10 + 2 * sm, 9, MY + 4); g.quadraticCurveTo(0, MY + 6, -9, MY + 4); g.closePath(); g.fill(); g.globalAlpha = 1;
+    st(P.lipD, 2.8, () => { g.moveTo(-18, MY - 1 - 3 * sm); g.quadraticCurveTo(0, MY + 4 + 3 * sm, 18, MY - 1 - 3 * sm); }); g.restore(); };
+  const inside = (fn) => { const mg = g.createRadialGradient(0, MY, 1, 0, MY + 4, 30); mg.addColorStop(0, P.m0); mg.addColorStop(1, P.m1); g.fillStyle = mg; fn(); g.fill(); };
+  if (!inh) {
+    if (M === "smile") lipsRest(0.7);
+    else if (M === "smirk") { st(P.lipD, 2.4, () => { g.moveTo(-16, MY + 2); g.bezierCurveTo(-4, MY + 6, 10, MY + 4, 20, MY - 5); }); g.fillStyle = P.lip; g.beginPath(); g.moveTo(-14, MY + 4); g.bezierCurveTo(-4, MY + 10, 8, MY + 9, 16, MY + 1); g.bezierCurveTo(8, MY + 6, -4, MY + 7, -14, MY + 4); g.fill(); }
+    else if (M === "open") { g.fillStyle = P.lip; g.beginPath(); g.moveTo(-21, MY - 2); g.bezierCurveTo(-8, MY + 2, 8, MY + 2, 21, MY - 2); g.bezierCurveTo(16, MY + 20, -16, MY + 20, -21, MY - 2); g.fill();
+      inside(() => { g.beginPath(); g.moveTo(-17, MY); g.bezierCurveTo(-6, MY + 3, 6, MY + 3, 17, MY); g.bezierCurveTo(12, MY + 15, -12, MY + 15, -17, MY); g.closePath(); }); ell(1, MY + 11, 8, 4, P.tongue); }
+    else if (M === "cat") st(P.lipD, 2.4, () => { g.moveTo(-16, MY - 2); g.quadraticCurveTo(-8, MY + 7, 0, MY - 1); g.quadraticCurveTo(8, MY + 7, 16, MY - 2); });
+    else if (M === "pout") { g.fillStyle = P.lip; g.beginPath(); g.moveTo(-9, MY + 1); g.bezierCurveTo(-8, MY - 6, 6, MY - 7, 9, MY); g.bezierCurveTo(9, MY + 8, -6, MY + 9, -9, MY + 1); g.fill(); st(P.lipD, 1.6, () => { g.moveTo(-7, MY + 1); g.quadraticCurveTo(0, MY + 3, 7, MY + 1); }); }
+    else if (M === "small") { g.fillStyle = P.lip; g.beginPath(); g.moveTo(-8, MY); g.bezierCurveTo(-8, MY - 8, 7, MY - 9, 8, MY + 1); g.bezierCurveTo(8, MY + 10, -7, MY + 10, -8, MY); g.fill(); inside(() => { g.beginPath(); g.moveTo(-5, MY + 1); g.bezierCurveTo(-5, MY - 4, 4, MY - 5, 5, MY + 1); g.bezierCurveTo(5, MY + 6, -4, MY + 6, -5, MY + 1); g.closePath(); }); }
+    else if (M === "tongue") { lipsRest(0.9); g.fillStyle = P.tongue; g.beginPath(); g.moveTo(4, MY + 4); g.bezierCurveTo(5, MY + 14, 15, MY + 15, 15, MY + 5); g.closePath(); g.fill(); }
+    else if (M === "flat") st(P.lipD, 2.4, () => { g.moveTo(-14, MY + 1); g.quadraticCurveTo(0, MY + 3, 14, MY + 1); });
+    else if (M === "grin") { st(P.lipD, 2.8, () => { g.moveTo(-26, MY - 9); g.bezierCurveTo(-14, MY + 6, 12, MY + 7, 27, MY - 11); }); st(P.lipD, 2, () => { g.moveTo(-26, MY - 9); g.lineTo(-29, MY - 13); g.moveTo(27, MY - 11); g.lineTo(30, MY - 15); }); g.globalAlpha = 0.5; g.fillStyle = P.lip; g.beginPath(); g.moveTo(-8, MY + 6); g.quadraticCurveTo(0, MY + 11, 8, MY + 6); g.closePath(); g.fill(); g.globalAlpha = 1; } /* にたぁ（口角が高く上がる） */
+    else if (M === "mona") { st(P.lipD, 2.2, () => { g.moveTo(-13, MY + 1); g.bezierCurveTo(-5, MY + 3, 5, MY + 3, 14, MY - 1); }); g.globalAlpha = 0.45; g.fillStyle = P.lip; g.beginPath(); g.moveTo(-6, MY + 5); g.quadraticCurveTo(0, MY + 8, 6, MY + 5); g.closePath(); g.fill(); g.globalAlpha = 1; } /* かすかな微笑み */
+    else if (M === "frown") st(P.lipD, 2.6, () => { g.moveTo(-15, MY + 4); g.bezierCurveTo(-6, MY - 2, 6, MY - 2, 15, MY + 4); }) /* への字 */;
+    else if (M === "wavy") st(P.lipD, 2.4, () => { g.moveTo(-15, MY + 1); g.bezierCurveTo(-10, MY - 4, -5, MY - 4, 0, MY + 1); g.bezierCurveTo(5, MY + 6, 10, MY + 6, 15, MY + 1); }) /* いやいや（波うつ口） */;
+    else if (M === "drool") { st(P.lipD, 2.6, () => { g.moveTo(-18, MY - 1); g.bezierCurveTo(-6, MY + 5, 6, MY + 4, 16, MY - 3); }); g.fillStyle = P.tongue; g.beginPath(); g.moveTo(14, MY - 1); g.bezierCurveTo(17, MY - 6, 24, MY - 12, 30, MY - 11); g.bezierCurveTo(33, MY - 10, 32, MY - 6, 28, MY - 4); g.bezierCurveTo(24, MY - 1, 20, MY + 2, 16, MY + 2); g.closePath(); g.fill();
+      g.fillStyle = P.tear || "rgba(200,235,250,0.9)"; g.beginPath(); g.moveTo(-17, MY); g.bezierCurveTo(-13, MY + 7, -13, MY + 12, -17, MY + 14); g.bezierCurveTo(-21, MY + 12, -21, MY + 7, -17, MY); g.fill(); } /* じゅるり：舌先は口の端（なめる）、反対の端によだれ一滴 */
+    else if (M === "lick") { st(P.lipD, 2.6, () => { g.moveTo(-18, MY); g.bezierCurveTo(-6, MY + 5, 6, MY + 4, 16, MY - 3); }); g.fillStyle = P.tongue; g.beginPath(); g.moveTo(14, MY - 1); g.bezierCurveTo(17, MY - 6, 24, MY - 12, 30, MY - 11); g.bezierCurveTo(33, MY - 10, 32, MY - 6, 28, MY - 4); g.bezierCurveTo(24, MY - 1, 20, MY + 2, 16, MY + 2); g.closePath(); g.fill(); st("rgba(150,60,80,0.45)", 1.1, () => { g.moveTo(18, MY - 1); g.quadraticCurveTo(23, MY - 6, 29, MY - 8); }); } /* 舌なめずり：口の端から舌先を出して、上唇の端をなめる（2026-12-22 Aki「舌は中央ではなく側面」）。歯は描かない */ }
+  else { const MI = o.mouthIn === "lick" ? "o" : o.mouthIn || "o", /* 2026-12-22 Aki「口を開けたまま舌なめずりはしない」：開けた口ではなめない */ comic = eye >= 4 && eye !== 9 && eye < 12, yawn = eye === 6 ? sq : 0, w = (comic ? 14 : 13) + (comic ? 12 : 10) * op + 5 * yawn + (MI === "wide" ? 9 * op : MI === "lick" ? 5 * op : 0), h = (comic ? 4 : 3) + (comic ? 15 : 10) * op + 18 * yawn + (MI === "wide" ? 5 * op : MI === "lick" ? 3 * op : 0), cy = MY + 1 + 2 * op + 7 * yawn;
+    /* 2026-12-22 Aki「もう少し口を開けた時かわいくして（口の形かな）」：アニメの「あ」の形。上は浅い弧、下は丸く深く、幅は高さの約1.5倍。唇の輪は描かず細い線だけ、舌は下に少し。左右はわずかに違える（円にしない） */
+    const W = 8 + 5 * op + (MI === "wide" ? 3 * op : MI === "lick" ? 1.5 * op : 0) + 3 * yawn, H = 10 + 12 * op + (MI === "wide" ? 2 * op : 0) + 12 * yawn, top = MY - 2 + yawn * 3;
+    const mp = () => { g.beginPath(); g.moveTo(-W, top + H * 0.06); g.bezierCurveTo(-W * 0.45, top - H * 0.16, W * 0.45, top - H * 0.18, W * 1.03, top + H * 0.03); g.bezierCurveTo(W * 1.1, top + H * 0.62, W * 0.55, top + H * 1.03, W * 0.04, top + H * 1.05); g.bezierCurveTo(-W * 0.56, top + H * 1.01, -W * 1.07, top + H * 0.6, -W, top + H * 0.06); g.closePath(); };
+    const mg = g.createLinearGradient(0, top, 0, top + H); mg.addColorStop(0, P.m0); mg.addColorStop(1, P.m1); g.fillStyle = mg; mp(); g.fill();
+    if (MI !== "lick") { g.save(); mp(); g.clip(); ell(W * 0.1, top + H * 1.0, W * 0.72, H * 0.38, P.tongue); g.restore(); } /* 2026-12-22 なめるときは下の舌を描かない（Aki「舌が２個あって異常」）。舌は1枚だけ */
+    g.strokeStyle = P.lipD; g.lineWidth = 1.7; g.lineJoin = "round"; mp(); g.stroke();
+    if (MI === "lick") { g.save(); g.beginPath(); g.rect(-W * 3, top - 20, W * 6, H + 26); g.clip(); g.fillStyle = P.tongue; g.beginPath(); g.moveTo(-W * 0.55, top + H * 1.02); g.bezierCurveTo(-W * 0.2, top + H * 0.62, W * 0.3, top + H * 0.5, W * 0.62, top + H * 0.22); g.bezierCurveTo(W * 0.86, top + H * 0.02, W * 1.02, top - 7, W * 1.24, top - 4); g.bezierCurveTo(W * 1.42, top - 1, W * 1.3, top + H * 0.3, W * 1.02, top + H * 0.5); g.bezierCurveTo(W * 0.86, top + H * 0.78, W * 0.62, top + H * 1.06, W * 0.1, top + H * 1.1); g.closePath(); g.fill(); g.restore();
+      st("rgba(150,60,80,0.45)", 1.1, () => { g.moveTo(W * 0.2, top + H * 0.82); g.quadraticCurveTo(W * 0.75, top + H * 0.42, W * 1.12, top - 1); }); } /* 舌で上唇の端をなめる：口の中の舌がそのまま端までのびる1枚の舌 */ }
+  g.restore(); /* 口の縮小 */
+  /* ---- 目を隠すもの ---- */
+  const sw = Math.sin(t * 1.6) * 2;
+  if (cover === 1) { [-1, 1].forEach((d) => { g.fillStyle = P.cl1; g.beginPath(); g.moveTo(d * 96, -70); g.bezierCurveTo(d * 130, -10, d * 126, 80, d * (150 + sw), 190); g.bezierCurveTo(d * 136, 198, d * 120, 196, d * (108 + sw), 186); g.bezierCurveTo(d * 102, 100, d * 104, 20, d * 84, -40); g.closePath(); g.fill(); });
+    const vg = g.createLinearGradient(0, -110, 0, 30); vg.addColorStop(0, P.cl1); vg.addColorStop(0.7, P.cl0); vg.addColorStop(1, P.cl1); g.fillStyle = vg;
+    g.beginPath(); g.moveTo(-100, -84); g.bezierCurveTo(-60, -112, 62, -112, 102, -84); g.bezierCurveTo(110, -50, 110, -20, 108 + sw, 4); g.bezierCurveTo(70, 14, 36, 26, 0, 28 + sw * 0.5); g.bezierCurveTo(-36, 26, -70, 14, -106 - sw, 4); g.bezierCurveTo(-108, -20, -108, -50, -100, -84); g.closePath(); g.fill();
+    [[-62, 0.16], [-8, 0.12], [48, 0.14]].forEach(([x, a]) => { const fg2 = g.createLinearGradient(x - 22, 0, x + 22, 0); fg2.addColorStop(0, "rgba(90,80,110,0)"); fg2.addColorStop(0.5, `rgba(90,80,110,${a})`); fg2.addColorStop(1, "rgba(90,80,110,0)"); g.fillStyle = fg2; g.beginPath(); g.moveTo(x - 10, -96); g.quadraticCurveTo(x - 14, -40, x - 22, 22); g.lineTo(x + 22, 22); g.quadraticCurveTo(x + 14, -40, x + 10, -96); g.closePath(); g.fill(); });
+    st(P.ac, 3.4, () => { g.moveTo(-106 - sw, 4); g.bezierCurveTo(-70, 14, -36, 26, 0, 28 + sw * 0.5); g.bezierCurveTo(36, 26, 70, 14, 108 + sw, 4); }); }
+  if (cover === 2) { const bg = g.createLinearGradient(0, -44, 0, 0); bg.addColorStop(0, P.cl0); bg.addColorStop(1, P.cl1); g.fillStyle = bg;
+    g.beginPath(); g.moveTo(-96, -40); g.bezierCurveTo(-40, -50, 40, -50, 98, -40); g.lineTo(100, -6); g.bezierCurveTo(40, -14, -40, -14, -98, -6); g.closePath(); g.fill(); st(P.cll, 2, () => { g.moveTo(-96, -40); g.bezierCurveTo(-40, -50, 40, -50, 98, -40); g.moveTo(-98, -6); g.bezierCurveTo(-40, -14, 40, -14, 100, -6); });
+    st(P.ac, 1.6, () => { g.moveTo(-94, -34); g.bezierCurveTo(-40, -43, 40, -43, 96, -34); g.moveTo(-96, -12); g.bezierCurveTo(-40, -20, 40, -20, 98, -12); }); } /* 目隠しの布（結び目は髪の後ろ。顔の外へ布の端を垂らす） */
+  if (cover === 4) { g.fillStyle = P.lace; g.beginPath(); g.moveTo(-100, -86); g.bezierCurveTo(-60, -114, 62, -114, 102, -86); g.lineTo(106, 2); for (let i = 0; i < 8; i++) { const x0 = 106 - i * 26.5, x1 = x0 - 26.5; g.quadraticCurveTo((x0 + x1) / 2, 18 + (i % 2) * 2, x1, 2); } g.closePath(); g.fill();
+    g.fillStyle = P.laceD; for (let r = 0; r < 5; r++) for (let c = 0; c < 9; c++) { const x = -88 + c * 22 + (r % 2) * 11, y = -84 + r * 18; if (Math.abs(x) < 104) { g.beginPath(); g.arc(x, y, 3.4, 0, Math.PI * 2); g.fill(); } }
+    st(P.ac, 2, () => { g.moveTo(106, 2); for (let i = 0; i < 8; i++) { const x0 = 106 - i * 26.5, x1 = x0 - 26.5; g.quadraticCurveTo((x0 + x1) / 2, 18 + (i % 2) * 2, x1, 2); } }); } /* レース：小さな丸の模様、裾は波 */
+  /* ---- 前髪・顔まわりの髪 ---- */
+  const crown = () => { path([-100, -58, -106, -150, -42, -182, 6, -182, 62, -182, 108, -150, 100, -58, 88, -100, 52, -124, 6, -126, -42, -124, -86, -104, -100, -58]); g.fillStyle = HG; g.fill(); st(P.hrl, 2.2, () => { g.moveTo(-100, -58); g.bezierCurveTo(-106, -150, -42, -182, 6, -182); g.bezierCurveTo(62, -182, 108, -150, 100, -58); }); };
+  const curtain = () => { crown(); [[4, -128, -30, -122, -70, -100, -88, -56, -92, -44, -91, -30, -87, -16, -80, -40, -66, -62, -44, -76, -28, -86, -10, -96, 4, -128], [8, -128, 40, -122, 76, -100, 90, -56, 94, -44, 93, -30, 89, -18, 82, -40, 70, -62, 48, -76, 34, -86, 18, -98, 8, -128]].forEach((p) => fillHair(p, 2)); };
+  const sideSwept = () => { crown(); fillHair([-40, -130, 10, -132, 70, -110, 92, -50, 96, -36, 94, -22, 90, -10, 82, -38, 60, -66, 30, -78, 0, -86, -40, -90, -66, -60, -76, -84, -66, -110, -40, -130], 2); fillHair([-44, -128, -70, -116, -88, -86, -90, -40, -82, -60, -74, -80, -60, -96, -54, -112, -48, -122, -44, -128], 1.8); };
+  const blunt = () => { crown(); fillHair([-92, -120, -60, -128, 60, -128, 92, -120, 96, -96, 94, -70, 90, -60, 72, -54, 54, -62, 36, -56, 18, -64, 0, -56, -18, -64, -36, -56, -54, -62, -72, -54, -90, -60, -94, -70, -96, -96, -96, -108, -94, -116, -92, -120], 2); st(P.hrs, 1.8, () => { [-64, -30, 6, 40, 72].forEach((x) => { g.moveTo(x * 0.92, -122); g.quadraticCurveTo(x + 2, -96, x, -64); }); }); };
+  const fullBang = () => { crown(); fillHair([-92, -116, -50, -134, 54, -134, 94, -116, 100, -80, 96, -44, 88, -30, 70, -46, 50, -50, 30, -60, 12, -48, 2, -62, -14, -50, -34, -60, -54, -50, -74, -46, -90, -30, -98, -44, -100, -80, -100, -96, -96, -108, -92, -116], 2); };
+  const heavy = () => { crown(); fillHair([-96, -110, -50, -136, 56, -136, 98, -110, 106, -60, 104, -10, 96, 8, 80, -4, 66, 10, 48, 0, 30, 12, 12, 2, -6, 12, -24, 0, -42, 12, -60, 0, -78, 8, -96, -4, -104, -10, -106, -40, -106, -60, -104, -80, -102, -96, -100, -104, -96, -110], 2.2);
+    st(P.hrs, 1.8, () => { [-60, -24, 14, 52].forEach((x) => { g.moveTo(x, -120); g.quadraticCurveTo(x + 4, -60, x - 2, -6); }); }); st("rgba(255,255,255,0.6)", 4, () => { g.moveTo(-50, -110); g.quadraticCurveTo(0, -126, 50, -110); }); }; /* 前髪で目が隠れる */
+  const sideLocks = (len, wav) => [-1, 1].forEach((d) => fillHair(mir(d, [88, -42, 104, 8, 94 + wav, 60, 104, 112, 110, 70 + len * 0.6, 100, 60 + len, 108, 100 + len, 92, 80 + len, 80, 60 + len * 0.8, 86, 60 + len * 0.3, 90, 40, 74, 30, 76, 0, 76, -14, 82, -30, 88, -42]), 1.8));
+  const himeLocks = () => [-1, 1].forEach((d) => fillHair(mir(d, [86, -60, 100, -10, 100, 30, 100, 70, 90, 74, 80, 74, 76, 72, 78, 30, 78, -10, 76, -40, 80, -52, 83, -57, 86, -60]), 1.8));
+  const drill = (d) => { const x0 = d * 106, y0 = -40, y1 = 236, wd = (y) => 34 - 22 * Math.min(1, (y - y0) / (y1 - y0)), cxw = (y) => x0 + d * 10 * Math.sin((y - y0) / 60);
+    const dg = g.createLinearGradient(x0 - 36, 0, x0 + 36, 0); dg.addColorStop(0, P.hr2); dg.addColorStop(0.45, P.hr0); dg.addColorStop(1, P.hr2); g.fillStyle = dg; g.beginPath();
+    for (let y = y0; y <= y1; y += 8) g.lineTo(cxw(y) - wd(y), y); g.quadraticCurveTo(cxw(y1), y1 + 18, cxw(y1) + wd(y1), y1); for (let y = y1; y >= y0; y -= 8) g.lineTo(cxw(y) + wd(y), y); g.closePath(); g.fill(); g.strokeStyle = P.hrl; g.lineWidth = 1.8; g.stroke();
+    for (let i = 0; i < 6; i++) { const ya = y0 + 22 + i * 38, yb = ya + 26; st(P.hrl, 2, () => { g.moveTo(cxw(ya) - wd(ya) + 2, ya); g.quadraticCurveTo(cxw((ya + yb) / 2), (ya + yb) / 2 + 6, cxw(yb) + wd(yb) - 2, yb); }); st("rgba(255,255,255,0.55)", 3, () => { g.moveTo(cxw(ya) - wd(ya) * 0.4, ya + 6); g.quadraticCurveTo(cxw(ya + 12), ya + 14, cxw(ya + 18) + wd(ya + 18) * 0.2, ya + 18); }); } }; /* 縦ロール：細くなる筒に、ななめの巻き目（平行で交わらない） */
+  if (cover === 3) heavy();
+  else if (hair === 1) { blunt(); himeLocks(); }
+  else if (hair === 2) { sideSwept(); drill(-1); drill(1); }
+  else if (hair === 3) { sideSwept(); [-1, 1].forEach((d) => st(P.hrl, 3, () => { g.moveTo(d * 90, -40); g.bezierCurveTo(d * 102, 0, d * 86, 40, d * 98, 90); })); }
+  else if (hair === 5) { sideSwept(); sideLocks(0, 0); }
+  else if (hair === 6) { sideSwept(); sideLocks(60, 12); }
+  else if (hair === 7) { fullBang(); [-1, 1].forEach((d) => fillHair(mir(d, [90, -50, 110, 0, 112, 60, 104, 110, 94, 124, 80, 120, 74, 112, 84, 70, 82, 20, 80, -20, 84, -40, 87, -46, 90, -50]), 1.8)); }
+  else if (hair === 8) { curtain(); sideLocks(0, 0); }
+  else if (hair === 9) { curtain(); sideLocks(80, 0); const pts = []; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i * 0.105); pts.push([6 + Math.cos(a) * 104, -96 + Math.sin(a) * 80]); } braid(pts, 14); }
+  else if (hair === 10) { sideSwept(); [-1, 1].forEach((d) => fillHair(mir(d, [86, -30, 98, 20, 92, 80, 96, 140, 84, 120, 78, 60, 80, 0, 78, -20, 82, -26, 86, -30]), 1.6));
+    const hg3 = g.createLinearGradient(0, -200, 0, 60); hg3.addColorStop(0, P.cl0); hg3.addColorStop(1, P.cl1); g.fillStyle = hg3; g.beginPath(); g.moveTo(-160, 60); g.bezierCurveTo(-176, -60, -140, -150, -60, -170); g.bezierCurveTo(-20, -178, 20, -178, 60, -170); g.bezierCurveTo(140, -150, 176, -60, 160, 60); g.bezierCurveTo(140, -20, 120, -116, 8, -124); g.bezierCurveTo(-110, -116, -140, -20, -160, 60); g.closePath(); g.fill(); st(P.ac, 3, () => { g.moveTo(-160, 60); g.bezierCurveTo(-140, -20, -110, -116, 8, -124); g.bezierCurveTo(120, -116, 140, -20, 160, 60); }); } /* フードの縁 */
+  else if (hair === 11) { curtain(); sideLocks(100, 16); }
+  else { curtain(); sideLocks(hair === 4 ? 40 : 100, 0); }
+  if (cover === 3 && hair !== 10) sideLocks(hair === 7 ? 0 : 60, 0);
+  if (cover === 6) { fillHair([4, -128, 40, -124, 80, -100, 92, -50, 96, -20, 92, 10, 84, 30, 74, 8, 64, -2, 54, 10, 44, -4, 30, 0, 18, 4, 10, -30, 2, -80, 4, -128], 2); st(P.hrs, 1.8, () => { g.moveTo(24, -120); g.quadraticCurveTo(50, -60, 40, -6); g.moveTo(56, -112); g.quadraticCurveTo(80, -50, 70, 2); }); } /* 片目隠れ：右の長い前髪 */
+  if (o.glowT) [-1, 1].forEach((d) => { if (cover === 6 && d < 0) return; const gx = d * 38, rg = g.createRadialGradient(gx, -5, 0, gx, -5, 18); rg.addColorStop(0, P.eglow || "rgba(255,120,150,0.95)"); rg.addColorStop(1, "rgba(255,120,150,0)"); g.fillStyle = rg; g.beginPath(); g.arc(gx, -5, 18, 0, Math.PI * 2); g.fill(); ell(gx, -5, 3, inh ? 2 : 4.4, "rgba(255,240,240,0.95)"); }); /* 前髪・布の奥で光る目 */
+  if (cover === 5) { const hs = g.createLinearGradient(0, -124, 0, 16); hs.addColorStop(0, P.hood); hs.addColorStop(0.55, P.hood); hs.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = hs; g.beginPath(); g.moveTo(-150, 40); g.bezierCurveTo(-140, -40, -110, -116, 8, -124); g.bezierCurveTo(120, -116, 144, -40, 152, 40); g.bezierCurveTo(100, 14, 60, 18, 0, 20); g.bezierCurveTo(-60, 18, -100, 14, -150, 40); g.closePath(); g.fill(); } /* 深いフードの影（フードの縁にそって、下はぼかす） */ /* 深いフードの影 */
+  if (hair === 4) braid([[100, 70], [108, 104], [114, 138], [118, 172], [120, 206], [120, 240], [118, 272]], 22);
+  if (cover === 2) [-1, 1].forEach((d) => { if (d < 0) return; g.fillStyle = P.cl1; g.beginPath(); g.moveTo(112, -30); g.bezierCurveTo(140, -10, 150, 40, 162 + sw, 100); g.lineTo(146 + sw, 104); g.bezierCurveTo(136, 50, 124, 0, 108, -16); g.closePath(); g.fill(); g.beginPath(); g.moveTo(112, -26); g.bezierCurveTo(128, 0, 128, 50, 128 + sw, 120); g.lineTo(116 + sw, 118); g.bezierCurveTo(116, 60, 112, 10, 104, -14); g.closePath(); g.fill(); }); /* 目隠しの布の端 */
+  /* ---- 飾り ---- */
+  if (acc === 0) { st(P.ac, 6, () => { g.moveTo(-84, -112); g.quadraticCurveTo(6, -168, 94, -112); }); st(P.ac2, 1.8, () => { g.moveTo(-74, -118); g.quadraticCurveTo(6, -165, 84, -118); }); g.fillStyle = P.gem; g.beginPath(); g.moveTo(6, -160); g.bezierCurveTo(15, -149, 15, -138, 6, -133); g.bezierCurveTo(-3, -138, -3, -149, 6, -160); g.closePath(); g.fill(); }
+  else if (acc === 1) { st(P.ac, 3.4, () => { g.moveTo(-86, -104); g.quadraticCurveTo(6, -150, 96, -104); }); g.save(); g.translate(6, -142); g.fillStyle = P.ac; g.beginPath(); g.arc(0, 0, 14, Math.PI * 0.15, Math.PI * 1.85, false); g.arc(5, -2, 11, Math.PI * 1.75, Math.PI * 0.25, true); g.closePath(); g.fill(); g.restore(); } /* 三日月の額飾り */
+  else if (acc === 2) { for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + i * 0.1), x = 6 + Math.cos(a) * 112, y = -96 + Math.sin(a) * 84; pfFlower(g, x, y, 11, i % 3 ? P.fl0 : P.fl1, P.ac2); if (i < 8) { g.fillStyle = P.leaf; g.beginPath(); g.ellipse(x + 10, y + 4, 8, 3.5, a, 0, Math.PI * 2); g.fill(); } } }
+  else if (acc === 3) { g.save(); g.translate(64, -150); g.rotate(0.3); g.fillStyle = P.rib; [-1, 1].forEach((d) => { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(d * 20, -36, d * 64, -30, d * 58, 2); g.bezierCurveTo(d * 54, 26, d * 20, 18, 0, 0); g.closePath(); g.fill(); g.strokeStyle = P.ribD; g.lineWidth = 2; g.stroke(); }); ell(0, 0, 11, 13, P.ribD); g.restore(); } /* 大きなリボン */
+  else if (acc === 4) [-1, 1].forEach((d) => { for (let i = 0; i < 6; i++) { const a = Math.PI * (1.5 - d * (0.12 + i * 0.07)), x = 6 + Math.cos(a) * 104, y = -100 + Math.sin(a) * 82; g.fillStyle = i % 2 ? P.leaf : P.ac; g.beginPath(); g.ellipse(x, y, 13, 5.5, a + d * 0.9, 0, Math.PI * 2); g.fill(); } }); /* 月桂樹 */
+  else if (acc === 5) { pfFlower(g, 92, -96, 18, P.fl0, P.ac2); pfFlower(g, 108, -70, 12, P.fl1, P.ac2); for (let i = 0; i < 4; i++) ell(76 - i * 12, -82 + i * 6, 3.4, 3.4, "#FFFFFF"); } /* 横の花飾り・真珠 */
+  else if (acc === 7) { g.fillStyle = P.ac; g.beginPath(); g.moveTo(-40, -150); g.lineTo(-44, -190); g.quadraticCurveTo(-30, -172, -20, -180); g.quadraticCurveTo(-10, -200, 0, -204); g.quadraticCurveTo(10, -200, 20, -180); g.quadraticCurveTo(30, -172, 44, -190); g.lineTo(40, -150); g.quadraticCurveTo(0, -160, -40, -150); g.closePath(); g.fill(); g.strokeStyle = P.ac2; g.lineWidth = 1.6; g.stroke(); ell(0, -170, 6, 7, P.gem); ell(-28, -166, 4, 4, P.gem2); ell(28, -166, 4, 4, P.gem2); } /* 小さな王冠（角は丸く） */
+  if (acc === 8 && !hidden) { const ey = o.young ? -4 : -7; [-1, 1].forEach((d) => { const cx = d * 38; st(P.glass || "rgba(70,60,80,0.9)", 2.6, () => { g.roundRect(cx - 27, ey - 22, 54, 36, 11); }); g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); g.roundRect(cx - 27, ey - 22, 54, 36, 11); g.fill(); st("rgba(255,255,255,0.6)", 1.6, () => { g.moveTo(cx - 18, ey - 14); g.lineTo(cx - 10, ey - 18); }); }); st(P.glass || "rgba(70,60,80,0.9)", 2.4, () => { g.moveTo(-11, ey - 8); g.quadraticCurveTo(0, ey - 13, 11, ey - 8); }); } /* 眼鏡（業務の女神） */
+  if (acc !== 7 && acc !== 6 && hair !== 10 && cover !== 3) st("rgba(255,255,255,0.7)", 4, () => { g.moveTo(-60, -160); g.quadraticCurveTo(-30, -174, 6, -174); }); /* 髪のつや */
+  /* （前の版の pfShyHand は指が棒の形で不自然だったので使わない。手は pfCoverMouth で描く） */
+  g.restore();
+    if (o.shy > 0 && !P.stone) { const a = Math.min(1, o.shy); [-1, 1].forEach((d) => { const bg = g.createRadialGradient(d * 46, 30, 2, d * 46, 30, 30); bg.addColorStop(0, `rgba(250,150,160,${0.42 * a})`); bg.addColorStop(1, "rgba(250,150,160,0)"); g.fillStyle = bg; g.beginPath(); g.ellipse(d * 46, 30, 32, 20, 0, 0, Math.PI * 2); g.fill(); }); const ng = g.createRadialGradient(0, 22, 1, 0, 22, 22); ng.addColorStop(0, `rgba(250,150,160,${0.25 * a})`); ng.addColorStop(1, "rgba(250,150,160,0)"); g.fillStyle = ng; g.beginPath(); g.ellipse(0, 22, 26, 12, 0, 0, Math.PI * 2); g.fill(); } /* 2026-12-22 げっぷのあと、はずかしくて少しだけ赤らむ（この場面だけ） */
+  if (o.handMouth > 0) pfGloveMouth(g, P, o.handMouth); /* 口を押さえる手（いちばん前）。cover はヴェールの番号なので別の名前 */
+g.restore();
+}
+/* 花（丸い花びら6枚。小さく描いても星に見えないように） */
+function pfFlower(g, x, y, r, c, cc) { g.fillStyle = c; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.52, y + Math.sin(a) * r * 0.52, r * 0.42, 0, Math.PI * 2); g.fill(); } g.fillStyle = cc; g.beginPath(); g.arc(x, y, r * 0.28, 0, Math.PI * 2); g.fill(); }
+/* 色：星座の色から女神の色（神殿）、石像の色（神殿の外） */
+function pfGoddessPal(hex, stone) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mix = (a, k) => "#" + c.map((v, i) => Math.round(v + (a[i] - v) * k).toString(16).padStart(2, "0")).join(""), W = [255, 255, 255], D = [40, 30, 50];
+  if (stone) return { stone: true, sk0: "#E4E1DA", sk1: "#CCC8C0", sk2: "#A8A39A", hr0: "#D6D2CA", hr1: "#B9B4AA", hr2: "#8F8A80", hrl: "rgba(70,66,60,0.55)", hrs: "rgba(70,66,60,0.3)", dr0: "#C4BFB6", dr1: "#8E8980", ac: "#A49E92", ac2: "#D8D4CC", gem: "#9E988E", gem2: "#9E988E",
+    iris0: "#8A857C", iris1: "#B2ADA4", pupil: "#6E6A62", line: "#5E5A54", brow: "#8A857C", sln: "rgba(90,86,80,0.5)", nose: "rgba(110,104,96,0.8)", shd: "rgba(90,86,80,0.35)", lip: "#B6B1A8", lipU: "#A8A39A", lipD: "#76726A", m0: "#1C1A18", m1: "#46423C", tongue: "#5E5A54",
+    blush: null, tear: "rgba(236,234,230,0.95)", cl0: "#D2CEC6", cl1: "#ACA79E", cll: "rgba(70,66,60,0.5)", lace: "rgba(214,210,202,0.96)", hood: "rgba(60,56,52,0.85)", laceD: "rgba(150,145,136,0.8)", fl0: "#C4BFB6", fl1: "#B0ABA2", leaf: "#9A958C", rib: "#BEB9B0", ribD: "#8E897F", glow: "rgba(255,255,255,0)" };
+  return { stone: false, sk0: "#FFF9F3", sk1: "#F6E9DF", sk2: "#E2CEC2", hr0: mix(W, 0.5), hr1: mix(W, 0.15), hr2: mix(D, 0.3), hrl: "rgba(90,60,50,0.45)", hrs: "rgba(90,60,50,0.25)", dr0: mix(W, 0.72), dr1: mix(W, 0.35), ac: "#D9B258", ac2: "#FFF0B8", gem: mix(W, 0.25), gem2: "#FFFFFF",
+    iris0: mix(D, 0.45), iris1: mix(W, 0.35), pupil: mix(D, 0.7), line: "#6A4C44", brow: mix(D, 0.45), sln: "rgba(170,130,120,0.6)", nose: "rgba(190,150,136,0.85)", shd: "rgba(196,150,130,0.4)", lip: "#F0B4B4", lipU: "#E0A0A4", lipD: "#B86A72", m0: "#3A1424", m1: "#7A3848", tongue: "#D2707E",
+    blush: "rgba(244,150,160,0.42)", eglow: mix(W, 0.25), shade: "rgba(30,14,50,0.8)", cl0: mix(W, 0.88), cl1: mix(W, 0.6), cll: "rgba(90,70,90,0.35)", lace: "rgba(255,255,255,0.93)", hood: "rgba(" + c.map((v) => Math.round(v * 0.28)).join(",") + ",0.86)", laceD: mix(W, 0.55), fl0: mix(W, 0.55), fl1: "#FFFFFF", leaf: "#7BB06A", rib: mix(W, 0.25), ribD: mix(D, 0.25), glow: "rgba(255,244,214,0.5)" };
+}
+/* 2026-12-22 どくろのげっぷ（Aki「好みを表示した後確率でどくろマークのげっぷを表示」）。
+   煙の玉が口から上へふくらみ、中にどくろ。どくろは丸い頭・丸い目の穴・小さな鼻の穴・口は短い線だけ（歯は描かない。骨の十字も描かない）。k：0〜1（出はじめ→消える） */
+function pfBurpSkull(g, x, y, s, k, col) { const dk = Math.max(0, (k - 0.35) / 0.65); x += 10 * s * dk; y -= 8 * s * dk; /* 2026-12-22 Aki「ほんの少しだけ移動しながら消えてもいいかな」：消えながら少しだけ右上へ */ const cc = [1, 3, 5].map((i) => parseInt((col || "#9CC39A").slice(i, i + 2), 16)), tint = (m, al) => `rgba(${cc.map((v) => Math.round(v + (255 - v) * m)).join(",")},${al})`; /* 2026-12-22 Aki「丸呑みにしたキャラの色のげっぷ。どくろの色は白のまま。げっぷは上に移動しない。大きさは前の大きさ。文字は「けぷっ」」：col＝呑んだキャラの色 */ const a = k < 0.15 ? k / 0.15 : k > 0.8 ? Math.max(0, (1 - k) / 0.2) : 1; if (a <= 0) return; g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a;
+  [[0, 0, 34], [-26, 10, 22], [26, 12, 24], [-14, 30, 18], [18, 32, 16], [0, -24, 22]].forEach(([dx, dy, r], i) => { const gr = g.createRadialGradient(dx - r * 0.3, dy - r * 0.3, 2, dx, dy, r); gr.addColorStop(0, tint(0.6, 0.95)); gr.addColorStop(1, tint(0.12, 0.6)); g.fillStyle = gr; g.beginPath(); g.arc(dx + Math.sin(k * 6 + i) * 2, dy, r * (0.9 + 0.1 * k), 0, Math.PI * 2); g.fill(); }); /* げっぷの煙（うす緑） */
+  g.fillStyle = "#F7F4FB"; g.strokeStyle = "#5E4A78"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-17, 6); g.bezierCurveTo(-24, -6, -22, -26, 0, -27); g.bezierCurveTo(22, -26, 24, -6, 17, 6); g.bezierCurveTo(15, 12, 11, 13, 10, 18); g.lineTo(-10, 18); g.bezierCurveTo(-11, 13, -15, 12, -17, 6); g.closePath(); g.fill(); g.stroke(); /* 頭 */
+  g.fillStyle = "#4A3A60"; g.beginPath(); g.ellipse(-8, -6, 6.2, 7, 0.15, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(8, -6, 6.2, 7, -0.15, 0, Math.PI * 2); g.fill(); /* 目の穴 */
+  g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(2.6, 5, 2.4, 7.4, 0, 7.6); g.bezierCurveTo(-2.4, 7.4, -2.6, 5, 0, 2); g.fill(); /* 鼻の穴 */
+  g.strokeStyle = "#5E4A78"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(-6, 13); g.quadraticCurveTo(0, 15.5, 6, 13); g.stroke(); /* 口は線だけ */
+  g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(-10, -19, 5, 3, -0.5, 0, Math.PI * 2); g.fill();
+  if (k > 0.1 && k < 0.85) { g.fillStyle = "#FFFFFF"; g.strokeStyle = tint(-0.35 < 0 ? 0 : 0, 1).replace(/rgba\(([^)]*),1\)/, (m0, v) => "rgba(" + v.split(",").map((q) => Math.round(q * 0.55)).join(",") + ",1)"); g.lineWidth = 4; g.font = "bold 20px sans-serif"; g.strokeText("けぷっ", 26, -30); g.fillText("けぷっ", 26, -30); }
+  g.restore(); }
+
+/* 2026-12-22 Aki「キャラによってはげっぷの後恥ずかしそうに少し顔を赤らめて口を押さえる」：
+   ほおはほんのり（ふだんは赤くしない）。右手を下から上げて、手の甲を見せて口をおおう。指はそろえて少し内へ。親指は手の向こう側で見えない */
+function pfShyHand(g, P, k) { const a = Math.min(1, k);
+  [-1, 1].forEach((d) => { const bg = g.createRadialGradient(d * 50, 30, 2, d * 50, 30, 30); bg.addColorStop(0, `rgba(244,140,150,${0.3 * a})`); bg.addColorStop(1, "rgba(244,140,150,0)"); g.fillStyle = bg; g.beginPath(); g.ellipse(d * 50, 30, 30, 20, 0, 0, Math.PI * 2); g.fill(); }); /* ほんのり赤らめる */
+  const e = 1 - Math.pow(1 - a, 3), an = -2.05, wx = 12 + (90 - 12) * (1 - e), wy = 86 + (250 - 86) * (1 - e); /* 手の甲の真ん中が口の上に来る（指先は鼻の横まで） */
+  g.save(); const OL = P.sln || "rgba(150,110,100,0.6)";
+  const skinG = g.createLinearGradient(wx, wy, wx - 60, wy - 70); skinG.addColorStop(0, P.sk1); skinG.addColorStop(1, P.sk0);
+  g.fillStyle = skinG; g.strokeStyle = OL; g.lineWidth = 1.6; g.beginPath(); g.moveTo(wx + 15, wy + 6); g.lineTo(wx + 70, wy + 140); g.lineTo(wx + 34, wy + 152); g.lineTo(wx - 13, wy + 12); g.closePath(); g.fill(); g.stroke(); /* 手首から先の腕（画面の下から） */
+  g.translate(wx, wy); g.rotate(an);
+  const cap = (x0, y0, ang, len, w) => { const c = Math.cos(ang), s2 = Math.sin(ang), nx = -s2 * w, ny = c * w, x1 = x0 + c * len, y1 = y0 + s2 * len; g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.arc(x1, y1, w, ang + Math.PI / 2, ang - Math.PI / 2, true); g.lineTo(x0 - nx, y0 - ny); g.closePath(); g.fillStyle = P.sk0; g.fill(); g.strokeStyle = OL; g.lineWidth = 1.4; g.stroke(); };
+  g.fillStyle = skinG; g.strokeStyle = OL; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-2, -15); g.bezierCurveTo(14, -19, 32, -20, 46, -18); g.lineTo(48, 17); g.bezierCurveTo(32, 19, 14, 18, -2, 14); g.closePath(); g.fill(); g.stroke(); /* 手の甲 */
+  [[45, 13, 0.12, 26, 5.2], [47, 5, 0.06, 33, 5.6], [47, -4, 0.0, 36, 5.7], [46, -13, -0.06, 32, 5.5]].forEach(([x, y, ag, L, w]) => cap(x, y, ag, L, w)); /* 指（小指 → 人さし指） */
+  g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(6, -9); g.quadraticCurveTo(22, -13, 38, -11); g.stroke(); /* 手の甲のつや */
+  g.restore(); }
+
+/* 2026-12-22 自然な手（Aki「手が異常な形だから自然に見えるように」）。指を1本ずつの棒にせず、手全体を1つのなめらかな形で描き、指の間は細い線だけ。
+   原点＝手首、+x＝指先の向き、-y＝親指の側。長さ約120（手首から中指の先）。back：手の甲が見える向き（親指は奥でほとんど隠れる） */
+function pfHand(g, P, x, y, ang, s, mir, back, noThumb) { g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s * (mir ? -1 : 1)); g.lineJoin = "round"; g.lineCap = "round";
+  const sg = g.createLinearGradient(0, -24, 0, 26); sg.addColorStop(0, P.sk0); sg.addColorStop(1, P.sk1); const LN = P.sln || "rgba(160,120,110,0.8)";
+  const thumb = () => { g.beginPath(); g.moveTo(10, -14); g.bezierCurveTo(24, -30, 40, -40, 54, -44); g.bezierCurveTo(63, -46, 67, -39, 60, -35); g.bezierCurveTo(48, -29, 34, -21, 26, -11); g.closePath(); g.fillStyle = sg; g.fill(); g.strokeStyle = LN; g.lineWidth = 1.6; g.stroke(); };
+  if (back && !noThumb) thumb(); /* 甲の向き：親指は奥 */
+  const outline = (close) => { g.beginPath(); g.moveTo(0, -15); g.bezierCurveTo(18, -17, 36, -20, 52, -21); g.bezierCurveTo(70, -21, 92, -20, 106, -18); g.bezierCurveTo(115, -17, 118, -12, 115, -8); g.bezierCurveTo(119, -7, 121, -3, 120, 1); g.bezierCurveTo(119, 5, 116, 7, 113, 7); g.bezierCurveTo(116, 9, 115, 13, 111, 14); g.bezierCurveTo(107, 16, 101, 17, 95, 17); g.bezierCurveTo(88, 19, 80, 19, 72, 19); g.bezierCurveTo(60, 20, 50, 22, 42, 22); g.bezierCurveTo(28, 21, 14, 19, 0, 16); if (close) g.closePath(); };
+  outline(true); g.fillStyle = sg; g.fill(); outline(false); g.strokeStyle = LN; g.lineWidth = 1.6; g.stroke(); /* 手首の線は描かない（腕とつながって見えるように） */
+  g.strokeStyle = LN; g.lineWidth = 1.1; g.beginPath(); g.moveTo(113, -8); g.quadraticCurveTo(86, -10, 58, -9); g.moveTo(112, 7); g.quadraticCurveTo(86, 6, 58, 5); g.moveTo(108, 14.5); g.quadraticCurveTo(86, 14, 62, 13); g.stroke(); /* 指の間（指の根元まで。4本の指がそろって見えるように） */
+  g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(16, -10); g.quadraticCurveTo(34, -13, 50, -13); g.stroke(); /* 甲のつや（甲の上だけ） */
+  if (!back) thumb(); /* 手のひら側の向き：親指は手前 */
+  g.restore(); }
+/* げっぷのあと、はずかしそうに口を押さえる（顔の座標。口は (0, 62)）。腕は右下から */
+function pfCoverMouth(g, P, k) { const a = Math.min(1, k), ease = a * a * (3 - 2 * a); g.save();
+  const wx = 36 + 60 * (1 - ease), wy = 134 + 120 * (1 - ease), an = -Math.PI / 2 - 0.66; /* 手首はあごの右下、指先は左上（口の前） */
+  const sg = g.createLinearGradient(0, wy, 0, wy + 150); sg.addColorStop(0, P.sk0); sg.addColorStop(1, P.sk2); const LN = P.sln || "rgba(160,120,110,0.8)";
+  const fa = (close) => { g.beginPath(); g.moveTo(wx - 11, wy + 2); g.bezierCurveTo(wx + 0, wy + 50, wx + 22, wy + 100, wx + 40, wy + 160); if (close) { g.lineTo(wx + 74, wy + 160); } else g.moveTo(wx + 74, wy + 160); g.bezierCurveTo(wx + 54, wy + 96, wx + 30, wy + 44, wx + 13, wy - 2); if (close) g.closePath(); };
+  fa(true); g.fillStyle = sg; g.fill(); fa(false); g.strokeStyle = LN; g.lineWidth = 1.6; g.stroke(); /* 前腕（横の線だけ。手首のふたは描かない） */
+  pfHand(g, P, wx, wy, an, 0.68, true, true, true); /* 手の甲・指はそろえる・親指は奥で見えない */
+  /* 2026-12-22 Aki「手を高そうな薄く美しい布で覆っていれば形が変なのごまかせる」：うすい絹のハンカチを手にかけて口を押さえる。
+     布は少し透けて手の形がうっすら見える。裾はゆるい波（ぎざぎざにしない）、金の細い縁と小さな丸い刺しゅう。ひだは影だけで線は交わらない */
+  { const dx = wx - 36, dy = wy - 134, cl = P.stone ? "rgba(236,232,226," : "rgba(250,246,255,"; g.save(); g.translate(dx, dy); g.globalAlpha = Math.min(1, ease * 1.4);
+    const sw = () => { g.beginPath(); g.moveTo(-32, 58); g.bezierCurveTo(-16, 44, 6, 40, 22, 46); g.bezierCurveTo(46, 60, 70, 90, 80, 124); g.bezierCurveTo(86, 150, 70, 180, 40, 214); g.bezierCurveTo(34, 221, 26, 221, 22, 214); g.bezierCurveTo(0, 186, -30, 160, -42, 128); g.bezierCurveTo(-48, 108, -42, 76, -32, 58); g.closePath(); }; /* 四角いハンカチを真ん中でつまんだ形（下の角が垂れる） */
+    const cg = g.createLinearGradient(-30, 40, 70, 210); cg.addColorStop(0, cl + "0.8)"); cg.addColorStop(0.55, cl + "0.6)"); cg.addColorStop(1, cl + "0.82)"); /* うすく透ける */ g.fillStyle = cg; sw(); g.fill();
+    g.save(); sw(); g.clip(); [[-20, 0.14, -18], [10, 0.12, 0], [42, 0.14, 16]].forEach(([x, al, k2]) => { const fg = g.createLinearGradient(x - 14, 0, x + 14, 0); fg.addColorStop(0, "rgba(140,120,170,0)"); fg.addColorStop(0.5, `rgba(140,120,170,${al})`); fg.addColorStop(1, "rgba(140,120,170,0)"); g.fillStyle = fg; g.beginPath(); g.moveTo(x + 6, 64); g.quadraticCurveTo(x + k2 * 0.5 + 4, 140, 30 + k2 * 0.3, 214); g.lineTo(34 + k2 * 0.3, 214); g.quadraticCurveTo(x + k2 * 0.5 + 18, 140, x + 18, 64); g.closePath(); g.fill(); }); /* ひだは手から垂れた角へ向かう */
+      const hg = g.createLinearGradient(-30, 50, 40, 130); hg.addColorStop(0, "rgba(255,255,255,0)"); hg.addColorStop(0.5, "rgba(255,255,255,0.55)"); hg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = hg; g.fillRect(-40, 40, 130, 180); g.restore(); /* ひだ（影）と絹のつや */
+    g.strokeStyle = "rgba(170,150,190,0.55)"; g.lineWidth = 1.4; sw(); g.stroke();
+    g.strokeStyle = P.stone ? "rgba(190,182,170,0.9)" : "#D9B258"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(80, 124); g.bezierCurveTo(86, 150, 70, 180, 40, 214); g.bezierCurveTo(34, 221, 26, 221, 22, 214); g.bezierCurveTo(0, 186, -30, 160, -42, 128); g.stroke(); /* 金の縁（垂れた2辺） */
+    g.fillStyle = P.stone ? "rgba(190,182,170,0.9)" : "#E8C35A"; [[31, 206], [58, 178], [4, 182]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + 6, y - 2, 1.8, 0, Math.PI * 2); g.fill(); }); /* 小さな丸い刺しゅう */
+    g.restore(); }
+  g.restore(); }
+
+/* 2026-12-22 Aki「布の形も手の形もおかしい（人形みたい）」：手と指は描かない。うすい絹の袖で口元をかくす（袖口を口に当てる）。
+   手は袖の中。腕は右下からななめに上がり、袂（たもと）は腕の下へまっすぐ垂れる（袂は少し透ける）。袖口に金の縁と小さな丸い刺しゅう。
+   ひだは影のぼかしだけで、線は交わらない。tips：萌え袖（指先が少しだけのぞく）。k：0→1 で下から上がってくる */
+function pfSleeveMouth(g, P, k, tips) {
+  const a = Math.min(1, k), e = a * a * (3 - 2 * a), st = P.stone;
+  const dx = 0.88, dy = 0.47, nx = 0.47, ny = -0.88, CX = -22, CY = 65, W0 = 28, W1 = 46, LEN = 260; /* 腕の向き（袖口→ひじ）、袖口の中心、太さ */
+  const pt = (s2, w) => [CX + dx * s2 + nx * w, CY + dy * s2 + ny * w], hw = (s2) => W0 + (W1 - W0) * Math.min(1, s2 / LEN);
+  const cOut = st ? [236, 232, 226] : [252, 249, 255], cIn = P.dr0, gold = st ? "#BEB8AC" : "#D9B258", gold2 = st ? "#E2DED6" : "#FFF0B8", LN = st ? "rgba(90,86,80,0.45)" : "rgba(130,100,130,0.4)";
+  const rgba = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al})`;
+  g.save(); g.translate(80 * (1 - e), 150 * (1 - e)); g.globalAlpha = Math.min(1, e * 1.3);
+  const T0 = pt(0, W0), B0 = pt(0, -W0), T1 = pt(LEN, W1), B1 = pt(LEN, -W1), TIP = pt(-15, 1);
+  /* ① 袂（腕の下に垂れる袋）：袖口の少しうしろから下へ。うすく透ける */
+  const P0 = pt(10, -hw(10)), pouch = () => { g.beginPath(); g.moveTo(P0[0], P0[1]); g.bezierCurveTo(P0[0] - 12, P0[1] + 60, P0[0] - 14, P0[1] + 130, P0[0] + 6, P0[1] + 190); g.bezierCurveTo(P0[0] + 30, P0[1] + 250, P0[0] + 120, P0[1] + 262, B1[0] + 30, B1[1] + 90); g.lineTo(B1[0], B1[1]); g.lineTo(P0[0], P0[1]); g.closePath(); };
+  const pg = g.createLinearGradient(P0[0], P0[1], P0[0] + 40, P0[1] + 220); pg.addColorStop(0, rgba(cOut, 0.62)); pg.addColorStop(1, rgba(cOut, 0.5)); g.fillStyle = pg; pouch(); g.fill();
+  g.save(); pouch(); g.clip(); g.filter = "blur(5px)"; [[8, 0.12], [34, 0.1], [64, 0.09]].forEach(([ox, al]) => { g.strokeStyle = st ? `rgba(110,104,96,${al})` : `rgba(120,96,150,${al})`; g.lineWidth = 9; g.beginPath(); g.moveTo(P0[0] + ox * 0.5 + 6, P0[1] + 16 + ox * 0.3); g.bezierCurveTo(P0[0] + ox * 0.4 + 2, P0[1] + 90, P0[0] + ox * 0.7 + 4, P0[1] + 150, P0[0] + ox + 14, P0[1] + 230); g.stroke(); }); g.filter = "none"; g.restore(); /* 縦のひだ（影だけ） */
+  g.strokeStyle = LN; g.lineWidth = 1.3; g.beginPath(); g.moveTo(P0[0], P0[1]); g.bezierCurveTo(P0[0] - 12, P0[1] + 60, P0[0] - 14, P0[1] + 130, P0[0] + 6, P0[1] + 190); g.bezierCurveTo(P0[0] + 30, P0[1] + 250, P0[0] + 120, P0[1] + 262, B1[0] + 30, B1[1] + 90); g.stroke();
+  g.strokeStyle = gold; g.lineWidth = 2.4; g.beginPath(); g.moveTo(P0[0] + 3, P0[1] + 8); g.bezierCurveTo(P0[0] - 8, P0[1] + 62, P0[0] - 10, P0[1] + 128, P0[0] + 9, P0[1] + 186); g.stroke(); /* 袂の前のふちの金の線 */
+  /* ② 腕の部分（中に腕がある＝透けない） */
+  const tube = () => { g.beginPath(); g.moveTo(T0[0], T0[1]); g.quadraticCurveTo(TIP[0] - 8, TIP[1] - 22, TIP[0], TIP[1]); g.quadraticCurveTo(TIP[0] + 2, TIP[1] + 18, B0[0], B0[1]); g.lineTo(B1[0], B1[1]); g.lineTo(T1[0], T1[1]); g.closePath(); };
+  const tg = g.createLinearGradient(...pt(60, W0 + 4), ...pt(60, -W0 - 4)); tg.addColorStop(0, rgba(cOut, 1)); tg.addColorStop(0.45, st ? "rgba(222,218,210,1)" : "rgba(240,234,248,1)"); tg.addColorStop(1, st ? "rgba(196,190,180,1)" : "rgba(214,204,228,1)"); g.fillStyle = tg; tube(); g.fill();
+  g.save(); tube(); g.clip(); g.filter = "blur(3px)";
+  [[22, 0.13], [44, 0.1], [70, 0.08]].forEach(([sx, al]) => { const A = pt(sx, hw(sx) - 4), B = pt(sx + 14, -hw(sx) + 6), M = pt(sx - 6, 0); g.strokeStyle = st ? `rgba(110,104,96,${al})` : `rgba(120,96,150,${al})`; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(A[0], A[1]); g.quadraticCurveTo(M[0], M[1], B[0], B[1]); g.stroke(); }); /* 手首のしわ（ゆるい弧・交わらない） */
+  g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 7; g.beginPath(); g.moveTo(...pt(12, W0 - 7)); g.lineTo(...pt(200, W1 - 9)); g.stroke(); g.filter = "none"; g.restore(); /* 絹のつや */
+  g.strokeStyle = LN; g.lineWidth = 1.4; g.beginPath(); g.moveTo(T1[0], T1[1]); g.lineTo(T0[0], T0[1]); g.moveTo(B0[0], B0[1]); g.lineTo(B1[0], B1[1]); g.stroke();
+  /* ③ 萌え袖：指先が少しだけのぞく（金の縁より奥） */
+  if (tips) [[-2, 13, 6.2], [-6, 2, 6.6], [-5, -9, 6.2]].forEach(([s2, w, r]) => { const [x, y] = pt(s2, w), q = pt(s2 - 7, w + 1.5); const sg = g.createRadialGradient(q[0] - 2, q[1] - 2, 1, q[0], q[1], r + 3); sg.addColorStop(0, P.sk0); sg.addColorStop(1, P.sk1); g.fillStyle = sg; g.strokeStyle = P.sln || LN; g.lineWidth = 1.1; g.beginPath(); g.ellipse((x + q[0]) / 2, (y + q[1]) / 2, r + 2.2, r, Math.atan2(dy, dx), 0, Math.PI * 2); g.fill(); g.stroke(); });
+  /* ④ 袖口：裏地が細く見え、そのまわりに金の縁 */
+  const rim = (o2) => { const a2 = pt(o2, W0), c2 = pt(-15 + o2, 1); g.beginPath(); g.moveTo(a2[0], a2[1]); g.quadraticCurveTo(c2[0] - 8, c2[1] - 22, c2[0], c2[1]); g.quadraticCurveTo(c2[0] + 2, c2[1] + 18, ...pt(o2, -W0)); };
+  g.strokeStyle = cIn; g.lineWidth = 3; rim(6); g.stroke(); /* 裏地 */
+  g.strokeStyle = gold; g.lineWidth = 4.6; rim(1.5); g.stroke(); g.strokeStyle = gold2; g.lineWidth = 1.4; rim(0.6); g.stroke(); /* 金の縁 */
+  g.fillStyle = gold; [[16, 18], [18, 4], [18, -10], [16, -22]].forEach(([s2, w]) => { const [x, y] = pt(s2, w); g.beginPath(); g.arc(x, y, 2.3, 0, Math.PI * 2); g.fill(); }); /* 小さな丸い刺しゅう */
+  if (typeof pfFlower === "function") { const [fx, fy] = [P0[0] + 16, P0[1] + 120]; g.globalAlpha *= 0.85; pfFlower(g, fx, fy, 9, gold, gold2); }
+  g.restore(); }
+
+/* 2026-12-22 Aki「布の形も手の形もおかしい（人形みたい）。シアーのオペラグローブのように、もっとゆったりしているが手の形はそれなりに
+   （指の形はよくわからない）。指の先でぎりぎり口を覆えるくらい。鼻まではとどかせず」：
+   うすく透ける長手袋の手を下から上げ、指先だけで口をおおう（指先の上は上くちびるのすぐ上まで。鼻にはとどかない）。
+   手の甲をこちらに向け、指はそろえて上向き。指のさかいは布ごしのうすい影だけ。手袋は手より少し大きくゆったり、ふちほど布が重なって色が濃い。
+   腕の布はゆるくたるみ、やわらかいしわ（影とつやの帯。線は交わらない）。布の色は神殿の色をうすく（石像は灰色）。k：0→1 で下から上がる */
+let pfGloveOff = null, pfGloveMsk = null;
+function pfGloveMouth(g, P, k) {
+  const a0 = Math.min(1, k), e = a0 * a0 * (3 - 2 * a0), st = P.stone;
+  const S = 1.75, A = -2.05, c = Math.cos(A), s = Math.sin(A); /* 手の向き：ほぼ真上（少し左へ傾く） */
+  const TX = -12, TY = 53 + 150 * (1 - e), TXo = TX + 60 * (1 - e); /* 中指の先（口の上のふち）。下から上がってくる */
+  const WX = TXo - (89 * S * c - 4.8 * S * s), WY = TY - (89 * S * s + 4.8 * S * c); /* 手首 */
+  const toL = (px, py) => [((px - WX) * c + (py - WY) * s) / S, (-(px - WX) * s + (py - WY) * c) / S];
+  const dX = 0.5, dY = 0.866, nX = -0.866, nY = 0.5, LEN = 260, aw = (t) => 13.5 + 7.5 * Math.min(1, t / LEN); /* 腕：手首から右下へ。aw は腕の半分の太さ（手の座標） */
+  const AP = (t, sg) => toL(WX + dX * t * S + nX * sg * aw(t) * S, WY + dY * t * S + nY * sg * aw(t) * S);
+  const FG = [[-14.4, 81], [-4.8, 87], [4.8, 89], [14.4, 86]], HW = 4.8; /* 指：小指 → 人さし指（中心の位置、指先までの長さ） */
+  const path = (gg) => { gg.beginPath(); for (let t = LEN; t >= 0; t -= 20) { const q = AP(t, 1); t === LEN ? gg.moveTo(q[0], q[1]) : gg.lineTo(q[0], q[1]); } /* 腕の小指がわ（下から手首へ） */
+    gg.bezierCurveTo(10, -15.5, 26, -20.4, 42, -20.2); /* 手首は細く、こぶしに向かって広がる */
+    gg.lineTo(64, -19.8); const TP = [[64, -19.8], [74, -19.4], [78.6, -16.4], [79.4, -12.4], [80.8, -9.6], [85.6, -7.8], [87.4, -4.4], [87.8, -0.6], [89.8, 2.4], [90.2, 6.4], [89, 9.6], [87.4, 12.4], [85.8, 16.6], [81, 19.4], [72, 20.4]]; /* 小指が短く、中指が長い（くぼみは浅く、指の形ははっきりさせない） */
+    for (let i = 1; i < TP.length - 1; i++) { const q = TP[i], r = TP[i + 1], last = i === TP.length - 2; gg.quadraticCurveTo(q[0], q[1], last ? r[0] : (q[0] + r[0]) / 2, last ? r[1] : (q[1] + r[1]) / 2); } /* 指先：そろえた4本をひとつのやわらかい形に（さかいの くぼみは浅く） */
+    gg.lineTo(44, 20.6); gg.bezierCurveTo(28, 20.8, 12, 16, AP(0, -1)[0], AP(0, -1)[1]); /* 人さし指がわ → 手首 */
+    for (let t = 20; t <= LEN; t += 20) { const q = AP(t, -1); gg.lineTo(q[0], q[1]); } gg.closePath(); };
+  const thumb = (gg) => { gg.beginPath(); gg.moveTo(5, 13); gg.bezierCurveTo(13, 27, 31, 31.5, 46, 26.5); gg.bezierCurveTo(51.5, 24.5, 51, 19.6, 45, 19.4); gg.closePath(); }; /* 親指は手のひらがわ。手の甲からは横のふくらみだけ見える */
+  const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const cG = st ? [200, 196, 188] : hx(P.dr1), cD = st ? [110, 104, 96] : hx(P.dr1).map((v) => Math.round(v * 0.62)), rgba = (q, al) => `rgba(${q[0]},${q[1]},${q[2]},${al})`;
+  const into = (gg) => { gg.translate(WX, WY); gg.rotate(A); gg.scale(S, S); gg.lineJoin = "round"; gg.lineCap = "round"; };
+  g.save(); g.globalAlpha *= Math.min(1, e * 1.4);
+  g.save(); into(g); g.filter = "blur(5px)"; g.translate(-6, 4); g.fillStyle = st ? "rgba(70,66,60,0.14)" : "rgba(120,80,90,0.13)"; path(g); g.fill(); g.restore(); /* 顔に落ちるやわらかい影 */
+  g.save(); into(g);
+  const sg = g.createLinearGradient(80, 0, -60, 0); sg.addColorStop(0, P.sk0); sg.addColorStop(1, P.sk1); g.fillStyle = sg; thumb(g); g.fill(); path(g); g.fill(); /* 布の下の手（うっすら見える） */
+  g.restore();
+  /* シアーの布：別のキャンバスに描いてから重ねる（重なりで濃くならないように） */
+  const cv = g.canvas, W2 = cv.width, H2 = cv.height; const mk = () => (typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W2, H2) : Object.assign(document.createElement("canvas"), { width: W2, height: H2 }));
+  if (!pfGloveOff || pfGloveOff.width !== W2 || pfGloveOff.height !== H2) { pfGloveOff = mk(); pfGloveMsk = mk(); }
+  const o = pfGloveOff.getContext("2d"); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W2, H2); o.setTransform(g.getTransform()); into(o);
+  const m = pfGloveMsk.getContext("2d"); m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, W2, H2); m.setTransform(g.getTransform()); into(m);
+  m.fillStyle = "#000"; m.strokeStyle = "#000"; m.lineWidth = 5; thumb(m); m.fill(); m.stroke(); path(m); m.fill(); m.stroke(); /* 手袋の形：手より 2.5 だけ大きい（ゆったり） */
+  o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.drawImage(pfGloveMsk, 0, 0); o.restore(); o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = "source-in"; o.fillStyle = rgba(cG, 0.4); o.fillRect(0, 0, W2, H2); o.restore();
+  o.filter = "blur(5px)"; o.strokeStyle = rgba(cG, 0.36); o.lineWidth = 11; path(o); o.stroke(); thumb(o); o.stroke(); /* ふちほど布が重なって濃い */
+  for (let t = 14, i = 0; t < LEN; t += 16 + i * 3, i++) { const A1 = AP(t, 1), B1 = AP(t + 6, -1), M1 = AP(t - 8 - (i % 2) * 4, 0), M2 = toL(...[0, 0]); /* 腕のゆったりしたしわ */
+    const mx = (A1[0] + B1[0]) / 2, my = (A1[1] + B1[1]) / 2, bx = M1[0] - (AP(t, 0)[0]), by = M1[1] - (AP(t, 0)[1]);
+    o.strokeStyle = rgba(cD, 0.2 - Math.min(0.1, i * 0.012)); o.lineWidth = 5; o.beginPath(); o.moveTo(...A1); o.quadraticCurveTo(mx + bx, my + by, ...B1); o.stroke();
+    o.strokeStyle = "rgba(255,255,255,0.32)"; o.lineWidth = 3.5; o.beginPath(); o.moveTo(A1[0] - 4, A1[1] + 1); o.quadraticCurveTo(mx + bx - 4, my + by, B1[0] - 4, B1[1] + 1); o.stroke(); }
+  o.filter = "blur(2.4px)"; [[-9.6, 64, 16], [0, 68, 17], [9.6, 67, 18]].forEach(([y, x0, l2]) => { o.strokeStyle = rgba(cD, 0.16); o.lineWidth = 2.4; o.beginPath(); o.moveTo(x0, y); o.lineTo(x0 + l2, y); o.stroke(); }); /* 指のさかい：うすい影だけ（指先から少し下まで） */
+  [[34, 0.12]].forEach(([x, al]) => { o.strokeStyle = rgba(cD, al); o.lineWidth = 4; o.beginPath(); o.moveTo(x, -15); o.quadraticCurveTo(x + 3, 0, x, 15); o.stroke(); }); /* こぶしのあたりの布のしわ */
+  o.filter = "blur(5px)"; o.strokeStyle = "rgba(255,255,255,0.4)"; o.lineWidth = 6; o.beginPath(); o.moveTo(70, -7); o.quadraticCurveTo(30, -11, -10, -12); o.stroke(); /* 手の甲と腕のつや */
+  o.beginPath(); { const q0 = AP(30, 0.35), q1 = AP(LEN, 0.4); o.moveTo(...q0); o.lineTo(...q1); } o.stroke(); o.filter = "none";
+  o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = "destination-in"; o.drawImage(pfGloveMsk, 0, 0); o.restore(); /* 手袋の形の外にはみ出したぼかしを消す */
+  o.globalCompositeOperation = "destination-over"; o.strokeStyle = rgba(cD, 0.3); o.lineWidth = 6.2; path(o); o.stroke(); thumb(o); o.stroke(); o.globalCompositeOperation = "source-over"; /* 細い輪郭（布のふち） */
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(pfGloveOff, 0, 0); g.restore(); }
+/* 2026-12-22 好みの反応マークと、どくろのげっぷ（Aki「味の好みは3割大好き、4割好き、2割普通、1割いまいち。好みを表示した後確率でどくろマークのげっぷ。げっぷは上に移動しない。丸呑みにしたキャラの色のげっぷ。どくろの色は白のまま」）
+   マークはハートが1つだけ。どくろは歯を描かない（あごはなめらかな線だけ）。交わる骨（×）も描かない */
+function pfTasteMark(g, kind, x, y, k) { g.save(); g.translate(x, y); g.scale(k, k);
+  if (kind === "love") { const hg = g.createLinearGradient(0, -40, 0, 40); hg.addColorStop(0, "#FF9CC4"); hg.addColorStop(1, "#FF3D7F"); g.fillStyle = hg; g.beginPath(); g.moveTo(0, 34); g.bezierCurveTo(-46, 4, -42, -40, -14, -40); g.bezierCurveTo(-4, -40, 0, -32, 0, -24); g.bezierCurveTo(0, -32, 4, -40, 14, -40); g.bezierCurveTo(42, -40, 46, 4, 0, 34); g.closePath(); g.fill(); g.strokeStyle = "#FFFFFF"; g.lineWidth = 4; g.stroke(); g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(-18, -22, 8, 5, -0.6, 0, Math.PI * 2); g.fill(); [[-56, -30, 6], [52, -44, 5], [58, 10, 4]].forEach(([a, b, r]) => { g.beginPath(); g.arc(a, b, r, 0, Math.PI * 2); g.fill(); }); }
+  else if (kind === "good") { g.fillStyle = "#FFD23A"; g.strokeStyle = "#FFFFFF"; g.lineWidth = 3; g.beginPath(); g.ellipse(-10, 22, 16, 12, -0.4, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillRect(2, -36, 7, 58); g.beginPath(); g.moveTo(9, -36); g.bezierCurveTo(30, -30, 34, -14, 24, -2); g.bezierCurveTo(26, -14, 20, -20, 9, -22); g.closePath(); g.fill(); }
+  else if (kind === "normal") { g.fillStyle = "#FFFFFF"; [-24, 0, 24].forEach((a) => { g.beginPath(); g.arc(a, 0, 7, 0, Math.PI * 2); g.fill(); }); }
+  else if (kind === "meh") { g.fillStyle = "#8FD4FF"; g.strokeStyle = "#FFFFFF"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -34); g.bezierCurveTo(22, -4, 24, 18, 0, 26); g.bezierCurveTo(-24, 18, -22, -4, 0, -34); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(-7, 6, 4, 7, 0.3, 0, Math.PI * 2); g.fill(); }
+  g.restore(); }
+/* どくろ（白・歯なし・丸く愛嬌のある形） */
+function pfSkull(g, x, y, r, a) { g.save(); g.translate(x, y); g.globalAlpha *= a == null ? 1 : a;
+  g.fillStyle = "#FFFFFF"; g.strokeStyle = "rgba(90,84,96,0.55)"; g.lineWidth = r * 0.06;
+  g.beginPath(); g.moveTo(-r * 0.62, r * 0.3); g.bezierCurveTo(-r * 1.04, -r * 0.2, -r * 0.8, -r * 1.02, 0, -r * 1.02); g.bezierCurveTo(r * 0.8, -r * 1.02, r * 1.04, -r * 0.2, r * 0.62, r * 0.3);
+  g.bezierCurveTo(r * 0.58, r * 0.56, r * 0.44, r * 0.78, 0, r * 0.8); g.bezierCurveTo(-r * 0.44, r * 0.78, -r * 0.58, r * 0.56, -r * 0.62, r * 0.3); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#3A3440"; [-1, 1].forEach((d) => { g.beginPath(); g.ellipse(d * r * 0.34, -r * 0.18, r * 0.24, r * 0.28, d * 0.25, 0, Math.PI * 2); g.fill(); });
+  g.beginPath(); g.moveTo(0, r * 0.12); g.bezierCurveTo(r * 0.1, r * 0.24, r * 0.1, r * 0.32, 0, r * 0.34); g.bezierCurveTo(-r * 0.1, r * 0.32, -r * 0.1, r * 0.24, 0, r * 0.12); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(90,84,96,0.5)"; g.lineWidth = r * 0.05; g.lineCap = "round"; g.beginPath(); g.moveTo(-r * 0.36, r * 0.52); g.quadraticCurveTo(0, r * 0.62, r * 0.36, r * 0.52); g.stroke(); /* あご（歯は描かない） */
+  g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.ellipse(-r * 0.42, -r * 0.66, r * 0.16, r * 0.09, -0.6, 0, Math.PI * 2); g.fill(); g.restore(); }
+/* げっぷ：口の前にふくらむ雲（呑んだキャラの色）。上には動かさず、その場でふくらんで左右に少しゆれて消える。q は 0〜1 */
+function pfBurp(g, x, y, R, col, q, seed) { const s = seed || 0, grow = Math.min(1, q / 0.25), fade = q < 0.7 ? 1 : Math.max(0, 1 - (q - 0.7) / 0.3), rr = R * (0.45 + 0.55 * grow), wob = Math.sin(q * 10 + s) * R * 0.05;
+  g.save(); g.globalAlpha *= fade;
+  const c = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16)), rgba = (k, al) => `rgba(${c.map((v) => Math.round(v + (255 - v) * k)).join(",")},${al})`;
+  [[-0.62, 0.12, 0.52], [0.6, 0.1, 0.55], [-0.28, -0.3, 0.6], [0.3, -0.28, 0.58], [0, 0.18, 0.72], [-0.9, -0.08, 0.36], [0.92, -0.06, 0.38]].forEach(([dx, dy, k], i) => { const px = x + dx * rr + wob * (i % 2 ? 1 : -1), py = y + dy * rr, r = k * rr, gr = g.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r); gr.addColorStop(0, rgba(0.55, 0.95)); gr.addColorStop(0.7, rgba(0.15, 0.85)); gr.addColorStop(1, rgba(0, 0)); g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill(); });
+  pfSkull(g, x + wob * 0.5, y - rr * 0.02, rr * 0.36, Math.min(1, grow * 1.4)); g.restore(); }
+
+let pfBellyOff = null;
+/* 2026-12-22 女神のお腹（v5：肩から下の体を描き直し。腕は肩から、手を作り直し、胃袋はふっくらしたそら豆）
+   Aki「超低確率でカメラがおなかのほうに行っておなかの手をさするアニメ」「低確率で透過した胃袋（胃袋は透過しない）の中で暴れているアニメーション」
+   Aki「体形が不自然、胃袋の形も不自然なのでこれを修正。胃袋も食道もアニメで出てくるようなべたな形で。胃袋は強調して大きめに書く。胃の形がやっぱりべたじゃない。あと手がおかしい」
+   原点はお腹の真ん中あたり、y は下向き。pfGoddess（顔の原点を y = -640 に置く）の肩の下のはしが y = -262。
+   体：アニメの大人の体つき。胸の下 → ほどよいくびれ（-150）→ 腰（-10）→ A ラインの衣。ひじは腰の高さ、手は腰の横。
+   胃袋：まんがの「胃袋」の形（ぷっくりした袋。上から食道が入り、下の端から短い管が出る）。お腹の幅の大部分をしめる大きさ。形は 3 種（sh: 0 ぷっくりJ・1 そら豆・2 風船）。
+   胃袋は透けない：中で暴れると、胃袋の輪郭がぼこっとふくらむ（中身は見せない）。呑んだキャラの色がふくらみの所に少しにじむ。
+   o = { pal, t, rub（手の回る位相。null なら手なし）, hand（0〜1：手が来る途中）, xray（0〜1：お腹が透ける）, bump（0〜1：暴れる時間。-1 なし）, col（呑んだキャラの色）, sh（胃袋の形）, sfx } */
+function pfGoddessBelly(g, o) { const P = o.pal, xr = Math.max(0, Math.min(1, o.xray || 0)), sh = o.sh == null ? 3 : o.sh | 0; /* ふだんは D（Aki の見本の形） */ let txt = null;
+  const st = (col, w, fn) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); fn(); g.stroke(); };
+  const skinG = (x0, x1) => { const sg = g.createLinearGradient(x0, 0, x1, 0); sg.addColorStop(0, P.sk2); sg.addColorStop(0.45, P.sk0); sg.addColorStop(1, P.sk1); return sg; };
+  /* ---- 体（ふつうの大人の体つき。肩 ±160・胸 ±134・くびれ ±92・腰 ±130。顔の原点は y = -640、首の付け根は -500） ---- */
+  const skinV = () => { const sg = g.createLinearGradient(0, -510, 0, -330); sg.addColorStop(0, P.sk1); sg.addColorStop(1, P.sk2); return sg; };
+  g.fillStyle = skinV(); g.beginPath(); g.moveTo(-32, -506); g.bezierCurveTo(-60, -484, -120, -478, -150, -462); g.bezierCurveTo(-166, -452, -168, -430, -160, -410); g.lineTo(-136, -360); g.lineTo(136, -360); g.lineTo(160, -410); g.bezierCurveTo(168, -430, 166, -452, 150, -462); g.bezierCurveTo(120, -478, 60, -484, 32, -506); g.closePath(); g.fill(); /* 肩と胸元の肌 */
+  st(P.sln, 2, () => { g.moveTo(-36, -470); g.quadraticCurveTo(-70, -476, -104, -466); g.moveTo(36, -470); g.quadraticCurveTo(70, -476, 104, -466); }); /* 鎖骨 */
+  st(P.ac, 1.8, () => { g.moveTo(-40, -486); g.quadraticCurveTo(0, -436, 40, -486); }); g.fillStyle = P.gem; g.beginPath(); g.moveTo(0, -436); g.bezierCurveTo(7, -428, 7, -420, 0, -416); g.bezierCurveTo(-7, -420, -7, -428, 0, -436); g.closePath(); g.fill(); /* 首飾り */
+  const torso = () => { g.beginPath(); g.moveTo(-150, -412); g.bezierCurveTo(-110, -404, -70, -386, -40, -372); g.quadraticCurveTo(0, -352, 40, -372); g.bezierCurveTo(70, -386, 110, -404, 150, -412);
+    g.bezierCurveTo(142, -380, 136, -350, 128, -320); g.bezierCurveTo(116, -288, 94, -256, 92, -222); g.bezierCurveTo(94, -170, 126, -110, 132, -60); g.bezierCurveTo(150, 80, 186, 280, 206, 440); g.lineTo(-206, 440); g.bezierCurveTo(-186, 280, -150, 80, -132, -60); g.bezierCurveTo(-126, -110, -94, -170, -92, -222); g.bezierCurveTo(-94, -256, -116, -288, -128, -320); g.bezierCurveTo(-136, -350, -142, -380, -150, -412); g.closePath(); };
+  const DG = g.createLinearGradient(0, -412, 0, 440); DG.addColorStop(0, P.dr0); DG.addColorStop(1, P.dr1); g.fillStyle = DG; torso(); g.fill();
+  g.save(); torso(); g.clip(); const bs = g.createRadialGradient(-40, -330, 10, 0, -320, 160); bs.addColorStop(0, "rgba(255,255,255,0.28)"); bs.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = bs; g.fillRect(-160, -420, 320, 200); /* 胸のふくらみはつやだけで */
+    [[-120, 0.10], [-50, 0.07], [20, 0.08], [90, 0.07], [150, 0.09]].forEach(([x, a]) => { const fg = g.createLinearGradient(x - 26, 0, x + 26, 0); fg.addColorStop(0, "rgba(80,70,120,0)"); fg.addColorStop(0.5, `rgba(80,70,120,${a})`); fg.addColorStop(1, "rgba(80,70,120,0)"); g.fillStyle = fg; g.beginPath(); g.moveTo(x * 0.6 - 10, -60); g.lineTo(x * 1.4 - 30, 440); g.lineTo(x * 1.4 + 30, 440); g.lineTo(x * 0.6 + 10, -60); g.closePath(); g.fill(); }); g.restore(); /* スカートのひだ（影だけ・線は交わらない） */
+  st(P.ac, 3, () => { g.moveTo(-150, -412); g.bezierCurveTo(-110, -404, -70, -386, -40, -372); g.quadraticCurveTo(0, -352, 40, -372); g.bezierCurveTo(70, -386, 110, -404, 150, -412); }); /* 胸元の金のふち */
+  g.fillStyle = P.ac; g.beginPath(); g.moveTo(-94, -232); g.bezierCurveTo(-40, -224, 40, -224, 94, -232); g.lineTo(93, -214); g.bezierCurveTo(40, -206, -40, -206, -93, -214); g.closePath(); g.fill(); /* 腰の金の帯 */
+  /* ---- お腹が透ける（透けるのは衣と体だけ） ---- */
+  if (xr > 0) { g.save(); torso(); g.clip(); /* 透けるのは体の中だけ（背景まで暗くしない） */ const wg = g.createRadialGradient(4, -120, 30, 4, -120, 220); wg.addColorStop(0, `rgba(36,24,60,${0.72 * xr})`); wg.addColorStop(0.7, `rgba(36,24,60,${0.5 * xr})`); wg.addColorStop(1, "rgba(36,24,60,0)"); g.fillStyle = wg; g.beginPath(); g.ellipse(4, -126, 150, 190, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+  /* ---- 腕と手 ---- */
+  const rubbing = o.rub != null, k = Math.max(0, Math.min(1, o.hand == null ? 1 : o.hand)), ph = o.rub || 0;
+  /* 手（アニメの手：指はそろえて、親指は別。指先は丸く、指の分かれ目は短い平行線だけ） */
+  /* 2026-12-22 手を作り直し（Aki「手がおかしい」）。指は4本の丸い棒を少し開いて重ね、親指は別。指先は丸く、線は輪郭だけ */
+  const capsule = (x0, y0, ang, len, w) => { const c = Math.cos(ang), s2 = Math.sin(ang), nx = -s2 * w, ny = c * w, x1 = x0 + c * len, y1 = y0 + s2 * len; g.beginPath(); g.moveTo(x0 + nx, y0 + ny); g.lineTo(x1 + nx, y1 + ny); g.arc(x1, y1, w, ang + Math.PI / 2, ang - Math.PI / 2, true); g.lineTo(x0 - nx, y0 - ny); g.closePath(); };
+  const finger = (x0, y0, ang, len, w) => { capsule(x0, y0, ang, len, w); g.fillStyle = P.sk0; g.fill(); g.strokeStyle = P.sln; g.lineWidth = 1.3; g.stroke(); };
+  /* 2026-12-22 Aki「げっぷの後の手（シアーのオペラグローブ）を体の横に手がある場合にも適用しないと、手が複数見えるし、人形の手にも見える」
+     → 体の横の手・さする手も、口を押さえる手と同じシアーの長手袋（二の腕から指先まで）。指はそろえてひとつの形にし、さかいは布ごしのうすい影だけ */
+  const mitDown = (c, x, y, d) => { c.save(); c.translate(x, y); c.scale(d, 1); c.beginPath(); c.moveTo(-13, 0); c.bezierCurveTo(-16, 16, -17, 34, -15, 48); c.bezierCurveTo(-13, 61, -7, 68, 0, 68); c.bezierCurveTo(6, 68, 11, 63, 13, 56); c.bezierCurveTo(16, 44, 16, 26, 14, 12); c.lineTo(13, 0); c.closePath(); c.restore(); }; /* おろした手：指をそろえて下へ（中指が少し長い） */
+  const thDown = (c, x, y, d) => { c.save(); c.translate(x, y); c.scale(d, 1); c.beginPath(); c.moveTo(-12, 6); c.bezierCurveTo(-22, 14, -23, 30, -17, 40); c.bezierCurveTo(-14, 44, -10, 42, -10, 36); c.lineTo(-8, 12); c.closePath(); c.restore(); }; /* 親指（体の側・前。ふくらみだけ） */
+  const mitOn = (c, x, y, s2) => { c.save(); c.translate(x, y); c.scale(s2, s2); c.beginPath(); c.moveTo(-6, -15); c.bezierCurveTo(14, -19, 40, -20, 58, -15); c.bezierCurveTo(70, -11, 73, -3, 72, 3); c.bezierCurveTo(71, 10, 64, 15, 54, 16); c.bezierCurveTo(36, 18, 14, 18, -6, 14); c.closePath(); c.restore(); }; /* お腹にのせた手：手の甲と、そろえた指（お腹の真ん中へ） */
+  const thOn = (c, x, y, s2) => { c.save(); c.translate(x, y); c.scale(s2, s2); c.beginPath(); c.moveTo(6, -15); c.bezierCurveTo(14, -27, 30, -30, 40, -24); c.bezierCurveTo(44, -21, 42, -17, 36, -16); c.closePath(); c.restore(); };
+  const fill = (fn) => { g.fillStyle = P.sk0; fn(); g.fill(); };
+  const handDown = (x, y, d) => { fill(() => thDown(g, x, y, d)); fill(() => mitDown(g, x, y, d)); g.save(); g.translate(x, y); g.scale(d, 1); g.strokeStyle = "rgba(150,110,110,0.18)"; g.lineWidth = 2.2; [-4.5, 4].forEach((fx) => { g.beginPath(); g.moveTo(fx, 46); g.lineTo(fx * 1.1, 62); g.stroke(); }); g.restore(); };
+  const handOn = (x, y, s2) => { fill(() => thOn(g, x, y, s2)); fill(() => mitOn(g, x, y, s2)); g.save(); g.translate(x, y); g.scale(s2, s2); g.strokeStyle = "rgba(150,110,110,0.18)"; g.lineWidth = 2.2; [-5, 4].forEach((fy) => { g.beginPath(); g.moveTo(46, fy); g.lineTo(64, fy * 1.1); g.stroke(); }); g.restore(); };
+  /* シアーの長手袋：形を別のキャンバスに描いてから、うすく重ねる（重なりで濃くならない）。ふちは影で */
+  const sheer = (draw) => { try { const cv = g.canvas, W2 = cv.width, H2 = cv.height; if (!pfBellyOff || pfBellyOff.width !== W2 || pfBellyOff.height !== H2) pfBellyOff = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W2, H2) : Object.assign(document.createElement("canvas"), { width: W2, height: H2 });
+    const c = pfBellyOff.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W2, H2); c.setTransform(g.getTransform()); c.fillStyle = P.stone ? "#C8C4BC" : P.dr1; draw(c);
+    c.globalCompositeOperation = "source-atop"; const sg = c.createLinearGradient(-200, -400, 200, -40); sg.addColorStop(0, "rgba(255,255,255,0.35)"); sg.addColorStop(0.5, "rgba(255,255,255,0)"); sg.addColorStop(1, "rgba(255,255,255,0.25)"); c.fillStyle = sg; c.fillRect(-400, -700, 800, 900); c.globalCompositeOperation = "source-over";
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha *= 0.46; g.shadowColor = "rgba(70,50,90,0.6)"; g.shadowBlur = 4; g.drawImage(pfBellyOff, 0, 0); g.restore(); } catch (er) {} };
+  const armPath = (c, pts, w0, w1, grow) => { const n = pts.length, e = grow || 0; c.beginPath();
+    const side = (i, sg) => { const [x, y] = pts[i], [x2, y2] = pts[Math.min(n - 1, i + 1)], [x0, y0] = pts[Math.max(0, i - 1)], dx = x2 - x0, dy = y2 - y0, L = Math.hypot(dx, dy) || 1, w = w0 + (w1 - w0) * (i / (n - 1)) + e; return [x - sg * (dy / L) * w, y + sg * (dx / L) * w]; };
+    for (let i = 0; i < n; i++) { const [px, py] = side(i, 1); i ? c.lineTo(px, py) : c.moveTo(px, py); } for (let i = n - 1; i >= 0; i--) { const [px, py] = side(i, -1); c.lineTo(px, py); } c.closePath(); };
+  const arm = (pts, w0, w1) => { g.fillStyle = skinG(pts[0][0] - w0, pts[0][0] + w0); armPath(g, pts, w0, w1); g.fill(); };
+  const RA = [[158, -446], [164, -360], [156, -262], [158, -170], [160, -84]], LA = [[-158, -446], [-164, -360], [-156, -262], [-158, -170], [-160, -84]];
+  const gloveDown = (A, x, y, d) => sheer((c) => { armPath(c, A.slice(1), 22, 16, 2); c.fill(); thDown(c, x, y, d); c.fill(); mitDown(c, x, y, d); c.fill(); c.lineWidth = 4; c.strokeStyle = c.fillStyle; c.stroke(); }); /* 二の腕から指先まで。指先は少しゆったり */
+  arm(RA, 21, 14); handDown(160, -90, 1); gloveDown(RA, 160, -90, 1); /* 画面の右の腕はおろしたまま（肩から下ろす） */
+  if (!rubbing) { arm(LA, 21, 14); handDown(-160, -90, -1); gloveDown(LA, -160, -90, -1); }
+  /* ---- 食道と胃袋（透けたときだけ。胃袋そのものは透けない） ---- */
+  if (xr > 0.02) { g.save(); const AL = Math.min(1, xr * 1.25); g.globalAlpha = AL;
+    const ST0 = "#F9A8BC", ST1 = "#E2678A", STL = "#B8456A";
+    /* 2026-12-22 Aki「月っぽい胃の形ではなくもっと広そうな丸みを帯びた形に。そらまめ型（それでも月っぽさがほんのすこし）」「胃袋は強調して大きめに」：
+       左上の内側だけ少しくぼむ ふっくらした そら豆。上に食道が入り、左の下の端から短い管が出る */
+    /* そら豆：ななめに傾けたふっくらした楕円の、左上の長い辺だけを少しへこませる（両はしは丸いまま） */
+    const BV = [[140, 102, 30], [152, 94, 26], [138, 104, 44]][sh % 3], th = -0.36, C0 = [16, -262], /* 体の幅（くびれ ±92・胸の下 ±128）からはみ出さない大きさ */ bean = (u) => { const ca = Math.cos(u), sa = Math.sin(u); let x = BV[0] * ca, y = BV[1] * sa; const dd = Math.atan2(Math.sin(u + Math.PI / 2), Math.cos(u + Math.PI / 2)); const dent = BV[2] * Math.exp(-(dd * dd) / 0.22); y += dent * (sa < 0 ? 1 : 0) * Math.min(1, -sa * 1.4); return [C0[0] + x * Math.cos(th) - y * Math.sin(th), C0[1] + x * Math.sin(th) + y * Math.cos(th)]; };
+    let SH = [], IN, OUT;
+    if (sh % 4 === 3) { /* 2026-12-22 D：Aki の見本の形（太く丸い袋。左上の内側がはっきりくぼむ。食道は右上のはしに上から入り、左の下のはしが丸くふくらんで、そこから短い管が出る） */
+      const raw = [[40, -368], [96, -372], [150, -342], [186, -288], [196, -222], [180, -160], [140, -114], [78, -90], [6, -92], [-62, -112], [-112, -144], [-140, -184], [-146, -224], [-128, -254], [-92, -264], [-56, -262], [-20, -270], [8, -294], [26, -330]];
+      const T = ([x, y]) => [4 + (x - 20) * 0.46, -116 + (y + 240) * 0.46]; /* 2026-12-22 Aki「位置をへそから下半身くらいにして。胃袋の大きさを小さくし、体に自然に入るように」：へその高さから下腹へ（幅は ±80 ほど。くびれ ±92・腰 ±130 の内側） */ /* 2026-12-22 Aki「胃袋を表示する場合はおなかを拡大したほうが胃袋をはみ出さない」：胃は体の中に収まる大きさにして、カメラをお腹へ寄せて大きく見せる */ SH = raw.map(T); IN = T([66, -372]); OUT = T([-146, -222]); }
+    else { for (let i = 0; i < 20; i++) SH.push(bean((i / 20) * Math.PI * 2)); IN = bean(-Math.PI / 2 + 0.55); OUT = bean(-Math.PI + 0.28); } /* A〜C：食道はへこみの右の端、管はへこみの左の端（下のはし） */
+    let cx = 0, cy = 0; SH.forEach(([x, y]) => { cx += x; cy += y; }); cx /= SH.length; cy /= SH.length;
+    const bt = o.bump == null ? -1 : o.bump, B = bt < 0 ? [] : [{ a: -0.2 + Math.sin(bt * 5) * 0.5, m: Math.max(0, Math.sin(bt * Math.PI * 3)) * 34 }, { a: 1.6 + Math.cos(bt * 4) * 0.4, m: Math.max(0, Math.sin(bt * Math.PI * 3 + 1.7)) * 26 }];
+    const pts = []; for (let i = 0; i < SH.length; i++) { const p0 = SH[(i - 1 + SH.length) % SH.length], p1 = SH[i], p2 = SH[(i + 1) % SH.length], p3 = SH[(i + 2) % SH.length]; for (let s = 0; s < 8; s++) { const u = s / 8, u2 = u * u, u3 = u2 * u;
+        const x = 0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3), y = 0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+        const an = Math.atan2(y - cy, x - cx); let push = 0; B.forEach((b) => { let da = an - b.a; da = Math.atan2(Math.sin(da), Math.cos(da)); push += b.m * Math.exp(-(da * da) / 0.09); }); pts.push([x + Math.cos(an) * push, y + Math.sin(an) * push]); } }
+    const shape = () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+    const tube = (x0, y0, x1, y1, w, cxp) => { g.lineCap = "round"; g.strokeStyle = STL; g.lineWidth = w + 5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cxp, (y0 + y1) / 2, x1, y1); g.stroke(); g.strokeStyle = ST0; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cxp, (y0 + y1) / 2, x1, y1); g.stroke(); st("rgba(255,255,255,0.55)", 3, () => { g.moveTo(x0 - w * 0.22, y0); g.quadraticCurveTo(cxp - w * 0.22, (y0 + y1) / 2, x1 - w * 0.22, y1); }); };
+    tube(0, -510, IN[0], IN[1] + 12, 20, -24); /* 食道：首から下りてくる管 */
+    if (sh % 4 === 3) tube(OUT[0] + 4, OUT[1], OUT[0] - 4, OUT[1] + 64, 16, OUT[0] - 34); else tube(OUT[0], OUT[1], OUT[0] + 6, OUT[1] + 70, 16, OUT[0] - 30); /* 下の端から出る短い管 */
+    if (o.inside != null) { pfStomachInside(g, shape, pts, o.inside | 0, o.seed || 1, AL, o.t || 0, o.fullVar | 0); g.strokeStyle = STL; g.lineWidth = 6.5; g.lineJoin = "round"; shape(); g.stroke(); g.restore(); if (txt) {} return; } /* 2026-12-22 超低確率：胃袋の中が見える */
+    const sg = g.createRadialGradient(cx - 50, cy - 50, 10, cx, cy, 210); sg.addColorStop(0, ST0); sg.addColorStop(1, ST1); g.fillStyle = sg; shape(); g.fill();
+    if (o.col && bt >= 0) { g.save(); shape(); g.clip(); B.forEach((b) => { if (b.m < 2) return; const bx = cx + Math.cos(b.a) * 120, by = cy + Math.sin(b.a) * 90, cg = g.createRadialGradient(bx, by, 4, bx, by, 80); cg.addColorStop(0, o.col); cg.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = AL * Math.min(0.28, b.m / 90); g.fillStyle = cg; g.fillRect(bx - 90, by - 90, 180, 180); }); g.restore(); g.globalAlpha = AL; } /* 呑んだキャラの色が少しにじむ */
+    g.strokeStyle = STL; g.lineWidth = 6.5; g.lineJoin = "round"; shape(); g.stroke(); /* 輪郭を太く（強調） */
+    g.save(); shape(); g.clip(); st("rgba(184,69,106,0.35)", 3, () => { [0.62, 0.42].forEach((r) => { g.moveTo(cx - 90 * r, cy + 50 * r); g.quadraticCurveTo(cx + 10, cy + 90 * r + 10, cx + 110 * r, cy + 20 * r); }); }); g.restore(); /* 胃のしわ（ゆるい弧を2本） */
+    const HL = sh % 4 === 3 ? [45, -144] : bean(-Math.PI / 2 - 0.25).map((v, i) => v + (i ? 34 : 18)); g.fillStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.ellipse(HL[0], HL[1], 30, 13, -0.4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(HL[0] + 34, HL[1] - 8, 5, 0, Math.PI * 2); g.fill(); /* つや（形ごとに袋の内側の左上） */
+    if (bt >= 0) B.forEach((b, i) => { if (b.m < 14) return; const bx = cx + Math.cos(b.a) * 150, by = cy + Math.sin(b.a) * 110; st("rgba(255,255,255,0.9)", 3, () => { [-0.4, 0, 0.4].forEach((da) => { const a = b.a + da; g.moveTo(bx + Math.cos(a) * 14, by + Math.sin(a) * 14); g.lineTo(bx + Math.cos(a) * 30, by + Math.sin(a) * 30); }); }); if (!txt) txt = [cx - 30, cy - 82, i ? "じたばた" : "ぼこっ"]; }); /* 衝撃の短い線（交わらない） */
+    g.restore(); }
+  /* ---- さする腕（胃袋より前） ---- */
+  if (rubbing) { const ex = -156, ey = -262, wx = -40 + (-160 + 40) * (1 - k) + 16 * Math.cos(ph) * k, wy = -170 + (-84 + 170) * (1 - k) + 8 * Math.sin(ph) * k;
+    arm([[-158, -446], [-164, -360], [ex, ey]], 21, 18); g.fillStyle = P.sk0; g.beginPath(); g.arc(ex, ey, 18, 0, Math.PI * 2); g.fill(); /* ひじ */
+    arm([[ex, ey], [(ex + wx) / 2, (ey + wy) / 2 + 10 * k], [wx, wy]], 17, 14);
+    if (k > 0.6) handOn(wx + 2, wy, 1.05); else handDown(wx, wy - 4, -1);
+    { const A1 = [[-164, -360], [ex, ey]], A2 = [[ex, ey], [(ex + wx) / 2, (ey + wy) / 2 + 10 * k], [wx, wy]]; sheer((c) => { armPath(c, A1, 22, 20, 2); c.fill(); armPath(c, A2, 19, 16, 2); c.fill(); c.beginPath(); c.arc(ex, ey, 20, 0, Math.PI * 2); c.fill(); if (k > 0.6) { thOn(c, wx + 2, wy, 1.05); c.fill(); mitOn(c, wx + 2, wy, 1.05); c.fill(); c.lineWidth = 4; c.strokeStyle = c.fillStyle; c.stroke(); } else { thDown(c, wx, wy - 4, -1); c.fill(); mitDown(c, wx, wy - 4, -1); c.fill(); } }); }
+    if (o.sfx) txt = [wx + 70, wy - 40, "さすさす"]; }
+  if (txt) { g.font = "bold 30px sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(60,40,80,0.9)"; g.strokeText(txt[2], txt[0], txt[1]); g.fillStyle = "#FFFFFF"; g.fillText(txt[2], txt[0], txt[1]); }
+}
+
+/* 2026-12-22 胃袋の中（Aki「超低確率でげっぷの後に胃袋の中が見える。女神キャラによって、完全に消化されたきれいな胃袋 ⇒ 骨が1個（頭蓋骨を強調）⇒ 骨が少なめ（数人捕食描写）⇒ ほどほど ⇒ 大量 ⇒ 満杯。胃液は3分の1くらい。純真そうなキャラほど骨が多い。頭蓋骨を多めに書くとスリルが出る」）
+   骨はまんがの骨（白・輪郭だけ）。頭蓋骨は歯を描かない（あごはなめらかな線）。骨どうしは × に交わらないように置く（中心の線が交わる置き方は捨てる）。血や肉は描かない */
+function pfBoneShape(g, x, y, len, ang, r, brk) { g.save(); g.translate(x, y); g.rotate(ang); const h = len / 2; /* brk：欠けた骨（右の端が折れて丸い切れ口） */
+  const body = (k) => { g.beginPath(); g.moveTo(-h, -r * 0.55 - k); g.lineTo(h, -r * 0.55 - k); g.lineTo(h, r * 0.55 + k); g.lineTo(-h, r * 0.55 + k); g.closePath(); g.fill(); [[-h, -r * 0.62], [-h, r * 0.62]].concat(brk ? [] : [[h, -r * 0.62], [h, r * 0.62]]).forEach(([bx, by]) => { g.beginPath(); g.arc(bx, by, r * 0.72 + k, 0, Math.PI * 2); g.fill(); }); if (brk) { g.beginPath(); g.ellipse(h, 0, r * 0.3 + k * 0.6, r * 0.55 + k, 0, 0, Math.PI * 2); g.fill(); } };
+  g.fillStyle = "rgba(96,80,90,0.85)"; body(2.2); const bg = g.createLinearGradient(0, -r, 0, r); bg.addColorStop(0, "#FFFDF6"); bg.addColorStop(1, "#E4DCCB"); g.fillStyle = bg; body(0); if (brk) { g.fillStyle = "#D2C6B0"; g.beginPath(); g.ellipse(h, 0, r * 0.18, r * 0.36, 0, 0, Math.PI * 2); g.fill(); } /* 折れ口（ぎざぎざにしない） */ g.restore(); }
+/* 2026-12-22 Aki「どくろの形を多様に」：頭の形 4 種 × 目の穴 3 種 × 冒険者の名残り 6 種（なし・かぶと・魔法使いの帽子・はちまき・角のかぶと・フード）。
+   歯は描かない（あごは線だけ。あごの骨がない形も）。子どもの骨には見えないよう、小さすぎる頭は作らない */
+function pfStomachSkull(g, x, y, r, ang, v, op) { v = v || 0; op = op || {}; const sh = v % 4, ey = ((v / 4) | 0) % 3, ac = ((v / 12) | 0) % 6, OL = "rgba(96,80,90,0.85)"; g.save(); g.translate(x, y); g.rotate(ang || 0); if (op.flip) g.scale(-1, 1); /* 2026-12-22 Aki「向き、大きさ、場合によっては欠けたもの」：op.flip 左右反転・op.back 後ろ向き（顔なし）・op.chip 欠け（角度） */
+  if (op.chip != null) { const ca = op.chip, cx = Math.cos(ca) * r * 0.95, cy = Math.sin(ca) * r * 0.95; g.beginPath(); g.rect(-r * 3, -r * 3, r * 6, r * 6); g.arc(cx, cy, r * 0.42, 0, Math.PI * 2, true); g.clip("evenodd"); op._c = [cx, cy]; } /* 欠けた所は描かない */
+  const SX = [1, 0.9, 1.12, 1][sh], SY = [1, 1.14, 0.94, 1][sh];
+  const head = (k, po) => { g.save(); g.scale(SX, SY); g.beginPath(); if (sh === 3) { g.moveTo(-r * 0.7 - k, r * 0.1); g.bezierCurveTo(-r * 1.04 - k, -r * 0.4, -r * 0.7 - k, -r * 1.02 - k, 0, -r * 1.02 - k); g.bezierCurveTo(r * 0.7 + k, -r * 1.02 - k, r * 1.04 + k, -r * 0.4, r * 0.7 + k, r * 0.1); g.bezierCurveTo(r * 0.66 + k, r * 0.34, r * 0.4 + k, r * 0.46 + k, 0, r * 0.48 + k); g.bezierCurveTo(-r * 0.4 - k, r * 0.46 + k, -r * 0.66 - k, r * 0.34, -r * 0.7 - k, r * 0.1); } /* あごの骨がない頭 */
+    else { g.moveTo(-r * 0.62 - k, r * 0.3); g.bezierCurveTo(-r * 1.04 - k, -r * 0.2, -r * 0.8 - k, -r * 1.02 - k, 0, -r * 1.02 - k); g.bezierCurveTo(r * 0.8 + k, -r * 1.02 - k, r * 1.04 + k, -r * 0.2, r * 0.62 + k, r * 0.3); g.bezierCurveTo(r * 0.58 + k, r * 0.56, r * 0.44 + k, r * 0.8 + k, 0, r * 0.82 + k); g.bezierCurveTo(-r * 0.44 - k, r * 0.8 + k, -r * 0.58 - k, r * 0.56, -r * 0.62 - k, r * 0.3); }
+    g.closePath(); g.restore(); if (!po) g.fill(); }; /* po：形だけ作る（欠けのふちを頭の中だけに描くため） */
+  if (ac === 5) { g.fillStyle = "#6E6A86"; g.beginPath(); g.moveTo(-r * 1.25, r * 0.9); g.bezierCurveTo(-r * 1.3, -r * 0.6, -r * 0.8, -r * 1.4, 0, -r * 1.42); g.bezierCurveTo(r * 0.8, -r * 1.4, r * 1.3, -r * 0.6, r * 1.25, r * 0.9); g.closePath(); g.fill(); } /* フード（後ろ） */
+  g.fillStyle = OL; head(2.4); const hg = g.createRadialGradient(-r * 0.3, -r * 0.5, r * 0.1, 0, 0, r * 1.1); hg.addColorStop(0, "#FFFFFF"); hg.addColorStop(1, "#E2DACA"); g.fillStyle = hg; head(0);
+  if (op._c) { g.save(); head(0, true); g.clip(); g.beginPath(); g.arc(op._c[0], op._c[1], r * 0.42, 0, Math.PI * 2); g.strokeStyle = OL; g.lineWidth = Math.max(1.2, r * 0.07); g.stroke(); g.fillStyle = "rgba(180,168,150,0.55)"; g.beginPath(); g.arc(op._c[0], op._c[1], r * 0.5, 0, Math.PI * 2); g.arc(op._c[0], op._c[1], r * 0.42, 0, Math.PI * 2, true); g.fill("evenodd"); g.restore(); } /* 欠けのふち（なめらかな弧。ぎざぎざにしない） */
+  if (op.back) { g.fillStyle = "rgba(200,190,170,0.5)"; g.beginPath(); g.ellipse(0, r * 0.35, r * 0.18, r * 0.12, 0, 0, Math.PI * 2); g.fill(); g.restore(); return; } /* 後ろ向き：顔は見えない（首の穴だけ） */
+  g.fillStyle = "#3A3036"; [-1, 1].forEach((d) => { g.beginPath(); if (ey === 0) g.ellipse(d * r * 0.34 * SX, -r * 0.16 * SY, r * 0.25, r * 0.29, d * 0.25, 0, Math.PI * 2); else if (ey === 1) { const cx = d * r * 0.34 * SX, cy = -r * 0.14 * SY; g.moveTo(cx - d * r * 0.24, cy - r * 0.06); g.quadraticCurveTo(cx, cy - r * 0.34, cx + d * r * 0.26, cy - r * 0.2); g.quadraticCurveTo(cx + d * r * 0.2, cy + r * 0.26, cx - d * r * 0.08, cy + r * 0.2); g.quadraticCurveTo(cx - d * r * 0.3, cy + r * 0.12, cx - d * r * 0.24, cy - r * 0.06); } /* つり上がった目の穴 */
+    else g.ellipse(d * r * 0.36 * SX, -r * 0.1 * SY, r * 0.3, r * 0.24, -d * 0.2, 0, Math.PI * 2); /* たれた目の穴 */ g.fill(); });
+  g.beginPath(); g.moveTo(0, r * 0.14); g.bezierCurveTo(r * 0.1, r * 0.26, r * 0.1, r * 0.34, 0, r * 0.36); g.bezierCurveTo(-r * 0.1, r * 0.34, -r * 0.1, r * 0.26, 0, r * 0.14); g.closePath(); g.fill(); /* 鼻の穴 */
+  if (sh !== 3) { g.strokeStyle = OL; g.lineWidth = Math.max(1, r * 0.06); g.lineCap = "round"; g.beginPath(); g.moveTo(-r * 0.34, r * 0.56 * SY); g.quadraticCurveTo(0, r * 0.66 * SY, r * 0.34, r * 0.56 * SY); g.stroke(); } /* あごの線（歯は描かない） */
+  g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.ellipse(-r * 0.42, -r * 0.64 * SY, r * 0.16, r * 0.08, -0.6, 0, Math.PI * 2); g.fill();
+  /* 冒険者の名残り */
+  if (ac === 1) { const mg = g.createLinearGradient(0, -r * 1.2, 0, -r * 0.3); mg.addColorStop(0, "#C9D2DC"); mg.addColorStop(1, "#7E8A98"); g.fillStyle = mg; g.beginPath(); g.moveTo(-r * 1.02, -r * 0.42); g.bezierCurveTo(-r * 1.0, -r * 1.2, r * 1.0, -r * 1.2, r * 1.02, -r * 0.42); g.closePath(); g.fill(); g.fillStyle = "#6A7684"; g.fillRect(-r * 1.08, -r * 0.5, r * 2.16, r * 0.14); g.fillStyle = "#E8EEF4"; [-0.6, 0, 0.6].forEach((q) => { g.beginPath(); g.arc(q * r, -r * 0.43, r * 0.05, 0, Math.PI * 2); g.fill(); }); } /* かぶと */
+  else if (ac === 2) { g.fillStyle = "#5A4A8A"; g.beginPath(); g.moveTo(-r * 1.2, -r * 0.62); g.bezierCurveTo(-r * 0.5, -r * 0.86, r * 0.5, -r * 0.86, r * 1.2, -r * 0.62); g.lineTo(r * 0.7, -r * 0.8); g.bezierCurveTo(r * 0.5, -r * 1.5, r * 0.9, -r * 1.9, r * 1.5, -r * 1.86); g.bezierCurveTo(r * 0.7, -r * 1.7, r * 0.2, -r * 1.4, -r * 0.7, -r * 0.8); g.closePath(); g.fill(); g.fillStyle = "#D9B258"; g.fillRect(-r * 0.72, -r * 0.86, r * 1.44, r * 0.1); } /* 魔法使いの帽子（先が折れる） */
+  else if (ac === 3) { g.fillStyle = "#B8454E"; g.beginPath(); g.moveTo(-r * 0.98, -r * 0.5); g.bezierCurveTo(-r * 0.4, -r * 0.66, r * 0.4, -r * 0.66, r * 0.98, -r * 0.5); g.lineTo(r * 0.96, -r * 0.34); g.bezierCurveTo(r * 0.4, -r * 0.5, -r * 0.4, -r * 0.5, -r * 0.96, -r * 0.34); g.closePath(); g.fill(); g.beginPath(); g.moveTo(r * 0.94, -r * 0.44); g.quadraticCurveTo(r * 1.3, -r * 0.3, r * 1.4, r * 0.1); g.quadraticCurveTo(r * 1.2, -r * 0.1, r * 0.94, -r * 0.36); g.closePath(); g.fill(); } /* はちまき（結び目の端が1本） */
+  else if (ac === 4) { const mg = g.createLinearGradient(0, -r * 1.2, 0, -r * 0.3); mg.addColorStop(0, "#C9B48C"); mg.addColorStop(1, "#8A7656"); g.fillStyle = mg; g.beginPath(); g.moveTo(-r * 1.02, -r * 0.42); g.bezierCurveTo(-r * 1.0, -r * 1.2, r * 1.0, -r * 1.2, r * 1.02, -r * 0.42); g.closePath(); g.fill(); g.fillStyle = "#F1EAD8"; [-1, 1].forEach((d) => { g.beginPath(); g.moveTo(d * r * 0.86, -r * 0.7); g.bezierCurveTo(d * r * 1.4, -r * 0.8, d * r * 1.5, -r * 1.3, d * r * 1.3, -r * 1.6); g.bezierCurveTo(d * r * 1.24, -r * 1.24, d * r * 1.04, -r * 1.0, d * r * 0.8, -r * 0.92); g.closePath(); g.fill(); }); } /* 角のかぶと */
+  else if (ac === 5) { g.fillStyle = "#8884A2"; g.beginPath(); g.moveTo(-r * 1.05, -r * 0.2); g.bezierCurveTo(-r * 0.9, -r * 1.2, r * 0.9, -r * 1.2, r * 1.05, -r * 0.2); g.bezierCurveTo(r * 0.7, -r * 0.84, -r * 0.7, -r * 0.84, -r * 1.05, -r * 0.2); g.closePath(); g.fill(); } /* フード（前のふち） */
+  g.restore(); }
+function pfStomachInside(g, shape, pts, stage, seed, AL, t, fv) { /* fv：満杯の2種（0＝後ろ向きのどくろも混じる並び、1＝後ろ向きなしの並び）。2026-12-22 Aki「満杯はどっちも保存して」 */ stage = [0, 2, 4, 6, 5][Math.max(0, Math.min(4, stage | 0))]; /* 2026-12-22 Aki「すっかり消化⇒少し⇒ほどほど（今のたくさん）⇒たくさん（満杯と今のたくさんの中間）⇒満杯（いまのまま）」：5段（0〜4）。中の番号 6 が新しい「たくさん」 */ let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  const Z = Math.min(1, (x1 - x0) / 266); /* 胃を小さくしたぶん、中身も小さく（満杯にぎっしり入るように） */
+  let sd = seed * 9301 + 49297; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+  /* 透けた胃の壁（中が見える） */
+  const wg = g.createRadialGradient((x0 + x1) / 2 - 40, (y0 + y1) / 2 - 40, 10, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.7); wg.addColorStop(0, "rgba(255,190,205,0.42)"); wg.addColorStop(1, "rgba(214,92,126,0.62)"); g.fillStyle = wg; shape(); g.fill();
+  g.save(); shape(); g.clip(); const rim = g.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.25, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.62); rim.addColorStop(0, "rgba(120,30,60,0)"); rim.addColorStop(1, "rgba(150,40,80,0.45)"); g.fillStyle = rim; g.fillRect(x0 - 20, y0 - 20, x1 - x0 + 40, y1 - y0 + 40); /* 内側のふち */
+  const H = y1 - y0, FL = stage === 5 ? 1.04 : stage === 6 ? 0.7 : 0.36, fy = y1 - H * FL + Math.sin(t * 2) * 2; /* 胃液：ふだん約3分の1、たくさんは7割、満杯は全部（2026-12-22 Aki） */ /* 胃液：下から約3分の1 */
+  /* 骨の山：段階ごとの数（頭蓋骨を多めに） */
+  const SI = stage, N = [[0, 0], [1, 0], [2, 2], [3, 5], [6, 11], [34, 0], [0, 10]][SI] /* 2026-12-22 Aki「満杯はむしろどくろだけ。隙間に装飾が見えるくらい」：満杯は頭蓋骨だけ（34）。骨はなし、持ち物は頭蓋骨の後ろにのぞく */ /* 2026-12-22 どくろの数はそのまま、骨を少し減らす */, NI = [0, 1, 3, 5, 8, 12, 10][SI] /* 装備品・持ち物の数 */, top = [y1, fy - 8, fy - 14, fy - 30, y1 - H * 0.58, y1 - H * 0.95, y1 - H * 0.95][SI];
+  const TF = g.getTransform(), inP = (x, y) => { const q = TF.transformPoint(new DOMPoint(x, y)); return g.isPointInPath(q.x, q.y); }, inside = (x, y, m) => { shape(); return inP(x, y) && inP(x - m, y) && inP(x + m, y) && inP(x, y - m) && inP(x, y + m); }; /* isPointInPath は画面の座標で聞く */
+  const segs = [], cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); };
+  const bones = []; let tries = 0; while (bones.length < N[1] && tries < 4000) { tries++; const len = (32 + rnd() * 58) * Z, ang = (rnd() - 0.5) * (stage >= 4 ? 0.7 : 1.0), x = x0 + 30 + rnd() * (x1 - x0 - 60), y = top + rnd() * (y1 - top - 14), dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2, a = [x - dx, y - dy], b = [x + dx, y + dy];
+    if (!inside(a[0], a[1], 10 * Z) || !inside(b[0], b[1], 10 * Z)) continue; if (segs.some(([c, d]) => cross(a, b, c, d))) continue; segs.push([a, b]); bones.push([x, y, len, ang, (7 + rnd() * 5) * Z, rnd() < 0.25]); } /* 長さ・太さ・欠けた骨もばらばら */ /* 骨は × に交わらない */
+  const skulls = []; tries = 0;
+  if (stage === 5 || stage === 6) { const rr = 16 * Z / 0.59, sp = rr * (stage === 6 ? 1.85 : 1.32); /* 2026-12-22 Aki「たくさんはぎちぎちでないが全部うまるように」：たくさん（6）は間をあけて上まで並べる */ for (let row = 0, yy = y1 - rr * 0.5; yy > y0 + rr * 0.3; row++, yy -= sp * 0.86) for (let xx = x0 + (row % 2 ? sp / 2 : 0); xx < x1; xx += sp) { const jx = xx + (rnd() - 0.5) * sp * (stage === 6 ? 0.4 : 0.3), jy = yy + (rnd() - 0.5) * sp * (stage === 6 ? 0.4 : 0.3), r = rr * (0.8 + rnd() * 0.45); if (!inside(jx, jy, r * 0.45)) continue; const q = rnd(), an = q < 0.6 ? (rnd() - 0.5) * 1.2 : q < 0.85 ? (rnd() < 0.5 ? -1 : 1) * (1.2 + rnd() * 0.6) : Math.PI + (rnd() - 0.5) * 1.0; skulls.push([jx, jy, r, an, rnd() < 0.65 ? (rnd() * 12) | 0 : (rnd() * 72) | 0, { flip: rnd() < 0.5, back: fv === 1 ? false : rnd() < 0.1, chip: rnd() < 0.25 ? rnd() * Math.PI * 2 : null }]); } } /* かぶり物は少なめにして、どくろだと分かるように */ /* 2026-12-22 Aki「満杯が隙間空いてる」：満杯は格子にすき間なく並べる（少しずらす・重ねる） */
+  while (stage !== 5 && stage !== 6 && skulls.length < N[0] && tries < 14000) { tries++; const r = stage === 1 ? 27 : (17 + rnd() * 13) * Z, /* 骨が1つの段は頭蓋骨を大きく（強調） */ x = x0 + 40 + rnd() * (x1 - x0 - 80), y = stage === 1 ? fy - 4 : stage === 6 ? y1 - 12 - Math.pow(rnd(), 1.3) * (y1 - top - 12) : Math.max(top, fy - H * 0.5) + rnd() * (y1 - Math.max(top, fy - H * 0.5) - 20); if (!inside(x, y, stage >= 5 ? r * 0.6 : r + 6)) continue; if (skulls.some(([sx, sy, sr]) => Math.hypot(sx - x, sy - y) < (sr + r) * (stage >= 5 ? 0.72 : 1) + (stage >= 5 ? 0 : 4))) continue; /* 満杯は少し重ねてぎっしり */ const q = rnd(), an = q < 0.6 ? (rnd() - 0.5) * 1.2 : q < 0.85 ? (rnd() < 0.5 ? -1 : 1) * (1.2 + rnd() * 0.6) : Math.PI + (rnd() - 0.5) * 1.0; skulls.push([x, y, r, stage === 1 ? -0.2 : an, (rnd() * 72) | 0, { flip: rnd() < 0.5, back: stage > 1 && rnd() < 0.16, chip: stage > 1 && rnd() < 0.3 ? rnd() * Math.PI * 2 : null }]); } /* 形・大きさ・向き（横倒し・逆さま・後ろ向き）・欠けはばらばら */
+  bones.sort((p, q) => p[1] - q[1]).forEach(([x, y, len, ang, r, b]) => pfBoneShape(g, x, y, len, ang, r, b));
+  /* 2026-12-22 Aki「骨を少し減らして装備品や持ち物」：冒険者の名残り。細長い物（刀・短刀・杖・弓）は骨と × に交わらないように置く */
+  const KINDS = ["sword", "shield", "potion", "coins", "ring", "staff", "pouch", "book", "dagger", "bow", "boot", "helmet", "amulet", "key"], LONG = { sword: 92, dagger: 56, staff: 118, bow: 96 };
+  const items = []; tries = 0; while (items.length < NI && tries < 3000) { tries++; const kind = stage === 1 ? "sword" : KINDS[(rnd() * KINDS.length) | 0], L = LONG[kind] ? LONG[kind] * Z : 0, ang = (rnd() - 0.5) * (L ? 0.9 : 2.4), x = x0 + 34 + rnd() * (x1 - x0 - 68), y = Math.max(top, fy - H * 0.45) + rnd() * (y1 - Math.max(top, fy - H * 0.45) - 16);
+    if (L) { const dx = Math.cos(ang) * L / 2, dy = Math.sin(ang) * L / 2, a = [x - dx, y - dy], b = [x + dx, y + dy]; if (!inside(a[0], a[1], 8) || !inside(b[0], b[1], 8)) continue; if (segs.some(([c, d]) => cross(a, b, c, d))) continue; segs.push([a, b]); }
+    else { if (!inside(x, y, 22 * Z)) continue; if (items.some((it) => !LONG[it[0]] && Math.hypot(it[1] - x, it[2] - y) < 40 * Z)) continue; }
+    items.push([kind, x, y, ang, (0.85 + rnd() * 0.35) * Z, (rnd() * 3) | 0]); }
+  items.sort((p, q) => p[2] - q[2]).forEach(([k, x, y, a, sc, c]) => pfStomachItem(g, k, x, y, a, sc, c));
+  skulls.sort((p, q) => p[1] - q[1]).forEach(([x, y, r, a, v, op]) => pfStomachSkull(g, x, y, r, a, v, op)); /* 頭蓋骨はいちばん前 */
+  const fl = g.createLinearGradient(0, fy, 0, y1); fl.addColorStop(0, "rgba(214,232,120,0.55)"); fl.addColorStop(1, "rgba(170,200,80,0.7)"); g.fillStyle = fl; g.beginPath(); g.moveTo(x0 - 20, fy); for (let i = 0; i <= 20; i++) { const xx = x0 - 20 + (x1 - x0 + 40) * i / 20; g.lineTo(xx, fy + Math.sin(i * 1.3 + t * 3) * 3); } g.lineTo(x1 + 20, y1 + 20); g.lineTo(x0 - 20, y1 + 20); g.closePath(); g.fill(); /* 胃液 */
+  if (fy > y0 + 4) { g.strokeStyle = "rgba(240,250,190,0.8)"; g.lineWidth = 2.4; g.beginPath(); for (let i = 0; i <= 20; i++) { const xx = x0 - 20 + (x1 - x0 + 40) * i / 20, yy = fy + Math.sin(i * 1.3 + t * 3) * 3; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); } /* 液の面（満杯は面が見えない） */
+  for (let i = 0; i < 7; i++) { const bx = x0 + 30 + ((i * 37 + seed * 13) % Math.max(1, x1 - x0 - 60)), by = Math.max(fy, y0 + 10) + 12 + ((i * 23) % Math.max(1, Math.min(y1 - Math.max(fy, y0 + 10) - 24, H * 0.6))); g.strokeStyle = "rgba(250,255,220,0.75)"; g.lineWidth = 1.6; g.beginPath(); g.arc(bx, by, 3 + (i % 3) * 1.5, 0, Math.PI * 2); g.stroke(); } /* 泡 */
+  g.restore();
+  g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(x0 + (x1 - x0) * 0.62, y0 + H * 0.2, 26, 10, -0.4, 0, Math.PI * 2); g.fill(); /* 壁のつや */ }
+
+/* 冒険者の持ち物（まんがの形。刀は丸いつばで十字にしない。宝石は丸かしずく。星は描かない。鍵の先はぎざぎざにしない） */
+function pfStomachItem(g, k, x, y, ang, sc, c) { const OL = "rgba(70,56,66,0.85)", GOLD = "#E8C35A", GOLDD = "#B08A2E", STEEL = "#D3DBE4", STEELD = "#8A96A4", WOOD = "#9A7650", LEA = "#8E5E3C";
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(sc, sc); g.lineJoin = "round"; g.lineCap = "round";
+  const P = (fn, fill, lw) => { g.beginPath(); fn(); g.fillStyle = fill; g.fill(); g.strokeStyle = OL; g.lineWidth = lw || 2; g.stroke(); };
+  if (k === "sword" || k === "dagger") { const L = k === "sword" ? 1 : 0.6;
+    P(() => { g.moveTo(-30 * L, -4); g.lineTo(40 * L, -3.6); g.quadraticCurveTo(48 * L, 0, 40 * L, 3.6); g.lineTo(-30 * L, 4); g.closePath(); }, STEEL); g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-24 * L, -1.4); g.lineTo(36 * L, -1.2); g.stroke(); /* 刃 */
+    P(() => { g.ellipse(-31 * L, 0, 4.2, 9.5, 0, 0, Math.PI * 2); }, GOLD); /* 丸いつば（十字にしない） */
+    P(() => { g.moveTo(-35 * L, -3.4); g.lineTo(-50 * L, -3); g.lineTo(-50 * L, 3); g.lineTo(-35 * L, 3.4); g.closePath(); }, LEA); P(() => { g.arc(-52 * L, 0, 4, 0, Math.PI * 2); }, GOLD); }
+  else if (k === "staff") { P(() => { g.moveTo(-58, -2.6); g.lineTo(46, -2.6); g.lineTo(46, 2.6); g.lineTo(-58, 2.6); g.closePath(); }, WOOD); const og = g.createRadialGradient(52, -3, 2, 54, 0, 13); og.addColorStop(0, "#E6F6FF"); og.addColorStop(1, ["#5AA8FF", "#C24AD8", "#2EE0E0"][c % 3]); P(() => { g.arc(54, 0, 11, 0, Math.PI * 2); }, og); }
+  else if (k === "bow") { g.strokeStyle = OL; g.lineWidth = 7; g.beginPath(); g.moveTo(-46, 0); g.quadraticCurveTo(0, -40, 46, 0); g.stroke(); g.strokeStyle = WOOD; g.lineWidth = 4.4; g.beginPath(); g.moveTo(-46, 0); g.quadraticCurveTo(0, -40, 46, 0); g.stroke(); g.strokeStyle = "rgba(240,236,220,0.9)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-46, 0); g.lineTo(46, 0); g.stroke(); } /* 弓（弦は両端でつながるだけ） */
+  else if (k === "shield") { P(() => { g.arc(0, 0, 26, 0, Math.PI * 2); }, ["#B8454E", "#3E6CB8", "#4E8A52"][c % 3], 2.4); g.strokeStyle = STEELD; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 23, 0, Math.PI * 2); g.stroke(); P(() => { g.arc(0, 0, 7, 0, Math.PI * 2); }, STEEL); g.fillStyle = "rgba(255,240,190,0.9)"; g.beginPath(); g.arc(-3, -12, 9, Math.PI * 0.75, Math.PI * 1.75); g.arc(-1, -14, 7, Math.PI * 1.75, Math.PI * 0.75, true); g.fill(); } /* 丸い盾（紋は三日月） */
+  else if (k === "potion") { const lc = ["#FF6A9A", "#5AA8FF", "#7AD87A"][c % 3]; P(() => { g.arc(0, 6, 14, 0, Math.PI * 2); }, "rgba(230,245,255,0.75)"); g.save(); g.beginPath(); g.arc(0, 6, 12.5, 0, Math.PI * 2); g.clip(); g.fillStyle = lc; g.fillRect(-14, 4, 28, 18); g.restore(); P(() => { g.moveTo(-5, -8); g.lineTo(-5, -16); g.lineTo(5, -16); g.lineTo(5, -8); g.closePath(); }, "rgba(230,245,255,0.8)"); P(() => { g.moveTo(-6, -16); g.lineTo(-5, -22); g.lineTo(5, -22); g.lineTo(6, -16); g.closePath(); }, "#B88A5A"); g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(-6, 0, 3, 5, 0.4, 0, Math.PI * 2); g.fill(); } /* 薬びん */
+  else if (k === "coins") { [[-10, 4], [6, 6], [-2, -6], [14, -4], [0, 14]].slice(0, 3 + c).forEach(([cx, cy]) => { P(() => { g.ellipse(cx, cy, 8, 6.4, 0, 0, Math.PI * 2); }, GOLD, 1.6); g.strokeStyle = GOLDD; g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, 5, 3.8, 0, 0, Math.PI * 2); g.stroke(); }); } /* 金貨 */
+  else if (k === "ring") { g.strokeStyle = OL; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 0, 10, 8, 0, 0, Math.PI * 2); g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 3.6; g.beginPath(); g.ellipse(0, 0, 10, 8, 0, 0, Math.PI * 2); g.stroke(); P(() => { g.arc(0, -10, 5, 0, Math.PI * 2); }, ["#8EDCD2", "#FF6A9A", "#B48AFF"][c % 3], 1.4); } /* 指輪 */
+  else if (k === "pouch") { P(() => { g.moveTo(-14, -8); g.bezierCurveTo(-24, 4, -20, 20, 0, 21); g.bezierCurveTo(20, 20, 24, 4, 14, -8); g.quadraticCurveTo(0, -4, -14, -8); }, LEA); P(() => { g.moveTo(-10, -9); g.lineTo(-6, -18); g.lineTo(6, -18); g.lineTo(10, -9); g.closePath(); }, "#A87450"); g.strokeStyle = GOLDD; g.lineWidth = 2; g.beginPath(); g.moveTo(-11, -9); g.quadraticCurveTo(0, -6, 11, -9); g.stroke(); } /* 小さな袋 */
+  else if (k === "book") { P(() => { g.roundRect(-16, -20, 32, 40, 4); }, ["#6E3A8A", "#2E5A8A", "#8A3A3A"][c % 3]); g.fillStyle = "#F1EAD8"; g.fillRect(12, -17, 3, 34); P(() => { g.arc(0, 0, 6, 0, Math.PI * 2); }, GOLD, 1.4); } /* 本（表紙の飾りは丸） */
+  else if (k === "boot") { P(() => { g.moveTo(-8, -22); g.lineTo(8, -22); g.lineTo(9, 8); g.bezierCurveTo(22, 8, 28, 14, 26, 20); g.lineTo(-10, 20); g.closePath(); }, LEA); g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(-5, -16); g.lineTo(-5, 10); g.stroke(); } /* 長ぐつ */
+  else if (k === "helmet") { const mg = g.createLinearGradient(0, -22, 0, 8); mg.addColorStop(0, STEEL); mg.addColorStop(1, STEELD); P(() => { g.moveTo(-24, 6); g.bezierCurveTo(-24, -26, 24, -26, 24, 6); g.closePath(); }, mg); P(() => { g.moveTo(-27, 4); g.lineTo(27, 4); g.lineTo(27, 10); g.lineTo(-27, 10); g.closePath(); }, STEELD, 1.6); } /* かぶと */
+  else if (k === "amulet") { g.fillStyle = GOLD; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1.1 + i * 0.08); g.beginPath(); g.arc(Math.cos(a) * 22, Math.sin(a) * 18 + 4, 1.8, 0, Math.PI * 2); g.fill(); } P(() => { g.moveTo(0, 8); g.bezierCurveTo(9, 16, 9, 26, 0, 30); g.bezierCurveTo(-9, 26, -9, 16, 0, 8); g.closePath(); }, ["#8EDCD2", "#FF6A9A", "#FFD84A"][c % 3], 1.6); } /* お守り（しずくの石と鎖） */
+  else if (k === "key") { g.strokeStyle = OL; g.lineWidth = 6; g.beginPath(); g.arc(-18, 0, 8, 0, Math.PI * 2); g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 3.6; g.beginPath(); g.arc(-18, 0, 8, 0, Math.PI * 2); g.stroke(); P(() => { g.moveTo(-10, -2.4); g.lineTo(20, -2.4); g.lineTo(20, 2.4); g.lineTo(-10, 2.4); g.closePath(); }, GOLD, 1.6); P(() => { g.moveTo(12, 2); g.lineTo(20, 2); g.lineTo(20, 10); g.lineTo(12, 10); g.closePath(); }, GOLD, 1.6); } /* 鍵（先は四角ひとつ） */
+  g.restore(); }
+/* ==GODDESS:END== */
 /* ==PF:BEGIN== 足場ステージ（MAPの間の2Dアクション）。仕様書「足場ステージ（MAPの間の2Dアクション）仕様書」（Claude Doc）。
   2026-12-06 Aki「では牡羊座から実装していって」。まず土台（走る・短押し・溜め・地形・旗・門・コイン）と、牡羊座の罠12種類と、牡羊座の17本。
   ★ 座標：x は右へ、h は地面の高さ（AX.GY）から上へ。足の位置が h。体の当たりは幅40・高さ150（仕様書「当たりの大きさ」）。
@@ -118249,7 +119027,11 @@ const pfGustU = (o, t) => pfMod(t / o.per + (o.ph || 0), 1) * o.per;
 function pfWgOn(o, i, t) { const u = pfMod(t / o.per + (o.ph || 0), 1); return i ? u >= 0.5 : u < 0.5; }
 /* G4 しなる竹：向きが1.5秒ごとに左右へ入れかわる（tilt は絵のための -1〜1。0.25秒でしなり返す） */
 function pfBsDir(o, t) { return pfMod(t / o.per + (o.ph || 0), 1) < 0.5 ? 1 : -1; }
-function pfBsTilt(o, t) { const u = pfMod(t / o.per + (o.ph || 0), 1) * o.per, h = o.per / 2, w = 0.25, e = (v) => (v < w ? -1 + (2 * v) / w : 1); return u < h ? e(u) : -e(u - h); }
+const PF_BS = { SW: 0.35, R: 190, TOP: 262, F0: 0.7, HR: 14 };
+function pfBsTilt(o, t) { const u = pfMod(t / o.per + (o.ph || 0), 1) * o.per, h = o.per / 2, w = PF_BS.SW, e = (v) => { if (v < w) { const q = v / w; return -1 + 2.3 * q * q * (3 - 2 * q) - 0.3 * Math.sin(q * Math.PI); } const q = v - w; return 1 + 0.3 * Math.exp(-q * 5) * Math.cos(q * 18); }; return u < h ? e(u) : -e(u - h); } /* 2026-12-20 振り切って揺れ戻る */
+function pfBsSweep(o, t) { const u = pfMod(t / o.per + (o.ph || 0), 1) * o.per, h = o.per / 2, v = u < h ? u : u - h; return v < PF_BS.SW; }
+/* しなる竹の茎（2次曲線）の点。f＝根もと0〜先1 */
+function pfBsPt(o, t, f, tl) { const sx = o.x + o.w / 2 - 26, h = o.h, tl0 = tl == null ? pfBsTilt(o, t) : tl, x2 = sx + tl0 * PF_BS.R, y2 = h + PF_BS.TOP - Math.min(1, Math.abs(tl0)) * 40; return [(1 - f) * (1 - f) * sx + 2 * f * (1 - f) * sx + f * f * x2, (1 - f) * (1 - f) * (h - 4) + 2 * f * (1 - f) * (h + 170) + f * f * y2]; }
 /* G5 節から突き出す竹：下の竹（j=0）が0.6秒突き→1.0秒引く→上の竹（j=1）が0.6秒突き→1.0秒引く。突き出しは0.08秒、戻しは0.15秒。節は0.4秒前に光る */
 function pfSpearD(o, j, t) { const u = pfMod(t / o.per + (o.ph || 0), 1) * o.per; return pfMod(u - (j ? o.per / 2 : 0), o.per); }
 function pfSpearExt(o, j, t) { const d = pfSpearD(o, j, t); if (d >= 0.6) return 0; return Math.min(1, d / 0.08) * (d > 0.45 ? (0.6 - d) / 0.15 : 1); }
@@ -118321,6 +119103,9 @@ function pfLoX(o, t) { return o.xa - 200 + o.v * pfMod(t + (o.ph || 0) * o.per, 
 /* L12 順に噴く炎の柱：端から順に1本0.6秒噴く（0.4秒前に根もとが光る）。そのあと休み */
 function pfFpOn(o, i, t) { const u = pfMod(t / o.per + (o.ph || 0), 1) * o.per, d = u - i * o.on; return d >= 0 && d < o.on; }
 function pfFpWarn(o, i, t) { const u = pfMod(t / o.per + (o.ph || 0), 1) * o.per, d = pfMod(u - i * o.on, o.per); return d > o.per - 0.4 ? (d - (o.per - 0.4)) / 0.4 : 0; }
+/* 2026-12-20 Aki「足場双子座ステージにもっと風車の羽をよけるギミックも増やして（前半折角風車いっぱいあるのに）」：風車の羽（3枚）。竹の刃（bb）と同じ長さ・軸の高さで、羽が下を通る間隔も同じ（1周＝bb の 1.5 倍） */
+function pfMillAng(o, t) { return (o.dir || 1) * 2 * Math.PI * (t / o.per + (o.ph || 0)); }
+function pfMillPts(o, t) { const A = pfMillAng(o, t), r = [], n = Math.round(o.L / 22); for (let j = 0; j < 3; j++) { const a = A + (j * 2 * Math.PI) / 3, c = Math.cos(a), sn = Math.sin(a); for (let i = 2; i <= n; i++) { const d = (o.L * i) / n; r.push([o.cx + c * d, o.ch + sn * d]); } } return r; }
 function pfBladePts(o, t) { const a = (o.dir || 1) * 2 * Math.PI * (t / o.per + (o.ph || 0)), c = Math.cos(a), sn = Math.sin(a), r = [], n = Math.round(o.L / 22); for (let i = 1; i <= n; i++) { const d = (o.L * i) / n; r.push([o.cx + c * d, o.ch + sn * d], [o.cx - c * d, o.ch - sn * d]); } return r; }
 
 /* ---------- 乙女座（庭・畑。季節がめぐる）。季節は6秒ごとに「芽→花→実り」と変わる（18秒で1めぐり）。o.off の分だけ季節がずれる ---------- */
@@ -118621,6 +119406,7 @@ function pfHazHit(P, s, t) {
   for (let i = 0; i < P.haz.length; i++) {
     const o = P.haz[i]; if (o.x1 < bx0 - 10 || o.x0 > bx1 + 10) continue;
     switch (o.k) {
+      case "gdl": { const q = pfGdlPh(o, t, s); if (q.ph === 1 && Math.hypot(o.mx - s.x, o.mh - (s.h + PF.BH / 2)) < o.cr * q.g) return "gdl"; break; }
       case "sp": { const m = (o.w * (1 - K)) / 2; if (pfHitRect(bx0, bx1, by0, by1, o.x + m, o.x + o.w - m, o.h, o.h + 34 * K)) return "trap"; break; }
       case "ps": { const u = pfMod(t / (o.on + o.off) + (o.ph || 0), 1) * (o.on + o.off); if (u < o.on) { const m = (o.w * (1 - K)) / 2; if (pfHitRect(bx0, bx1, by0, by1, o.x + m, o.x + o.w - m, o.h, o.h + 60 * K)) return "trap"; } break; }
       case "ew": { const x = pfWalkAt(o, t)[0]; if (pfHitRect(bx0, bx1, by0, by1, x - 34 * K, x + 34 * K, o.h, o.h + 86 * K)) return "foe"; break; }
@@ -118706,6 +119492,8 @@ function pfHazHit(P, s, t) {
       case "mr": { const sx = s.mr[o.mi]; if (pfHitRect(bx0, bx1, by0, by1, sx - 20 * K, sx + 20 * K, o.h, o.h + 150 * K)) return "shadow"; break; }
       case "tf": { for (const [x, y] of pfTwinFire(o, t)) if (pfHitCirc(bx0, bx1, by0, by1, x, y, 16 * K)) return "fire"; break; }
       case "bb": { for (const [x, y] of pfBladePts(o, t)) if (pfHitCirc(bx0, bx1, by0, by1, x, y, 10)) return "blade"; break; }
+      case "bsw": { if (pfBsSweep(o, t)) { const tl = pfBsTilt(o, t); for (let f = PF_BS.F0; f <= 1.001; f += 0.075) { const [x, y] = pfBsPt(o, t, f, tl); if (pfHitCirc(bx0, bx1, by0, by1, x, y, PF_BS.HR)) return "bamboo"; } } break; } /* 2026-12-20 振る竹 */
+      case "wm": { for (const [x, y] of pfMillPts(o, t)) if (pfHitCirc(bx0, bx1, by0, by1, x, y, 12)) return "mill"; break; } /* 2026-12-20 風車の羽 */
       default: break;
     }
   }
@@ -118877,6 +119665,7 @@ function pfTick(P, s, inp, dt) {
   P.waves.forEach((o) => { if (s.lw[o.wi] < 0 && s.x > o.trig) s.lw[o.wi] = t; });
   /* 対の扉：開いた扉Aに入ると、扉Bが開くまで中で待つ */
   if (P.dds && s.gr) for (const o of P.dds) if (Math.abs(s.x - o.xa) < 22 && Math.abs(s.h - o.h) < 4 && pfDdOpen(o, 0, t)) { const u = pfMod(t / o.per + (o.ph || 0), 1); s.ddW = o.di; s.ddT = t + (0.5 - u) * o.per; s.vx = 0; s.hold = false; s.chg = false; return null; }
+  if (P.haz.length && (P.gdl || P.haz.some((z) => z.k === "gdl"))) pfGdlPull(P, s, t, dt); /* 2026-12-22 生身の女神：吸う間だけ口の方へ */
   const hz = pfHazHit(P, s, t); if (hz) return hz;
   /* 縄が足もとを通った：跳んでいれば1回（need 回で橋が架かる） */
   (P.ropes || []).forEach((o, i) => { const kb = Math.floor(t / o.per + (o.ph || 0) - 0.5); if (kb !== s.jrK[i]) { s.jrK[i] = kb; if (s.x > o.xa + 16 && s.x < o.xb - 16 && s.h >= o.h + 30 && s.jr[i] < o.need) s.jr[i]++; } });
@@ -119071,7 +119860,7 @@ const PF_GEMINI = {
   gu: (b, lv) => { const x0 = b.x; b.ground(200); const n = [1, 2, 2, 3][lv]; for (let i = 0; i < n; i++) { const g = b.gap([0.45, 0.5, 0.55, 0.6][lv]), xg = b.x; b.pit(g); b.coinsA(xg - 20, xg + g + 20, b.h + 40, b.h + 40, 120, 3); b.help.push([xg + g / 2 - 50, b.h, 100]); b.ground(i < n - 1 ? 200 : 240); }
     b.haz.push({ k: "gu", xa: x0 + 40, xb: b.x - 40, h: b.h, per: 4, on: 1.5, ph: 0, v: PF.GU_V, x0, x1: b.x }); if (lv === 2) PF_COMMON.step(b, 1); return 3 + lv; },
   /* 4 しなる竹：竹の上で跳ぶと、押す長さによらず高く弾む（約384。溜めより高い）。弾む向きは1.5秒ごとに左右交互。高い段は竹でしか上がれない */
-  bs: (b, lv) => { pfDrop(b, 120); b.ground(200); if (lv >= 2) { const g = b.gap(0.4), xg = b.x; b.pit(g); b.help.push([xg + g / 2 - 50, b.h, 100]); b.ground(lv >= 3 ? 60 : 100); } const px = b.x; b.sup.push({ k: "bs", x: px, w: 90, h: b.h, per: 3, ph: 0 }); b.x += 90; b.ground(20);
+  bs: (b, lv) => { pfDrop(b, 120); b.ground(200); if (lv >= 2) { const g = b.gap(0.4), xg = b.x; b.pit(g); b.help.push([xg + g / 2 - 50, b.h, 100]); b.ground(lv >= 3 ? 60 : 100); } const px = b.x; b.sup.push({ k: "bs", x: px, w: 90, h: b.h, per: 3, ph: 0 }); b.haz.push({ k: "bsw", x: px, w: 90, h: b.h, per: 3, ph: 0, x0: px - 260, x1: px + 330 }); /* 2026-12-20 振る竹の当たり */ b.x += 90; b.ground(20);
     const hi = b.h + [330, 340, 340, 350][lv]; b.sup.push({ k: "g", x: b.x, w: 280, h: hi }); b.coinsA(px + 20, b.x + 120, b.h + 150, hi + 60, 60, 4); b.coinsL(b.x + 160, b.x + 260, hi + 50, 2); b.x += 280; b.haz.push({ k: "gz", x0: px - 80, x1: b.x }); b.ground(220); return 3 + lv; },
   /* 5 節から突き出す竹：竹の節から、下の竹と上の竹が交互に突き出す（突く0.6秒・引く1秒）。節が0.4秒前に光る。下は跳び越し、上は歩いてくぐる */
   bj: (b, lv) => { b.ground(200); const n = [1, 2, 2, 3][lv]; for (let i = 0; i < n; i++) { b.ground(170); const xs = b.x; b.haz.push({ k: "bj", xs, h: b.h, L: 150, per: 3.2, ph: (i * 0.25) % 1, x0: xs - 170, x1: xs + 30 }); b.sup.push({ k: "bstalk", x: xs - 4, w: 26, h: b.h, top: b.h + 320 }); b.coins.push([xs - 80, b.h + 120]); b.ground(i < n - 1 ? 130 : 200); }
@@ -119097,8 +119886,9 @@ const PF_GEMINI = {
   bb: (b, lv) => { const x0 = b.x, L = 190, n = lv >= 3 ? 2 : 1, w = 200 + 2 * L + (n - 1) * (2 * L + 140) + 240; b.ground(w); for (let j = 0; j < n; j++) { const cx = x0 + 200 + L + j * (2 * L + 140); b.haz.push({ k: "bb", cx, ch: b.h + 205, L, per: [3.4, 3.2, 3, 3][lv], ph: j * 0.25, dir: 1, /* 下の刃が進む向き（右）へ回る。⚠️ 2026-12-07 逆回りの2本目は、下をくぐる間がなく解けなかった */ x0: cx - L - 20, x1: cx + L + 20 }); b.sup.push({ k: "bpost", x: cx - 9, w: 18, h: b.h, top: b.h + 205 }); b.coinsL(cx - 50, cx + 50, b.h + 50, 2); }
     b.coinsL(x0 + 60, x0 + 180, b.h + 50, 2); if (lv === 2) PF_COMMON.walker(b, 0); return 3 + lv; },
 };
+PF_GEMINI.wm = (b, lv) => { const x0 = b.x, L = 190, n = lv >= 2 ? 2 : 1, w = 200 + 2 * L + (n - 1) * (2 * L + 160) + 240; b.ground(w); for (let j = 0; j < n; j++) { const cx = x0 + 200 + L + j * (2 * L + 160); b.haz.push({ k: "wm", cx, ch: b.h + 205, L, per: [5.1, 4.8, 4.5][Math.min(2, lv)], ph: j * 0.17, dir: 1, x0: cx - L - 20, x1: cx + L + 20 }); b.sup.push({ k: "wtower", x: cx - 22, w: 44, h: b.h, top: b.h + 205 }); b.coinsL(cx - 50, cx + 50, b.h + 50, 2); } b.coinsL(x0 + 60, x0 + 180, b.h + 50, 2); return 3 + lv; };
 const PF_GEMINI_ORDER = ["sw", "tp", "gu", "bs", "bj", "wc", "mr", "tf", "tc", "wg", "dd", "bb"];
-const PF_GEMINI_NAME = { sw: ["入れかわる足場", "Swapping platforms"], tp: ["双子の振り子", "Twin pendulums"], gu: ["突風", "Gusts"], bs: ["しなる竹", "Springy bamboo"], bj: ["節から突き出す竹", "Bamboo spears"], wc: ["つむじ風の柱", "Whirlwind column"], mr: ["鏡うつしの影", "Mirror shadow"], tf: ["双子の火の玉", "Twin fireballs"], tc: ["双子の雲", "Twin clouds"], wg: ["交互に吹く風の門", "Wind gates"], dd: ["対の扉", "Twin doors"], bb: ["竹の刃の回転", "Bamboo blade"] };
+const PF_GEMINI_NAME = { wm: ["風車の羽", "Windmill blades"], sw: ["入れかわる足場", "Swapping platforms"], tp: ["双子の振り子", "Twin pendulums"], gu: ["突風", "Gusts"], bs: ["しなる竹", "Springy bamboo"], bj: ["節から突き出す竹", "Bamboo spears"], wc: ["つむじ風の柱", "Whirlwind column"], mr: ["鏡うつしの影", "Mirror shadow"], tf: ["双子の火の玉", "Twin fireballs"], tc: ["双子の雲", "Twin clouds"], wg: ["交互に吹く風の門", "Wind gates"], dd: ["対の扉", "Twin doors"], bb: ["竹の刃の回転", "Bamboo blade"] };
 /* 13〜18本目に混ぜる、前の星座ステージ（牡牛座）の罠。巨大ウツボカズラ・地響きは除く */
 const PF_GE_MIX = ["th", "pp", "lf", "sd", "bl", "hb", "rt", "pc", "fc", "vn"];
 function pfPlanGemini(idx, nAll, rng) {
@@ -119109,6 +119899,7 @@ function pfPlanGemini(idx, nAll, rng) {
     S.push(idx >= 7 ? [["g", k, 1]] : [["g", k, 1], ["c", pick(known), 1]]); /* 試す */
     S.push([["c", pick(["gap", "step", "walker", "hopper"]), 1], ["g", k, 2], ["g", k, 3]]); /* ひねる・まとめる */
     if (idx >= 7) S.splice(2, 0, [["g", PF_GEMINI_ORDER[Math.floor(rng() * (idx - 1))], 1], ["c", pick(known), 1]]); /* 後半は前に出た罠をひとつ復習 */
+    if (idx <= 10) S.push([["g", "wm", idx <= 3 ? 0 : idx <= 7 ? 1 : 2]]); /* 2026-12-20 前半は最後に風車の羽 */
     return S;
   }
   /* 13本目から：双子座の罠を組み合わせ、牡牛座の罠も2〜3種類まぜる */
@@ -119118,6 +119909,7 @@ function pfPlanGemini(idx, nAll, rng) {
     S.push([["g", T[0], 1], ["t", A[0], 1]]);
     S.push([["g", T[1], 2], ["c", pick(known), 2], ["t", A[1], 2]]);
     S.push([["g", T[2], 2], ["t", A[2], 2], ["g", T[0], 3]]);
+    if (idx <= 16) S.push([["g", "wm", 2]]); /* 2026-12-20 風車の羽 */
     return S;
   }
   /* まとめの2本：双子座の罠を多く、その星座ステージでいちばん難しい */
@@ -119779,7 +120571,115 @@ function pfPlanPisces(idx, nAll, rng) {
   S.push([["p", T[3], 3], ["c", "gap", 3]]);
   return S;
 }
-const pfPart = (kind, key) => (kind === "a" ? PF_ARIES : kind === "t" ? PF_TAURUS : kind === "g" ? PF_GEMINI : kind === "k" ? PF_CANCER : kind === "l" ? PF_LEO : kind === "v" ? PF_VIRGO : kind === "z" ? PF_LIBRA : kind === "x" ? PF_SCORPIO : kind === "y" ? PF_SAGITTARIUS : kind === "u" ? PF_CAPRICORN : kind === "n" ? PF_AQUARIUS : kind === "p" ? PF_PISCES : PF_COMMON)[key];
+
+/* ---------- 生身の女神（2026-12-22 Aki「とりあえず暫定でこっそりアクションの一番下にすごい狭い足場ステージ（足場練習モード）にランダム女神を実装して」）----------
+  顔は Aki が選んだもの（番号・名前・髪・目・目隠し・飾り・口・そのほか）。色は12星座の色（HA_COL）。女神そのものは変えない。
+  吸う周期（仮）：予兆 0.9秒（花びらが口へ流れる）→ 吸う 1.6秒 → 休み 1.8秒。吸うたびに口と判定が +6%（上限 1.6倍。旗からやり直すと元に戻る）。
+  吸う力（仮）：範囲 400、近いほど強い（いちばん近くで 250。歩き 170 なので、近いと逃げられない）。口に入ると（半径 44）飲みこまれる。
+  飲みこむ流れ（Aki の決めた順）：吸う → 味のマーク → ごくん → この顔（6割。勝ち誇る・満足げ・どや顔・加虐的。4割は顔を変えない）→ ときどきセリフ（4割）→ ふつうの顔 → けぷっ（25%）→ 旗からやり直し */
+const GDL_FACES = [[2, "姫・姫カット", 1, 2, 0, 7, "smile", {}], [3, "お嬢さま・縦ロール", 2, 3, 0, 3, "smirk", {}], [9, "姫・ツインテール", 8, 2, 0, 3, "open", {}], [12, "姫・ボブ", 7, 1, 0, 5, "smile", {}], [25, "ヴェール・ロング", 0, 0, 1, 0, "smile", {}], [37, "見下す女王・ロング", 0, 12, 0, 0, "smirk", {"lip": "dark", "mouthIn": "wide"}], [40, "光のない目・ボブ", 7, 14, 0, 5, "smile", {"mouthIn": "wide"}], [41, "細目の笑み→見ひらく・三つ編み", 4, 16, 0, 4, "grin", {"mouthIn": "wide"}], [43, "見下すお嬢さま・縦ロール", 2, 12, 0, 3, "smirk", {"lip": "dark", "mouthIn": "lick"}], [46, "光のない目・編みこみ", 9, 14, 0, 0, "small", {"mouthIn": "wide"}], [47, "冷たい見下し・ボブ", 7, 12, 0, 1, "flat", {"lip": "dark"}], [48, "にたぁ・ポニーテール", 5, 16, 0, 5, "grin", {"mouthIn": "lick"}], [49, "純真→豹変・ロング", 0, 17, 0, 0, "smile", {"mouthIn": "wide"}], [50, "にっこり→縦の瞳・ツインテール", 8, 18, 0, 3, "open", {"mouthIn": "lick"}], [51, "純真→豹変・姫カット", 1, 17, 0, 7, "small", {"mouthIn": "wide"}], [52, "片目隠れ・縦の瞳", 0, 15, 6, 1, "smirk", {"mouthIn": "lick"}], [53, "片目隠れ・見下し・ボブ", 7, 12, 6, 5, "flat", {"lip": "dark", "mouthIn": "wide"}], [54, "ヴェール・口もとだけ笑う", 0, 0, 1, 0, "grin", {"lip": "dark", "mouthIn": "lick"}], [55, "目隠し布・舌なめずり", 1, 0, 2, 7, "lick", {"mouthIn": "lick"}], [56, "前髪で目かくし・にたぁ", 7, 0, 3, 5, "grin", {"mouthIn": "wide"}], [57, "前髪の奥で光る目・三つ編み", 4, 0, 3, 4, "smirk", {"glowT": 1, "mouthIn": "lick"}], [58, "ヴェールの奥で光る目", 5, 0, 1, 1, "smirk", {"glowT": 1, "lip": "dark", "mouthIn": "wide"}], [59, "純真→豹変・三つ編み", 4, 17, 0, 2, "small", {"mouthIn": "wide"}], [69, "やさしい童顔・ロング", 0, 22, 0, 2, "smile", {"young": 1}], [70, "にやにや童顔・姫カット", 1, 24, 0, 7, "grin", {"young": 1}], [80, "食べたくてたまらない・ロング", 0, 30, 0, 1, "drool", {}], [81, "食べたくてたまらない・童顔", 7, 30, 0, 5, "lick", {"young": 1}], [85, "うっとり・ロング", 0, 33, 0, 0, "mona", {}], [86, "わくわく・ポニーテール", 5, 34, 0, 1, "open", {"ms": 1.1}], [87, "きょとん・ボブ", 7, 35, 0, 5, "small", {"ms": 0.85}], [88, "ふくれっ面・姫カット", 1, 36, 0, 0, "pout", {"ms": 0.9}], [89, "余裕の微笑み・ロング", 0, 37, 0, 1, "smirk", {}], [90, "小悪魔のウインク・ボブ", 7, 38, 0, 3, "lick", {"ms": 1.1}], [91, "慈悲（やさしく見下ろす）・三つ編み", 4, 39, 0, 4, "smile", {"ms": 0.9}], [92, "はらぺこ（瞳孔が開く）", 0, 40, 0, 2, "drool", {"ms": 1.25}], [93, "好奇心（首かしげ）・ポニーテール", 5, 41, 0, 5, "small", {"ms": 0.9}], [94, "冷静・まとめ髪", 3, 42, 0, 4, "flat", {}], [95, "怒り・姫カット", 1, 43, 0, 0, "frown", {"ms": 1.1}], [96, "狂気の笑み・ボブ", 7, 44, 0, 1, "grin", {"ms": 1.3}], [97, "驚き・ロング", 0, 45, 0, 1, "small", {}], [98, "あらあら（母性）・まとめ髪", 3, 46, 0, 4, "open", {}], [99, "無邪気・童顔・ポニーテール", 5, 47, 0, 5, "open", {"young": 1, "ms": 0.85}], [100, "光輪の瞳（神秘）・ロング", 0, 48, 0, 0, "mona", {}], [101, "オッドアイ・姫カット", 1, 49, 0, 1, "smirk", {}], [102, "魔性の瞳（黒い白目）", 0, 50, 0, 1, "smirk", {"lip": "dark", "ms": 1.2}], [103, "ぽやぽや・編みこみ", 9, 51, 0, 2, "smile", {"ms": 0.9}], [104, "退屈（はぁ）・ボブ", 7, 52, 0, 0, "flat", {}], [105, "目が笑っていない営業スマイル", 3, 53, 0, 4, "open", {}], [106, "慈愛＋光のない目・三つ編み", 4, 54, 0, 2, "smile", {}], [107, "目を開けたままにっこり・ロング", 0, 55, 0, 0, "open", {}], [108, "獲物を待つ（瞳孔が点）・姫カット", 1, 56, 0, 0, "lick", {"ms": 1.2}]];
+const GDL_CRUEL = /残酷|加虐|見下|冷|女王|獲物|光のない|笑っていない|ミステリアス|狂|捕食|狙/;
+/* 2026-12-22 Aki のセリフ（内容は Aki の文のまま。人称と語尾だけ、女神の性格に合わせて変える。女神ごとに割り振らず、毎回ランダム）。
+   ① ごくんの直後（この顔のとき）　② 胃で暴れているとき（おなかを手でさすりながら）。
+   「残酷なセリフ」（アクションの準備の画面の下のチェック）が OFF のときは、GDL_HARSH に当たるセリフを出さない。
+   ⚠️ 写しの直し：「嬲っててさしあげますわ」→「嬲ってさしあげますわ」、「いたぶってしてさしあげますわ」→「いたぶってさしあげますわ」、「便器の中で再開」→「再会」、「あたし口から」→「あたしの口から」。重なっていた行は1つにした */
+const GDL_SAY1 = ["わたくしの胃袋でたーっぷりかわいがってあげますわ。", "わたくしの胃袋でたーっぷりいじめてあげますわ。", "わたくしの胃袋でたーっぷり遊んであげますわ。", "わたくしの胃袋でたーっぷりお仕置きしてあげますわ。", "わたくしの胃袋でたーっぷり罰を与えてあげますわ。", "わたくしの胃袋でたーっぷり身の程を教えてあげますわ。", "わたくしの胃袋でたーっぷり懲らしめてあげますわ。", "わたくしの胃袋でたーっぷり反省させてあげますわ。", "わたくしの胃袋でたーっぷりわからせてあげますわ。", "わたくしの胃袋でたーっぷり教育してあげますわ。", "わたくしの胃袋でたーっぷり思い知らせてあげますわ。", "わたくしの胃袋でたーっぷりお相手してさしあげますわ。", "わたくしの胃袋でたーっぷりご褒美をあげますわ。", "わたくしの胃袋でたーっぷり泣かせてさしあげますわ。", "わたくしの胃袋でたーっぷり苦しめてさしあげますわ。", "わたくしの胃袋でたーっぷりしつけてさしあげますわ。", "わたくしの胃袋でじっくり嬲ってさしあげますわ。", "わたくしの胃袋でじっくり敗北を教えてさしあげますわ。", "わたくしの胃袋で二度と抵抗できなくしてさしあげますわ。", "わたくしの胃袋で二度と逆らえなくしてさしあげますわ。", "わたくしの胃袋で私のものにしてさしあげますわ。", "わたくしの胃袋でたーっぷりいたぶってさしあげますわ。", "わたくしの胃袋で終わりにしてさしあげますわ。", "わたくしの胃袋で身の程を知りなさい。", "わたくしの胃袋で絶望なさい。", "わたくしの胃袋でしつけてあげる。", "わたくしの胃袋で反省なさい。", "わたくしの胃袋で後悔しなさい。", "わたくしのお腹の中でゆっくりしていきなさい。", "わたくしの胃袋で格の違いを教えてあげる。", "わたくしの胃袋で格の違いを見せてあげる。"];
+const GDL_SAY2 = ["１名様冒険の目的地へごあんなーい。", "生まれ変わってもまた私の胃袋にいらっしゃい。", "心配しなくてもお友達も一緒に食べてあげる。", "うんちになっちゃえ！", "うんちになるまで反省しなさい。", "抵抗しても無駄だから諦めてうんちになりなさい。", "食べられちゃったんだから諦めてうんちになりなさい。", "心配しなくても明日の朝になれば外に出してあげる。", "お友達とは便器の中で再会させてあげる。", "暴れなくても明日の朝には出してあげるよ。", "諦めが悪いわね、おとなしく消化されなさいよね。", "もたもたしてるとあたしの口からじゃなくてお尻の穴からでることになるわよ。", "あなたはこれからワタシに生きたまま消化、吸収されて最後にはお尻から捻り出されちゃう運命よ♪", "ざーこ。もう出られないぞー！", "身の程を知りなさい", "跡形もなく消化してあげる。", "おなかの中でたっぷり悲鳴を聞かせてね。", "抵抗しても無駄よ。", "暴れても無駄だよ。", "後悔しても遅いわよ。", "悲鳴を聞かせてちょうだい。", "ちょっとは楽しませてね", "覚悟しなさい。", "どこまで楽しめるかしら？", "胃袋に入ったら最後お尻から捻り出される運命しかないんだよ"];
+const GDL_HARSH = /うんち|お尻|便器|悲鳴|絶望|苦しめ|嬲|いたぶ|消化|吸収|終わりに|二度と|ざーこ|泣かせ|跡形|捻り出|罰|懲らしめ|思い知ら|わからせ|いじめ|敗北/;
+const LS_GDL_CRUEL = "oo_gdl_cruel";
+function gdlCruelOn() { try { return localStorage.getItem(LS_GDL_CRUEL) === "1"; } catch (e) { return false; } }
+/* 女神の性格（顔の名前から）：お嬢 わたくし・ですわ／やさしい わたし・ですね／幼い あたし・〜ね！／冷たい 私・言い切り／ふつう わたし */
+function gdlPersona(nm) { return /お嬢|女王|令嬢|縦ロール|姫/.test(nm) ? "ojou" : GDL_CRUEL.test(nm) ? "cold" : /童顔|無邪気|幼|ツインテール|天然/.test(nm) ? "child" : /やさし|聖|慈愛|善意|母|微笑/.test(nm) ? "kind" : "plain"; }
+function gdlSay(txt, per) { const I = { ojou: "わたくし", kind: "わたし", child: "あたし", cold: "私", plain: "わたし" }[per]; let t = txt.replace(/わたくし|ワタシ|あたし|私(?=の)/g, I);
+  const E = (re, m) => { if (!re.test(t)) return false; if (m[per] != null) t = t.replace(re, m[per]); return true; };
+  E(/さしあげますわ。$/, { kind: "さしあげますね。", child: "あげる！", cold: "あげる。", plain: "あげる。" }) || E(/あげますわ。$/, { kind: "あげますね。", child: "あげる！", cold: "あげる。", plain: "あげる。" }) ||
+  E(/てあげるよ。$/, { ojou: "てさしあげますわ。", kind: "てあげますね。", child: "てあげる！", cold: "てあげる。" }) || E(/あげる。$/, { ojou: "あげますわ。", kind: "あげますね。", child: "あげる！" }) ||
+  E(/なさいよね。$/, { ojou: "なさいな。", kind: "なさいね。", child: "なさいよね！" }) || E(/なさい。?$/, { kind: "なさいね。", child: "なさーい！" }) ||
+  E(/だよ。?$/, { ojou: "ですわ。", kind: "ですよ。", child: "だよ！", cold: "だ。" }) || E(/わよ。$/, { kind: "よ。", child: "よ！", cold: "わ。" }) || E(/(?<![わだ])よ。$/, { ojou: "ですわ。", kind: "ですよ。", child: "だよ！" }) ||
+  E(/ぞー！$/, { ojou: "ですわよー！", kind: "よー！", cold: "。" }) || E(/かしら？$/, { child: "かな？" }) || E(/ちょうだい。$/, { ojou: "くださいな。", child: "ね！" }) || E(/ね。?$/, { ojou: "くださいね。", child: "ね！", cold: "。" });
+  if (per === "cold") t = t.replace(/♪$/, "").replace(/ー！$/, "。"); if (!/[。！？♪]$/.test(t)) t += "。"; return t; }
+function gdlPick(list, per, cruel) { const L = cruel ? list : list.filter((x) => !GDL_HARSH.test(x)); return gdlSay(L[Math.floor(Math.random() * L.length)], per); }
+/* 吹き出し（画面の座標。x＝まん中、y＝しっぽの先。長い文は折り返す） */
+function pfGdlBubble(g, txt, x, y, kx, ky, cw) { const fs = Math.round(21 * ky), lh = 28 * ky, maxC = 20, lines = []; for (let i = 0; i < txt.length; i += maxC) lines.push(txt.slice(i, i + maxC)); if (lines.length > 1 && lines[lines.length - 1].length <= 3) lines[lines.length - 2] += lines.pop(); /* 句点だけの行を作らない */ g.font = `bold ${fs}px sans-serif`;
+  const tw = Math.max(...lines.map((l) => g.measureText(l).width)), bw = tw + 30 * kx, bh = lines.length * lh + 16 * ky, cx = Math.max(bw / 2 + 8, Math.min(cw - bw / 2 - 8, x)), by = Math.max(8 * ky, y - 16 * ky - bh), bx = cx - bw / 2, rr = 18 * ky, tx = Math.max(bx + rr + 10 * kx, Math.min(bx + bw - rr - 10 * kx, x));
+  const shp = () => { g.beginPath(); g.moveTo(bx + rr, by); g.lineTo(bx + bw - rr, by); g.arcTo(bx + bw, by, bx + bw, by + rr, rr); g.arcTo(bx + bw, by + bh, bx + bw - rr, by + bh, rr); g.lineTo(tx + 10 * kx, by + bh); g.lineTo(tx - 2 * kx, by + bh + 16 * ky); g.lineTo(tx - 10 * kx, by + bh); g.lineTo(bx + rr, by + bh); g.arcTo(bx, by + bh, bx, by + bh - rr, rr); g.arcTo(bx, by, bx + rr, by, rr); g.closePath(); };
+  g.fillStyle = "rgba(255,255,255,0.96)"; shp(); g.fill(); g.strokeStyle = "#5A4A6A"; g.lineWidth = 2.4 * kx; shp(); g.stroke(); g.fillStyle = "#3A2A4A"; lines.forEach((l, i) => g.fillText(l, bx + 15 * kx, by + 8 * ky + (i + 0.78) * lh)); }
+const GDL = { WN: 0.9, INH: 1.6, RS: 1.8, R: 400, CR: 44, PULL: 250, GROW: 0.06, GMAX: 1.6, ART: 3.2, MY: 60 };
+function pfGdlMake(rng, mx, mh) { return { k: "gdl", mx, mh, x0: mx - 700, x1: mx + 700, R: GDL.R, cr: GDL.CR, pull: GDL.PULL, wn: GDL.WN, inh: GDL.INH, rs: GDL.RS, ph: rng(), fi: Math.floor(rng() * GDL_FACES.length), ci: Math.floor(rng() * 12), fol: rng() < 0.5, seed: Math.floor(rng() * 1e9) }; }
+/* 今どの段か（0 予兆・1 吸う・2 休み）。g＝口の育ち（旗から何回吸ったか） */
+function pfGdlPh(o, t, s) { const per = o.wn + o.inh + o.rs, u = pfMod(t + o.ph * per, per), ph = u < o.wn ? 0 : u < o.wn + o.inh ? 1 : 2; let g = 1;
+  if (s) { if (s.g0 == null) s.g0 = t; g = Math.min(GDL.GMAX, 1 + GDL.GROW * Math.max(0, Math.floor((t - s.g0) / per))); }
+  return { ph, u, g, k: ph === 1 ? Math.min(1, (u - o.wn) / 0.2) : 0 }; }
+/* 味の好み：12人を 大好き4・好き5・普通2・いまいち1 に分ける（女神ごとに決まっている） */
+function pfGdlTaste(o, key) { const r = pfRng(o.seed || 1), a = TR_SIGNS.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const i = Math.max(0, a.indexOf(key)); return i < 4 ? "love" : i < 9 ? "good" : i < 11 ? "normal" : "meh"; }
+/* 吸う間だけ口の方へ引く（pfTick から） */
+function pfGdlPull(P, s, t, dt) { const GD = P.gdl || (P.gdl = P.haz.filter((z) => z.k === "gdl")); if (!GD.length) return; const cy = s.h + PF.BH / 2;
+  for (const o of GD) { const q = pfGdlPh(o, t, s); if (q.ph !== 1) continue; const dx = o.mx - s.x, dy = o.mh - cy, d = Math.hypot(dx, dy), R = o.R * q.g; if (d > R || d < 1) continue;
+    const f = o.pull * (0.25 + 0.75 * (1 - d / R)) * q.k; s.x += (dx / d) * f * dt; if (!s.gr) s.vy += (dy / d) * f * 3 * dt; } }
+/* 飲みこまれた：流れを決める（見せるだけ。乱数でよい）。
+   2026-12-22 Aki「おなかをさする・胃の中で暴れる・胃の中の5段階・恥じらいも実装（足場練習ではこれらは確定で発生）」→ 練習（G.prac）では全部出る。
+   ふだん（仮）：胃で暴れる 8%（げっぷの前）・げっぷ 25%・恥じらい（げっぷのあと、純真寄りの顔の半分）・おなかをさする 2%・胃袋の中 1.5%（げっぷのあと） */
+const GDL_INNO = /純真|無邪気|童顔|やさし|聖|慈愛|天然|姫|お嬢|善意|笑顔|にっこり/;
+const gdlIn = (T, k, e) => !!T[k] && e >= T[k][0] && e < T[k][1], gdlK = (T, k, e) => Math.max(0, Math.min(1, (e - T[k][0]) / (T[k][1] - T[k][0])));
+function pfGdlCatch(F, s) { const G = F.pf, P = G.P, L = F.ents[0], GD = P.gdl || []; let o = null, bd = 1e9; GD.forEach((z) => { const d = Math.hypot(z.mx - s.x, z.mh - (s.h + PF.BH / 2)); if (d < bd) { bd = d; o = z; } });
+  if (!o) { G.dead = 0.6; G.deadWhy = "trap"; return; }
+  const f = GDL_FACES[o.fi], kind = pfGdlTaste(o, L.key), cruel = GDL_CRUEL.test(f[1]), inno = !cruel && GDL_INNO.test(f[1]), R = Math.random, pr = !!G.prac;
+  const pre = pr || R() < 0.6 ? /* 2026-12-22 Aki「嚥下の直後のどや顔とセリフがない（数秒）」→ 練習では必ず出る */ (cruel ? (R() < 0.5 ? { eye: 58, mouth: "smirk", ty: "win" } : { eye: 61, mouth: "lick", look: [0, 0.6], ty: "cruel" }) : (R() < 0.5 ? { eye: 59, mouth: "smile", ty: "calm" } : { eye: 60, mouth: "smirk", look: [0, 1], ty: "smug" })) : null;
+  const per = gdlPersona(f[1]), cru = gdlCruelOn(), line = pre && (pr || R() < 0.4) ? gdlPick(GDL_SAY1, per, cru) : null;
+  const burp = pr || R() < 0.25, strug = pr || R() < 0.08, line2 = strug && (pr || R() < 0.6) ? gdlPick(GDL_SAY2, per, cru) : null, shy = burp && (pr || (inno && R() < 0.5)), rub = pr || R() < 0.02, ins = burp && (pr || R() < 0.015);
+  const rpre = cruel ? (R() < 0.5 ? { eye: 58, mouth: "smirk" } : { eye: 61, mouth: "lick", look: [0, 0.6] }) : (R() < 0.5 ? { eye: 59, mouth: "smile" } : { eye: 60, mouth: "smirk", look: [0, 1] }); /* おなかをさする直前の顔 */
+  const stage = cruel ? Math.floor(R() * 2) : inno ? 3 + Math.floor(R() * 2) : 1 + Math.floor(R() * 3); /* 胃袋の中：純真そうな顔ほど骨が多い（0 すっかり消化〜4 満杯） */
+  const T = {}; let x = 0; const seg = (k, d) => { T[k] = [x, x + d]; x += d; };
+  seg("close", 0.3); seg("taste", 1.0); seg("gulp", 0.6); seg("face", (pre ? 2.0 : 0.3) + (line ? 1.2 : 0)); /* この顔は数秒（セリフがあれば 3.2秒） */ if (!strug) seg("norm", 0.4); /* 2026-12-22 Aki「胃袋で暴れている前にはずっとどや顔（一瞬元の表情に戻って居て違和感）」→ 胃で暴れるなら、元の顔に戻さずそのまま */
+  if (strug) { seg("strug", line2 ? 4.2 : 2.6); seg("back1", 0.3); } if (burp) seg("burp", 1.3); if (shy) seg("shy", 2.4); /* 2026-12-22 Aki「手でさするのは暴れているときがよい」→ さするのは胃で暴れている間（セリフ②） */ if (ins) { seg("ins", 2.8); seg("back3", 0.3); } seg("tail", 0.2); T.end = x;
+  G.gsw = { o, t0: G.t, kind, pre, line, line2, burp, strug, shy, rub, ins, rpre, stage, fv: R() < 0.5 ? 0 : 1, seed: 1 + Math.floor(R() * 997), T, col: HA_COL[L.key] || "#9CC39A" }; G.dead = T.end; G.deadWhy = "gdl"; L.pfHide = true; L.inv = 0; MG_SND.bad(); }
+/* 女神の顔の描き方（今の場面で） */
+function pfGdlFaceOpt(o, G, s, sw, e, q) { const f = GDL_FACES[o.fi], ex = Object.assign({}, f[7] || {}), cl = (v) => Math.max(-1, Math.min(1, v));
+  let mouth = f[6], eye = f[3], gulp = 0, look = ex.look || (o.fol ? [cl((s.x - o.mx) / 320), cl((o.mh - (s.h + PF.BH / 2)) / 260)] : undefined), shy = 0, hm = 0;
+  let op = q.ph === 1 ? Math.min(1, (q.u - o.wn) / 0.22) * Math.min(1, (o.wn + o.inh - q.u) / 0.18) : 0;
+  if (sw) { const T = sw.T; op = Math.max(0, 1 - e / 0.3); if (/^(open|o|tongue)$/.test(mouth)) mouth = "smile"; /* 飲みこんでからは口を閉じている */
+    if (gdlIn(T, "gulp", e)) gulp = gdlK(T, "gulp", e);
+    if (sw.pre && (gdlIn(T, "face", e) || gdlIn(T, "strug", e))) { eye = sw.pre.eye; mouth = sw.pre.mouth; if (sw.pre.look) look = sw.pre.look; }
+    if (gdlIn(T, "burp", e)) mouth = "small";
+    if (gdlIn(T, "shy", e)) { const k = gdlK(T, "shy", e); shy = Math.min(1, k * 2.5); hm = Math.max(0, Math.min(1, (k - 0.2) / 0.25)); if (k > 0.62) eye = 4; } /* はっ… → 口を押さえる → てれ… */
+    }
+  return Object.assign({ pal: pfGoddessPal(HA_COL[TR_SIGNS[o.ci]] || "#B48AFF", false), t: G.t, hair: f[2], cover: f[4], acc: f[5] }, ex, { eye, mouth, op, sq: 0, gulp, look, ms: (ex.ms || 1) * q.g, shy, handMouth: hm }); }
+/* おなかへ寄る場面（胃で暴れる・さする・胃袋の中）：画面いっぱいに上から描く */
+function pfDrawGdlTop(C) { const { g, G, s } = C, sw = G.gsw; if (!sw) return; const e = G.t - sw.t0, T = sw.T, k = gdlIn(T, "strug", e) ? "strug" : gdlIn(T, "ins", e) ? "ins" : null; if (!k) return;
+  const d = T[k][1] - T[k][0], u = e - T[k][0], a = Math.min(1, u / 0.25, (d - u) / 0.25), cw = g.canvas.width, ch = g.canvas.height, o = sw.o, q = pfGdlPh(o, s.t, null), FO = pfGdlFaceOpt(o, G, s, sw, e, q);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = Math.max(0, a); const sk = g.createLinearGradient(0, 0, 0, ch); sk.addColorStop(0, "#3A3050"); sk.addColorStop(1, "#7A6A90"); g.fillStyle = sk; g.fillRect(0, 0, cw, ch);
+  const S = Math.min(cw / 250, ch / 215); g.translate(cw / 2 - 4 * S, ch * 0.56 + 116 * S); g.scale(S, S);
+  try { g.save(); g.translate(0, -640); pfGoddess(g, Object.assign({}, FO, { noBody: 1, handMouth: 0 })); g.restore();
+    const B = { pal: FO.pal, t: G.t }; const kk = u / d, xr = Math.min(1, kk / 0.15, (1 - kk) / 0.15);
+    if (k === "strug") Object.assign(B, { xray: Math.max(0, xr), bump: u, col: sw.col, rub: u, hand: Math.min(1, u / 0.6) }); else Object.assign(B, { xray: Math.max(0, Math.min(1, u / 0.35)), inside: sw.stage, seed: sw.seed, fullVar: sw.fv });
+    pfGoddessBelly(g, B); } catch (er) {}
+  g.restore(); if (k === "strug" && sw.line2 && u > 0.5 && u < d - 0.2) { g.save(); g.globalAlpha = Math.max(0, a); pfGdlBubble(g, sw.line2, cw * 0.72, ch * 0.42, cw / AX.W, ch / AX.H, cw); g.restore(); } }
+/* 女神を描く（奥。足場より先） */
+function pfDrawGdl(C, ja) { const { g, X, Y, kx, ky, t, G, s } = C, P = G.P, GD = P.gdl || (P.gdl = P.haz.filter((z) => z.k === "gdl")); if (!GD.length) return;
+  const cl = (v) => Math.max(-1, Math.min(1, v));
+  GD.forEach((o) => { const sx = X(o.mx), sy = Y(o.mh); if (sx < -900 * kx || sx > (AX.W + 900) * kx) return;
+    const q = pfGdlPh(o, t, G.dead ? null : s), sw = G.gsw && G.gsw.o === o ? G.gsw : null, e = sw ? G.t - sw.t0 : 0, FO = pfGdlFaceOpt(o, G, s, sw, e, q);
+    const S0 = GDL.ART; g.save(); g.translate(sx, sy); g.scale(S0 * kx, S0 * ky); g.translate(0, -GDL.MY);
+    try { pfGoddess(g, FO); } catch (er) {}
+    g.restore();
+    /* 予兆と吸う間：花びらが口へ流れる */
+    if (!sw && q.ph <= 1) { const k0 = q.ph === 0 ? q.u / o.wn : 1, R = o.R * q.g; for (let i = 0; i < 16; i++) { const a = i * 2.399 + (o.seed % 7), fr = pfMod(t * (q.ph ? 1.1 : 0.55) + i * 0.137, 1), r = R * (1 - fr), px = sx + Math.cos(a) * r * kx, py = sy + Math.sin(a) * r * 0.6 * ky;
+      g.globalAlpha = 0.75 * k0 * Math.min(1, fr * 4) * Math.min(1, (1 - fr) * 3); g.fillStyle = i % 3 ? "#FFE6F0" : "#FFFFFF"; g.beginPath(); g.ellipse(px, py, 5 * kx, 3 * ky, a, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
+    if (!sw) return; const T = sw.T, mS = S0 * Math.min(kx, ky);
+    if (gdlIn(T, "taste", e) || (gdlIn(T, "gulp", e) && e < T.gulp[0] + 0.4)) pfTasteMark(g, sw.kind, sx + 150 * kx, Math.max(70 * ky, sy - 230 * ky), 0.9 * Math.min(kx, ky) * Math.min(1, (e - T.taste[0]) / 0.15));
+    if (sw.line && e >= T.face[0] + 0.3 && e < T.face[1]) pfGdlBubble(g, sw.line, sx + 30 * kx, sy - 210 * ky, kx, ky, AX.W * kx);
+    if (gdlIn(T, "burp", e)) pfBurpSkull(g, sx + 40 * mS, sy - 4 * mS, 0.97 * mS, gdlK(T, "burp", e), sw.col); }); }
+/* 足場練習の部品：すごく狭い柱を跳んでいく。女神は柱の間（または柱の上）に口がある */
+/* 足場練習の部品。2026-12-22 Aki「足場練習MAPは穴に落ちないように全部平面にして女神は４人配置」→ 穴なし、1区間に1人ずつ4人（区間の間に中間旗） */
+const PF_GDL = {
+  fl: (b) => { const x0 = b.x; b.ground(1300); const mx = x0 + 700, mh = b.h + PF.BH / 2; b.coinsL(x0 + 80, x0 + 420, b.h + 50, 4); b.coinsL(x0 + 980, x0 + 1240, b.h + 50, 3); b.haz.push(pfGdlMake(b.rng, mx, mh)); return 3; },
+};
+const PF_GDL_PLAN = [[["q", "fl", 0]], [["q", "fl", 0]], [["q", "fl", 0]], [["q", "fl", 0]]];
+/* 足場練習の世界（保存しない。出口に着くと次の女神へ） */
+function pfPracWorld(F0) { const area = F0.pf ? F0.pf.from : F0.area, c = { id: "prac:" + Date.now().toString(36) + ":" + Math.floor(Math.random() * 1e6), idx: 2, n: 2, sg: "gdl", prac: 1, plan: PF_GDL_PLAN, from: area, to: area };
+  const N = pfWorld(F0, c, 150, "l"); N.pf.prac = true; return N; }
+function pfPracNext(F) { const N = pfPracWorld(F); Object.assign(F, N); }
+const pfPart = (kind, key) => (kind === "q" ? PF_GDL : kind === "a" ? PF_ARIES : kind === "t" ? PF_TAURUS : kind === "g" ? PF_GEMINI : kind === "k" ? PF_CANCER : kind === "l" ? PF_LEO : kind === "v" ? PF_VIRGO : kind === "z" ? PF_LIBRA : kind === "x" ? PF_SCORPIO : kind === "y" ? PF_SAGITTARIUS : kind === "u" ? PF_CAPRICORN : kind === "n" ? PF_AQUARIUS : kind === "p" ? PF_PISCES : PF_COMMON)[key];
 
 /* ---------- 組み立てる（同じつなぎ・同じ勢いの設定なら、毎回同じ）---------- */
 function pfAssemble(o) {
@@ -119839,7 +120739,7 @@ function pfAssemble(o) {
       if (!best || best[1] - best[0] < 200) continue; const xa = best[0], xb = Math.min(best[1], xa + 520);
       b.haz.push({ k: "ew", xa, xb, h: q.h, sched: pfWalkSched(Math.floor(rng() * 1e9), xa, xb), ph: rng() * 20, sk: made + 1, jam: 1, x0: xa - 40, x1: xb + 40 }); made++; } }
   const P = {
-    id: o.id, idx: o.idx, n: o.n, sign, mom: !!o.mom, len: b.x, sup: b.sup.filter((q) => !/^(post|crack|rpost|bstalk|bpost|lrock|apost|xwall|xstalk|ypost|yrock|ucliff|uledge|urock|nceil)$/.test(q.k)), deco: b.sup.filter((q) => /^(post|crack|rpost|bstalk|bpost|lrock|apost|xwall|xstalk|ypost|yrock|ucliff|uledge|urock|nceil)$/.test(q.k)),
+    id: o.id, idx: o.idx, n: o.n, sign, mom: !!o.mom, len: b.x, sup: b.sup.filter((q) => !/^(post|crack|rpost|bstalk|bpost|wtower|lrock|apost|xwall|xstalk|ypost|yrock|ucliff|uledge|urock|nceil)$/.test(q.k)), deco: b.sup.filter((q) => /^(post|crack|rpost|bstalk|bpost|wtower|lrock|apost|xwall|xstalk|ypost|yrock|ucliff|uledge|urock|nceil)$/.test(q.k)),
     haz: b.haz, pools: b.pools, coins, shards: b.shards, chest: b.chest, flags: b.flags, gate, sec, parts: b.parts, lava, minX: 20, t0: 0,
     cr0: Array.from({ length: b.crN }, () => -1), lw0: Array.from({ length: b.waves }, () => -1), jr0: Array.from({ length: b.ropes }, () => 0), help: null, reach: R,
   };
@@ -119900,7 +120800,7 @@ function pfReach(mom) {
 /* ---------- 足場ステージを遊ぶ（つなぎ・報酬・やり直し・描く）---------- */
 const PF_SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"]; /* 2026-12-09 Aki「魚座MAPの足場MAP実装して」 */ /* 2026-12-09 Aki「水瓶座MAPの足場MAP実装して」 */ /* 2026-12-09 Aki「山羊座ステージの足場MAPを実装して」 */ /* 2026-12-08 Aki「射手座ステージの足場ステージを実装して」 */ /* 2026-12-08 Aki「蠍座のステージの足場MAP実装して」 */ /* 2026-12-08 Aki「天秤座MAPの足場MAP実装して」 */ /* 2026-12-08 Aki「乙女座MAPの足場MAP実装して」 */ /* 2026-12-08 Aki「獅子座足場ステージ作って」 */ /* 2026-12-08 Aki「蟹座足場ステージ作って」 */ /* 2026-12-07 Aki「双子座MAPの足場MAP作って」 */ /* 足場ステージを置く星座ステージ（牡羊座から。仕様書「作る順番」）。2026-12-07 Aki「とりあえずおうし座の足場作って」 */
 /* 足場ステージの名前（入ったときの帯）。1〜12本目は罠の名前、そのあとは組み合わせ・まとめ */
-function pfTitle(c, ja) { const L2 = (a) => (ja ? a[0] : a[1]); if (!ja) return `Platform stage ${c.idx}/${c.n}`; let nm = "";
+function pfTitle(c, ja) { if (c.prac) return ja ? "足場練習モード（試作）　女神の口に気をつけて" : "Platform practice (prototype) — mind the goddess"; const L2 = (a) => (ja ? a[0] : a[1]); if (!ja) return `Platform stage ${c.idx}/${c.n}`; let nm = "";
   if (c.sg === "taurus") nm = c.idx <= 12 ? L2(PF_TAURUS_NAME[PF_TAURUS_ORDER[c.idx - 1]]) : c.idx <= c.n - 2 ? "組み合わせ（牡羊座の罠もまざる）" : "まとめ";
   else if (c.sg === "pisces") nm = c.idx <= 12 ? L2(PF_PISCES_NAME[PF_PISCES_ORDER[c.idx - 1]]) : c.idx <= c.n - 2 ? "組み合わせ（水瓶座の罠もまざる）" : "まとめ";
   else if (c.sg === "aquarius") nm = c.idx <= 12 ? L2(PF_AQUARIUS_NAME[PF_AQUARIUS_ORDER[c.idx - 1]]) : c.idx <= c.n - 2 ? "組み合わせ（山羊座の罠もまざる）" : "まとめ";
@@ -119934,7 +120834,7 @@ function pfLog(id, f, why, x) { try { const L = JSON.parse(localStorage.getItem(
 /* 足場ステージの世界を作る。F0＝出ようとしている戦闘MAP。lead＝今の先頭の1人（仲間はついて来ない。門で合流） */
 function pfWorld(F0, c, toX, fromSide) {
   const S = F0.S, A = F0.A, L = F0.ents[F0.lead], mom = pfMomOn();
-  const P = pfAssemble({ id: c.id, idx: c.idx, n: c.n, sign: c.sg, mom });
+  const P = pfAssemble({ id: c.id, idx: c.idx, n: c.n, sign: c.sg, mom, plan: c.plan });
   const sv = pfSaveOf(S, c.id), got = new Set((sv.k || "").split(",").filter(Boolean).map(Number));
   const fa = (A.foes && A.foes[0]) ? A : FD_AREAS[c.to] || A; /* 町から出るときは、行き先の雑魚の絵 */
   const looks = [...new Set((fa.foes || []).map((f) => f[2]).filter(Boolean))], skins = (looks.length ? looks : ["walker"]).slice(0, 4).map((lk, i) => azPickSkin(A.stage || 1, lk, ((pfHashStr(c.id) + i * 97) % 1000) / 1000, fa === A ? F0.area : c.to) || lk), skin = skins[0];
@@ -119942,25 +120842,62 @@ function pfWorld(F0, c, toX, fromSide) {
   const G = { P, c, s: null, to: c.to, toX, from: c.from, fromX: fromSide === "l" ? 150 : FD_AREAS[c.from].len - 150, acc: 0, cam: 0, camY: 0, gref: 0, jh: false,
     got: new Set(), gotF: {}, old: got, sh: [0, 0, 0], shF: {}, chest: !!sv.b, dead: 0, deadWhy: null, deaths: {}, help: {}, done: 0, msg: null, menu: sv.c ? "short" : null,
     col: { top: g[0], mid: g[1] }, skin, skins, jrN: [], theme: A.theme, we: A.weather, volc: A.volc, mom, beat: -1, name: A.name };
-  G.s = pfNewState(P, 0);
+  G.s = pfNewState(P, 0); G.prac = !!c.prac;
   L.x = G.s.x; L.pfY = 0; L.dir = 1; L.st = "idle"; L.air = null; L.dive = null; L.inv = 0; L.inp = { mv: 0 }; L.held = false; L.jd = 1; L.jh = 1;
   const F = { field: true, pf: G, S, A, area: "pf:" + c.id, ents: [L], lead: 0, t: 0, cam: 0, camY: 0, objs: [], fx: [], pops: [], shots: [], spots: [], trail: [], menu: null, enc: null, msg: null, bag: F0.bag, D: F0.D, quake: 0 };
   /* 途中で閉じても、続きはこのつなぎの手前（出た戦闘MAPの端）から */
-  S.area = c.from; S.x = G.fromX; fdSave(S);
+  if (!c.prac) { S.area = c.from; S.x = G.fromX; fdSave(S); }
   return F;
 }
+const PF_RF = { WARN: 1.0, FALL: 0.42, BOOM: 0.5, HIT: 0.12, R: 22, RB: 44, MIN: 3.5, MAX: 8, QUIET: 2.5,
+  KIND: { aries: ["火山岩", "a volcanic rock", ["#3A2A26", "#FF7A2A"]], taurus: ["大きな木の実", "a big fruit", ["#C83A3A", "#6AB040"]], gemini: ["折れた竹の節", "a broken bamboo joint", ["#7AAA4A", "#DDF0A8"]], cancer: ["巻き貝", "a spiral shell", ["#F0D8C0", "#C88A6A"]],
+    leo: ["太陽のかけら", "a sun fragment", ["#FFB020", "#FFF0A0"]], virgo: ["植木鉢", "a flowerpot", ["#C8703A", "#5AA040"]], libra: ["マカロン", "a macaron", ["#FF9AC0", "#FFF4E0"]], scorpio: ["毒の実", "a poison fruit", ["#7A3AA8", "#B8F05A"]],
+    sagittarius: ["流れ矢", "a stray arrow", ["#8A6A44", "#E8E0D0"]], capricorn: ["雪玉", "a snowball", ["#F4F8FF", "#A8C0D8"]], aquarius: ["雹", "a hailstone", ["#CDEBFF", "#6AA8D8"]], pisces: ["機械の破片", "a scrap of metal", ["#9AA0B0", "#5A6070"]] } };
+/* 落ちる先の地面の高さ（x の上の足場のうち、今いる高さ＋260 より低いいちばん上。無ければ穴の底） */
+function pfRfGround(P, x, h) { let best = -400; P.sup.forEach((q) => { if (typeof q.h !== "number" || q.x == null || !q.w) return; if (x < q.x || x > q.x + q.w) return; if (q.h <= h + 260 && q.h > best) best = q.h; }); return best; }
+function pfRfTick(G, s, dt) { const P = G.P, Z = PF_RF, sg = (G.c && G.c.sg) || "aries", idx = (G.c && G.c.idx) || 10;
+  G.rf = G.rf || []; if (G.rfT == null) G.rfT = 2 + Math.random() * 3;
+  G.rfT -= dt; if (G.rfT <= 0) { const n = Math.random() < 0.65 ? 1 : Math.random() < 0.75 ? 2 : 3, x0 = (P.flags[0] ? P.flags[0].x : 0) + 120, x1 = (P.gate ? P.gate.x : P.len) - 160, fw = s.vx > 0 ? 1 : s.vx < 0 ? -1 : s.dir || 1;
+    for (let i = 0; i < n; i++) { const near = Math.random() < 0.45, x = Math.max(x0, Math.min(x1, near ? s.x + (Math.random() - 0.5) * 90 : s.x + fw * (40 + Math.random() * 360))); if (x1 <= x0) break; G.rf.push({ x, gh: pfRfGround(P, x, s.h), t: -i * 0.22, rot: Math.random() * 6.28, sp: (Math.random() - 0.5) * 9, sg }); }
+    G.rfT = (Z.MIN + Math.random() * (Z.MAX - Z.MIN)) * (1.35 - 0.35 * Math.min(1, idx / 12)); }
+  const bx0 = s.x - PF.BW / 2 + 3, bx1 = s.x + PF.BW / 2 - 3, by0 = s.h + 2, by1 = s.h + PF.BH - 8; let hit = null;
+  G.rf.forEach((q) => { q.t += dt; if (q.t < 0) return; if (q.t >= Z.WARN - Z.FALL && q.t < Z.WARN) { const y = q.gh + ((Z.WARN - q.t) / Z.FALL) * 700 + Z.R; if (pfHitCirc(bx0, bx1, by0, by1, q.x, y, Z.R)) hit = "rf"; }
+    else if (q.t >= Z.WARN && q.t < Z.WARN + Z.HIT) { if (pfHitCirc(bx0, bx1, by0, by1, q.x, q.gh + 20, Z.RB)) hit = "rf"; } });
+  G.rf = G.rf.filter((q) => q.t < Z.WARN + Z.BOOM); return hit; }
+/* 落ち物を描く（影・赤い輪 → 落ちる物 → はじけ） */
+function pfDrawRf(C) { const { g, X, Y, kx, ky, G } = C, Z = PF_RF; if (!G.rf || !G.rf.length) return;
+  G.rf.forEach((q) => { if (q.t < 0) return; const K = Z.KIND[q.sg] || Z.KIND.aries, [c1, c2] = K[2], gx = X(q.x), gy = Y(q.gh);
+    if (q.t < Z.WARN) { const u = q.t / Z.WARN; g.fillStyle = `rgba(0,0,0,${0.15 + 0.4 * u})`; g.beginPath(); g.ellipse(gx, gy, (14 + 22 * u) * kx, (5 + 6 * u) * ky, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(255,70,60,${0.35 + 0.55 * u * (0.6 + 0.4 * Math.sin(q.t * 30))})`; g.lineWidth = Math.max(1.5, 2.6 * kx); g.beginPath(); g.ellipse(gx, gy, (30 + 8 * (1 - u)) * kx, (10 + 3 * (1 - u)) * ky, 0, 0, Math.PI * 2); g.stroke(); }
+    if (q.t >= Z.WARN - Z.FALL && q.t < Z.WARN) { const y = Y(q.gh + ((Z.WARN - q.t) / Z.FALL) * 700 + Z.R), r = Z.R * kx, a = q.rot + q.t * q.sp; g.save(); g.translate(gx, y); g.rotate(a); pfRfShape(g, q.sg, r, c1, c2, q.t); g.restore();
+      g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = Math.max(1, 2 * kx); g.beginPath(); g.moveTo(gx, y - r * 1.2); g.lineTo(gx, y - r * 3.2); g.stroke(); } /* 落ちる筋（1本） */
+    if (q.t >= Z.WARN) { const u = Math.min(1, (q.t - Z.WARN) / Z.BOOM), cy = Y(q.gh + 20); g.fillStyle = `rgba(255,255,255,${0.6 * (1 - u)})`; g.beginPath(); g.ellipse(gx, cy, Z.RB * (0.6 + 0.8 * u) * kx, Z.RB * 0.5 * (0.6 + 0.8 * u) * ky, 0, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 7; k++) { const a = -Math.PI * (0.08 + 0.84 * (k / 6)), d = (14 + 50 * u) * kx; g.fillStyle = k % 2 ? c2 : c1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(gx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.9 + 30 * u * u * ky, (5 - 3 * u) * kx, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; } }); }
+/* 星座ごとの落ち物の形（原点が中心、r が大きさ）。十字・星形・歯は描かない */
+function pfRfShape(g, sg, r, c1, c2, t) { const P = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * r, y * r) : g.moveTo(x * r, y * r))); g.closePath(); }, circ = (x, y, rr) => { g.beginPath(); g.arc(x * r, y * r, rr * r, 0, Math.PI * 2); };
+  g.lineWidth = Math.max(1, r * 0.08); g.strokeStyle = "rgba(0,0,0,0.45)";
+  if (sg === "aries") { P([[-1, -0.3], [-0.5, -1], [0.4, -0.9], [1, -0.2], [0.7, 0.8], [-0.3, 1], [-0.9, 0.5]]); g.fillStyle = c1; g.fill(); g.stroke(); g.strokeStyle = c2; g.lineWidth = r * 0.14; g.beginPath(); g.moveTo(-0.5 * r, -0.4 * r); g.lineTo(0, 0.1 * r); g.lineTo(0.5 * r, -0.2 * r); g.stroke(); return; }
+  if (sg === "taurus" || sg === "scorpio") { circ(0, 0.1, 0.95); g.fillStyle = c1; g.fill(); g.stroke(); circ(-0.35, -0.25, 0.22); g.fillStyle = "rgba(255,255,255,0.55)"; g.fill(); g.fillStyle = c2; g.beginPath(); g.ellipse(0.3 * r, -0.95 * r, 0.42 * r, 0.18 * r, -0.5, 0, Math.PI * 2); g.fill(); if (sg === "scorpio") { g.fillStyle = c2; circ(0.2, 1.1, 0.16); g.fill(); } return; }
+  if (sg === "gemini") { g.fillStyle = c1; g.fillRect(-0.45 * r, -1.1 * r, 0.9 * r, 2.2 * r); g.strokeRect(-0.45 * r, -1.1 * r, 0.9 * r, 2.2 * r); g.fillStyle = "rgba(30,60,20,0.6)"; g.fillRect(-0.45 * r, -0.1 * r, 0.9 * r, 0.18 * r); g.fillStyle = c2; g.fillRect(-0.3 * r, -1.0 * r, 0.16 * r, 2 * r); return; }
+  if (sg === "cancer") { g.fillStyle = c1; circ(0, 0, 0.95); g.fill(); g.stroke(); g.strokeStyle = c2; g.lineWidth = r * 0.14; g.beginPath(); for (let a = 0; a < 9.5; a += 0.3) { const rr = 0.85 * r * (1 - a / 11); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); return; }
+  if (sg === "leo") { const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.3); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(0.4, c2); gr.addColorStop(1, "rgba(255,150,30,0)"); g.fillStyle = gr; circ(0, 0, 1.3); g.fill(); g.fillStyle = c1; circ(0, 0, 0.62); g.fill(); return; }
+  if (sg === "virgo") { P([[-0.8, -0.2], [0.8, -0.2], [0.6, 1], [-0.6, 1]]); g.fillStyle = c1; g.fill(); g.stroke(); g.fillStyle = "#8A4A22"; g.fillRect(-0.9 * r, -0.35 * r, 1.8 * r, 0.25 * r); g.fillStyle = c2; [[-0.3, -0.75], [0.15, -0.95], [0.45, -0.65]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x * r, y * r, 0.22 * r, 0.4 * r, x, 0, Math.PI * 2); g.fill(); }); return; }
+  if (sg === "libra") { g.fillStyle = c1; g.beginPath(); g.ellipse(0, -0.42 * r, 0.95 * r, 0.38 * r, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(0, 0.42 * r, 0.95 * r, 0.38 * r, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = c2; g.fillRect(-0.85 * r, -0.16 * r, 1.7 * r, 0.32 * r); return; }
+  if (sg === "sagittarius") { g.strokeStyle = c1; g.lineWidth = r * 0.18; g.beginPath(); g.moveTo(0, -1.5 * r); g.lineTo(0, 0.8 * r); g.stroke(); g.fillStyle = "#C8C8D0"; P([[0, 1.5], [-0.32, 0.75], [0.32, 0.75]]); g.fill(); g.fillStyle = c2; P([[0, -1.1], [-0.4, -1.6], [-0.4, -1.2]]); g.fill(); P([[0, -1.1], [0.4, -1.6], [0.4, -1.2]]); g.fill(); return; } /* 矢は先が下（羽根は左右へ開く。十字にしない） */
+  if (sg === "capricorn") { g.fillStyle = c1; circ(0, 0, 0.95); g.fill(); g.strokeStyle = c2; g.stroke(); circ(-0.3, -0.3, 0.3); g.fillStyle = "#FFFFFF"; g.fill(); return; }
+  if (sg === "aquarius") { P([[0, -1], [0.85, -0.35], [0.6, 0.8], [-0.5, 0.9], [-0.9, -0.2]]); g.fillStyle = c1; g.fill(); g.strokeStyle = c2; g.stroke(); g.fillStyle = "rgba(255,255,255,0.8)"; P([[0, -0.8], [0.4, -0.4], [-0.2, -0.2]]); g.fill(); return; }
+  P([[-1, -0.5], [0.6, -0.9], [1, 0.3], [-0.2, 0.9]]); g.fillStyle = c1; g.fill(); g.strokeStyle = c2; g.stroke(); g.fillStyle = c2; circ(-0.4, -0.2, 0.14); g.fill(); circ(0.4, 0.1, 0.14); g.fill(); } /* 魚座：機械の破片（板にねじ穴） */
 /* 1コマ（画面の1コマ。中は1/60秒ずつ）。戻り値なし。F.go をセットすると、外の goArea が次の MAP へ運ぶ */
 function pfGameStep(F, dt, ja) {
   const G = F.pf, P = G.P, L = F.ents[0];
   F.t += dt * 1000; G.t = (G.t || 0) + dt;
   if (G.menu || F.menu) return;
-  if (G.done) { G.done += dt; if (G.done > 1.4 && !F.go) { F.go = [G.to, G.toX]; F.pfPass = true; } return; }
-  if (G.dead) { G.dead -= dt; if (G.dead <= 0) { G.dead = 0; const f = G.s.flag, t = G.s.t; G.s = pfNewState(P, f); G.s.t = t; G.s.mom = G.mom; L.inv = 0; } pfCam(F, dt); return; }
+  if (G.done) { G.done += dt; if (G.prac) { if (G.done > 1.6) pfPracNext(F); return; } if (G.done > 1.4 && !F.go) { F.go = [G.to, G.toX]; F.pfPass = true; } return; }
+  if (G.dead) { G.dead -= dt; if (G.dead <= 0) { G.dead = 0; if (G.gsw) { G.gsw = null; L.pfHide = false; } const f = G.s.flag, t = G.s.t; G.s = pfNewState(P, f); G.s.t = t; G.s.mom = G.mom; L.inv = 0; G.rf = []; G.rfT = Math.max(G.rfT || 0, PF_RF.QUIET); } pfCam(F, dt); return; }
   G.acc += Math.min(dt, 0.05) * (G.repX || 1);
   while (G.acc >= PF.DT) {
     /* G.rep：機械が見つけた操作を本物の画面で流す（仕様書「実機の確認」）。1つの操作＝4コマ */
     G.acc -= PF.DT; const inp = G.rep ? G.rep[Math.floor(G.repI++ / 4)] || { mv: 0, jh: false } : { mv: L.inp.mv || 0, jh: !!G.jh };
-    const s = G.s, r = pfTick(P, s, inp, PF.DT);
+    const s = G.s; let r = pfTick(P, s, inp, PF.DT); if (!r && !G.rep && !G.prac) r = pfRfTick(G, s, PF.DT); if (r === "back" && G.prac) { s.x = P.minX + 6; s.vx = 0; r = null; } /* 2026-12-20 ランダムの落ち物 */
     /* 拾う（体の真ん中から） */
     const cx = s.x, cy = s.h + 75;
     P.coins.forEach((q, i) => { if (G.got.has(i) || Math.abs(q[0] - cx) > 40 || Math.abs(q[1] - cy) > 95) return; G.got.add(i); G.gotF[i] = s.flag; if (!G.old.has(i)) MG_SND.pop(); });
@@ -119971,14 +120908,14 @@ function pfGameStep(F, dt, ja) {
     if (r === "goal") { pfGoal(F, ja); break; }
     if (r === "back") { F.go = [G.from, G.fromX]; F.pfPass = true; break; }
     if (r) { /* やり直し：最後に通った旗から。その区間で拾ったコインとかけらは元の場所に戻る。体力は減らない */
-      G.dead = 0.6; G.deadWhy = r; L.inv = 0.6; MG_SND.bad(); F.quake = 0.25; const f = s.flag; G.deaths[f] = (G.deaths[f] || 0) + 1; pfLog(G.c.id, f, r, s.x);
+      if (r === "gdl") pfGdlCatch(F, s); else { G.dead = 0.6; G.deadWhy = r; L.inv = 0.6; MG_SND.bad(); F.quake = 0.25; } const f = s.flag; G.deaths[f] = (G.deaths[f] || 0) + 1; if (!G.prac) pfLog(G.c.id, f, r, s.x);
       [...G.got].forEach((i) => { if (G.gotF[i] === f) G.got.delete(i); }); G.sh.forEach((v, i) => { if (v && G.shF[i] === f) G.sh[i] = 0; });
       break;
     }
   }
   pfCam(F, dt);
   /* 主人公の絵（axDrawHeroes が使う）：高さは pfY、姿は歩き・走り・跳び・溜め */
-  const s = G.s; L.x = s.x; L.pfY = s.h; L.dir = s.dir; L.inv = G.dead ? 0.6 : 0; L.pfHide = s.ddW >= 0; /* 対の扉の中では見えない */
+  const s = G.s; L.x = s.x; L.pfY = s.h; L.dir = s.dir; L.inv = G.dead && !G.gsw ? 0.6 : 0; L.pfHide = s.ddW >= 0 || !!G.gsw; /* 女神に飲みこまれている間も見えない */ /* 対の扉の中では見えない */
   if (s.chg) { if (L.st !== "jchg") L.jcT = F.t - s.holdT * 1000; L.st = "jchg"; }
   else if (!s.gr) { L.st = "jump"; L.jd = 1; L.jt = s.vy > 380 ? 150 : s.vy > -380 ? 350 : 540; }
   else if (s.vx) { L.st = "walk"; L.wt = (L.wt || 0) + dt * 1000; L.runT = s.runT * 1000; }
@@ -120000,6 +120937,7 @@ function pfCam(F, dt) {
 }
 /* 門に着いた：コインは門でお金になる（まだ拾っていない分だけ）。かけら・クリアを覚える */
 function pfGoal(F, ja) {
+  if (F.pf && F.pf.prac) { const G = F.pf; G.done = 0.001; MG_SND.good(); G.msg = { text: ja ? "練習クリア！　次の女神へ" : "Practice clear! Next goddess", t: G.t, big: 1 }; return; }
   const G = F.pf, S = F.S, sv = pfSaveOf(S, G.c.id), P = G.P; G.done = 0.001;
   const fresh = [...G.got].filter((i) => !G.old.has(i)); S.gold += fresh.length; const all = new Set([...G.old, ...G.got]); sv.k = [...all].sort((a, b) => a - b).join(",");
   const had = sv.sh.reduce((a, b) => a + b, 0); G.sh.forEach((v, i) => { if (v) sv.sh[i] = 1; }); const now = sv.sh.reduce((a, b) => a + b, 0); const first = !sv.c; sv.c = 1;
@@ -120157,6 +121095,7 @@ function pfDraw(cv, F) {
   pfDrawCapricornBack(C); /* 山羊座：崖の張り出し・山羊の岩棚・吹き下ろしの岩・崖の面のひび・吊り橋の綱（奥） */
   pfDrawSagittariusBack(C); /* 射手座：弓の柱・投げ手の岩・回る的・光の道の星（奥） */
   pfDrawScorpioBack(C); /* 蠍座：洞の天井・尾の岩壁・葉の茎・大きな蠍の体・蠍の巣穴・毒の雨の暗い空（奥） */
+  pfDrawGdl(C, true); /* 2026-12-22 生身の女神（奥。足場より先） */
   pfDrawLibraBack(C); /* 天秤座：天秤の柱と竿・滑車・文字盤・砂時計・吊り橋の柱・桜の枝・鐘（奥） */
   /* 柱（火の棒の台）・割れ目 */
   P.deco.forEach((o) => { if (!vis(o.x - 20, o.x + o.w + 20)) return;
@@ -120164,6 +121103,8 @@ function pfDraw(cv, F) {
     else if (o.k === "rpost") { const done = s.jr[o.ji] >= o.need; [o.x, o.x + o.w].forEach((px) => { g.fillStyle = "#4A3428"; g.fillRect(X(px - 7), Y(o.h + 120), 14 * kx, 120 * ky); g.fillStyle = "#6A4A38"; g.fillRect(X(px - 7), Y(o.h + 120), 4 * kx, 120 * ky); g.fillStyle = "#2A1E18"; g.fillRect(X(px - 12), Y(o.h + 126), 24 * kx, 8 * ky); if (!done) { const sp = pfFireSpr(10, true); g.drawImage(sp, X(px) - 22 * kx, Y(o.h + 140) - 22 * ky, 44 * kx, 44 * ky); } }); }
     else if (o.k === "bstalk") { pfBamboo(g, X(o.x + o.w / 2), Y(o.h - 2), X(o.x + o.w / 2), Y(o.top), o.w * kx, kx, false); for (let k = 0; k < 3; k++) pfLeaf(g, X(o.x + o.w / 2), Y(o.top - 10 - k * 18), (40 - k * 6) * kx, 9 * ky, Math.PI + 0.6 - k * 0.5 + Math.sin(G.t * 1.3 + k) * 0.08, "#A8D86A", "#3E7A2A"); }
     else if (o.k === "bpost") { pfBamboo(g, X(o.x + o.w / 2), Y(o.h - 2), X(o.x + o.w / 2), Y(o.top), o.w * kx, kx, false); }
+    else if (o.k === "wtower") { /* 2026-12-20 風車の石の塔（下が広い）と、てっぺんの帽子 */ const x0 = X(o.x - 14), x1 = X(o.x + o.w + 14), xa = X(o.x + 4), xb = X(o.x + o.w - 4), y0 = Y(o.h - 2), y1 = Y(o.top - 10); const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, "#8A8478"); gr.addColorStop(0.5, "#C8C0B0"); gr.addColorStop(1, "#6A665E"); g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0); g.lineTo(xa, y1); g.lineTo(xb, y1); g.lineTo(x1, y0); g.closePath(); g.fill();
+      g.fillStyle = "rgba(60,56,50,0.35)"; for (let k = 1; k < 5; k++) { const yy = y0 + (y1 - y0) * (k / 5); g.fillRect(x0 + (xa - x0) * (k / 5), yy, (x1 - x0) - ((x1 - xb) + (xa - x0)) * (k / 5), 2 * ky); } g.fillStyle = "#3A2A1A"; g.fillRect(X(o.x + o.w / 2 - 7), Y(o.h + 60), 14 * kx, 60 * ky); g.fillStyle = "#8A3A2A"; g.beginPath(); g.moveTo(xa - 10 * kx, y1); g.lineTo(X(o.x + o.w / 2), Y(o.top + 26)); g.lineTo(xb + 10 * kx, y1); g.closePath(); g.fill(); }
     else if (o.k === "crack") { const x = X(o.x), y = Y(o.h), w = o.w * kx; const gr = g.createLinearGradient(x, 0, x + w, 0); const c1 = o.hot ? "rgba(210,240,255,0.9)" : "rgba(255,150,50,0.95)"; gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.5, c1); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x, y - 3 * ky, w, 7 * ky); } });
   /* 地面と足場。安全な面は上を明るい線で縁取る */
   const slab = (x, h, w, c1, c2, edge, th) => { const x0 = X(x), y0 = Y(h), ww = w * kx, hh = (th || 22) * ky; const gr = g.createLinearGradient(0, y0, 0, y0 + hh); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.moveTo(x0 + 4 * kx, y0); g.lineTo(x0 + ww - 4 * kx, y0); g.lineTo(x0 + ww - 10 * kx, y0 + hh); g.lineTo(x0 + 10 * kx, y0 + hh); g.closePath(); g.fill(); if (edge) { g.fillStyle = edge; g.fillRect(x0 + 2 * kx, y0 - 1.5 * ky, ww - 4 * kx, 3 * ky); } };
@@ -120257,9 +121198,11 @@ function pfDraw(cv, F) {
   { const q = P.gate; if (vis(q.x - 80, q.x + 80)) { const x = X(q.x), y0 = Y(q.h), y1 = Y(q.h + 230), br = 0.75 + 0.25 * Math.sin(G.t * 2); const gl = pfGlowSpr(`rgba(255,240,190,${0.55 * br})`); g.drawImage(gl, x - 90 * kx, y1 - 30 * ky, 180 * kx, y0 - y1 + 60 * ky);
     g.fillStyle = "#E8DCC0"; g.fillRect(x - 62 * kx, y1 + 30 * ky, 12 * kx, y0 - y1 - 30 * ky); g.fillRect(x + 50 * kx, y1 + 30 * ky, 12 * kx, y0 - y1 - 30 * ky); g.strokeStyle = "#F8F0D8"; g.lineWidth = 10 * kx; g.beginPath(); g.ellipse(x, y1 + 34 * ky, 56 * kx, 36 * ky, 0, Math.PI, 0); g.stroke();
     const gr = g.createLinearGradient(0, y1, 0, y0); gr.addColorStop(0, "rgba(255,255,240,0.15)"); gr.addColorStop(1, `rgba(255,250,220,${0.5 * br})`); g.fillStyle = gr; g.fillRect(x - 48 * kx, y1 + 30 * ky, 96 * kx, y0 - y1 - 30 * ky); } }
+  pfDrawRf(C); /* 2026-12-20 ランダムの落ち物 */
   pfDrawAquariusFront(C); /* 水瓶座：吹雪（前へ300より先は見えない） */
   if (sh) g.translate(-sh, 0);
   pfDrawVirgoFront(C); /* 乙女座：画面の上の信号（揺れない） */
+  pfDrawGdlTop(C); /* 2026-12-22 生身の女神：おなかへ寄る場面（胃で暴れる・さする・胃袋の中） */
 }
 /* ---------- 双子座の罠を描く（竹林・風。2つ1組は赤と青で対に見せる。とげは結晶、刃の先は斜めの切り口。十字に交わる形は描かない。目は描かない） ---------- */
 /* 竹の茎（x0,y0 から x1,y1 へ。太さ w。節は茎の中の濃い帯で描く＝線を交わらせない） */
@@ -120318,6 +121261,12 @@ function pfDrawGemini(C, o, F) {
         if (on) for (let k = 0; k < 12; k++) { const q = (G.t * 1.8 + k * 0.083) % 1, px = gx + 20 - q * 190, py = o.h + 20 + ((k * 47) % 240); g.globalAlpha = 0.6 * Math.sin(q * Math.PI); g.strokeStyle = i ? "#E0ECFF" : "#FFE8E4"; g.lineWidth = 3 * kx; g.lineCap = "round"; g.beginPath(); g.moveTo(X(px), Y(py)); g.lineTo(X(px + 60), Y(py)); g.stroke(); } g.globalAlpha = 1; });
       return true; }
     case "dd": { pfDrawDoor(C, o.xa, o.h, pfDdOpen(o, 0, t) ? 1 : 0, pfDdEdge(o, 0, t), true); pfDrawDoor(C, o.xb, o.hb, pfDdOpen(o, 1, t) ? 1 : 0, pfDdEdge(o, 1, t), false); return true; }
+    case "wm": { /* 2026-12-20 風車の羽：石の塔の上で3枚の羽が回る（羽は真ん中の軸から3方へ。交わらない）。軸が光る */ const A = pfMillAng(o, t);
+      for (let j = 0; j < 3; j++) { const a = A + (j * 2 * Math.PI) / 3, c = Math.cos(a), sn = Math.sin(a), nx = -sn, ny = c, p = (d, w) => [X(o.cx + c * d + nx * w), Y(o.ch + sn * d + ny * w)];
+        g.strokeStyle = "#6A4A2A"; g.lineWidth = 7 * kx; g.lineCap = "round"; g.beginPath(); g.moveTo(X(o.cx), Y(o.ch)); g.lineTo(X(o.cx + c * o.L), Y(o.ch + sn * o.L)); g.stroke(); g.lineCap = "butt";
+        const q = [p(40, 4), p(o.L - 6, 4), p(o.L - 6, 26), p(50, 20)]; g.fillStyle = j === 0 ? "#F4ECD8" : j === 1 ? "#E8DCC0" : "#F8F2E4"; g.strokeStyle = "#8A6A44"; g.lineWidth = 2 * kx; g.beginPath(); g.moveTo(q[0][0], q[0][1]); q.slice(1).forEach((v) => g.lineTo(v[0], v[1])); g.closePath(); g.fill(); g.stroke();
+        g.strokeStyle = "rgba(138,106,68,0.55)"; g.lineWidth = 1.4 * kx; for (let k = 1; k <= 3; k++) { const d = 50 + ((o.L - 56) * k) / 4, a1 = p(d, 4), a2 = p(d, 22); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(a2[0], a2[1]); g.stroke(); } } /* 帆の桟は羽の中だけ（横木と交わらない） */
+      const br = 0.55 + 0.45 * Math.sin(G.t * 2.4), gl = pfGlowSpr("rgba(255,240,170,0.9)"); g.globalAlpha = br; g.drawImage(gl, X(o.cx) - 34 * kx, Y(o.ch) - 34 * ky, 68 * kx, 68 * ky); g.globalAlpha = 1; g.fillStyle = "#5A3A1E"; g.beginPath(); g.arc(X(o.cx), Y(o.ch), 13 * kx, 0, Math.PI * 2); g.fill(); g.fillStyle = "#E8C88A"; g.beginPath(); g.arc(X(o.cx), Y(o.ch), 6 * kx, 0, Math.PI * 2); g.fill(); return true; }
     case "bb": { /* 竹の刃：中心の節を通る1本の竹。両端は斜めの切り口。中心の節が光る */ const a = (o.dir || 1) * 2 * Math.PI * (t / o.per + (o.ph || 0)), c = Math.cos(a), sn = Math.sin(a), x1 = X(o.cx + c * o.L), y1 = Y(o.ch + sn * o.L), x2 = X(o.cx - c * o.L), y2 = Y(o.ch - sn * o.L);
       pfBamboo(g, x2, y2, x1, y1, 16 * ky, kx, true); [[x1, y1, 1], [x2, y2, -1]].forEach(([ex, ey, sg]) => { g.fillStyle = "#F4FFD8"; g.beginPath(); g.arc(ex, ey, 6 * kx, 0, Math.PI * 2); g.fill(); });
       const br = 0.55 + 0.45 * Math.sin(G.t * 2.4), gl = pfGlowSpr("rgba(255,240,150,0.9)"); g.globalAlpha = br; g.drawImage(gl, X(o.cx) - 34 * kx, Y(o.ch) - 34 * ky, 68 * kx, 68 * ky); g.globalAlpha = 1; g.fillStyle = "#4A7A2A"; g.beginPath(); g.arc(X(o.cx), Y(o.ch), 12 * kx, 0, Math.PI * 2); g.fill(); g.fillStyle = "#E8F8B0"; g.beginPath(); g.arc(X(o.cx), Y(o.ch), 6 * kx, 0, Math.PI * 2); g.fill(); return true; }
@@ -120331,9 +121280,12 @@ function pfDrawGeminiSup(C, o, i, slab) { const { g, X, Y, kx, ky, t, G, s, bot 
     if (!on) { g.globalAlpha = a; g.strokeStyle = col[0]; g.setLineDash([6 * kx, 6 * kx]); g.lineWidth = 2 * kx; g.strokeRect(X(o.x) + 3 * kx, Y(o.h), (o.w - 6) * kx, 18 * ky); g.setLineDash([]); g.globalAlpha = 1; return true; }
     g.globalAlpha = a; const gl = pfGlowSpr(o.c ? "rgba(120,170,255,0.5)" : "rgba(255,120,120,0.5)"); g.drawImage(gl, X(o.x) - 18 * kx, Y(o.h) - 24 * ky, (o.w + 36) * kx, 58 * ky); slab(o.x, o.h, o.w, col[0], col[1], col[2], 20);
     g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.arc(X(o.x + o.w / 2), Y(o.h - 9), 4.5 * kx, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; return true; }
-  if (o.k === "bs") { /* しなる竹：後ろに立つ高い竹の先が、弾む向きへしなる（向きが見える）。乗ると板が沈む */ const tl = pfBsTilt(o, t), on = s.gr && s.sup === i, sink = on ? 8 : 0, cx = o.x + o.w / 2, sx = cx - 26;
-    const tx = sx + tl * 80, ty = o.h + 250; g.strokeStyle = "#3E6A2A"; g.lineWidth = 16 * kx; g.lineCap = "round"; g.beginPath(); g.moveTo(X(sx), Y(o.h - 4)); g.quadraticCurveTo(X(sx), Y(o.h + 170), X(tx), Y(ty)); g.stroke();
-    g.strokeStyle = "#9ACC5A"; g.lineWidth = 6 * kx; g.beginPath(); g.moveTo(X(sx - 3), Y(o.h - 4)); g.quadraticCurveTo(X(sx - 3), Y(o.h + 170), X(tx - 3), Y(ty)); g.stroke(); g.lineCap = "butt";
+  if (o.k === "bs") { /* しなる竹：後ろに立つ高い竹の先が、弾む向きへしなる（向きが見える）。乗ると板が沈む。2026-12-20 大きく振り切る。振る間だけ、当たる所（上の方）を黒く */ const tl = pfBsTilt(o, t), on = s.gr && s.sup === i, sink = on ? 8 : 0, cx = o.x + o.w / 2, sx = cx - 26, sw = pfBsSweep(o, t);
+    const [tx, ty] = pfBsPt(o, t, 1, tl); g.strokeStyle = "#3E6A2A"; g.lineWidth = 16 * kx; g.lineCap = "round"; g.beginPath(); g.moveTo(X(sx), Y(o.h - 4)); g.quadraticCurveTo(X(sx), Y(o.h + 170), X(tx), Y(ty)); g.stroke();
+    g.strokeStyle = "#9ACC5A"; g.lineWidth = 6 * kx; g.beginPath(); g.moveTo(X(sx - 3), Y(o.h - 4)); g.quadraticCurveTo(X(sx - 3), Y(o.h + 170), X(tx - 3), Y(ty)); g.stroke();
+    if (sw) { /* 当たる所：根もとから 70%〜先を黒く太く。うしろに振りの残り（薄い黒の帯を2本、少し前の形で） */ const seg = (tl0, col, w, a) => { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * kx; g.beginPath(); for (let f = PF_BS.F0; f <= 1.001; f += 0.05) { const [x, y] = pfBsPt(o, t, f, tl0); if (f === PF_BS.F0) g.moveTo(X(x), Y(y)); else g.lineTo(X(x), Y(y)); } g.stroke(); g.globalAlpha = 1; };
+      const tlA = pfBsTilt(o, t - 0.05), tlB = pfBsTilt(o, t - 0.1); seg(tlB, "#000000", 14, 0.18); seg(tlA, "#000000", 16, 0.32); seg(tl, "#111111", 20, 1); seg(tl, "#5A5A5A", 5, 0.8); }
+    g.lineCap = "butt";
     for (let k = 0; k < 4; k++) pfLeaf(g, X(tx), Y(ty - k * 10), (46 - k * 6) * kx, 10 * ky, (tl > 0 ? -0.35 : Math.PI + 0.35) + (tl > 0 ? 1 : -1) * (k - 1.5) * 0.28, "#B8E878", "#3E7A2A");
     slab(o.x, o.h - sink, o.w, "#CFEA8A", "#5A8A32", "#F4FFD0", 18); g.fillStyle = "rgba(40,80,20,0.45)"; [0.33, 0.66].forEach((f) => g.fillRect(X(o.x + o.w * f) - 1.5 * kx, Y(o.h - sink), 3 * kx, 16 * ky));
     const gl = pfGlowSpr("rgba(230,255,150,0.7)"); g.globalAlpha = 0.45 + 0.35 * Math.abs(tl); g.drawImage(gl, X(cx + tl * 70) - 34 * kx, Y(o.h + 70) - 34 * ky, 68 * kx, 68 * ky); g.globalAlpha = 1; return true; }
@@ -121278,9 +122230,9 @@ function axStep(W, dt) {
   /* 敵の所に生じる絵 */
   const spHit = (q, st) => { if (!st.hit) return; const fin = q.lh == null || q.lh < 0 || q.i === q.lh; /* 2026-12-12 吹き飛ばし・打ち上げは最後の当たりだけ（宙に浮いたまま当たり続けないように） */ const own = W.ents.find((x) => x.id === q.own) || H[0];
     W.ents.forEach((t) => { if (!axFoeAlive(t)) return; const ok = q.lane ? (() => { const d = (t.x - q.x) * q.dir; return st.hx && d >= st.hx[0] - t.w / 2 && d <= st.hx[1] + t.w / 2; })() : Math.abs(t.x - q.x) < (q.hw || 50) + t.w / 2; if (ok && t.y < 300 && q.sHit) { if (own && own.side === "p" && !t.trap && !(t.brwT > W.t)) axRbTrig(W, own, [t]); return; } /* 2026-12-14 罠・潜った蠍には当たらない */ /* 虹必殺：設置が触れたらスロー（痛さ0） */ if (ok && t.y < 300) { if (q.vx && !fin && t.type !== "boss" && t.size !== "xl") t.x = axClampX(t.x + q.dir * 36); /* 進む波は敵を前へ運ぶ */ axDamage(W, own, t, q.dmg * (st.dk || 1), { mag: true, spot: true, evk: "s" + q.id, evz: q.evz, kb: q.kb && fin, kbK: (q.kbR ? 0.9 + Math.random() * 1.5 : 1) * (q.kbX || 1), launch: q.launch && fin, brk: q.kb && fin, hk: q.hk, stun: q.stun }); if (q.dispel) axDispel(W, t); if (q.burn && own && own.side === "p") axBurnSet(W, t, own, q.burn); /* 2026-12-17 牡羊の火柱 */ } }); };
-  W.spots.forEach((q) => { if (q.vx) q.x = axClampX(q.x + q.dir * q.vx * dt); /* 前へ進む設置（魚の大波） */ if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000; while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
+  W.spots.forEach((q) => { if (q.vx) q.x = axClampX(q.x + q.dir * q.vx * dt); /* 前へ進む設置（魚の大波） */ if (q.fresh) { q.fresh = false; spHit(q, q.fr[0]); } q.t += dt * 1000 * (q.spd || 1); while (q.i < q.fr.length && q.t >= q.fr[q.i].ms) { q.t -= q.fr[q.i].ms; q.i += 1; if (q.i < q.fr.length) spHit(q, q.fr[q.i]); } });
   W.spots = W.spots.filter((q) => q.i < q.fr.length);
-  axWallStep(W); axPotStep(W, dt); axPthStep(W, dt); axRainStep(W); axBurnStep(W); axDrgStep(W, dt); axCircStep(W); /* 2026-12-18 陣 */ /* 2026-12-17 火傷・竜の息 */ /* 2026-12-13 壁・乙女の薬・テーマのバフ・矢の雨 */
+  axWallStep(W); axPotStep(W, dt); axABombStep(W, dt); axSliceStep(W, dt); axVtxStep(W, dt); axBubStep(W, dt); /* 2026-12-20・21 */ axPthStep(W, dt); axRainStep(W); axBurnStep(W); axDrgStep(W, dt); axCircStep(W); /* 2026-12-18 陣 */ /* 2026-12-17 火傷・竜の息 */ /* 2026-12-13 壁・乙女の薬・テーマのバフ・矢の雨 */
   /* 飛ぶ物 */
   W.shots.forEach((s) => { s.t += dt; });
   W.shots = W.shots.filter((s) => {
@@ -121301,7 +122253,7 @@ function axStep(W, dt) {
     if (s.life && s.t * 1000 > s.life) return false;
     if (s.stopY != null && by > s.stopY) { W.ents.forEach((t) => { if (axFoeAlive(t) && Math.abs(sx - t.x) < 44 + t.w / 2 && t.y < 60) axDamage(W, own, t, AX.SHOT, { mag: true, hk: s.hk, evk: "h" + s.id, evz: s.evz }); }); return false; }
     if (s.stopY == null && s.v > 0 && !s.sprt) {
-      for (const t of W.ents) { if (!axFoeAlive(t) || s.hit[t.id]) continue; if (Math.abs(sx - t.x) < t.w / 2 + 8 && hh > t.y - 14 && hh < t.y + t.h + 14) { s.hit[t.id] = 1; axDamage(W, own, t, s.dmg || AX.SHOT, { mag: true, evk: "h" + s.id, evz: s.evz, kb: s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear), kbK: (s.kbR ? 0.9 + Math.random() * 1.5 : 1) * (s.kbX || 1), brk: s.kb, hk: s.hk, stun: s.stun }); if (!s.pierce && !(t.evM && t.evM["h" + s.id])) return false; } } /* かわされた弾はそのまま飛ぶ */
+      for (const t of W.ents) { if (!axFoeAlive(t) || s.hit[t.id]) continue; if (Math.abs(sx - t.x) < t.w / 2 + 8 && hh > t.y - 14 && hh < t.y + t.h + 14) { s.hit[t.id] = 1; if (s.slice) { axSliceHit(W, own, t, s); return false; } /* 2026-12-20 魚の大きな水の刃 */ axDamage(W, own, t, s.dmg || AX.SHOT, { mag: true, evk: "h" + s.id, evz: s.evz, kb: s.kb && (!s.kbNear || Math.abs(sx - s.P) < s.kbNear), kbK: (s.kbR ? 0.9 + Math.random() * 1.5 : 1) * (s.kbX || 1), brk: s.kb, hk: s.hk, stun: s.stun }); if (!s.pierce && !(t.evM && t.evM["h" + s.id])) return false; } } /* かわされた弾はそのまま飛ぶ */
     }
     return sx > -80 && sx < AX.WW + 80 && sy < AX.H + 20 && s.t < (s.maxT || 1.6);
   });
@@ -121318,6 +122270,7 @@ function axStep(W, dt) {
     const lastOne = W.form.boss ? W.ents.some((f) => f.type === "boss" && f.hp / f.hpMax < 0.15 && f.st !== "die") : W.wi >= W.form.waves.length && alive === 1 && W.ents.some((f) => f.side === "e" && f.st !== "die" && f.st !== "spawn");
     if (!W.saidLast && lastOne) { W.saidLast = true; btEvent(W, "last", null); }
     if (W.wi < W.form.waves.length && alive <= 1) axSpawnWave(W);
+    else if (W.wi >= W.form.waves.length && alive === 0 && W.form.p2 && !W.p2On) axP2Start(W); /* 2026-12-20 第二形態 */
     else if (W.wi >= W.form.waves.length && alive === 0) { W.phase = "win"; W.endT = W.t; if (W.pth && W.travel) axPthSay(W); W.goldGot = Math.round(W.killG || 0); H.forEach((h) => { if (axHeroAlive(h)) { h.st = "win"; h.pz = h.fr && h.fr.win ? "win" : "i"; h.fi = 0; h.ft = 0; h.held = false; } }); MG_SND.good(); btEvent(W, "win", null); }
     if (!H.some(axHeroAlive)) { W.phase = "lose"; W.endT = W.t; MG_SND.end(); }
   }
@@ -121371,8 +122324,9 @@ function fxBuild(kind, seed) {
   }
   return out.join("");
 }
+const FD_RAIN_FX = { rain: 1, drizzle: 1, firerain: 1 };
 const FdFx = memo(function FdFx({ we, seed }) {
-  const kind = FX_KIND[we];
+  const kind = FX_KIND[we] && FD_RAIN_FX[FX_KIND[we]] && (axDevGet() === "phone" || (axDevGet() == null && axTouchDev())) ? null : FX_KIND[we]; /* 2026-12-20 スマホは雨なし */
   const html = useMemo(() => (kind ? fxBuild(kind, fdHash(String(seed) + "|" + we) * 7919 + 13) : ""), [kind, seed, we]);
   if (!kind) return null;
   return <svg className="fd-fx" viewBox={`0 0 ${AX.W} ${AX.H}`} preserveAspectRatio="none" dangerouslySetInnerHTML={{ __html: html }} />;
@@ -121745,9 +122699,11 @@ function ActionMode({ lang }) {
   const poolAdd = (n, keepIds, seen) => { const B = BGQ.current, sn = seen || {}, forget = (id) => { const [k, l] = id.split("@"); delete FRK.current[id]; axForget(k, l); };
     B.keep.forEach((id) => { if (!keepIds.includes(id) && !B.pool.includes(id)) forget(id); }); /* 前の4人で、もう使わない組も捨てる */
     B.keep = keepIds.slice(); const ks = keepIds.map((id) => id.split("@")[0]);
-    const want = ooShuffle(TR_SIGNS.filter((k) => !ks.includes(k))).sort((a, b) => (sn[a] || 0) - (sn[b] || 0)).slice(0, AX_POOL_EXTRA); /* 2026-12-06 出た回数の少ない星座を候補に */
-    const stay = B.pool.filter((id) => want.includes(id.split("@")[0]) && !keepIds.includes(id)); /* 作りかけでも、まだ候補の星座なら捨てない */
+    /* 2026-12-20 作りかけの候補は残す。作り終わった候補は、2組は残し、出た回数の多い順に n 組まで外す（新しい星座と入れ替える） */
+    const inPool = B.pool.filter((id) => !ks.includes(id.split("@")[0])), isReady = (id) => { const [k, l] = id.split("@"); return axReady(k, l); };
+    const doneIds = inPool.filter(isReady).sort((a, b) => (sn[b.split("@")[0]] || 0) - (sn[a.split("@")[0]] || 0)), drop = new Set(doneIds.slice(0, Math.max(0, Math.min(n, doneIds.length - AX_POOL_RDY)))), dropK = new Set([...drop].map((id) => id.split("@")[0])), stay = inPool.filter((id) => !drop.has(id)).slice(0, AX_POOL_EXTRA);
     B.pool.forEach((id) => { if (!stay.includes(id) && !keepIds.includes(id)) forget(id); }); B.pool = stay;
+    const have = stay.map((id) => id.split("@")[0]), want = have.concat(ooShuffle(TR_SIGNS.filter((k) => !ks.includes(k) && !have.includes(k) && !dropK.has(k))).sort((a, b) => (sn[a] || 0) - (sn[b] || 0))).slice(0, AX_POOL_EXTRA); /* 2026-12-06 出た回数の少ない星座を候補に */
     want.forEach((k) => { if (B.pool.some((id) => id.split("@")[0] === k)) return; const l = ["a", "b", "c"][Math.floor(Math.random() * 3)], id = k + "@" + l; B.pool.push(id); ["i", "w", "s", "m", "hit", "jump", "run"].concat(AX_Z_MORE).forEach((z) => B.q.push([k, l, z])); });
     bgRun(); };
   const togglePick = (k) => setParty((p) => { const keys = p.keys.includes(k) ? p.keys.filter((x) => x !== k) : p.keys.length >= 4 ? p.keys : [...p.keys, k]; const n = { ...p, keys }; axSaveParty(n); return n; });
@@ -121786,6 +122742,16 @@ function ActionMode({ lang }) {
       S.sgSeen = S.sgSeen || {}; keys.forEach((k) => { if (!S.sgSeen[k]) S.sgSeen[k] = 1; }); poolAdd(AX_POOL_EXTRA, keys.map((k) => k + "@" + lk(k)), S.sgSeen);
     });
   };
+  /* 足場練習モード（2026-12-22）：旅の記録を写したもので遊ぶ（S.prac の間は fdSave しない） */
+  const practice = () => {
+    const S0 = fdLoad(); const S = S0 ? JSON.parse(JSON.stringify(S0)) : fdNewSave(party.keys.length ? party.keys : ["aries", "leo", "libra", "pisces"], party.look); S.prac = 1; S.area = "town1"; S.x = 200;
+    setScr("load"); const keys = S.keys, look = S.look, lk = (k) => (S.looks && S.looks[k]) || look, frs = keys.map(() => ({})), jobs = [];
+    axSetActive(keys.map((k) => k + "@" + lk(k)), (id) => FRK.current[id]);
+    ["i", "w", "s", "m", "hit", "jump", "run"].forEach((z) => keys.forEach((k) => jobs.push([k, z])));
+    let done = 0; setProg([0, jobs.length]);
+    const run = (i) => (i >= jobs.length ? Promise.resolve() : axFrames(jobs[i][0], lk(jobs[i][0]), jobs[i][1]).then((f) => { if (f) frs[keys.indexOf(jobs[i][0])][jobs[i][1]] = f; done += 1; setProg([done, jobs.length]); return run(i + 1); }));
+    run(0).then(() => { FRS.current = frs; keys.forEach((k, i) => { FRK.current[k + "@" + lk(k)] = frs[i]; }); const F0 = fdWorld(S, frs); Wr.current = pfPracWorld(F0); Fr.current = null; setScr("field"); });
+  };
   const fdKeep = (F) => { const S = F.S; F.ents.forEach((h) => { S.hp[h.key] = h.hp; S.tp[h.key] = h.tp; }); S.x = F.ents[F.lead].x; S.bag = F.bag; };
   /* 戦いに出せる＝技の絵が全部そろっている（そろっていない技は見えない・出ないため。2026-12-05 Aki「技のアニメが表示されていない場合がある」） */
   const axReady = (k, l) => { const f = FRK.current[k + "@" + l]; return !!f && ["i", "w", "s", "m", "hit", "jump", "run"].concat(AX_Z_MORE).every((z) => f[z]); };
@@ -121818,7 +122784,7 @@ function ActionMode({ lang }) {
         Object.entries(D.items).forEach(([k, n]) => { F.bag[k] = Math.min(AX_CAP[k] || 9, (F.bag[k] || 0) + n); got.push((ja ? AX_ITEM[k].name[0] : AX_ITEM[k].name[1]) + "×" + n); });
         if (D.card) { const nc = axfGainCard(F.S); if (nc != null) got.push(ja ? `札「${MAJOR_NAME[nc]}」` : `Card "${majorName(nc, "en")}"`); }
         F.banner = { text: [`${T.n[0]}パーティーを倒した！`, `${T.n[1]} party defeated!`], t: F.t }; F.msg = { text: (ja ? "落とし物：" : "Dropped: ") + got.join("・"), t: F.t }; MG_SND.good(); }
-      const ob = F.objs.find((o) => o.id === W.encObj); if (ob) { ob.gone = true; if (F.S.dg && F.A.R && ob.k === "foe") F.S.dg.cleared[F.area + ":" + ob.i] = 1; } if (W.encBoss) { F.S.boss[W.encBoss] = 1; if (/^ladies_/.test(W.encBoss)) { const nk = fdKeyHere(F.area); if (nk && !(F.S.skey && F.S.skey[nk]) && ob) F.objs.push({ id: ++F.n, k: "orb", x: ob.x, sg: nk, c: nk }); F.objs.forEach((q) => { if (q.k === "wdoor") q.open = true; }); if (F.msg && F.msg.wd) F.msg = null; } /* 守り手を倒すとその場にオーブ。奥のワープ扉が開く */ { const nc = axfGainCard(F.S), art = Object.keys(AX_SPELL).find((k) => AX_SPELL[k].boss === W.encBoss); F.msg2 = { text: [(nc != null ? (ja ? `札「${MAJOR_NAME[nc]}」を手に入れた。` : `Got the card "${majorName(nc, "en")}". `) : "") + (art ? (ja ? `術「${AX_SPELL[art].name[0]}」を受け継いだ。` : `Inherited the art "${AX_SPELL[art].name[1]}".`) : "")].join(""), t: F.t }; } if (/^ladies_/.test(W.encBoss) && F.objs.some((q) => q.k === "wdoor") && F.msg2) F.msg2.text = (F.msg2.text ? F.msg2.text + " " : "") + (ja ? "神殿の奥で、村へ通じる扉が開いた。" : "Deep in the temple, a door to the village opened."); if (W.encBoss === "boss0") { F.msg = { text: FD_TEXT[ja ? "ja" : "en"].nueTeach, t: F.t + 2500 }; F.banner = { text: ["溜め強攻撃を覚えた", "Learned: Charged attack"], t: F.t }; } } fdKeep(F); fdSave(F.S); Wr.current = F; }
+      const ob = F.objs.find((o) => o.id === W.encObj); if (ob) { ob.gone = true; if (F.S.dg && F.A.R && ob.k === "foe") F.S.dg.cleared[F.area + ":" + ob.i] = 1; } if (W.encBoss) { F.S.boss[W.encBoss] = 1; if (/^ladies_/.test(W.encBoss)) { const nk = fdKeyHere(F.area); const orbNow = nk && !(F.S.skey && F.S.skey[nk]) && ob; if (orbNow) F.objs.push({ id: ++F.n, k: "orb", x: ob.x, sg: nk, c: nk }); else F.objs.forEach((q) => { if (q.k === "wdoor") q.open = true; }); W.orbWait = !!orbNow; if (F.msg && F.msg.wd) F.msg = null; } /* 2026-12-20 オーブが出たら、扉はオーブを手に取った時に開く */ /* 守り手を倒すとその場にオーブ。奥のワープ扉が開く */ { const nc = axfGainCard(F.S), art = Object.keys(AX_SPELL).find((k) => AX_SPELL[k].boss === W.encBoss); F.msg2 = { text: [(nc != null ? (ja ? `札「${MAJOR_NAME[nc]}」を手に入れた。` : `Got the card "${majorName(nc, "en")}". `) : "") + (art ? (ja ? `術「${AX_SPELL[art].name[0]}」を受け継いだ。` : `Inherited the art "${AX_SPELL[art].name[1]}".`) : "")].join(""), t: F.t }; } if (/^ladies_/.test(W.encBoss) && F.objs.some((q) => q.k === "wdoor") && F.msg2) F.msg2.text = (F.msg2.text ? F.msg2.text + " " : "") + (W.orbWait ? (ja ? "オーブが現れた。手に取ると、村へ通じる扉が開く。" : "An orb appeared. Take it to open the door to the village.") : (ja ? "神殿の奥で、村へ通じる扉が開いた。" : "Deep in the temple, a door to the village opened.")); if (W.encBoss === "boss0") { F.msg = { text: FD_TEXT[ja ? "ja" : "en"].nueTeach, t: F.t + 2500 }; F.banner = { text: ["溜め強攻撃を覚えた", "Learned: Charged attack"], t: F.t }; } } fdKeep(F); fdSave(F.S); Wr.current = F; }
     else { const S = F.S, inDg = F.A.R && S.dg; let wk = null; if (inDg) { const back = S.dg.last || ["dg:" + F.A.dg + ":a", 200]; S.area = back[0]; S.x = back[1]; S.dg.cleared = {}; } else { wk = fdWakeSpot(F.area, F.S); S.area = wk.area; S.x = wk.x; } /* 2026-12-14 1個前の MAP の泉（fdWakeSpot） */ S.hp = {}; S.tp = {}; S.mrk = null; fdSave(S); Wr.current = fdWorld(S, FRS.current); Wr.current.calmT = 4000; Wr.current.msg = { text: inDg ? (ja ? "最後に休んだ場所で目を覚ました。" : "You woke where you last rested.") : wk && wk.k === "spring" ? (ja ? "泉のほとりで目を覚ました。" : "You woke up by a spring.") : (ja ? "宿で目を覚ました。" : "You woke up at the inn."), t: 0 }; }
     Fr.current = null; setScr("field"); };
   const doInteract = () => { const F = Wr.current; if (!F || !F.field || F.menu) return; const r = fdInteract(F, ja); if (r === "save") { fdKeep(F); fdSave(F.S); } };
@@ -121838,7 +122804,7 @@ function ActionMode({ lang }) {
       try {
         if (PHP.current.wait || PHP.current.menu) { /* スマホ：横にするのを待つ・≡ を開いている間は止める */ }
         else if (W && W.field && W.pf) { pfGameStep(W, dt, ja); if (W.go) goArea(W); }
-        else if (W && W.field) { if (W.menu && W.menu.k === "roul") { W.t += dt * 1000; if (W.t - W.menu.t0 > FD_ROUL_SPIN + FD_ROUL_AUTO) fdRoulClose(W); } else if (!W.menu && !W.ending) fdStep(W, dt, ja); if (W.dirty) { W.dirty = false; fdKeep(W); fdSave(W.S); } if (W.enc) toBattle(W); else if (W.go) goArea(W); }
+        else if (W && W.field) { if (W.roul && W.t - W.roul.t0 > FD_ROUL_SPIN + FD_ROUL_AUTO) fdRoulClose(W); if (!W.menu && !W.ending) fdStep(W, dt, ja); if (W.dirty) { W.dirty = false; fdKeep(W); fdSave(W.S); } if (W.enc) toBattle(W); else if (W.go) goArea(W); }
         else if (W && !W.pause) axStep(W, dt);
         axCamStep(Wr.current, dt); if (Wr.current && Wr.current.pf) pfDraw(PCV.current, Wr.current); axDrawHeroes(CV.current, Wr.current);
       } catch (er) { if (typeof console !== "undefined") console.error("[ax]", er && er.message); }
@@ -121857,7 +122823,7 @@ function ActionMode({ lang }) {
     const typing = (e) => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
     const PFJ = { x: 1, k: 1, " ": 1, z: 1, j: 1, ArrowUp: 1, Enter: 1 }; /* 足場ステージ：攻撃は無いので、跳ぶ（↑・X・Space・Z） */
     const kd = (e) => { if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = nk(e), W = Wr.current, p = lead(); if (!W || !p) return;
-      if (W.field && W.menu && W.menu.k === "roul") { if (!e.repeat && /^(Enter| |z|j|x|Escape|ArrowUp)$/.test(k)) { e.preventDefault(); fdRoulTap(W); } return; } /* 2026-12-13 宝箱のルーレット */
+      if (false) { } /* 2026-12-13 宝箱のルーレット */
       if (W.pf) { if (PFJ[k]) { e.preventDefault(); if (!e.repeat) W.pf.jh = true; } else if (/^Arrow/.test(k)) { e.preventDefault(); ks[k] = true; upd(); } else if (k === "Escape" && W.pf.menu === "set") W.pf.menu = null; return; }
       if ((k === "ArrowUp" || k === "ArrowDown") && !W.auto) { e.preventDefault(); ks[k] = true; upd(); if (!e.repeat) (k === "ArrowUp" ? axGesUp : axGesDn)(KG, true, kapi()); return; } /* 2026-12-13 ↑：1回目は調べる（フィールド）・2回でジャンプ・押したままで溜め。↓：押したまま溜めて離す＝遠めのバックステップ・2回＝マジックガード（戦いだけ） */
       if (W.field && (k === "q" || k === "Tab" || k === "u" || k === "o")) return;
@@ -121881,22 +122847,22 @@ function ActionMode({ lang }) {
     const ok = kind === "spell" ? axCast(W, e, key, tgtId) : axUseItem(W, e, key, tgtId);
     if (!ok) W.banner = { text: ["いまは使えない", "Can't use now"], t: W.t }; };
   const switchLead = () => { const W = Wr.current; if (!W) return; if (!W.field && axfTag(W)) { axApplyKs(W); return; } const o = W.ents[W.lead]; if (axNextLead(W) && o) { o.inp.mv = 0; o.inp.vy = 0; o.inp.grd = false; o.held = false; const n = W.ents[W.lead]; if (n) { n.held = false; n.inp.grd = false; } axApplyKs(W); } };
-  if (typeof window !== "undefined") window.__ooAx = { press: axPress, release: axRelease, cast: axCast, castTime: axCastTime, spellCost: axSpellCost, pfConns, PFc: PF, pfAssemble, pfTick, pfNewState, pfMomOn, pfWorld, W: () => Wr.current, F: () => Fr.current, AB_BOSS, dmg: axDamage, JC: AX_JC, GC: AX_GC, jy: axJy, RKP: AZ_RK_P, rkBase: azRkBase, rkPick: azRkPick, EV: AZ_EV, mapRk: azMapRk, pngN: () => Object.values(_axPng).reduce((a, f) => a + (f ? f.length : 0), 0), AZ_SKIN, azVis, def: heroActDef, act: (k, l, x, b, f) => OO_CHARS3.actSVG(k, l, x, b || "", f || ""), spotSvg: haSpotSvg, FD_LV, FD_AREAS, FD_STAGE_FIRST, FD_SDOOR_AT, FD_VILLAGE, AXC_OFF, AXC_IT, axbForm, axbParty, axbTierOf, AXB_TIERS, step: axStep, world: axWorld, frames: axFrames, AX, AZ_TYPE, AX_FORMS, DG_PLAN, AX_DIFF, dgGen, dgCheck, atk: axStartAtk, AX_BOMB, AX_HEAT, AB_MOVE, AB_DMG, AB_STAGE, azSVG, abSVG, fdWorld, fdStep, fdNewSave, fun: { secret: axfSecret, play: axfPlay, tag: axfTag, AXF }, Z: AX_Z_CORE.concat(AX_Z_MORE) };
+  if (typeof window !== "undefined") window.__ooAx = { pool: () => { const B = BGQ.current; return { q: B.q.length, on: B.on, pool: B.pool.slice(), keep: B.keep.slice(), ready: B.pool.concat(B.keep).filter((id) => { const [k, l] = id.split("@"); return axReady(k, l); }), got: B.pool.map((id) => id + ":" + Object.keys(FRK.current[id] || {}).length) }; }, press: axPress, release: axRelease, cast: axCast, artW: axArtWeight, artIds: () => Object.keys(AX_ARTS), artVis: axArtVis, castTime: axCastTime, spellCost: axSpellCost, pfConns, PFc: PF, pfAssemble, pfTick, pfNewState, pfMomOn, pfWorld, W: () => Wr.current, F: () => Fr.current, AB_BOSS, dmg: axDamage, JC: AX_JC, GC: AX_GC, jy: axJy, RKP: AZ_RK_P, rkBase: azRkBase, rkPick: azRkPick, EV: AZ_EV, mapRk: azMapRk, pngN: () => Object.values(_axPng).reduce((a, f) => a + (f ? f.length : 0), 0), AZ_SKIN, azVis, def: heroActDef, act: (k, l, x, b, f) => OO_CHARS3.actSVG(k, l, x, b || "", f || ""), spotSvg: haSpotSvg, FD_LV, FD_AREAS, FD_STAGE_FIRST, FD_SDOOR_AT, FD_VILLAGE, AXC_OFF, AXC_IT, axbForm, axbParty, axbTierOf, AXB_TIERS, step: axStep, world: axWorld, frames: axFrames, AX, AZ_TYPE, AX_FORMS, DG_PLAN, AX_DIFF, dgGen, dgCheck, atk: axStartAtk, AX_BOMB, AX_HEAT, AB_MOVE, AB_DMG, AB_STAGE, azSVG, abSVG, fdWorld, fdStep, fdNewSave, fun: { secret: axfSecret, play: axfPlay, tag: axfTag, AXF }, Z: AX_Z_CORE.concat(AX_Z_MORE) };
   /* ★ 足場ステージの画面（仕様書）。使えるのは移動とジャンプだけ（攻撃・ガード・札などのボタンは出さない） */
-  const PF_WHY = { quicksand: ["流砂に沈んだ", "Sank into the quicksand"], fish: ["骨の魚にぶつかった", "Hit by a bone fish"], drone: ["偵察機に当たった", "Hit by a scout drone"], minecart: ["トロッコにはねられた", "Hit by a runaway minecart"], crush: ["動く壁に挟まれた", "Crushed by a moving wall"], car: ["車にはねられた", "Hit by a car"], canal: ["運河に落ちた", "Fell into the canal"], tram: ["路面電車にはねられた", "Hit by a streetcar"], shelf: ["本棚に挟まれた", "Caught between bookshelves"], press: ["圧縮機に挟まれた", "Crushed by the compactor"], drown: ["息が続かなかった", "Ran out of breath"], icicle: ["つららに当たった", "Hit by an icicle"], icepillar: ["氷の柱に突き上げられた", "Hit by an ice pillar"], elec: ["電流にしびれた", "Shocked by the fence"], arm: ["装置のアームに払われた", "Swept by the arm"], bigwave: ["大波にのまれた", "Swallowed by the great wave"], water: ["冷たい水に落ちた", "Fell into icy water"], rock: ["落石に当たった", "Hit by a falling rock"], goat: ["山羊に突き飛ばされた", "Rammed by a goat"], whirl: ["つむじ風に巻き込まれた", "Caught in the whirlwind"], snow: ["雪崩にのまれた", "Buried by the avalanche"], arrow: ["矢に当たった", "Hit by an arrow"], herd: ["馬の群れにはねられた", "Run down by the herd"], star: ["流れ星に当たった", "Hit by a shooting star"], poison: ["毒が回った", "The poison took hold"], swamp: ["毒の沼に落ちた", "Fell into the poison swamp"], grab: ["沼の手につかまれた", "Grabbed by a swamp hand"], tail: ["蠍の尾に刺された", "Stung by a scorpion tail"], scorp: ["蠍に触れた", "Touched a scorpion"], mud: ["泥に沈んだ", "Sank into the mud"], pend: ["振り子に当たった", "Hit by a pendulum"], hand: ["回るキャンディの棒に当たった", "Hit by a spinning candy stick"], scythe: ["大鎌に当たった", "Hit by the scythe"], bolt: ["雷に打たれた", "Struck by lightning"], thread: ["糸に足を取られた", "Tripped on the thread"], cart: ["荷車にぶつかった", "Hit by a cart"], bird: ["鳥にぶつかった", "Hit by a bird"], burn: ["日に焼かれた", "Scorched by the sun"], sink: ["熱い砂に沈んだ", "Sank into the hot sand"], beam: ["光の帯に焼かれた", "Burned by the sunbeam"], roar: ["咆哮の衝撃波に当たった", "Hit by the roar"], crystal: ["天井の結晶に当たった", "Hit the ceiling crystals"], sea: ["海にのまれた", "Swept into the sea"], wave: ["波にのまれた", "Caught by a wave"], sting: ["イソギンチャクに刺された", "Stung by an anemone"], nut: ["ヤシの実が当たった", "Hit by a coconut"], pinch: ["はさまれた", "Pinched"], shadow: ["影に触れた", "Touched your shadow"], blade: ["竹の刃に当たった", "Hit the bamboo blade"], spear: ["突き出す竹に当たった", "Hit a bamboo spear"], seed: ["花の種がはじけた", "A seed burst"], fire: ["火に触れた", "Burned"], lava: ["溶岩に落ちた", "Fell into lava"], fall: ["落ちてしまった", "You fell"], trap: ["罠に触れた", "Hit a trap"], foe: ["敵に触れた", "Touched an enemy"], steam: ["熱湯に触れた", "Scalded"], thorn: ["茨に触れた", "Pricked by thorns"], eat: ["袋に呑まれた", "Swallowed by a pitcher"], leaf: ["葉に挟まれた", "Caught by the leaves"], stuck: ["モウセンゴケに捕まった", "Stuck in the sundew"], wrap: ["蔓に巻かれた", "Tangled in vines"], root: ["根に突かれた", "Hit by a root"] };
+  const PF_WHY = { gdl: ["女神に飲みこまれた", "Swallowed by the goddess"], rf: ["落ちてきた物に当たった", "Hit by something falling"], bamboo: ["振られた竹に打たれた", "Struck by the swinging bamboo"], mill: ["風車の羽に当たった", "Hit by a windmill blade"], quicksand: ["流砂に沈んだ", "Sank into the quicksand"], fish: ["骨の魚にぶつかった", "Hit by a bone fish"], drone: ["偵察機に当たった", "Hit by a scout drone"], minecart: ["トロッコにはねられた", "Hit by a runaway minecart"], crush: ["動く壁に挟まれた", "Crushed by a moving wall"], car: ["車にはねられた", "Hit by a car"], canal: ["運河に落ちた", "Fell into the canal"], tram: ["路面電車にはねられた", "Hit by a streetcar"], shelf: ["本棚に挟まれた", "Caught between bookshelves"], press: ["圧縮機に挟まれた", "Crushed by the compactor"], drown: ["息が続かなかった", "Ran out of breath"], icicle: ["つららに当たった", "Hit by an icicle"], icepillar: ["氷の柱に突き上げられた", "Hit by an ice pillar"], elec: ["電流にしびれた", "Shocked by the fence"], arm: ["装置のアームに払われた", "Swept by the arm"], bigwave: ["大波にのまれた", "Swallowed by the great wave"], water: ["冷たい水に落ちた", "Fell into icy water"], rock: ["落石に当たった", "Hit by a falling rock"], goat: ["山羊に突き飛ばされた", "Rammed by a goat"], whirl: ["つむじ風に巻き込まれた", "Caught in the whirlwind"], snow: ["雪崩にのまれた", "Buried by the avalanche"], arrow: ["矢に当たった", "Hit by an arrow"], herd: ["馬の群れにはねられた", "Run down by the herd"], star: ["流れ星に当たった", "Hit by a shooting star"], poison: ["毒が回った", "The poison took hold"], swamp: ["毒の沼に落ちた", "Fell into the poison swamp"], grab: ["沼の手につかまれた", "Grabbed by a swamp hand"], tail: ["蠍の尾に刺された", "Stung by a scorpion tail"], scorp: ["蠍に触れた", "Touched a scorpion"], mud: ["泥に沈んだ", "Sank into the mud"], pend: ["振り子に当たった", "Hit by a pendulum"], hand: ["回るキャンディの棒に当たった", "Hit by a spinning candy stick"], scythe: ["大鎌に当たった", "Hit by the scythe"], bolt: ["雷に打たれた", "Struck by lightning"], thread: ["糸に足を取られた", "Tripped on the thread"], cart: ["荷車にぶつかった", "Hit by a cart"], bird: ["鳥にぶつかった", "Hit by a bird"], burn: ["日に焼かれた", "Scorched by the sun"], sink: ["熱い砂に沈んだ", "Sank into the hot sand"], beam: ["光の帯に焼かれた", "Burned by the sunbeam"], roar: ["咆哮の衝撃波に当たった", "Hit by the roar"], crystal: ["天井の結晶に当たった", "Hit the ceiling crystals"], sea: ["海にのまれた", "Swept into the sea"], wave: ["波にのまれた", "Caught by a wave"], sting: ["イソギンチャクに刺された", "Stung by an anemone"], nut: ["ヤシの実が当たった", "Hit by a coconut"], pinch: ["はさまれた", "Pinched"], shadow: ["影に触れた", "Touched your shadow"], blade: ["竹の刃に当たった", "Hit the bamboo blade"], spear: ["突き出す竹に当たった", "Hit a bamboo spear"], seed: ["花の種がはじけた", "A seed burst"], fire: ["火に触れた", "Burned"], lava: ["溶岩に落ちた", "Fell into lava"], fall: ["落ちてしまった", "You fell"], trap: ["罠に触れた", "Hit a trap"], foe: ["敵に触れた", "Touched an enemy"], steam: ["熱湯に触れた", "Scalded"], thorn: ["茨に触れた", "Pricked by thorns"], eat: ["袋に呑まれた", "Swallowed by a pitcher"], leaf: ["葉に挟まれた", "Caught by the leaves"], stuck: ["モウセンゴケに捕まった", "Stuck in the sundew"], wrap: ["蔓に巻かれた", "Tangled in vines"], root: ["根に突かれた", "Hit by a root"] };
   const pfView = (F) => {
     const G = F.pf, P = G.P, L = F.ents[0], s = G.s, S = F.S, sv = pfSaveOf(S, G.c.id), pcx = (v, of) => `${(v / of) * 100}%`;
     const Y = (y) => pcx(y + (F.camY || 0), AX.H);
     const hold = (d) => ({ onPointerDown: (e) => { e.preventDefault(); L.inp.mv = d; }, onPointerUp: () => { L.inp.mv = 0; }, onPointerLeave: () => { L.inp.mv = 0; }, onPointerCancel: () => { L.inp.mv = 0; } });
     const jb = { onPointerDown: (e) => { e.preventDefault(); G.jh = true; }, onPointerUp: () => { G.jh = false; }, onPointerLeave: () => { G.jh = false; }, onPointerCancel: () => { G.jh = false; } };
     const fd = G.deaths[s.flag] || 0, sec = P.sec[s.flag], nGot = [...G.got].filter((i) => !G.old.has(i)).length, bu = G.beatOn ? Math.max(0, 1 - (G.t - (G.beatT || 0)) / 0.6) : 0;
-    const leave = () => { /* 「戦闘MAPのみ」を中で押した：その場で次の戦闘MAPへ。拾ったコインは持ち帰る。クリアにはならない */
+    const leave = () => { if (G.prac) return; /* 「戦闘MAPのみ」を中で押した：その場で次の戦闘MAPへ。拾ったコインは持ち帰る。クリアにはならない */
       const fresh = [...G.got].filter((i) => !G.old.has(i)); S.gold += fresh.length; sv.k = [...new Set([...G.old, ...G.got])].sort((a, b) => a - b).join(","); fdSave(S); F.toastNext = ja ? "足場ステージを飛ばします" : "Skipping platform stages"; F.go = [G.to, G.toX]; F.pfPass = true; };
-    const pfExit = () => { S.area = G.from; S.x = G.fromX; S.hp[L.key] = L.hp; fdSave(S); Wr.current = null; setScr("prep"); };
-    const pfOnly = () => { S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); };
+    const pfExit = () => { if (G.prac) { Wr.current = null; setScr("prep"); return; } S.area = G.from; S.x = G.fromX; S.hp[L.key] = L.hp; fdSave(S); Wr.current = null; setScr("prep"); };
+    const pfOnly = () => { if (G.prac) return; S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); };
     return (
       <div className={"ax" + phCls} style={phSt}>
-        <div className="pf-hud"><b>{ja ? `足場 ${G.c.idx}/${G.c.n}` : `Platform ${G.c.idx}/${G.c.n}`}</b><span className="pf-way">{L2(FD_AREAS[G.from].name)} → {L2(FD_AREAS[G.to].name)}</span><span className="pf-coin"><i />{nGot}</span><span className="pf-sh">{[0, 1, 2].map((i) => <i key={i} className={G.sh[i] ? "on" : sv.sh[i] ? "had" : ""} />)}</span><span className="pf-fl">{ja ? "旗" : "Flag"} {s.flag + 1}/{P.flags.length}</span>
+        <div className="pf-hud"><b>{G.prac ? (ja ? "足場練習（試作）" : "Practice (prototype)") : ja ? `足場 ${G.c.idx}/${G.c.n}` : `Platform ${G.c.idx}/${G.c.n}`}</b><span className="pf-way">{L2(FD_AREAS[G.from].name)} → {L2(FD_AREAS[G.to].name)}</span><span className="pf-coin"><i />{nGot}</span><span className="pf-sh">{[0, 1, 2].map((i) => <i key={i} className={G.sh[i] ? "on" : sv.sh[i] ? "had" : ""} />)}</span><span className="pf-fl">{ja ? "旗" : "Flag"} {s.flag + 1}/{P.flags.length}</span>
           {/* ⚠️ 2026-12-07 Aki「見守りの端を出す　この区間を飛ばす（コインなし）の文字がでかいし位置が邪魔すぎる」→ 遊ぶ画面の上から、上の帯（HUD）の中の小さな札へ */}
           {((fd >= 5 && sec && sec.help && !G.help[s.flag]) || fd >= 10) && !G.dead && <span className="pf-helps">{fd >= 5 && sec && sec.help && !G.help[s.flag] && <button type="button" className="pf-helpb" onClick={() => { pfHelp(F); tick((v) => v + 1); }}>{ja ? "橋を出す" : "Bridge"}</button>}{fd >= 10 && <button type="button" className="pf-helpb b" onClick={() => { pfSkipSec(F); tick((v) => v + 1); }}>{ja ? "飛ばす（コインなし）" : "Skip (no coins)"}</button>}</span>}</div>
         <div className="train-stage ax-stage pf-stage">
@@ -121907,7 +122873,7 @@ function ActionMode({ lang }) {
             {s.ic > 0 && !G.dead && <div className="pf-ice" style={{ left: pcx(s.x - G.cam - 52, AX.W), width: pcx(104, AX.W), top: Y(AX.GY - s.h - 236), height: pcx(244, AX.H), opacity: Math.min(1, s.ic / 0.25) }} />}{/* 水瓶座：凍って止まっている間（1秒）、主人公を氷が包む */}
           </div>
           {bu > 0 && <div className="pf-beat" style={{ opacity: bu }} />}
-          {G.dead > 0 && <div className="pf-dead">{L2(PF_WHY[G.deadWhy] || ["やりなおし", "Try again"])}　{ja ? "旗からやりなおし" : "Back to the flag"}</div>}
+          {G.dead > 0 && !(G.gsw && G.dead > 0.45) && <div className="pf-dead">{L2(PF_WHY[G.deadWhy] || ["やりなおし", "Try again"])}　{ja ? "旗からやりなおし" : "Back to the flag"}</div>}
           {G.msg && G.t - G.msg.t < 2.6 && <div className={`fd-msg${G.msg.big ? " pf-big" : ""}`}>{G.msg.text}</div>}
           {G.t < 2.4 && !G.menu && <div className="ax-banner" style={{ opacity: Math.min(1, (2.4 - G.t) / 0.4) }}>{pfTitle(G.c, ja)}</div>}
           {G.menu === "short" && <div className="ax-menu pf-menu"><div className="ax-menu-h">{ja ? "クリアしたつなぎ" : "Cleared path"}</div><div className="ax-note">{ja ? `星のかけら ${sv.sh.reduce((a, b) => a + b, 0)}/3。まだ拾っていないコインは、門に着いたときにお金になる。` : `Star shards ${sv.sh.reduce((a, b) => a + b, 0)}/3. Coins you haven't taken yet pay out at the gate.`}</div>
@@ -121924,7 +122890,7 @@ function ActionMode({ lang }) {
         </div>
         <div className="train-pad">
           <button type="button" className="train-b act" onClick={() => { G.menu = "set"; tick((v) => v + 1); }}>{ja ? "設定" : "Settings"}</button>
-          <button type="button" className={`train-b act pf-only${S.btlOnly ? " on" : ""}`} onClick={() => { S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); }}>{ja ? "戦闘MAPのみ" : "Battles only"}</button>
+          <button type="button" className={`train-b act pf-only${S.btlOnly ? " on" : ""}`} onClick={() => { if (G.prac) return; S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); }}>{ja ? "戦闘MAPのみ" : "Battles only"}</button>
           <button type="button" className="train-b act" onClick={pfExit}>{ja ? "記録して戻る" : "Save & exit"}</button>
         </div>
         <div className="ax-note">{ja ? "◀▶（←→）で歩く。押し続けると走る。ジャンプ（↑・X・Space）は短く押すと遠くへ、長く押して溜めると高く。赤く縁の光るものに触れると、最後の旗からやりなおし（体力は減らない）。左の端まで戻ると前のMAPへ。" : "◀▶ to walk (hold to run). Jump (↑/X/Space): tap to go far, hold to charge for height. Touch anything glowing red and you restart from the last flag (no HP lost). Walk off the left edge to go back."}</div>
@@ -121962,6 +122928,11 @@ function ActionMode({ lang }) {
         <div className="ax-sub">{ja ? "演習" : "Drills"}</div>
         <div className="ax-forms">{AX_FORMS.map((f) => <button key={f.key} type="button" className={`ax-form${form === f.key ? " on" : ""}`} onClick={() => setForm(f.key)}><b>{L2(f.name)}</b><small>{f.waves.map((w) => w.map(([t, n]) => `${L2(AZ_NAME[t])}${n}`).join("・")).join(" ／ ")}</small></button>)}</div>
         <button type="button" className="ax-go" disabled={!P.length} onClick={start}>{ja ? "戦う" : "Fight"}</button>
+        {/* 2026-12-22 Aki「とりあえず暫定でこっそりアクションの一番下にすごい狭い足場ステージ（足場練習モード）にランダム女神を実装して」。保存は変えない */}
+        <div className="ax-sub">{ja ? "足場練習（試作）" : "Platform practice (prototype)"}</div>
+        <div className="ax-note">{ja ? "すごく狭い足場と、吸いこむ女神（毎回ランダム）。旅の記録は変わりません。" : "Very narrow platforms and an inhaling goddess (random each time). Your journey save is not changed."}</div>
+        <button type="button" className="ax-go sm alt" onClick={practice}>{ja ? "足場練習モード" : "Platform practice"}</button>
+        <label className="ax-row"><input type="checkbox" defaultChecked={gdlCruelOn()} onChange={(e) => { try { localStorage.setItem(LS_GDL_CRUEL, e.target.checked ? "1" : "0"); } catch (er) {} }} /><span>{ja ? "残酷なセリフ（女神のセリフを強くする）" : "Cruel lines (harsher goddess lines)"}</span></label>
       </div>
     );
   }
@@ -122018,8 +122989,8 @@ function ActionMode({ lang }) {
           {F.msg2 && F.t - F.msg2.t < 5000 && !(F.msg && F.t - F.msg.t < 3200) && <div className="fd-msg">{F.msg2.text}</div>}
           {/* ⚠️ 2026-11-28 Aki「最終ステージをクリアして夢から覚めて終わり」。ボタンで町の宿へ（旅の記録は残す） */}
           {F.ending && <div className="fd-ending"><p>{FD_TEXT[ja ? "ja" : "en"].wake1}</p><b>{ja ? "おわり" : "The End"}</b><button type="button" className="ax-go sm" onClick={() => { F.ending = false; S.area = "town1"; S.x = 200; fdSave(S); Wr.current = fdWorld(S, FRS.current); tick((v) => v + 1); }}>{ja ? "はじめの町へ" : "Back to the first town"}</button></div>}
-          {M && M.k === "roul" && <FdRoul M={M} now={F.t} ja={ja} onTap={() => { fdRoulTap(F); tick((v) => v + 1); }} />}
-          {M && M.k !== "roul" && <div className="ax-menu">
+          {F.roul && <FdRoul M={F.roul} now={F.t} ja={ja} />}
+          {M && <div className="ax-menu">
             <div className="ax-menu-h">{M.k === "set" ? (ja ? "設定" : "Settings") : M.k === "deck" ? (ja ? `札の山（${(S.deck || []).length}/${AXF.CARD_N}）` : `Deck (${(S.deck || []).length}/${AXF.CARD_N})`) : M.k === "boon" ? (ja ? "星の加護を1つ選ぶ" : "Choose a Star Blessing") : L2(FD_PLACE[M.k])}　{ja ? "お金" : "Gold"} {S.gold}<button type="button" className="train-seeb" onClick={closeM}>{ja ? "出る" : "Leave"}</button></div>
             {M.k === "inn" && <div><div className="ax-note">{ja ? `一晩泊まると、全員が元気になります（${inn}）。` : `Rest for the night to restore everyone (${inn}).`}</div><button type="button" className="ax-go sm" disabled={S.gold < inn} onClick={() => { S.gold -= inn; F.ents.forEach((h) => { h.hp = h.hpMax; h.tp = h.tpMax; h.stat = {}; }); fdKeep(F); fdSave(S); F.msg = { text: ja ? "ぐっすり眠った。" : "You slept well.", t: F.t }; F.menu = null; MG_SND.good(); tick((v) => v + 1); }}>{ja ? "泊まる" : "Stay"}</button></div>}
             {M.k === "shop" && <div className="ax-menu-l">{Object.keys(AX_PRICE).map((k) => { const pr = Math.round(AX_PRICE[k] * AX_GOLD_UNIT), n = F.bag[k] || 0; return <button key={k} type="button" className="ax-mi" disabled={S.gold < pr || n >= AX_CAP[k]} onClick={() => { S.gold -= pr; F.bag[k] = n + 1; fdKeep(F); fdSave(S); MG_SND.ping(); tick((v) => v + 1); }}><img alt="" src={axSvgUrl("ic|" + k, () => OO_ITEM_ICON(k))} />{L2(AX_ITEM[k].name)}<small>{pr}・{ja ? "持" : "own"}{n}</small></button>; })}</div>}
@@ -122109,7 +123080,7 @@ function ActionMode({ lang }) {
         {foes.filter((f) => f.st === "wind" && (f.lady ? f.chant : (f.type === "caster" || f.type === "support")) && ((AZ_SKIN[f.skin] && AZ_SKIN[f.skin].castCol) || (f.artK && AX_ARTS[f.artK]))).map((f) => <AxChantImg key={"chb" + f.id} W={W} f={f} front={false} X={X} Y={Y} pc={pc} col={f.artK && AX_ARTS[f.artK] ? AX_EL[AX_ARTS[f.artK].el].c : undefined} />)}
         {(W.ezones || []).map((z) => <AxEZoneImg key={"zb" + z.id} W={W} z={z} front={false} X={X} Y={Y} pc={pc} />)}
         {(() => { const sc = axArtScene(W); return sc ? <div style={{ position: "absolute", inset: 0, background: sc.bg, opacity: sc.o, pointerEvents: "none" }} /> : null; })()}
-        {(W.arts || []).map((q) => <AxArtImg key={"ab" + q.id} q={q} front={false} X={X} Y={Y} pc={pc} />)}
+        {(W.arts || []).map((q) => <AxArtImg key={"ab" + q.id} q={q} front={false} X={X} Y={Y} pc={pc} W={W} />)}
         {W.ents.filter((h) => h.side === "p" && h.st === "cast" && AX_SPELL[h.castK]).map((h) => <AxChantImg key={"hcb" + h.id} W={W} f={h} front={false} X={X} Y={Y} pc={pc} col={axSpellCol(h.castK)} />)}
         <canvas ref={CV} className="ax-cv" /><AxHeat W={W} />
         {foes.filter((f) => f.st === "wind" && AZ_TYPE[f.type] && AZ_TYPE[f.type].zone && !f.gone).map((f) => { const T = AZ_TYPE[f.type], red = T.unblock, st = { borderColor: red ? "#FF4A4A" : f.type === "support" ? "#9AF0B0" : "#FFE070", background: red ? "rgba(255,60,60,.24)" : f.type === "support" ? "rgba(140,240,170,.2)" : "rgba(255,230,120,.2)", opacity: 0.55 + 0.45 * Math.abs(Math.sin(W.t / 90)) };
@@ -122154,8 +123125,8 @@ function ActionMode({ lang }) {
         {W.slowmo && W.t - W.slowmo.t0 < W.slowmo.life && !(W.ogBg && W.t < W.ogBg.until) && <AxSlow u={(W.t - W.slowmo.t0) / W.slowmo.life} />}{/* 秘奥義の背景の間は虹のふちを出さない（色は星座の色だけ） */}
         {W.ogBg && W.t < W.ogBg.until && <AxOgWhite G={W.ogBg} t={W.t - W.ogBg.t0} />}
         {W.flash && <div style={{ position: "absolute", inset: 0, background: W.flash.col, opacity: W.flash.a * (1 - W.flash.t / W.flash.life), mixBlendMode: "screen", pointerEvents: "none", zIndex: 6 }} />}
-        {(W.arts || []).map((q) => <AxArtImg key={"af" + q.id} q={q} front={true} X={X} Y={Y} pc={pc} />)}
-        {(W.arts || []).map((q) => <AxArtImg key={"ao" + q.id} q={q} front="over" X={X} Y={Y} pc={pc} />)}
+        {(W.arts || []).map((q) => <AxArtImg key={"af" + q.id} q={q} front={true} X={X} Y={Y} pc={pc} W={W} />)}
+        {(W.arts || []).map((q) => <AxArtImg key={"ao" + q.id} q={q} front="over" X={X} Y={Y} pc={pc} W={W} />)}
         {(W.arts || []).filter((q) => AX_ARTS[q.a].veil && q.t > AX_ARTS[q.a].veil[0] && q.t < AX_ARTS[q.a].veil[1]).map((q) => { const [a, b, bg, mx] = AX_ARTS[q.a].veil, u = (q.t - a) / (b - a); /* 画面全体を覆う幕（闇が閉じる・大波が被さる・土ぼこり）。人物より手前 */
           return <div key={"av" + q.id} style={{ position: "absolute", inset: 0, background: bg, opacity: mx * Math.sin(u * Math.PI), pointerEvents: "none", zIndex: 6 }} />; })}
         {W.ents.filter((h) => h.side === "p" && h.st === "cast" && AX_SPELL[h.castK]).map((h) => <AxChantImg key={"hcf" + h.id} W={W} f={h} front={true} X={X} Y={Y} pc={pc} col={axSpellCol(h.castK)} />)}
@@ -180770,6 +181741,9 @@ function TarotDrawMain() {
         .ax-gold { font-weight: 900; color: #FFE070; font-size: 18px; margin-right: 6px; }
         .fd-l { position: absolute; background-repeat: repeat-x; pointer-events: none; }
         .fd-prompt { position: absolute; transform: translateX(-50%); font-size: 11.5px; font-weight: 900; color: #2A2210; background: #F0D060; padding: 2px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none; z-index: 8; }
+        .fd-roul.mini .fd-roul-l, .fd-roul.mini .fd-roul-h { display: none; }
+        .fd-roul.mini { inset: auto; right: 1.5%; top: 9%; width: 42%; height: 34%; background: radial-gradient(ellipse at 50% 50%, rgba(24,16,44,.72), rgba(6,4,14,0) 72%); pointer-events: none; animation: fdRoulIn .18s ease-out; }
+        @keyframes fdRoulIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
         .fd-roul { position: absolute; inset: 0; z-index: 28; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, rgba(24,16,44,.6), rgba(6,4,14,.86)); cursor: pointer; }
         .fd-roul-p { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4%; height: 92%; width: 96%; }
         .fd-roul-i { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
