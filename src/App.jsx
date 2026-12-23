@@ -118323,23 +118323,25 @@ function pfGoddess(g, o) {
   { const sh = g.createLinearGradient(0, -100, 0, -54); sh.addColorStop(0, P.shd); sh.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = sh; g.fillRect(-88, -102, 176, 50); }
   const hidden = cover === 1 || cover === 2 || cover === 3 || cover === 4 || cover === 5;
   /* 眉：[上げ, 内側の傾き（+で八の字・−で怒り）, 片方だけ上げ] */
-  const BR = [[0, 0, 0], [0, 0, 0], [-4, 0, 0], [-6, -2, 0], [-2, 0, 0], [0, 0, 0], [2, 1, 0], [-2, 6, 0], [-10, 0, 0], [0, -2, 1], [2, -7, 0], [-2, 0, 0], [0, -11, 1], [1, -11, 0], [-2, 3, 0], [0, -10, 0], [-4, 3, 0], [-2, 5, 0], [-4, 2, 0], [0, 0, 0], [0, 1, 0], [2, 0, 0], [-3, 5, 0], [-2, 4, 0], [-4, -3, 1], [-3, 9, 0], [-3, 10, 0], [3, 1, 0], [0, -1, 0], [-3, 0, 0], [-7, 3, 0], [1, -7, 0], [0, -2, 0], [-4, 5, 0], [-8, 2, 0], [-6, 1, 0], [0, -6, 0], [-2, 1, 1], [-3, 0, 1], [-3, 6, 0], [-4, 3, 0], [-6, 0, 1], [0, -2, 0], [0, -14, 0], [-4, 4, 0], [-10, 0, 0], [-3, 5, 0], [-5, 2, 0], [-2, 1, 0], [-1, -2, 0], [0, -6, 0], [-3, 3, 0], [3, 1, 0], [-3, 2, 0], [-3, 6, 0], [-5, 3, 0], [0, -5, 0], [-4, 9, 0], [-2, -8, 1], [-3, 6, 0], [-5, -3, 1], [1, -10, 0]][eye] || [0, 0, 0]; if (ie && eye >= 16 && eye <= 18) BR[0] = 0, BR[1] = -11; /* 2026-12-21 吸うと怒り眉へ（ギャップ） */
+  const BR = [[0, 0, 0], [0, 0, 0], [-4, 0, 0], [-6, -2, 0], [-2, 0, 0], [0, 0, 0], [2, 1, 0], [-2, 6, 0], [-10, 0, 0], [0, -2, 1], [2, -7, 0], [-2, 0, 0], [0, -11, 1], [1, -11, 0], [-2, 3, 0], [0, -10, 0], [-4, 3, 0], [-2, 5, 0], [-4, 2, 0], [0, 0, 0], [0, 1, 0], [2, 0, 0], [-3, 5, 0], [-2, 4, 0], [-4, -3, 1], [-3, 9, 0], [-3, 10, 0], [3, 1, 0], [0, -1, 0], [-3, 0, 0], [-7, 3, 0], [1, -7, 0], [0, -2, 0], [-4, 5, 0], [-8, 2, 0], [-6, 1, 0], [0, -6, 0], [-2, 1, 1], [-3, 0, 1], [-3, 6, 0], [-4, 3, 0], [-6, 0, 1], [0, -2, 0], [0, -14, 0], [-4, 4, 0], [-10, 0, 0], [-3, 5, 0], [-5, 2, 0], [-2, 1, 0], [-1, -2, 0], [0, -6, 0], [-3, 3, 0], [3, 1, 0], [-3, 2, 0], [-3, 6, 0], [-5, 3, 0], [0, -5, 0], [-4, 9, 0], [-2, -8, 1], [-3, 6, 0], [-5, -3, 1], [1, -10, 0], [-3, 6, 0], [-2, 9, 0], [-1, -2, 0], [-2, 4, 0], [-3, 5, 0], [-2, 3, 0], [-4, 8, 0], [0, 0, 0], [-3, 4, 0], [0, -4, 0], [-3, 9, 0], [-2, 3, 0], [-3, 6, 0], [-2, 7, 0], [-1, -5, 1], [-2, 4, 0]][eye] || [0, 0, 0]; if (ie && eye >= 16 && eye <= 18) BR[0] = 0, BR[1] = -11; /* 2026-12-21 吸うと怒り眉へ（ギャップ） */
   if (!hidden) [-1, 1].forEach((d) => { const up = BR[0] - (BR[2] && d > 0 ? 8 : 0) - (ie && eye === 0 ? 3 * sq : 0), ti = BR[1]; st(P.brow, 2.6, () => { g.moveTo(d * 64, -38 + up + ti * 0.3); g.quadraticCurveTo(d * 44, -52 + up, d * 18, -45 + up - ti); }); });
   /* 目 */
   const LN = P.line;
   const eClosed = (cx) => { const d = Math.sign(cx); st(LN, 4, () => { g.moveTo(cx - d * 20, -18); g.quadraticCurveTo(cx - d * 2, -4, cx + d * 23, -17); }); st(LN, 2.4, () => { [0, 1, 2].forEach((k) => { const x = cx + d * (12 + k * 5), y = -11 - k * 2.6; g.moveTo(x, y); g.lineTo(x + d * (5 + k), y + 5 + k * 0.6); }); }); };
-  const eHappy = (cx) => st(LN, 3.6, () => { g.moveTo(cx - 19, -9); g.quadraticCurveTo(cx, -31, cx + 19, -9); });
+  const EFX = o.keepEye != null ? GD_EYE_FX[o.keepEye] || {} : {}; /* 2026-12-23 Aki「どや顔の時にまつ毛の本数が変わるのが気になる」→ 表情を変えても、もとの目のまつげ（長いまつげ・二重・下まつげ）と瞳はそのまま */
+  const eHappy = (cx) => { st(LN, 3.6, () => { g.moveTo(cx - 19, -9); g.quadraticCurveTo(cx, -31, cx + 19, -9); }); if (EFX.lash) { const d = Math.sign(cx), ex = cx + d * 19, ey = -9; st(LN, 2, () => { g.moveTo(ex - d * 3, ey - 3); g.quadraticCurveTo(ex + d * 1.5, ey - 6, ex + d * 4.5, ey - 8); }); st(LN, 1.8, () => { g.moveTo(ex - d * 8, ey - 7.5); g.quadraticCurveTo(ex - d * 5.5, ey - 11, ex - d * 4, ey - 14); }); } }; /* 閉じた目にも、もとの目と同じ本数のまつげ */
   const eSqueeze = (cx) => { const d = Math.sign(cx); st(LN, 3.6, () => { g.moveTo(cx - d * 15, -27); g.lineTo(cx + d * 13, -17); g.lineTo(cx - d * 15, -7); }); };
   const eSleepy = (cx) => { st(LN, 3.4, () => { g.moveTo(cx - 20, -15); g.quadraticCurveTo(cx, -11, cx + 20, -15); }); st(P.sln, 2, () => { g.moveTo(cx - 14, -8); g.quadraticCurveTo(cx, -3, cx + 14, -8); }); };
   const eYawn = (cx) => { const d = Math.sign(cx); st(LN, 3.6, () => { g.moveTo(cx - 20, -12); g.quadraticCurveTo(cx, -24, cx + 20, -12); }); ell(cx + d * 23, -7, 3.4, 5, P.tear || "rgba(170,225,240,0.9)"); };
   /* ひらいた目：sz 大きさ、lid まぶたの下がり（0〜0.7）、up 目じりの上がり、hl ハイライトの数、tear 涙、small 黒目を小さく */
   let EY = { cx: 40, d: 1, es: 1.22, oy: -7 };
-  const eOpen = (cx, sz, lid, up, hl, tear, small, fx) => { fx = fx || {}; const d = Math.sign(cx), W = 19 * sz, H = 17 * sz, cy = -14, gk = fx.follow ? 1.7 : 1, dy = (fx.dy || 0) + LK[1] * 4 * gk, gxs = (fx.gx || 0) + LK[0] * 5 * gk;
+  const eOpen = (cx, sz, lid, up, hl, tear, small, fx) => { fx = Object.assign({}, EFX, fx || {}); const d = Math.sign(cx), W = 19 * sz, H = 17 * sz, cy = -14, gk = fx.follow ? 1.7 : 1, dy = (fx.dy || 0) + LK[1] * 4 * gk, gxs = (fx.gx || 0) + LK[0] * 5 * gk;
     g.save(); g.beginPath(); g.ellipse(cx, cy + 1, W * 0.92, H, d * up * 0.12, 0, Math.PI * 2); g.clip();
     ell(cx, cy + 1, W, H + 2, fx.dark ? "#2B1D33" : "#FFFFFF");
     const ig = g.createLinearGradient(0, cy - H, 0, cy + H); ig.addColorStop(0, fx.odd ? P.oddA || "#A87A1E" : fx.dark ? P.eglow || P.iris1 : P.iris0); ig.addColorStop(1, fx.odd ? P.oddB || "#FFE08A" : P.iris1); g.fillStyle = ig; g.beginPath(); g.ellipse(cx + gxs, cy + 2 + dy, (fx.glass ? 14 : small ? 7 : 12.5) * sz, (small ? 8 : H * 0.95), 0, 0, Math.PI * 2); g.fill();
     if (fx.nohl) { ell(cx + gxs, cy + 2 + dy, (small ? 7 : 12.5) * sz, (small ? 8 : H * 0.95), "rgba(20,0,20,0.32)"); st("rgba(20,0,20,0.45)", 1.6, () => { g.ellipse(cx + gxs, cy + 2 + dy, (small ? 6 : 10.5) * sz, (small ? 7 : H * 0.8), 0, 0, Math.PI * 2); }); } /* 光のない目：濃くして輪だけ */
     if (fx.slit) ell(cx + gxs, cy + 2 + dy, 1.9 * sz, (small ? 6.5 : H * 0.78), P.pupil); else if (fx.pin) ell(cx + gxs, cy + 3 + dy, 1.7 * sz, 2.3 * sz, P.pupil); else if (fx.dil) ell(cx + gxs, cy + 3 + dy, 8 * sz, H * 0.62, P.pupil); else if (!fx.glass) ell(cx + gxs, cy + 3 + dy, (small ? 3 : 5) * sz, (small ? 3.6 : H * 0.42), P.pupil);
+    if (fx.jewel && !P.stone) { st("rgba(255,255,255,0.35)", 1.4 * sz, () => { g.ellipse(cx + gxs, cy + 2 + dy, 9.6 * sz, H * 0.74, 0, 0, Math.PI * 2); }); const jg = g.createRadialGradient(cx + gxs, cy + H * 0.55 + dy, 1, cx + gxs, cy + H * 0.55 + dy, 10 * sz); jg.addColorStop(0, "rgba(255,255,255,0.75)"); jg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = jg; g.beginPath(); g.ellipse(cx + gxs, cy + H * 0.5 + dy, 9 * sz, 5 * sz, 0, Math.PI * 0.05, Math.PI * 0.95); g.fill(); } /* 2026-12-23 宝石の瞳：瞳の中に淡い輪と、下側のやわらかい照り返し */
     if (fx.ring) { st(P.stone ? "rgba(255,255,255,0.45)" : "rgba(255,250,220,0.85)", 1.8 * sz, () => { g.ellipse(cx + gxs, cy + 2 + dy, 8.6 * sz, H * 0.66, 0, 0, Math.PI * 2); }); } /* 光輪の瞳（黒目の中に光の輪） */
     if (fx.glass) { st("rgba(255,255,255,0.55)", 2, () => { g.ellipse(cx + gxs, cy + 2 + dy, 9 * sz, H * 0.7, 0, Math.PI * 1.1, Math.PI * 1.45); }); } /* ガラス玉の目：瞳を描かず、弧の映りこみだけ */
     if (fx.spark && !P.stone) { ell(cx + gxs - 5 * sz, cy - 5 * sz + dy, 5.4 * sz, 5.4 * sz, "#FFFFFF"); ell(cx + gxs + 5 * sz, cy + 5 * sz + dy, 3 * sz, 3 * sz, "#FFFFFF"); ell(cx + gxs + 6 * sz, cy - 7 * sz + dy, 2 * sz, 2 * sz, "#FFFFFF"); ell(cx + gxs - 6 * sz, cy + 8 * sz + dy, 1.6 * sz, 1.6 * sz, "#FFFFFF"); } /* 食べたくてたまらない目（丸い光をたくさん） */ /* 縦の瞳（獲物を見る目） */
@@ -118350,6 +118352,9 @@ function pfGoddess(g, o) {
     g.restore();
     const ly = cy - H + 2 * H * lid, ag = lid > 0 && fx.ang ? up * (fx.ang - 4) : 0; st(LN, 4.2, () => { g.moveTo(cx - d * W * 0.95, ly + H * (lid > 0 ? 0.25 : 0.5) + ag); g.quadraticCurveTo(cx, ly - (lid > 0 ? 3 : 7), cx + d * W * 1.05, ly + H * (lid > 0 ? 0.15 : 0.35) - up * 6 - ag); }); /* 上のまつげの線 */
     st(LN, 2.4, () => { const ex = cx + d * W * 1.02, ey = ly + H * (lid > 0 ? 0.15 : 0.35) - up * 6; g.moveTo(ex, ey); g.lineTo(ex + d * (6 + up * 3), ey - 5 - up * 2); }); /* 目じりのはね */
+    if (fx.lash) { const ex = cx + d * W * 1.02, ey = ly + H * (lid > 0 ? 0.15 : 0.35) - up * 6; st(LN, 2, () => { g.moveTo(ex - d * 4, ey - 2.4); g.quadraticCurveTo(ex + d * 1, ey - 7, ex + d * 3.5, ey - 11); }); st(LN, 1.8, () => { g.moveTo(ex - d * 9, ey - 4.6); g.quadraticCurveTo(ex - d * 6, ey - 9, ex - d * 4.5, ey - 12); }); } /* 2026-12-23 長いまつげ（目じりに2本。交わらない） */
+    if (fx.lid2) st("rgba(110,70,70,0.5)", 1.5, () => { g.moveTo(cx - d * W * 0.7, ly - 5); g.quadraticCurveTo(cx + d * W * 0.1, ly - 10, cx + d * W * 0.95, ly - 5 - up * 5); }); /* 二重の線 */
+    if (fx.lowlash) st(P.sln, 1.5, () => { const bx = cx + d * W * 0.78, by = cy + H - 2; g.moveTo(bx, by); g.lineTo(bx + d * 3, by + 4); }); /* 下まつげの先に1本 */
     { const lo = fx.low ? -2 * H * fx.low + 2 : 0; st(fx.low ? "rgba(150,120,110,0.35)" : P.sln, fx.low ? 1.4 : 1.8, () => { g.moveTo(cx - d * W * 0.5, cy + H + 1 + lo); g.quadraticCurveTo(cx + d * W * 0.2, cy + H + 3 + lo, cx + d * W * 0.85, cy + H - 3 + lo); }); } /* 下まつげ */
     if (fx.sweat) { g.fillStyle = P.tear || "rgba(160,220,245,0.95)"; const sx = cx + d * (W + 12), sy = cy - H - 4; g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(sx + 6, sy + 9, sx + 6, sy + 15, sx, sy + 17); g.bezierCurveTo(sx - 6, sy + 15, sx - 6, sy + 9, sx, sy); g.fill(); } /* 汗 */
     if (tear) { g.fillStyle = P.tear || "rgba(160,220,245,0.95)"; g.beginPath(); g.moveTo(cx + d * W * 0.7, cy + H); g.bezierCurveTo(cx + d * W * 0.7 + 5, cy + H + 7, cx + d * W * 0.7 + 4, cy + H + 12, cx + d * W * 0.7, cy + H + 13); g.bezierCurveTo(cx + d * W * 0.7 - 4, cy + H + 12, cx + d * W * 0.7 - 5, cy + H + 7, cx + d * W * 0.7, cy + H); g.fill(); } };
@@ -118416,6 +118421,23 @@ function pfGoddess(g, o) {
       case 55: eOpen(cx, 1.08, 0.08, -0.2, 3, false); break; /* 目を開けたままにっこり */
       case 56: eOpen(cx, 1.1, 0.12, 0.6, 1, false, false, { pin: 1 }); break; /* 獲物を待つ（瞳孔が点） */
       case 57: eOpen(cx, 1.04, 0.22, -0.4, 2, false, false, { dy: 4 }); break; /* 恥ずかしい（目を伏せる。そらさない） */
+      /* 2026-12-23 Aki「もう少しお姫様っぽい女神のバリエーション増やしたい。装飾じゃなくって目とか顔」 */
+      case 62: eOpen(cx, 1.08, 0.12, -0.2, 3, false, false, { lash: 1, jewel: 1 }); break; /* きらきらの宝石の瞳 */
+      case 63: eOpen(cx, 1.04, 0.16, -0.7, 2, false, false, { lash: 1, lid2: 1 }); break; /* たれ目・長いまつげ */
+      case 64: eOpen(cx, 0.98, 0.22, 0.5, 2, false, false, { lash: 1, lid2: 1, ang: 6 }); break; /* 上品な切れ長 */
+      case 65: eOpen(cx, 1.14, 0.08, 0, 3, false, false, { lid2: 1, lowlash: 1 }); break; /* まんまる大きな瞳 */
+      case 66: eOpen(cx, 1.04, 0.2, -0.3, 2, false, false, { jewel: 1, lid2: 1 }); break; /* おだやかな宝石の瞳 */
+      case 67: eOpen(cx, 1.06, 0.14, 0.15, 3, false, false, { lash: 1, lowlash: 1 }); break; /* 長いまつげ・下まつげ */
+      case 68: eOpen(cx, 1.1, 0.1, -0.45, 3, false, false, { jewel: 1, lowlash: 1 }); break; /* あどけない姫（たれ目・大きい瞳） */
+      case 69: eOpen(cx, 1, 0.26, 0.25, 2, false, false, { lash: 1, jewel: 1, ang: 5 }); break; /* 気品（少し伏せたまぶた・宝石の瞳） */
+      case 70: eOpen(cx, 1.12, 0.12, -0.1, 3, false, false, { lash: 1, lid2: 1, lowlash: 1 }); break; /* 少女漫画のお姫様 */
+      case 71: eOpen(cx, 1.04, 0.18, 0.35, 2, false, false, { jewel: 1, lid2: 1, ang: 5 }); break; /* 凛とした姫 */
+      case 72: eOpen(cx, 1.06, 0.15, -0.5, 2, false, false, { lid2: 1, lowlash: 1 }); break; /* やさしいたれ目 */
+      case 73: eOpen(cx, 1.08, 0.1, 0.05, 3, false, false, { jewel: 1, lash: 1, lid2: 1 }); break; /* 華やか（全部のせ） */
+      case 74: eHappy(cx); break; /* にっこり閉じ目（姫の微笑み） */
+      case 75: eOpen(cx, 1.04, 0.3, -0.2, 2, false, false, { lash: 1, lid2: 1 }); break; /* おっとり（まぶた少し下げ） */
+      case 76: eOpen(cx, 1.12, 0.1, 0.3, 3, false, false, { jewel: 1, lowlash: 1 }); break; /* 勝ち気なお嬢（少しつり・大きい瞳） */
+      case 77: eOpen(cx, 1.02, 0.16, 0, 2, false, false, { lash: 1, jewel: 1, lowlash: 1 }); break; /* 清楚 */
       /* 2026-12-22 Aki「おなかさする直前は勝ち誇ったような顔とか満足げな顔とか目を下に向けながらどや顔とか加虐的な顔」：おなかをさする前の一瞬だけの顔 */
       case 58: eOpen(cx, 1.04, 0.26, 0.7, 1, false, false, { ang: 8, dy: 1 }); break; /* 勝ち誇る（片眉を上げてまっすぐ見る） */
       case 59: eHappy(cx); break; /* 満足げ（にっこり目を閉じる） */
@@ -118448,9 +118470,9 @@ function pfGoddess(g, o) {
     else if (M === "mona") { st(P.lipD, 2.2, () => { g.moveTo(-13, MY + 1); g.bezierCurveTo(-5, MY + 3, 5, MY + 3, 14, MY - 1); }); g.globalAlpha = 0.45; g.fillStyle = P.lip; g.beginPath(); g.moveTo(-6, MY + 5); g.quadraticCurveTo(0, MY + 8, 6, MY + 5); g.closePath(); g.fill(); g.globalAlpha = 1; } /* かすかな微笑み */
     else if (M === "frown") st(P.lipD, 2.6, () => { g.moveTo(-15, MY + 4); g.bezierCurveTo(-6, MY - 2, 6, MY - 2, 15, MY + 4); }) /* への字 */;
     else if (M === "wavy") st(P.lipD, 2.4, () => { g.moveTo(-15, MY + 1); g.bezierCurveTo(-10, MY - 4, -5, MY - 4, 0, MY + 1); g.bezierCurveTo(5, MY + 6, 10, MY + 6, 15, MY + 1); }) /* いやいや（波うつ口） */;
-    else if (M === "drool") { st(P.lipD, 2.6, () => { g.moveTo(-18, MY - 1); g.bezierCurveTo(-6, MY + 5, 6, MY + 4, 16, MY - 3); }); g.fillStyle = P.tongue; g.beginPath(); g.moveTo(14, MY - 1); g.bezierCurveTo(17, MY - 6, 24, MY - 12, 30, MY - 11); g.bezierCurveTo(33, MY - 10, 32, MY - 6, 28, MY - 4); g.bezierCurveTo(24, MY - 1, 20, MY + 2, 16, MY + 2); g.closePath(); g.fill();
-      g.fillStyle = P.tear || "rgba(200,235,250,0.9)"; g.beginPath(); g.moveTo(-17, MY); g.bezierCurveTo(-13, MY + 7, -13, MY + 12, -17, MY + 14); g.bezierCurveTo(-21, MY + 12, -21, MY + 7, -17, MY); g.fill(); } /* じゅるり：舌先は口の端（なめる）、反対の端によだれ一滴 */
-    else if (M === "lick") { st(P.lipD, 2.6, () => { g.moveTo(-18, MY); g.bezierCurveTo(-6, MY + 5, 6, MY + 4, 16, MY - 3); }); g.fillStyle = P.tongue; g.beginPath(); g.moveTo(14, MY - 1); g.bezierCurveTo(17, MY - 6, 24, MY - 12, 30, MY - 11); g.bezierCurveTo(33, MY - 10, 32, MY - 6, 28, MY - 4); g.bezierCurveTo(24, MY - 1, 20, MY + 2, 16, MY + 2); g.closePath(); g.fill(); st("rgba(150,60,80,0.45)", 1.1, () => { g.moveTo(18, MY - 1); g.quadraticCurveTo(23, MY - 6, 29, MY - 8); }); } /* 舌なめずり：口の端から舌先を出して、上唇の端をなめる（2026-12-22 Aki「舌は中央ではなく側面」）。歯は描かない */ }
+    else if (M === "drool") { pfLickMouth(g, P, MY, o.lickV | 0, st); /* じゅるり：口の線と舌は舌なめずりと同じ */ /* 舌は舌なめずりと同じ形（o.lickV） */
+      /* 2026-12-23 Aki「よだれはなし」→ 一滴は描かない */ } /* じゅるり：舌先は口の端（なめる）、反対の端によだれ一滴 */
+    else if (M === "lick") { pfLickMouth(g, P, MY, o.lickV | 0, st); } /* 舌なめずり。2026-12-23 Aki「何パターンか書いて　選ぶから」→ o.lickV で 0〜7（pfLickMouth） */ }
   else { const MI = o.mouthIn === "lick" ? "o" : o.mouthIn || "o", /* 2026-12-22 Aki「口を開けたまま舌なめずりはしない」：開けた口ではなめない */ comic = eye >= 4 && eye !== 9 && eye < 12, yawn = eye === 6 ? sq : 0, w = (comic ? 14 : 13) + (comic ? 12 : 10) * op + 5 * yawn + (MI === "wide" ? 9 * op : MI === "lick" ? 5 * op : 0), h = (comic ? 4 : 3) + (comic ? 15 : 10) * op + 18 * yawn + (MI === "wide" ? 5 * op : MI === "lick" ? 3 * op : 0), cy = MY + 1 + 2 * op + 7 * yawn;
     /* 2026-12-22 Aki「もう少し口を開けた時かわいくして（口の形かな）」：アニメの「あ」の形。上は浅い弧、下は丸く深く、幅は高さの約1.5倍。唇の輪は描かず細い線だけ、舌は下に少し。左右はわずかに違える（円にしない） */
     const W = 8 + 5 * op + (MI === "wide" ? 3 * op : MI === "lick" ? 1.5 * op : 0) + 3 * yawn, H = 10 + 12 * op + (MI === "wide" ? 2 * op : 0) + 12 * yawn, top = MY - 2 + yawn * 3;
@@ -118537,14 +118559,60 @@ function pfGoddessPal(hex, stone) {
 }
 /* 2026-12-22 どくろのげっぷ（Aki「好みを表示した後確率でどくろマークのげっぷを表示」）。
    煙の玉が口から上へふくらみ、中にどくろ。どくろは丸い頭・丸い目の穴・小さな鼻の穴・口は短い線だけ（歯は描かない。骨の十字も描かない）。k：0〜1（出はじめ→消える） */
-function pfBurpSkull(g, x, y, s, k, col) { const dk = Math.max(0, (k - 0.35) / 0.65); x += 10 * s * dk; y -= 8 * s * dk; /* 2026-12-22 Aki「ほんの少しだけ移動しながら消えてもいいかな」：消えながら少しだけ右上へ */ const cc = [1, 3, 5].map((i) => parseInt((col || "#9CC39A").slice(i, i + 2), 16)), tint = (m, al) => `rgba(${cc.map((v) => Math.round(v + (255 - v) * m)).join(",")},${al})`; /* 2026-12-22 Aki「丸呑みにしたキャラの色のげっぷ。どくろの色は白のまま。げっぷは上に移動しない。大きさは前の大きさ。文字は「けぷっ」」：col＝呑んだキャラの色 */ const a = k < 0.15 ? k / 0.15 : k > 0.8 ? Math.max(0, (1 - k) / 0.2) : 1; if (a <= 0) return; g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a;
-  [[0, 0, 34], [-26, 10, 22], [26, 12, 24], [-14, 30, 18], [18, 32, 16], [0, -24, 22]].forEach(([dx, dy, r], i) => { const gr = g.createRadialGradient(dx - r * 0.3, dy - r * 0.3, 2, dx, dy, r); gr.addColorStop(0, tint(0.6, 0.95)); gr.addColorStop(1, tint(0.12, 0.6)); g.fillStyle = gr; g.beginPath(); g.arc(dx + Math.sin(k * 6 + i) * 2, dy, r * (0.9 + 0.1 * k), 0, Math.PI * 2); g.fill(); }); /* げっぷの煙（うす緑） */
-  g.fillStyle = "#F7F4FB"; g.strokeStyle = "#5E4A78"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-17, 6); g.bezierCurveTo(-24, -6, -22, -26, 0, -27); g.bezierCurveTo(22, -26, 24, -6, 17, 6); g.bezierCurveTo(15, 12, 11, 13, 10, 18); g.lineTo(-10, 18); g.bezierCurveTo(-11, 13, -15, 12, -17, 6); g.closePath(); g.fill(); g.stroke(); /* 頭 */
-  g.fillStyle = "#4A3A60"; g.beginPath(); g.ellipse(-8, -6, 6.2, 7, 0.15, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(8, -6, 6.2, 7, -0.15, 0, Math.PI * 2); g.fill(); /* 目の穴 */
-  g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(2.6, 5, 2.4, 7.4, 0, 7.6); g.bezierCurveTo(-2.4, 7.4, -2.6, 5, 0, 2); g.fill(); /* 鼻の穴 */
-  g.strokeStyle = "#5E4A78"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(-6, 13); g.quadraticCurveTo(0, 15.5, 6, 13); g.stroke(); /* 口は線だけ */
-  g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(-10, -19, 5, 3, -0.5, 0, Math.PI * 2); g.fill();
-  if (k > 0.1 && k < 0.85) { g.fillStyle = "#FFFFFF"; g.strokeStyle = tint(-0.35 < 0 ? 0 : 0, 1).replace(/rgba\(([^)]*),1\)/, (m0, v) => "rgba(" + v.split(",").map((q) => Math.round(q * 0.55)).join(",") + ",1)"); g.lineWidth = 4; g.font = "bold 20px sans-serif"; g.strokeText("けぷっ", 26, -30); g.fillText("けぷっ", 26, -30); }
+/* 2026-12-23 Aki「げっぷのデザインも複数用意したい（ガス及びどくろ）」：gv＝ガスの形（0〜5）、sv＝どくろの形（0〜6）。どちらも省くと今までの形 */
+const GDL_BURP_GAS = ["もくもく", "うず", "しゃぼん", "ふわっと霧", "けむりの輪", "ひとすじ"], GDL_BURP_SKULL = ["ふつう", "たましいの炎", "天使の輪", "冒険者のかぶと", "ちびどくろつき", "おばけのしっぽ", "リボン"];
+function pfBurpSkull(g, x, y, s, k, col, gv, sv) { gv = gv | 0; sv = sv | 0; const dk = Math.max(0, (k - 0.35) / 0.65); x += 10 * s * dk; y -= 8 * s * dk; /* 2026-12-22 Aki「ほんの少しだけ移動しながら消えてもいいかな」：消えながら少しだけ右上へ */
+  /* 2026-12-23 Aki「げっぷのデザインも複数（ガス及びどくろ）。どくろ自体も作者が違うくらい雰囲気を変えたい。装飾をつけたいわけではない。一部ガス自体がどくろになっているバージョンも。ガスに装飾をつけたいわけでもない」
+     gv＝ガスの形 0 もくもく／1 うず／2 ふわっと霧／3 けむりの輪／4 ひとすじ／5 ぷすっ（小さな玉が3つ）／6 ガスそのものがどくろ（白いどくろなし）／7 ガスの一部がどくろ（白いどくろの横で、ガスがどくろの形に）
+     sv＝どくろの描き方（飾りはつけない。描いた人が違うくらいの差）0 まるい（今まで）／1 ゆるい手描き／2 劇画調／3 ちび／4 線だけ／5 切り絵／6 ポップ／7 ほそながい */
+  const cc = [1, 3, 5].map((i) => parseInt((col || "#9CC39A").slice(i, i + 2), 16)), tint = (m, al) => `rgba(${cc.map((v) => Math.round(m >= 0 ? v + (255 - v) * m : v * (1 + m))).join(",")},${al})`; /* col＝呑んだキャラの色。どくろは白のまま */
+  const a = k < 0.15 ? k / 0.15 : k > 0.8 ? Math.max(0, (1 - k) / 0.2) : 1; if (a <= 0) return; g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a; g.lineJoin = "round"; g.lineCap = "round";
+  const puff = (dx, dy, r, i, a0) => { const gr = g.createRadialGradient(dx - r * 0.3, dy - r * 0.3, 2, dx, dy, r); gr.addColorStop(0, tint(0.6, 0.95 * (a0 || 1))); gr.addColorStop(1, tint(0.12, 0.6 * (a0 || 1))); g.fillStyle = gr; g.beginPath(); g.arc(dx + Math.sin(k * 6 + i) * 2, dy, r * (0.9 + 0.1 * k), 0, Math.PI * 2); g.fill(); };
+  /* ガスでできたどくろ（雲の玉を頭とあごの形に並べ、目と鼻はガスの濃い色のくぼみ） */
+  const gasSkull = (cx, cy, sc, al) => { g.save(); g.translate(cx, cy); g.scale(sc, sc); [[0, -8, 24], [-16, -2, 15], [16, -2, 15], [-12, 14, 11], [12, 14, 11], [0, 18, 12], [-20, -16, 12], [20, -16, 12], [0, -26, 14]].forEach(([dx, dy, r], i) => puff(dx, dy, r, i, al));
+    g.filter = "blur(1.5px)"; g.fillStyle = tint(-0.35, 0.8 * al); g.beginPath(); g.ellipse(-9, -4, 6.5, 7.5, 0.1, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(9, -4, 6.5, 7.5, -0.1, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(0, 7, 2.6, 3.4, 0, 0, Math.PI * 2); g.fill(); g.filter = "none"; g.restore(); };
+  if (gv === 0) [[0, 0, 34], [-26, 10, 22], [26, 12, 24], [-14, 30, 18], [18, 32, 16], [0, -24, 22]].forEach(([dx, dy, r], i) => puff(dx, dy, r, i)); /* もくもく（今までの形） */
+  else if (gv === 1) { for (let i = 0; i < 11; i++) { const a2 = i * 0.62 + k * 2.2, rr = 8 + i * 3.4; puff(Math.cos(a2) * rr, Math.sin(a2) * rr * 0.8 + 4, 9 + i * 1.6, i, 0.85); } } /* うず */
+  else if (gv === 2) { const mg = g.createRadialGradient(0, 4, 4, 0, 4, 62); mg.addColorStop(0, tint(0.55, 0.85)); mg.addColorStop(0.55, tint(0.3, 0.45)); mg.addColorStop(1, tint(0.2, 0)); g.fillStyle = mg; g.beginPath(); g.ellipse(0, 4, 66, 52, 0, 0, Math.PI * 2); g.fill(); } /* ふわっと霧（輪郭なし） */
+  else if (gv === 3) { for (let i = 0; i < 12; i++) { const a2 = (i / 12) * Math.PI * 2 + k * 0.8; puff(Math.cos(a2) * 34, Math.sin(a2) * 26 + 2, 13, i, 0.9); } } /* けむりの輪 */
+  else if (gv === 4) { [[-58, 50, 7], [-48, 40, 9], [-36, 28, 12], [-22, 16, 16], [0, 2, 30], [-14, 30, 14]].forEach(([dx, dy, r], i) => puff(dx, dy, r, i, 0.9)); } /* ひとすじ（口＝左下から） */
+  else if (gv === 5) { puff(0, 2, 27, 0, 0.85); [[-38, 26, 8], [-50, 36, 6], [-60, 44, 4.5]].forEach(([dx, dy, r], i) => puff(dx, dy, r, i + 1, 0.9)); } /* ぷすっ（小さな玉が3つ） */
+  else if (gv === 6) { [[-44, 36, 7], [-34, 26, 10]].forEach(([dx, dy, r], i) => puff(dx, dy, r, i, 0.85)); gasSkull(0, 0, 1.45, 0.95); } /* ガスそのものがどくろ */
+  else { [[0, 0, 30], [-22, 12, 18], [20, 14, 18], [-8, 28, 14]].forEach(([dx, dy, r], i) => puff(dx, dy, r, i)); gasSkull(40 + k * 6, -14 - k * 8, 0.62, 0.85); } /* ガスの一部がどくろ（右上へ離れていく） */
+  const W = "#F7F4FB", L0 = "#5E4A78", HO = "#4A3A60";
+  const skull = () => {
+    if (sv === 1) { /* ゆるい手描き：太くてゆれる線、ちょっとゆがんだ形 */
+      g.fillStyle = W; g.strokeStyle = "#3A3036"; g.lineWidth = 3.6; g.beginPath(); g.moveTo(-18, 5); g.bezierCurveTo(-26, -9, -20, -28, 1, -26); g.bezierCurveTo(23, -27, 25, -4, 17, 7); g.bezierCurveTo(14, 13, 12, 12, 11, 19); g.bezierCurveTo(4, 21, -5, 20, -11, 18); g.bezierCurveTo(-12, 12, -15, 11, -18, 5); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#3A3036"; g.beginPath(); g.ellipse(-8, -6, 5, 6.6, 0.25, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(8.5, -5, 4.6, 6, -0.1, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(-1.5, 5.5, 1.8, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(2.2, 5.5, 1.8, 0, Math.PI * 2); g.fill(); return; }
+    if (sv === 2) { /* 劇画調：細い線、角ばったあご、頬のくぼみの影、深い目の穴 */
+      const hg = g.createLinearGradient(-20, -26, 16, 18); hg.addColorStop(0, "#FFFFFF"); hg.addColorStop(1, "#D9D3E0"); g.fillStyle = hg; g.strokeStyle = "#2E2638"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-17, 2); g.bezierCurveTo(-22, -12, -16, -28, 0, -28); g.bezierCurveTo(16, -28, 22, -12, 17, 2); g.lineTo(15, 8); g.lineTo(11, 9); g.lineTo(9, 18); g.lineTo(-9, 18); g.lineTo(-11, 9); g.lineTo(-15, 8); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "rgba(60,50,80,0.25)"; g.beginPath(); g.moveTo(-15, 4); g.quadraticCurveTo(-10, 6, -10, 12); g.lineTo(-14, 8); g.closePath(); g.fill(); g.beginPath(); g.moveTo(15, 4); g.quadraticCurveTo(10, 6, 10, 12); g.lineTo(14, 8); g.closePath(); g.fill();
+      [[-8, 1], [8, -1]].forEach(([ex, d]) => { const eg = g.createRadialGradient(ex, -5, 1, ex, -5, 8); eg.addColorStop(0, "#14101C"); eg.addColorStop(1, "#4A3E5C"); g.fillStyle = eg; g.beginPath(); g.moveTo(ex - 7 * d, -9); g.quadraticCurveTo(ex, -13, ex + 7 * d, -7); g.quadraticCurveTo(ex + 5 * d, 1, ex, 0); g.quadraticCurveTo(ex - 6 * d, -1, ex - 7 * d, -9); g.fill(); });
+      g.fillStyle = "#1E1828"; g.beginPath(); g.moveTo(0, 2); g.lineTo(2.8, 8); g.lineTo(-2.8, 8); g.closePath(); g.fill(); return; }
+    if (sv === 3) { /* ちび：まんまるの大きな頭、大きな目の穴、小さなあご */
+      g.fillStyle = W; g.strokeStyle = "#6A5486"; g.lineWidth = 2.2; g.beginPath(); g.arc(0, -8, 22, Math.PI * 0.82, Math.PI * 2.18); g.bezierCurveTo(14, 10, 8, 10, 7, 15); g.lineTo(-7, 15); g.bezierCurveTo(-8, 10, -14, 10, -18, 4.6); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#5A4874"; g.beginPath(); g.ellipse(-8.5, -6, 7.4, 8.2, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(8.5, -6, 7.4, 8.2, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(0, 5, 2, 1.6, 0, 0, Math.PI * 2); g.fill(); return; }
+    if (sv === 4) { /* 線だけ：塗らない（ガスが透ける）。細い一本線 */
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-17, 6); g.bezierCurveTo(-24, -6, -22, -26, 0, -27); g.bezierCurveTo(22, -26, 24, -6, 17, 6); g.bezierCurveTo(15, 12, 11, 13, 10, 18); g.lineTo(-10, 18); g.bezierCurveTo(-11, 13, -15, 12, -17, 6); g.stroke();
+      g.beginPath(); g.ellipse(-8, -6, 5.6, 6.4, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(8, -6, 5.6, 6.4, 0, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(0, 3); g.lineTo(2.4, 8); g.lineTo(-2.4, 8); g.closePath(); g.stroke(); return; }
+    if (sv === 5) { /* 切り絵：線なしの白い形。目と鼻はくりぬき（ガスの色がのぞく） */
+      g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(-18, 4); g.bezierCurveTo(-24, -10, -18, -28, 0, -28); g.bezierCurveTo(18, -28, 24, -10, 18, 4); g.lineTo(12, 10); g.lineTo(12, 19); g.lineTo(-12, 19); g.lineTo(-12, 10); g.closePath(); g.fill();
+      g.fillStyle = tint(0.05, 1); g.beginPath(); g.moveTo(-15, -8); g.lineTo(-3, -9); g.lineTo(-6, 1); g.closePath(); g.fill(); g.beginPath(); g.moveTo(15, -8); g.lineTo(3, -9); g.lineTo(6, 1); g.closePath(); g.fill(); g.beginPath(); g.moveTo(0, 4); g.lineTo(2.6, 9); g.lineTo(-2.6, 9); g.closePath(); g.fill(); return; }
+    if (sv === 6) { /* ポップ：太いふちどり＋ずらした影 */
+      const sh = () => { g.beginPath(); g.moveTo(-17, 6); g.bezierCurveTo(-24, -6, -22, -26, 0, -27); g.bezierCurveTo(22, -26, 24, -6, 17, 6); g.bezierCurveTo(15, 12, 11, 13, 10, 18); g.lineTo(-10, 18); g.bezierCurveTo(-11, 13, -15, 12, -17, 6); g.closePath(); };
+      g.save(); g.translate(4, 4); g.fillStyle = tint(-0.45, 0.9); sh(); g.fill(); g.restore(); g.fillStyle = "#FFFFFF"; g.strokeStyle = "#1C1424"; g.lineWidth = 4.4; sh(); g.fill(); g.stroke();
+      g.fillStyle = "#1C1424"; g.beginPath(); g.ellipse(-8, -6, 6, 7, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(8, -6, 6, 7, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(0, 2); g.lineTo(3, 8); g.lineTo(-3, 8); g.closePath(); g.fill(); return; }
+    if (sv === 7) { /* ほそながい：縦長の頭、縦長の目の穴、細いあご（不気味） */
+      g.fillStyle = "#F2F0F6"; g.strokeStyle = "#4C4058"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-14, 4); g.bezierCurveTo(-19, -14, -14, -36, 0, -36); g.bezierCurveTo(14, -36, 19, -14, 14, 4); g.bezierCurveTo(12, 12, 8, 14, 7, 22); g.lineTo(-7, 22); g.bezierCurveTo(-8, 14, -12, 12, -14, 4); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#2E2638"; g.beginPath(); g.ellipse(-6.5, -8, 3.8, 8.4, 0.05, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(6.5, -8, 3.8, 8.4, -0.05, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(0, 6, 1.6, 3.2, 0, 0, Math.PI * 2); g.fill(); return; }
+    /* 0 まるい（今まで） */
+    g.fillStyle = W; g.strokeStyle = L0; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-17, 6); g.bezierCurveTo(-24, -6, -22, -26, 0, -27); g.bezierCurveTo(22, -26, 24, -6, 17, 6); g.bezierCurveTo(15, 12, 11, 13, 10, 18); g.lineTo(-10, 18); g.bezierCurveTo(-11, 13, -15, 12, -17, 6); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = HO; g.beginPath(); g.ellipse(-8, -6, 6.2, 7, 0.15, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(8, -6, 6.2, 7, -0.15, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(2.6, 5, 2.4, 7.4, 0, 7.6); g.bezierCurveTo(-2.4, 7.4, -2.6, 5, 0, 2); g.fill();
+    g.strokeStyle = L0; g.lineWidth = 2; g.beginPath(); g.moveTo(-6, 13); g.quadraticCurveTo(0, 15.5, 6, 13); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(-10, -19, 5, 3, -0.5, 0, Math.PI * 2); g.fill(); };
+  if (gv !== 6) skull();
+  if (k > 0.1 && k < 0.85) { g.fillStyle = "#FFFFFF"; g.strokeStyle = tint(-0.45, 1); g.lineWidth = 4; g.font = "bold 20px sans-serif"; g.strokeText("けぷっ", 26, -30); g.fillText("けぷっ", 26, -30); }
   g.restore(); }
 
 /* 2026-12-22 Aki「キャラによってはげっぷの後恥ずかしそうに少し顔を赤らめて口を押さえる」：
@@ -118677,6 +118745,31 @@ function pfGloveMouth(g, P, k) {
   o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = "destination-in"; o.drawImage(pfGloveMsk, 0, 0); o.restore(); /* 手袋の形の外にはみ出したぼかしを消す */
   o.globalCompositeOperation = "destination-over"; o.strokeStyle = rgba(cD, 0.3); o.lineWidth = 6.2; path(o); o.stroke(); thumb(o); o.stroke(); o.globalCompositeOperation = "source-over"; /* 細い輪郭（布のふち） */
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(pfGloveOff, 0, 0); g.restore(); }
+
+/* 舌なめずりの口（2026-12-23 Aki）。
+   Aki「唇の線から下に舌を貫通させない。花びら型（細すぎず、先が少しぷっくり）。舌の中に線はない。口から分離しない。向きも口の向き」
+   Aki「舌の曲線は口の向きと揃えて。口も若干斜めに傾けて舌の方向のほっぺに若干寄る。色も口より明るく。曲線をはみ出さないで（舌の下の曲線を口の曲線とずらさない）」
+   → 口の線は円の弧（ほほえみ）。少し右上がりに傾け、少し右（舌のほう）へ寄せる。舌はその同じ円の続きに沿って出る：
+     舌の下のふち＝口の線の下のふちと同じ円（はみ出さない・ずれない）、舌の上のふちだけが内側（上）へふくらむ。根もとは口の線と同じ太さ、先が少しぷっくり丸い。色は口の線より明るい。舌の中に線は描かない。
+   v：0 短め／1 ふつう／2 長め／3 短め・ぷっくり強め／4 ふつう・ぷっくり強め／5 長め・ぷっくり強め */
+function pfLickMouth(g, P, MY, v, st, tonly) {
+  const R = 38, s0 = 0.4, tl = 0.09, LW = 2.6, cx = 1.6, cy = MY + 2.6 - R; /* 口：半径26の円の下側。tl＝右上がりの傾き、cx＝右へ寄せる */
+  const aL = Math.PI / 2 + s0 - tl, aR = Math.PI / 2 - s0 - tl, P2 = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  if (st && !tonly) st(P.lipD, LW, () => { g.arc(cx, cy, R, aL, aR, true); });
+  /* 2026-12-23 Aki「「５」が一番小さい扱い、３段階。大きくなるにつれ、舌の先の上を向く角度が急になっていく」
+     v：0 小（前の5：長め・ぷっくり強め）／1 中／2 大。Rt＝舌が沿う円の半径（小さいほど先が急に上を向く）。舌の円は口の円と根もとで同じ向き（なめらかにつながる） */
+  const [L, TM, Rt] = [[15.5, 8.8, 38], [18.5, 10.2, 24], [21.5, 11.6, 16]][Math.max(0, Math.min(2, v | 0))];
+  const tcx = cx + Math.cos(aR) * (R - Rt), tcy = cy + Math.sin(aR) * (R - Rt), T2 = (a, r) => [tcx + Math.cos(a) * r, tcy + Math.sin(a) * r];
+  const n = 48, Rb = Rt + LW / 2, Lb = L - TM / 2, a0 = aR - Lb / Rt, th = (u) => LW + (TM - LW) * Math.pow(u, 1.3); /* 胴：根もと（口の線の太さ）から先へ太くなる。先は太さの半分の丸 */
+  const c = [1, 3, 5].map((i) => parseInt((P.tongue || "#D2707E").slice(i, i + 2), 16)).map((x) => Math.round(x + (255 - x) * 0.22)); /* 口の線より明るい舌の色 */
+  g.save(); g.fillStyle = `rgb(${c.join(",")})`; g.beginPath();
+  for (let i = 0; i <= n; i++) { const u = i / n, [x, y] = T2(aR + (a0 - aR) * u, Rb); i ? g.lineTo(x, y) : g.moveTo(x, y); } /* 下のふち：根もとで口の線の下のふちにぴったりつながる */
+  { const [ccx, ccy] = T2(a0, Rb - TM / 2); g.arc(ccx, ccy, TM / 2, a0, a0 - Math.PI, true); } /* 先：まるくぷっくり */
+  for (let i = n; i >= 0; i--) { const u = i / n, [x, y] = T2(aR + (a0 - aR) * u, Rb - th(u)); g.lineTo(x, y); } /* 上のふち：内側へふくらむ */
+  g.closePath(); g.fill(); g.restore(); }
+
+/* お姫様の目の飾り（まつげ・二重・下まつげ・宝石の瞳）。表情を変えたときも同じものを描く（o.keepEye＝もとの目の番号） */
+const GD_EYE_FX = { 62: { lash: 1, jewel: 1 }, 63: { lash: 1, lid2: 1 }, 64: { lash: 1, lid2: 1 }, 65: { lid2: 1, lowlash: 1 }, 66: { jewel: 1, lid2: 1 }, 67: { lash: 1, lowlash: 1 }, 68: { jewel: 1, lowlash: 1 }, 69: { lash: 1, jewel: 1 }, 70: { lash: 1, lid2: 1, lowlash: 1 }, 71: { jewel: 1, lid2: 1 }, 72: { lid2: 1, lowlash: 1 }, 73: { jewel: 1, lash: 1, lid2: 1 }, 75: { lash: 1, lid2: 1 }, 76: { jewel: 1, lowlash: 1 }, 77: { lash: 1, jewel: 1, lowlash: 1 } };
 /* 2026-12-22 好みの反応マークと、どくろのげっぷ（Aki「味の好みは3割大好き、4割好き、2割普通、1割いまいち。好みを表示した後確率でどくろマークのげっぷ。げっぷは上に移動しない。丸呑みにしたキャラの色のげっぷ。どくろの色は白のまま」）
    マークはハートが1つだけ。どくろは歯を描かない（あごはなめらかな線だけ）。交わる骨（×）も描かない */
 function pfTasteMark(g, kind, x, y, k) { g.save(); g.translate(x, y); g.scale(k, k);
@@ -118737,9 +118830,10 @@ function pfGoddessBelly(g, o) { const P = o.pal, xr = Math.max(0, Math.min(1, o.
      → 体の横の手・さする手も、口を押さえる手と同じシアーの長手袋（二の腕から指先まで）。指はそろえてひとつの形にし、さかいは布ごしのうすい影だけ */
   const mitDown = (c, x, y, d) => { c.save(); c.translate(x, y); c.scale(d, 1); c.beginPath(); c.moveTo(-13, 0); c.bezierCurveTo(-16, 16, -17, 34, -15, 48); c.bezierCurveTo(-13, 61, -7, 68, 0, 68); c.bezierCurveTo(6, 68, 11, 63, 13, 56); c.bezierCurveTo(16, 44, 16, 26, 14, 12); c.lineTo(13, 0); c.closePath(); c.restore(); }; /* おろした手：指をそろえて下へ（中指が少し長い） */
   const thDown = (c, x, y, d) => { c.save(); c.translate(x, y); c.scale(d, 1); c.beginPath(); c.moveTo(-12, 6); c.bezierCurveTo(-22, 14, -23, 30, -17, 40); c.bezierCurveTo(-14, 44, -10, 42, -10, 36); c.lineTo(-8, 12); c.closePath(); c.restore(); }; /* 親指（体の側・前。ふくらみだけ） */
-  const mitOn = (c, x, y, s2) => { c.save(); c.translate(x, y); c.scale(s2, s2); c.beginPath(); c.moveTo(-6, -15); c.bezierCurveTo(14, -19, 40, -20, 58, -15); c.bezierCurveTo(70, -11, 73, -3, 72, 3); c.bezierCurveTo(71, 10, 64, 15, 54, 16); c.bezierCurveTo(36, 18, 14, 18, -6, 14); c.closePath(); c.restore(); }; /* お腹にのせた手：手の甲と、そろえた指（お腹の真ん中へ） */
+  const mitOn = (c, x, y, s2) => { c.save(); c.translate(x, y); c.scale(s2, s2); c.beginPath(); c.moveTo(-2, -15); c.bezierCurveTo(14, -19, 40, -20, 58, -15); c.bezierCurveTo(70, -11, 73, -3, 72, 3); c.bezierCurveTo(71, 10, 64, 15, 54, 16); c.bezierCurveTo(36, 18, 14, 18, -2, 14); c.bezierCurveTo(-12, 12, -14, -12, -2, -15); c.closePath(); /* 手首がわは丸く（前腕とつながる） */ c.restore(); }; /* お腹にのせた手：手の甲と、そろえた指（お腹の真ん中へ） */
   const thOn = (c, x, y, s2) => { c.save(); c.translate(x, y); c.scale(s2, s2); c.beginPath(); c.moveTo(6, -15); c.bezierCurveTo(14, -27, 30, -30, 40, -24); c.bezierCurveTo(44, -21, 42, -17, 36, -16); c.closePath(); c.restore(); };
-  const fill = (fn) => { g.fillStyle = P.sk0; fn(); g.fill(); };
+  let SKN = null; /* 2026-12-23 Aki「おなかさすっているときの腕と手のつぎはぎが気になる」→ 腕・ひじ・手を同じ塗り（ひとつのグラデーション）で描く */
+  const fill = (fn) => { g.fillStyle = SKN || P.sk0; fn(); g.fill(); };
   const handDown = (x, y, d) => { fill(() => thDown(g, x, y, d)); fill(() => mitDown(g, x, y, d)); g.save(); g.translate(x, y); g.scale(d, 1); g.strokeStyle = "rgba(150,110,110,0.18)"; g.lineWidth = 2.2; [-4.5, 4].forEach((fx) => { g.beginPath(); g.moveTo(fx, 46); g.lineTo(fx * 1.1, 62); g.stroke(); }); g.restore(); };
   const handOn = (x, y, s2) => { fill(() => thOn(g, x, y, s2)); fill(() => mitOn(g, x, y, s2)); g.save(); g.translate(x, y); g.scale(s2, s2); g.strokeStyle = "rgba(150,110,110,0.18)"; g.lineWidth = 2.2; [-5, 4].forEach((fy) => { g.beginPath(); g.moveTo(46, fy); g.lineTo(64, fy * 1.1); g.stroke(); }); g.restore(); };
   /* シアーの長手袋：形を別のキャンバスに描いてから、うすく重ねる（重なりで濃くならない）。ふちは影で */
@@ -118750,11 +118844,11 @@ function pfGoddessBelly(g, o) { const P = o.pal, xr = Math.max(0, Math.min(1, o.
   const armPath = (c, pts, w0, w1, grow) => { const n = pts.length, e = grow || 0; c.beginPath();
     const side = (i, sg) => { const [x, y] = pts[i], [x2, y2] = pts[Math.min(n - 1, i + 1)], [x0, y0] = pts[Math.max(0, i - 1)], dx = x2 - x0, dy = y2 - y0, L = Math.hypot(dx, dy) || 1, w = w0 + (w1 - w0) * (i / (n - 1)) + e; return [x - sg * (dy / L) * w, y + sg * (dx / L) * w]; };
     for (let i = 0; i < n; i++) { const [px, py] = side(i, 1); i ? c.lineTo(px, py) : c.moveTo(px, py); } for (let i = n - 1; i >= 0; i--) { const [px, py] = side(i, -1); c.lineTo(px, py); } c.closePath(); };
-  const arm = (pts, w0, w1) => { g.fillStyle = skinG(pts[0][0] - w0, pts[0][0] + w0); armPath(g, pts, w0, w1); g.fill(); };
+  const arm = (pts, w0, w1) => { g.fillStyle = SKN || skinG(pts[0][0] - w0, pts[0][0] + w0); armPath(g, pts, w0, w1); g.fill(); };
   const RA = [[158, -446], [164, -360], [156, -262], [158, -170], [160, -84]], LA = [[-158, -446], [-164, -360], [-156, -262], [-158, -170], [-160, -84]];
   const gloveDown = (A, x, y, d) => sheer((c) => { armPath(c, A.slice(1), 22, 16, 2); c.fill(); thDown(c, x, y, d); c.fill(); mitDown(c, x, y, d); c.fill(); c.lineWidth = 4; c.strokeStyle = c.fillStyle; c.stroke(); }); /* 二の腕から指先まで。指先は少しゆったり */
-  arm(RA, 21, 14); handDown(160, -90, 1); gloveDown(RA, 160, -90, 1); /* 画面の右の腕はおろしたまま（肩から下ろす） */
-  if (!rubbing) { arm(LA, 21, 14); handDown(-160, -90, -1); gloveDown(LA, -160, -90, -1); }
+  SKN = skinG(120, 200); arm(RA, 21, 14); handDown(160, -90, 1); gloveDown(RA, 160, -90, 1); SKN = null; /* 画面の右の腕はおろしたまま（肩から下ろす） */
+  if (!rubbing) { SKN = skinG(-200, -120); arm(LA, 21, 14); handDown(-160, -90, -1); gloveDown(LA, -160, -90, -1); SKN = null; }
   /* ---- 食道と胃袋（透けたときだけ。胃袋そのものは透けない） ---- */
   if (xr > 0.02) { g.save(); const AL = Math.min(1, xr * 1.25); g.globalAlpha = AL;
     const ST0 = "#F9A8BC", ST1 = "#E2678A", STL = "#B8456A";
@@ -118776,22 +118870,31 @@ function pfGoddessBelly(g, o) { const P = o.pal, xr = Math.max(0, Math.min(1, o.
     const tube = (x0, y0, x1, y1, w, cxp) => { g.lineCap = "round"; g.strokeStyle = STL; g.lineWidth = w + 5; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cxp, (y0 + y1) / 2, x1, y1); g.stroke(); g.strokeStyle = ST0; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cxp, (y0 + y1) / 2, x1, y1); g.stroke(); st("rgba(255,255,255,0.55)", 3, () => { g.moveTo(x0 - w * 0.22, y0); g.quadraticCurveTo(cxp - w * 0.22, (y0 + y1) / 2, x1 - w * 0.22, y1); }); };
     tube(0, -510, IN[0], IN[1] + 12, 20, -24); /* 食道：首から下りてくる管 */
     if (sh % 4 === 3) tube(OUT[0] + 4, OUT[1], OUT[0] - 4, OUT[1] + 64, 16, OUT[0] - 34); else tube(OUT[0], OUT[1], OUT[0] + 6, OUT[1] + 70, 16, OUT[0] - 30); /* 下の端から出る短い管 */
-    if (o.inside != null) { pfStomachInside(g, shape, pts, o.inside | 0, o.seed || 1, AL, o.t || 0, o.fullVar | 0); g.strokeStyle = STL; g.lineWidth = 6.5; g.lineJoin = "round"; shape(); g.stroke(); g.restore(); if (txt) {} return; } /* 2026-12-22 超低確率：胃袋の中が見える */
+    const OV = (o.inside | 0) === 5 && o.inside != null; /* 2026-12-23 定員オーバー：胃袋がぱんぱんにふくらみ、どくろが壁を内から押してでこぼこ。食道にまでどくろが詰まる */
+    if (OV) { const wob = Math.sin((o.t || 0) * 7) * 0.012; for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i], an = Math.atan2(y - cy, x - cx), k = 1.11 + wob + 0.045 * Math.max(0, Math.sin(an * 7 + 1.3)) + 0.03 * Math.max(0, Math.sin(an * 11 + 0.4)); pts[i] = [cx + (x - cx) * k, cy + (y - cy) * k]; } }
+    if (o.inside != null) { pfStomachInside(g, shape, pts, o.inside | 0, o.seed || 1, AL, o.t || 0, o.fullVar | 0);
+      if (OV && false) { let sd2 = (o.seed || 1) * 7 + 3; /* 2026-12-23 Aki「食道には骸骨おかないで」→ 描かない */ const r2 = () => { sd2 = (sd2 * 9301 + 49297) % 233280; return sd2 / 233280; };
+        for (let i = 0; i < 5; i++) { const u = 0.6 + i * 0.09, x = (1 - u) * (1 - u) * 0 + 2 * (1 - u) * u * -24 + u * u * IN[0], y = (1 - u) * (1 - u) * -510 + 2 * (1 - u) * u * ((-510 + IN[1] + 12) / 2) + u * u * (IN[1] + 12); pfStomachSkull(g, x + (r2() - 0.5) * 4, y, 10.5, (r2() - 0.5) * 1.2, (r2() * 12) | 0, { flip: r2() < 0.5 }); } /* 食道に詰まったどくろ */
+        g.lineCap = "round"; g.strokeStyle = "rgba(240,150,175,0.42)"; g.lineWidth = 24; g.beginPath(); g.moveTo(0, -470); g.quadraticCurveTo(-24, (-510 + IN[1] + 12) / 2, IN[0], IN[1] + 12); g.stroke(); /* 管の壁ごしに見える */
+        g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 3.2; [[-0.4, 1], [0.5, 1], [2.3, 0.9], [3.4, 1]].forEach(([an, m]) => { const R0 = 150 * m; for (let j = -1; j <= 1; j++) { const a2 = an + j * 0.13, x0 = cx + Math.cos(a2) * R0, y0 = cy + Math.sin(a2) * R0 * 0.78; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a2) * 16, y0 + Math.sin(a2) * 12); g.stroke(); } }); /* ぎちぎちに張った印（外向きの短い線。交わらない） */
+        g.save(); shape(); g.clip(); const hl = g.createLinearGradient(cx - 120, cy - 120, cx + 40, cy + 20); hl.addColorStop(0, "rgba(255,255,255,0.5)"); hl.addColorStop(0.4, "rgba(255,255,255,0)"); g.fillStyle = hl; g.fillRect(cx - 220, cy - 220, 440, 440); g.restore(); } /* 張りつめた壁のつや */ g.strokeStyle = STL; g.lineWidth = 6.5; g.lineJoin = "round"; shape(); g.stroke(); g.restore(); if (txt) {} return; } /* 2026-12-22 超低確率：胃袋の中が見える */
     const sg = g.createRadialGradient(cx - 50, cy - 50, 10, cx, cy, 210); sg.addColorStop(0, ST0); sg.addColorStop(1, ST1); g.fillStyle = sg; shape(); g.fill();
     if (o.col && bt >= 0) { g.save(); shape(); g.clip(); B.forEach((b) => { if (b.m < 2) return; const bx = cx + Math.cos(b.a) * 120, by = cy + Math.sin(b.a) * 90, cg = g.createRadialGradient(bx, by, 4, bx, by, 80); cg.addColorStop(0, o.col); cg.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = AL * Math.min(0.28, b.m / 90); g.fillStyle = cg; g.fillRect(bx - 90, by - 90, 180, 180); }); g.restore(); g.globalAlpha = AL; } /* 呑んだキャラの色が少しにじむ */
     g.strokeStyle = STL; g.lineWidth = 6.5; g.lineJoin = "round"; shape(); g.stroke(); /* 輪郭を太く（強調） */
     g.save(); shape(); g.clip(); st("rgba(184,69,106,0.35)", 3, () => { [0.62, 0.42].forEach((r) => { g.moveTo(cx - 90 * r, cy + 50 * r); g.quadraticCurveTo(cx + 10, cy + 90 * r + 10, cx + 110 * r, cy + 20 * r); }); }); g.restore(); /* 胃のしわ（ゆるい弧を2本） */
     const HL = sh % 4 === 3 ? [45, -144] : bean(-Math.PI / 2 - 0.25).map((v, i) => v + (i ? 34 : 18)); g.fillStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.ellipse(HL[0], HL[1], 30, 13, -0.4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(HL[0] + 34, HL[1] - 8, 5, 0, Math.PI * 2); g.fill(); /* つや（形ごとに袋の内側の左上） */
-    if (bt >= 0) B.forEach((b, i) => { if (b.m < 14) return; const bx = cx + Math.cos(b.a) * 150, by = cy + Math.sin(b.a) * 110; st("rgba(255,255,255,0.9)", 3, () => { [-0.4, 0, 0.4].forEach((da) => { const a = b.a + da; g.moveTo(bx + Math.cos(a) * 14, by + Math.sin(a) * 14); g.lineTo(bx + Math.cos(a) * 30, by + Math.sin(a) * 30); }); }); if (!txt) txt = [cx - 30, cy - 82, i ? "じたばた" : "ぼこっ"]; }); /* 衝撃の短い線（交わらない） */
+    if (bt >= 0) B.forEach((b, i) => { if (b.m < 14) return; const bx = cx + Math.cos(b.a) * 150, by = cy + Math.sin(b.a) * 110; st("rgba(255,255,255,0.9)", 3, () => { [-0.4, 0, 0.4].forEach((da) => { const a = b.a + da; g.moveTo(bx + Math.cos(a) * 14, by + Math.sin(a) * 14); g.lineTo(bx + Math.cos(a) * 30, by + Math.sin(a) * 30); }); }); if (!txt) txt = [cx, SH.reduce((m, q) => Math.max(m, q[1]), -1e9) - 26, i ? "じたばた" : "ぼこっ", 1] /* 2026-12-23 Aki「じたばたの表示場所がおかしいし見切れている」→ 胃袋の下の中央（胃の輪郭の一番下から少し上、中央そろえ） */; /* 2026-12-23 Aki「せりふと じたばた とかが重なっている」→ 胃の左下に（セリフの吹き出しは右上） */ }); /* 衝撃の短い線（交わらない） */
     g.restore(); }
   /* ---- さする腕（胃袋より前） ---- */
   if (rubbing) { const ex = -156, ey = -262, wx = -40 + (-160 + 40) * (1 - k) + 16 * Math.cos(ph) * k, wy = -170 + (-84 + 170) * (1 - k) + 8 * Math.sin(ph) * k;
-    arm([[-158, -446], [-164, -360], [ex, ey]], 21, 18); g.fillStyle = P.sk0; g.beginPath(); g.arc(ex, ey, 18, 0, Math.PI * 2); g.fill(); /* ひじ */
-    arm([[ex, ey], [(ex + wx) / 2, (ey + wy) / 2 + 10 * k], [wx, wy]], 17, 14);
-    if (k > 0.6) handOn(wx + 2, wy, 1.05); else handDown(wx, wy - 4, -1);
-    { const A1 = [[-164, -360], [ex, ey]], A2 = [[ex, ey], [(ex + wx) / 2, (ey + wy) / 2 + 10 * k], [wx, wy]]; sheer((c) => { armPath(c, A1, 22, 20, 2); c.fill(); armPath(c, A2, 19, 16, 2); c.fill(); c.beginPath(); c.arc(ex, ey, 20, 0, Math.PI * 2); c.fill(); if (k > 0.6) { thOn(c, wx + 2, wy, 1.05); c.fill(); mitOn(c, wx + 2, wy, 1.05); c.fill(); c.lineWidth = 4; c.strokeStyle = c.fillStyle; c.stroke(); } else { thDown(c, wx, wy - 4, -1); c.fill(); mitDown(c, wx, wy - 4, -1); c.fill(); } }); }
+    SKN = skinG(-190, 60); const hx = k > 0.6 ? wx + 16 : wx, hy = k > 0.6 ? wy : wy + 10; /* 前腕は手の中（手の甲の下）まで伸ばす */
+    arm([[-158, -446], [-164, -360], [ex, ey]], 21, 18); g.fillStyle = SKN; g.beginPath(); g.arc(ex, ey, 18, 0, Math.PI * 2); g.fill(); /* ひじ */
+    arm([[ex, ey], [(ex + wx) / 2, (ey + wy) / 2 + 10 * k], [wx, wy], [hx, hy]], 17, 13); g.beginPath(); g.arc(hx, hy, 13, 0, Math.PI * 2); g.fill(); /* 手首の先は丸く */
+    if (k > 0.6) handOn(wx + 2, wy, 1.05); else handDown(wx, wy - 4, -1); SKN = null;
+    { const A1 = [[-164, -360], [ex, ey]], A2 = [[ex, ey], [(ex + wx) / 2, (ey + wy) / 2 + 10 * k], [wx, wy], [hx, hy]]; sheer((c) => { armPath(c, A1, 22, 20, 2); c.fill(); armPath(c, A2, 19, 15, 2); c.fill(); c.beginPath(); c.arc(ex, ey, 20, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(hx, hy, 15, 0, Math.PI * 2); c.fill(); if (k > 0.6) { thOn(c, wx + 2, wy, 1.05); c.fill(); mitOn(c, wx + 2, wy, 1.05); c.fill(); c.lineWidth = 4; c.strokeStyle = c.fillStyle; c.stroke(); } else { thDown(c, wx, wy - 4, -1); c.fill(); mitDown(c, wx, wy - 4, -1); c.fill(); } }); }
     if (o.sfx) txt = [wx + 70, wy - 40, "さすさす"]; }
-  if (txt) { g.font = "bold 30px sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(60,40,80,0.9)"; g.strokeText(txt[2], txt[0], txt[1]); g.fillStyle = "#FFFFFF"; g.fillText(txt[2], txt[0], txt[1]); }
+  if (txt && o.bumpTxt !== undefined && txt[2] !== "さすさす") { o.bumpTxt = txt[2]; txt = null; } /* 2026-12-23 Aki「じたばたは胃袋の外・下中央・下端」→ 文字だけ呼び出し側（画面の座標）で描く */
+  if (txt) { g.save(); if (txt[3]) g.textAlign = "center"; g.font = "bold 30px sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(60,40,80,0.9)"; g.strokeText(txt[2], txt[0], txt[1]); g.fillStyle = "#FFFFFF"; g.fillText(txt[2], txt[0], txt[1]); g.restore(); }
 }
 
 /* 2026-12-22 胃袋の中（Aki「超低確率でげっぷの後に胃袋の中が見える。女神キャラによって、完全に消化されたきれいな胃袋 ⇒ 骨が1個（頭蓋骨を強調）⇒ 骨が少なめ（数人捕食描写）⇒ ほどほど ⇒ 大量 ⇒ 満杯。胃液は3分の1くらい。純真そうなキャラほど骨が多い。頭蓋骨を多めに書くとスリルが出る」）
@@ -118823,22 +118926,23 @@ function pfStomachSkull(g, x, y, r, ang, v, op) { v = v || 0; op = op || {}; con
   else if (ac === 4) { const mg = g.createLinearGradient(0, -r * 1.2, 0, -r * 0.3); mg.addColorStop(0, "#C9B48C"); mg.addColorStop(1, "#8A7656"); g.fillStyle = mg; g.beginPath(); g.moveTo(-r * 1.02, -r * 0.42); g.bezierCurveTo(-r * 1.0, -r * 1.2, r * 1.0, -r * 1.2, r * 1.02, -r * 0.42); g.closePath(); g.fill(); g.fillStyle = "#F1EAD8"; [-1, 1].forEach((d) => { g.beginPath(); g.moveTo(d * r * 0.86, -r * 0.7); g.bezierCurveTo(d * r * 1.4, -r * 0.8, d * r * 1.5, -r * 1.3, d * r * 1.3, -r * 1.6); g.bezierCurveTo(d * r * 1.24, -r * 1.24, d * r * 1.04, -r * 1.0, d * r * 0.8, -r * 0.92); g.closePath(); g.fill(); }); } /* 角のかぶと */
   else if (ac === 5) { g.fillStyle = "#8884A2"; g.beginPath(); g.moveTo(-r * 1.05, -r * 0.2); g.bezierCurveTo(-r * 0.9, -r * 1.2, r * 0.9, -r * 1.2, r * 1.05, -r * 0.2); g.bezierCurveTo(r * 0.7, -r * 0.84, -r * 0.7, -r * 0.84, -r * 1.05, -r * 0.2); g.closePath(); g.fill(); } /* フード（前のふち） */
   g.restore(); }
-function pfStomachInside(g, shape, pts, stage, seed, AL, t, fv) { /* fv：満杯の2種（0＝後ろ向きのどくろも混じる並び、1＝後ろ向きなしの並び）。2026-12-22 Aki「満杯はどっちも保存して」 */ stage = [0, 2, 4, 6, 5][Math.max(0, Math.min(4, stage | 0))]; /* 2026-12-22 Aki「すっかり消化⇒少し⇒ほどほど（今のたくさん）⇒たくさん（満杯と今のたくさんの中間）⇒満杯（いまのまま）」：5段（0〜4）。中の番号 6 が新しい「たくさん」 */ let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+function pfStomachInside(g, shape, pts, stage, seed, AL, t, fv) { /* fv：満杯の2種（0＝後ろ向きのどくろも混じる並び、1＝後ろ向きなしの並び）。2026-12-22 Aki「満杯はどっちも保存して」 */ stage = [0, 2, 4, 6, 5, 7][Math.max(0, Math.min(5, stage | 0))]; /* 2026-12-23 Aki「これでもかというぎちぎちの定員オーバーの胃袋」：5＝定員オーバー（中の番号 7） */ /* 2026-12-22 Aki「すっかり消化⇒少し⇒ほどほど（今のたくさん）⇒たくさん（満杯と今のたくさんの中間）⇒満杯（いまのまま）」：5段（0〜4）。中の番号 6 が新しい「たくさん」 */ let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
   const Z = Math.min(1, (x1 - x0) / 266); /* 胃を小さくしたぶん、中身も小さく（満杯にぎっしり入るように） */
   let sd = seed * 9301 + 49297; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
   /* 透けた胃の壁（中が見える） */
   const wg = g.createRadialGradient((x0 + x1) / 2 - 40, (y0 + y1) / 2 - 40, 10, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.7); wg.addColorStop(0, "rgba(255,190,205,0.42)"); wg.addColorStop(1, "rgba(214,92,126,0.62)"); g.fillStyle = wg; shape(); g.fill();
   g.save(); shape(); g.clip(); const rim = g.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.25, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.62); rim.addColorStop(0, "rgba(120,30,60,0)"); rim.addColorStop(1, "rgba(150,40,80,0.45)"); g.fillStyle = rim; g.fillRect(x0 - 20, y0 - 20, x1 - x0 + 40, y1 - y0 + 40); /* 内側のふち */
-  const H = y1 - y0, FL = stage === 5 ? 1.04 : stage === 6 ? 0.7 : 0.36, fy = y1 - H * FL + Math.sin(t * 2) * 2; /* 胃液：ふだん約3分の1、たくさんは7割、満杯は全部（2026-12-22 Aki） */ /* 胃液：下から約3分の1 */
+  const H = y1 - y0, FL = stage === 7 ? 1.04 /* 2026-12-23 Aki「胃液は１００パーセントに」 */ : stage === 5 ? 1.04 : /* 定員オーバーは胃液の入るすき間もない（底に少しだけ） */ stage === 6 ? 0.7 : stage === 2 ? 0.3 : stage === 4 ? 0.7 : 0.36, fy = y1 - H * FL /* 2026-12-23 Aki「少し（３割胃液）とほどほど（７割胃液）」 */ + Math.sin(t * 2) * 2; /* 胃液：ふだん約3分の1、たくさんは7割、満杯は全部（2026-12-22 Aki） */ /* 胃液：下から約3分の1 */
   /* 骨の山：段階ごとの数（頭蓋骨を多めに） */
-  const SI = stage, N = [[0, 0], [1, 0], [2, 2], [3, 5], [6, 11], [34, 0], [0, 10]][SI] /* 2026-12-22 Aki「満杯はむしろどくろだけ。隙間に装飾が見えるくらい」：満杯は頭蓋骨だけ（34）。骨はなし、持ち物は頭蓋骨の後ろにのぞく */ /* 2026-12-22 どくろの数はそのまま、骨を少し減らす */, NI = [0, 1, 3, 5, 8, 12, 10][SI] /* 装備品・持ち物の数 */, top = [y1, fy - 8, fy - 14, fy - 30, y1 - H * 0.58, y1 - H * 0.95, y1 - H * 0.95][SI];
+  const SI = stage, N = [[0, 0], [1, 0], [2, 2], [3, 5], [6, 11], [34, 0], [0, 10], [60, 0]][SI] /* 2026-12-22 Aki「満杯はむしろどくろだけ。隙間に装飾が見えるくらい」：満杯は頭蓋骨だけ（34）。骨はなし、持ち物は頭蓋骨の後ろにのぞく */ /* 2026-12-22 どくろの数はそのまま、骨を少し減らす */, NI = [0, 1, 3, 5, 8, 12, 10, 3][SI] /* 装備品・持ち物の数 */, top = [y1, fy - 8, fy - 14, fy - 30, y1 - H * 0.58, y1 - H * 0.95, y1 - H * 0.95, y0][SI];
   const TF = g.getTransform(), inP = (x, y) => { const q = TF.transformPoint(new DOMPoint(x, y)); return g.isPointInPath(q.x, q.y); }, inside = (x, y, m) => { shape(); return inP(x, y) && inP(x - m, y) && inP(x + m, y) && inP(x, y - m) && inP(x, y + m); }; /* isPointInPath は画面の座標で聞く */
   const segs = [], cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); };
-  const bones = []; let tries = 0; while (bones.length < N[1] && tries < 4000) { tries++; const len = (32 + rnd() * 58) * Z, ang = (rnd() - 0.5) * (stage >= 4 ? 0.7 : 1.0), x = x0 + 30 + rnd() * (x1 - x0 - 60), y = top + rnd() * (y1 - top - 14), dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2, a = [x - dx, y - dy], b = [x + dx, y + dy];
+  const DEN = stage === 2 || stage === 4; /* 2026-12-23 Aki「胃液の部分に限り、定員オーバーのどくろの密度にして」：少し・ほどほどは胃液の中だけ小さいどくろでぎっしり（骨は入れない） */
+  const bones = []; let tries = 0; while (!DEN && bones.length < N[1] && tries < 4000) { tries++; const len = (32 + rnd() * 58) * Z, ang = (rnd() - 0.5) * (stage >= 4 ? 0.7 : 1.0), x = x0 + 30 + rnd() * (x1 - x0 - 60), y = top + rnd() * (y1 - top - 14), dx = Math.cos(ang) * len / 2, dy = Math.sin(ang) * len / 2, a = [x - dx, y - dy], b = [x + dx, y + dy];
     if (!inside(a[0], a[1], 10 * Z) || !inside(b[0], b[1], 10 * Z)) continue; if (segs.some(([c, d]) => cross(a, b, c, d))) continue; segs.push([a, b]); bones.push([x, y, len, ang, (7 + rnd() * 5) * Z, rnd() < 0.25]); } /* 長さ・太さ・欠けた骨もばらばら */ /* 骨は × に交わらない */
   const skulls = []; tries = 0;
-  if (stage === 5 || stage === 6) { const rr = 16 * Z / 0.59, sp = rr * (stage === 6 ? 1.85 : 1.32); /* 2026-12-22 Aki「たくさんはぎちぎちでないが全部うまるように」：たくさん（6）は間をあけて上まで並べる */ for (let row = 0, yy = y1 - rr * 0.5; yy > y0 + rr * 0.3; row++, yy -= sp * 0.86) for (let xx = x0 + (row % 2 ? sp / 2 : 0); xx < x1; xx += sp) { const jx = xx + (rnd() - 0.5) * sp * (stage === 6 ? 0.4 : 0.3), jy = yy + (rnd() - 0.5) * sp * (stage === 6 ? 0.4 : 0.3), r = rr * (0.8 + rnd() * 0.45); if (!inside(jx, jy, r * 0.45)) continue; const q = rnd(), an = q < 0.6 ? (rnd() - 0.5) * 1.2 : q < 0.85 ? (rnd() < 0.5 ? -1 : 1) * (1.2 + rnd() * 0.6) : Math.PI + (rnd() - 0.5) * 1.0; skulls.push([jx, jy, r, an, rnd() < 0.65 ? (rnd() * 12) | 0 : (rnd() * 72) | 0, { flip: rnd() < 0.5, back: fv === 1 ? false : rnd() < 0.1, chip: rnd() < 0.25 ? rnd() * Math.PI * 2 : null }]); } } /* かぶり物は少なめにして、どくろだと分かるように */ /* 2026-12-22 Aki「満杯が隙間空いてる」：満杯は格子にすき間なく並べる（少しずらす・重ねる） */
-  while (stage !== 5 && stage !== 6 && skulls.length < N[0] && tries < 14000) { tries++; const r = stage === 1 ? 27 : (17 + rnd() * 13) * Z, /* 骨が1つの段は頭蓋骨を大きく（強調） */ x = x0 + 40 + rnd() * (x1 - x0 - 80), y = stage === 1 ? fy - 4 : stage === 6 ? y1 - 12 - Math.pow(rnd(), 1.3) * (y1 - top - 12) : Math.max(top, fy - H * 0.5) + rnd() * (y1 - Math.max(top, fy - H * 0.5) - 20); if (!inside(x, y, stage >= 5 ? r * 0.6 : r + 6)) continue; if (skulls.some(([sx, sy, sr]) => Math.hypot(sx - x, sy - y) < (sr + r) * (stage >= 5 ? 0.72 : 1) + (stage >= 5 ? 0 : 4))) continue; /* 満杯は少し重ねてぎっしり */ const q = rnd(), an = q < 0.6 ? (rnd() - 0.5) * 1.2 : q < 0.85 ? (rnd() < 0.5 ? -1 : 1) * (1.2 + rnd() * 0.6) : Math.PI + (rnd() - 0.5) * 1.0; skulls.push([x, y, r, stage === 1 ? -0.2 : an, (rnd() * 72) | 0, { flip: rnd() < 0.5, back: stage > 1 && rnd() < 0.16, chip: stage > 1 && rnd() < 0.3 ? rnd() * Math.PI * 2 : null }]); } /* 形・大きさ・向き（横倒し・逆さま・後ろ向き）・欠けはばらばら */
+  if (stage === 5 || stage === 6 || stage === 7 || DEN) { const rr = 16 * Z / 0.59 * (stage === 7 || DEN ? 0.6 : 1), sp = rr * (stage === 6 ? 1.85 : stage === 7 || DEN ? 1.05 : 1.32), yTop = DEN ? fy + rr * 0.25 : y0 + rr * 0.3; /* 2026-12-23 Aki「大きいどくろはそんなに満杯だとそんなに怖くない」→ 定員オーバーは小さいどくろを数でぎちぎちに */ /* 定員オーバー（7）は重なるほど詰める */ /* 2026-12-22 Aki「たくさんはぎちぎちでないが全部うまるように」：たくさん（6）は間をあけて上まで並べる */ for (let row = 0, yy = y1 - rr * 0.5; yy > yTop; row++, yy -= sp * 0.86) for (let xx = x0 + (row % 2 ? sp / 2 : 0); xx < x1; xx += sp) { const jx = xx + (rnd() - 0.5) * sp * (stage === 6 ? 0.4 : 0.3), jy = yy + (rnd() - 0.5) * sp * (stage === 6 ? 0.4 : 0.3), r = rr * (0.8 + rnd() * 0.45); if (!inside(jx, jy, stage === 7 || DEN ? r * 0.12 : r * 0.45) || (DEN && jy < fy + r * 0.1)) continue; const q = rnd(), an = q < 0.6 ? (rnd() - 0.5) * 1.2 : q < 0.85 ? (rnd() < 0.5 ? -1 : 1) * (1.2 + rnd() * 0.6) : Math.PI + (rnd() - 0.5) * 1.0; skulls.push([jx, jy, r, an, rnd() < 0.65 ? (rnd() * 12) | 0 : (rnd() * 72) | 0, { flip: rnd() < 0.5, back: fv === 1 ? false : rnd() < 0.1, chip: rnd() < 0.25 ? rnd() * Math.PI * 2 : null }]); } } /* かぶり物は少なめにして、どくろだと分かるように */ /* 2026-12-22 Aki「満杯が隙間空いてる」：満杯は格子にすき間なく並べる（少しずらす・重ねる） */
+  while (!DEN && stage !== 5 && stage !== 6 && stage !== 7 && skulls.length < N[0] && tries < 14000) { tries++; const r = stage === 1 ? 27 : (17 + rnd() * 13) * Z, /* 骨が1つの段は頭蓋骨を大きく（強調） */ x = x0 + 40 + rnd() * (x1 - x0 - 80), y = stage === 1 ? fy - 4 : stage === 6 ? y1 - 12 - Math.pow(rnd(), 1.3) * (y1 - top - 12) : Math.max(top, fy - H * 0.5) + rnd() * (y1 - Math.max(top, fy - H * 0.5) - 20); if (!inside(x, y, stage >= 5 ? r * 0.6 : r + 6)) continue; if (skulls.some(([sx, sy, sr]) => Math.hypot(sx - x, sy - y) < (sr + r) * (stage >= 5 ? 0.72 : 1) + (stage >= 5 ? 0 : 4))) continue; /* 満杯は少し重ねてぎっしり */ const q = rnd(), an = q < 0.6 ? (rnd() - 0.5) * 1.2 : q < 0.85 ? (rnd() < 0.5 ? -1 : 1) * (1.2 + rnd() * 0.6) : Math.PI + (rnd() - 0.5) * 1.0; skulls.push([x, y, r, stage === 1 ? -0.2 : an, (rnd() * 72) | 0, { flip: rnd() < 0.5, back: stage > 1 && rnd() < 0.16, chip: stage > 1 && rnd() < 0.3 ? rnd() * Math.PI * 2 : null }]); } /* 形・大きさ・向き（横倒し・逆さま・後ろ向き）・欠けはばらばら */
   bones.sort((p, q) => p[1] - q[1]).forEach(([x, y, len, ang, r, b]) => pfBoneShape(g, x, y, len, ang, r, b));
   /* 2026-12-22 Aki「骨を少し減らして装備品や持ち物」：冒険者の名残り。細長い物（刀・短刀・杖・弓）は骨と × に交わらないように置く */
   const KINDS = ["sword", "shield", "potion", "coins", "ring", "staff", "pouch", "book", "dagger", "bow", "boot", "helmet", "amulet", "key"], LONG = { sword: 92, dagger: 56, staff: 118, bow: 96 };
@@ -120573,39 +120677,57 @@ function pfPlanPisces(idx, nAll, rng) {
 }
 
 /* ---------- 生身の女神（2026-12-22 Aki「とりあえず暫定でこっそりアクションの一番下にすごい狭い足場ステージ（足場練習モード）にランダム女神を実装して」）----------
-  顔は Aki が選んだもの（番号・名前・髪・目・目隠し・飾り・口・そのほか）。色は12星座の色（HA_COL）。女神そのものは変えない。
+  顔は Aki が選んだもの（番号・名前・髪・目・目隠し・飾り・口・そのほか）。2026-12-23 お姫様らしい顔 109〜124（121 の閉じ目をのぞく15種）を足した。色は12星座の色（HA_COL）。女神そのものは変えない。
   吸う周期（仮）：予兆 0.9秒（花びらが口へ流れる）→ 吸う 1.6秒 → 休み 1.8秒。吸うたびに口と判定が +6%（上限 1.6倍。旗からやり直すと元に戻る）。
   吸う力（仮）：範囲 400、近いほど強い（いちばん近くで 250。歩き 170 なので、近いと逃げられない）。口に入ると（半径 44）飲みこまれる。
   飲みこむ流れ（Aki の決めた順）：吸う → 味のマーク → ごくん → この顔（6割。勝ち誇る・満足げ・どや顔・加虐的。4割は顔を変えない）→ ときどきセリフ（4割）→ ふつうの顔 → けぷっ（25%）→ 旗からやり直し */
-const GDL_FACES = [[2, "姫・姫カット", 1, 2, 0, 7, "smile", {}], [3, "お嬢さま・縦ロール", 2, 3, 0, 3, "smirk", {}], [9, "姫・ツインテール", 8, 2, 0, 3, "open", {}], [12, "姫・ボブ", 7, 1, 0, 5, "smile", {}], [25, "ヴェール・ロング", 0, 0, 1, 0, "smile", {}], [37, "見下す女王・ロング", 0, 12, 0, 0, "smirk", {"lip": "dark", "mouthIn": "wide"}], [40, "光のない目・ボブ", 7, 14, 0, 5, "smile", {"mouthIn": "wide"}], [41, "細目の笑み→見ひらく・三つ編み", 4, 16, 0, 4, "grin", {"mouthIn": "wide"}], [43, "見下すお嬢さま・縦ロール", 2, 12, 0, 3, "smirk", {"lip": "dark", "mouthIn": "lick"}], [46, "光のない目・編みこみ", 9, 14, 0, 0, "small", {"mouthIn": "wide"}], [47, "冷たい見下し・ボブ", 7, 12, 0, 1, "flat", {"lip": "dark"}], [48, "にたぁ・ポニーテール", 5, 16, 0, 5, "grin", {"mouthIn": "lick"}], [49, "純真→豹変・ロング", 0, 17, 0, 0, "smile", {"mouthIn": "wide"}], [50, "にっこり→縦の瞳・ツインテール", 8, 18, 0, 3, "open", {"mouthIn": "lick"}], [51, "純真→豹変・姫カット", 1, 17, 0, 7, "small", {"mouthIn": "wide"}], [52, "片目隠れ・縦の瞳", 0, 15, 6, 1, "smirk", {"mouthIn": "lick"}], [53, "片目隠れ・見下し・ボブ", 7, 12, 6, 5, "flat", {"lip": "dark", "mouthIn": "wide"}], [54, "ヴェール・口もとだけ笑う", 0, 0, 1, 0, "grin", {"lip": "dark", "mouthIn": "lick"}], [55, "目隠し布・舌なめずり", 1, 0, 2, 7, "lick", {"mouthIn": "lick"}], [56, "前髪で目かくし・にたぁ", 7, 0, 3, 5, "grin", {"mouthIn": "wide"}], [57, "前髪の奥で光る目・三つ編み", 4, 0, 3, 4, "smirk", {"glowT": 1, "mouthIn": "lick"}], [58, "ヴェールの奥で光る目", 5, 0, 1, 1, "smirk", {"glowT": 1, "lip": "dark", "mouthIn": "wide"}], [59, "純真→豹変・三つ編み", 4, 17, 0, 2, "small", {"mouthIn": "wide"}], [69, "やさしい童顔・ロング", 0, 22, 0, 2, "smile", {"young": 1}], [70, "にやにや童顔・姫カット", 1, 24, 0, 7, "grin", {"young": 1}], [80, "食べたくてたまらない・ロング", 0, 30, 0, 1, "drool", {}], [81, "食べたくてたまらない・童顔", 7, 30, 0, 5, "lick", {"young": 1}], [85, "うっとり・ロング", 0, 33, 0, 0, "mona", {}], [86, "わくわく・ポニーテール", 5, 34, 0, 1, "open", {"ms": 1.1}], [87, "きょとん・ボブ", 7, 35, 0, 5, "small", {"ms": 0.85}], [88, "ふくれっ面・姫カット", 1, 36, 0, 0, "pout", {"ms": 0.9}], [89, "余裕の微笑み・ロング", 0, 37, 0, 1, "smirk", {}], [90, "小悪魔のウインク・ボブ", 7, 38, 0, 3, "lick", {"ms": 1.1}], [91, "慈悲（やさしく見下ろす）・三つ編み", 4, 39, 0, 4, "smile", {"ms": 0.9}], [92, "はらぺこ（瞳孔が開く）", 0, 40, 0, 2, "drool", {"ms": 1.25}], [93, "好奇心（首かしげ）・ポニーテール", 5, 41, 0, 5, "small", {"ms": 0.9}], [94, "冷静・まとめ髪", 3, 42, 0, 4, "flat", {}], [95, "怒り・姫カット", 1, 43, 0, 0, "frown", {"ms": 1.1}], [96, "狂気の笑み・ボブ", 7, 44, 0, 1, "grin", {"ms": 1.3}], [97, "驚き・ロング", 0, 45, 0, 1, "small", {}], [98, "あらあら（母性）・まとめ髪", 3, 46, 0, 4, "open", {}], [99, "無邪気・童顔・ポニーテール", 5, 47, 0, 5, "open", {"young": 1, "ms": 0.85}], [100, "光輪の瞳（神秘）・ロング", 0, 48, 0, 0, "mona", {}], [101, "オッドアイ・姫カット", 1, 49, 0, 1, "smirk", {}], [102, "魔性の瞳（黒い白目）", 0, 50, 0, 1, "smirk", {"lip": "dark", "ms": 1.2}], [103, "ぽやぽや・編みこみ", 9, 51, 0, 2, "smile", {"ms": 0.9}], [104, "退屈（はぁ）・ボブ", 7, 52, 0, 0, "flat", {}], [105, "目が笑っていない営業スマイル", 3, 53, 0, 4, "open", {}], [106, "慈愛＋光のない目・三つ編み", 4, 54, 0, 2, "smile", {}], [107, "目を開けたままにっこり・ロング", 0, 55, 0, 0, "open", {}], [108, "獲物を待つ（瞳孔が点）・姫カット", 1, 56, 0, 0, "lick", {"ms": 1.2}]];
+/* 2026-12-23 Aki「綴じ目（121）以外全部良い」→ お姫様らしい顔 109〜124（121 を除く15種）を足した（GDL_PRINCESS）。名前に「姫」を入れて、セリフはお嬢さまことば */
+const GDL_FACES = [[2,"姫・姫カット",1,2,0,7,"smile",{}],[3,"お嬢さま・縦ロール",2,3,0,3,"smirk",{}],[9,"姫・ツインテール",8,2,0,3,"open",{}],[12,"姫・ボブ",7,1,0,5,"smile",{}],[25,"ヴェール・ロング",0,0,1,0,"smile",{}],[37,"見下す女王・ロング",0,12,0,0,"smirk",{"lip":"dark","mouthIn":"wide"}],[40,"光のない目・ボブ",7,14,0,5,"smile",{"mouthIn":"wide"}],[41,"細目の笑み→見ひらく・三つ編み",4,16,0,4,"grin",{"mouthIn":"wide"}],[43,"見下すお嬢さま・縦ロール",2,12,0,3,"smirk",{"lip":"dark","mouthIn":"lick"}],[46,"光のない目・編みこみ",9,14,0,0,"small",{"mouthIn":"wide"}],[47,"冷たい見下し・ボブ",7,12,0,1,"flat",{"lip":"dark"}],[48,"にたぁ・ポニーテール",5,16,0,5,"grin",{"mouthIn":"lick"}],[49,"純真→豹変・ロング",0,17,0,0,"smile",{"mouthIn":"wide"}],[50,"にっこり→縦の瞳・ツインテール",8,18,0,3,"open",{"mouthIn":"lick"}],[51,"純真→豹変・姫カット",1,17,0,7,"small",{"mouthIn":"wide"}],[52,"片目隠れ・縦の瞳",0,15,6,1,"smirk",{"mouthIn":"lick"}],[53,"片目隠れ・見下し・ボブ",7,12,6,5,"flat",{"lip":"dark","mouthIn":"wide"}],[54,"ヴェール・口もとだけ笑う",0,0,1,0,"grin",{"lip":"dark","mouthIn":"lick"}],[55,"目隠し布・舌なめずり",1,0,2,7,"lick",{"mouthIn":"lick"}],[56,"前髪で目かくし・にたぁ",7,0,3,5,"grin",{"mouthIn":"wide"}],[57,"前髪の奥で光る目・三つ編み",4,0,3,4,"smirk",{"glowT":1,"mouthIn":"lick"}],[58,"ヴェールの奥で光る目",5,0,1,1,"smirk",{"glowT":1,"lip":"dark","mouthIn":"wide"}],[59,"純真→豹変・三つ編み",4,17,0,2,"small",{"mouthIn":"wide"}],[69,"やさしい童顔・ロング",0,22,0,2,"smile",{"young":1}],[70,"にやにや童顔・姫カット",1,24,0,7,"grin",{"young":1}],[80,"食べたくてたまらない・ロング",0,30,0,1,"drool",{}],[81,"食べたくてたまらない・童顔",7,30,0,5,"lick",{"young":1}],[85,"うっとり・ロング",0,33,0,0,"mona",{}],[86,"わくわく・ポニーテール",5,34,0,1,"open",{"ms":1.1}],[87,"きょとん・ボブ",7,35,0,5,"small",{"ms":0.85}],[88,"ふくれっ面・姫カット",1,36,0,0,"pout",{"ms":0.9}],[89,"余裕の微笑み・ロング",0,37,0,1,"smirk",{}],[90,"小悪魔のウインク・ボブ",7,38,0,3,"lick",{"ms":1.1}],[91,"慈悲（やさしく見下ろす）・三つ編み",4,39,0,4,"smile",{"ms":0.9}],[92,"はらぺこ（瞳孔が開く）",0,40,0,2,"drool",{"ms":1.25}],[93,"好奇心（首かしげ）・ポニーテール",5,41,0,5,"small",{"ms":0.9}],[94,"冷静・まとめ髪",3,42,0,4,"flat",{}],[95,"怒り・姫カット",1,43,0,0,"frown",{"ms":1.1}],[96,"狂気の笑み・ボブ",7,44,0,1,"grin",{"ms":1.3}],[97,"驚き・ロング",0,45,0,1,"small",{}],[98,"あらあら（母性）・まとめ髪",3,46,0,4,"open",{}],[99,"無邪気・童顔・ポニーテール",5,47,0,5,"open",{"young":1,"ms":0.85}],[100,"光輪の瞳（神秘）・ロング",0,48,0,0,"mona",{}],[101,"オッドアイ・姫カット",1,49,0,1,"smirk",{}],[102,"魔性の瞳（黒い白目）",0,50,0,1,"smirk",{"lip":"dark","ms":1.2}],[103,"ぽやぽや・編みこみ",9,51,0,2,"smile",{"ms":0.9}],[104,"退屈（はぁ）・ボブ",7,52,0,0,"flat",{}],[105,"目が笑っていない営業スマイル",3,53,0,4,"open",{}],[106,"慈愛＋光のない目・三つ編み",4,54,0,2,"smile",{}],[107,"目を開けたままにっこり・ロング",0,55,0,0,"open",{}],[108,"獲物を待つ（瞳孔が点）・姫カット",1,56,0,0,"lick",{"ms":1.2}],[109,"きらきらの宝石の瞳・姫",4,62,0,0,"smile",{}],[110,"たれ目・長いまつげの姫",0,63,0,0,"mona",{}],[111,"上品な切れ長の姫",2,64,0,0,"smile",{}],[112,"まんまる大きな瞳の姫",5,65,0,0,"small",{"young":1}],[113,"おだやかな宝石の瞳・姫",1,66,0,0,"smile",{}],[114,"長いまつげ・下まつげの姫",3,67,0,0,"smirk",{}],[115,"あどけない姫・童顔",5,68,0,0,"smile",{"young":1}],[116,"気品のある姫",4,69,0,0,"mona",{}],[117,"少女漫画のお姫様",0,70,0,0,"smile",{}],[118,"凛とした姫",2,71,0,0,"flat",{}],[119,"やさしいたれ目の姫",1,72,0,0,"smile",{}],[120,"華やかな姫",3,73,0,0,"smile",{}],[122,"おっとりした姫",0,75,0,0,"mona",{}],[123,"勝ち気なお嬢",2,76,0,0,"smirk",{}],[124,"清楚な姫",1,77,0,0,"small",{}]];
+const GDL_PRINCESS = [51,52,53,54,55,56,57,58,59,60,61,62,63,64,65]; /* お姫様限定モードで使う顔 */
 const GDL_CRUEL = /残酷|加虐|見下|冷|女王|獲物|光のない|笑っていない|ミステリアス|狂|捕食|狙/;
 /* 2026-12-22 Aki のセリフ（内容は Aki の文のまま。人称と語尾だけ、女神の性格に合わせて変える。女神ごとに割り振らず、毎回ランダム）。
    ① ごくんの直後（この顔のとき）　② 胃で暴れているとき（おなかを手でさすりながら）。
    「残酷なセリフ」（アクションの準備の画面の下のチェック）が OFF のときは、GDL_HARSH に当たるセリフを出さない。
    ⚠️ 写しの直し：「嬲っててさしあげますわ」→「嬲ってさしあげますわ」、「いたぶってしてさしあげますわ」→「いたぶってさしあげますわ」、「便器の中で再開」→「再会」、「あたし口から」→「あたしの口から」。重なっていた行は1つにした */
+const GDL_SHY_ON = 0.45; /* 恥じらい：手が口をおおい終わる点（hm が 1 になる k）。目の切り替えとげっぷ後のセリフはこの瞬間にそろえる */
 const GDL_SAY1 = ["わたくしの胃袋でたーっぷりかわいがってあげますわ。", "わたくしの胃袋でたーっぷりいじめてあげますわ。", "わたくしの胃袋でたーっぷり遊んであげますわ。", "わたくしの胃袋でたーっぷりお仕置きしてあげますわ。", "わたくしの胃袋でたーっぷり罰を与えてあげますわ。", "わたくしの胃袋でたーっぷり身の程を教えてあげますわ。", "わたくしの胃袋でたーっぷり懲らしめてあげますわ。", "わたくしの胃袋でたーっぷり反省させてあげますわ。", "わたくしの胃袋でたーっぷりわからせてあげますわ。", "わたくしの胃袋でたーっぷり教育してあげますわ。", "わたくしの胃袋でたーっぷり思い知らせてあげますわ。", "わたくしの胃袋でたーっぷりお相手してさしあげますわ。", "わたくしの胃袋でたーっぷりご褒美をあげますわ。", "わたくしの胃袋でたーっぷり泣かせてさしあげますわ。", "わたくしの胃袋でたーっぷり苦しめてさしあげますわ。", "わたくしの胃袋でたーっぷりしつけてさしあげますわ。", "わたくしの胃袋でじっくり嬲ってさしあげますわ。", "わたくしの胃袋でじっくり敗北を教えてさしあげますわ。", "わたくしの胃袋で二度と抵抗できなくしてさしあげますわ。", "わたくしの胃袋で二度と逆らえなくしてさしあげますわ。", "わたくしの胃袋で私のものにしてさしあげますわ。", "わたくしの胃袋でたーっぷりいたぶってさしあげますわ。", "わたくしの胃袋で終わりにしてさしあげますわ。", "わたくしの胃袋で身の程を知りなさい。", "わたくしの胃袋で絶望なさい。", "わたくしの胃袋でしつけてあげる。", "わたくしの胃袋で反省なさい。", "わたくしの胃袋で後悔しなさい。", "わたくしのお腹の中でゆっくりしていきなさい。", "わたくしの胃袋で格の違いを教えてあげる。", "わたくしの胃袋で格の違いを見せてあげる。"];
-const GDL_SAY2 = ["１名様冒険の目的地へごあんなーい。", "生まれ変わってもまた私の胃袋にいらっしゃい。", "心配しなくてもお友達も一緒に食べてあげる。", "うんちになっちゃえ！", "うんちになるまで反省しなさい。", "抵抗しても無駄だから諦めてうんちになりなさい。", "食べられちゃったんだから諦めてうんちになりなさい。", "心配しなくても明日の朝になれば外に出してあげる。", "お友達とは便器の中で再会させてあげる。", "暴れなくても明日の朝には出してあげるよ。", "諦めが悪いわね、おとなしく消化されなさいよね。", "もたもたしてるとあたしの口からじゃなくてお尻の穴からでることになるわよ。", "あなたはこれからワタシに生きたまま消化、吸収されて最後にはお尻から捻り出されちゃう運命よ♪", "ざーこ。もう出られないぞー！", "身の程を知りなさい", "跡形もなく消化してあげる。", "おなかの中でたっぷり悲鳴を聞かせてね。", "抵抗しても無駄よ。", "暴れても無駄だよ。", "後悔しても遅いわよ。", "悲鳴を聞かせてちょうだい。", "ちょっとは楽しませてね", "覚悟しなさい。", "どこまで楽しめるかしら？", "胃袋に入ったら最後お尻から捻り出される運命しかないんだよ"];
-const GDL_HARSH = /うんち|お尻|便器|悲鳴|絶望|苦しめ|嬲|いたぶ|消化|吸収|終わりに|二度と|ざーこ|泣かせ|跡形|捻り出|罰|懲らしめ|思い知ら|わからせ|いじめ|敗北/;
+const GDL_SAY2 = ["１名様冒険の目的地へごあんなーい。", "生まれ変わってもまた私の胃袋にいらっしゃい。", "心配しなくてもお友達も一緒に食べてあげる。", "うんちになっちゃえ！", "うんちになるまで反省しなさい。", "抵抗しても無駄だから諦めてうんちになりなさい。", "食べられちゃったんだから諦めてうんちになりなさい。", "心配しなくても明日の朝になれば外に出してあげる。", "お友達とは便器の中で再会させてあげる。", "暴れなくても明日の朝には出してあげるよ。", "諦めが悪いわね、おとなしく消化されなさいよね。", "もたもたしてるとあたしの口からじゃなくてお尻の穴からでることになるわよ。", "あなたはこれからワタシに生きたまま消化、吸収されて最後にはお尻から捻り出されちゃう運命よ♪", "ざーこ。もう出られないぞー！", "身の程を知りなさい", "跡形もなく消化してあげる。", "おなかの中でたっぷり悲鳴を聞かせてね。", "抵抗しても無駄よ。", "暴れても無駄だよ。", "後悔しても遅いわよ。", "悲鳴を聞かせてちょうだい。", "ちょっとは楽しませてね", "覚悟しなさい。", "どこまで楽しめるかしら？", "胃袋に入ったら最後お尻から捻り出される運命しかないんだよ", "ほらほら、もっと頑張ってみなさいよ！"]; /* 2026-12-23 Aki「終わった後に『ほらほら、もっと頑張ってみなさいな』は不自然」→ 胃で暴れている間のセリフへ移した */
+/* 2026-12-23 Aki のセリフ（続き）。人称と語尾は女神の性格に合わせて gdlSay でそろえる。
+   ③ げっぷのあと（げっぷ・恥じらいの直後）　④ 胃袋の中のあと（胃袋の中を見せた直後）　⑤ 胃袋の中で、まれに（15%・仮）　⑥ 胃で暴れている間の、呑まれた人の悲鳴（吹き出しなし。胃のあちこちに出る）
+   写しの直し：「私の胃袋にに」→「私の胃袋に」 */
+const GDL_SAY3 = ["ごちそうさま。", "他愛もない。", "あら、はしたない。", "もう動きを感じませんね。", "大したことないじゃない。", "えっ、それで終わり？", "思ったより弱かったわね。", "なーんだ、こんなもの？", "期待外れもいいところね。", "口ほどにもないじゃない。", "あれ？ もうおしまい？", "これっぽっちも楽しめなかったわ。", "拍子抜けしちゃった。", "それで私の胃袋に勝つ気だったの？", "ちょっとはやると思ったのに。", "見掛け倒しだったみたいね。", "ざーこ♡", "よっわーい！", "あははっ、情けなーい！", "ぷっ、かっこ悪ーい！", "あはっ、弱すぎてびっくりしちゃった！", "あなたって、ほんとにかわいそうなくらい弱いのね。"];
+const GDL_SAY4 = ["ねえねえ、今どんな気持ち？", "あれれー？ 元気なくなっちゃった？", "もう少し楽しませてくれると思ったのに。", "あたしの胃袋、まだ全然本気じゃなかったんだけど？", "これで終わりなんて、つまんないわね。", "あらあら、ずいぶん静かになっちゃった。", "もう終わり？ つまんないの。", "あたしに挑むには百年早かったわね。", "もう降参？ 根性ないのね。", "あら、さっきの威勢はどうしたの？", "負けた人はおとなしくしてなさい。", "はい、あたしの胃袋の勝ち！", "ふふん、当然の結果ね！", "これに懲りたら逆らわないことね。", "もう二度とあたしに逆らおうなんて思わないでね。", "もうちょっと頑張れると思ってたのになー。", "あたしの勝ちでいいわよね？ 反論なんてないでしょ？", "はいはい、あなたはよく頑張りました。えらいえらい！"];
+const GDL_SAY5 = ["みんなわたしのくさいうんちになるために生まれてきたなんて哀れね♪", "あなたたちはみんな、わたしのくさいうんちになるのがお似合いね　感謝しなさい♪", "最後はみんなお尻の穴から捻りだされるだけのくさーいうんちになっちゃうんですよ♪", "不届きな連中はみんなまとめてお尻の穴から捻りだしてあげます　ありがたく思いなさい♪"]; /* 2026-12-23 Aki：胃袋の中パートの隠しセリフ ランダム4選（差し替え）。胃袋の中パートがなければ出ない。通常は低確率、女神モード（足場練習・お姫様限定）では確定 */
+const GDL_SCREAM = ["助けて！", "死にたくない！", "出して！", "いやだぁ！", "ここから出して！", "誰か…！", "熱い…！", "苦しい…", "溶けちゃう…！", "許して！", "暗いよ…", "まだ死ねない！", "うそでしょ…", "ごめんなさい！", "出口はどこ!?", "動けない…", "息が…", "やめて！"]; /* 悲鳴は Aki の3つ（助けて・死にたくない・出して）に足した */
+const GDL_HARSH = /うんち|お尻|便器|悲鳴|絶望|苦しめ|嬲|いたぶ|消化|吸収|終わりに|二度と(?!あたしに)|ざーこ|泣かせ|跡形|捻り出|罰|懲らしめ|思い知ら|わからせ|いじめ|敗北|死に|死ね|溶け|熱い|息が/; /* 悲鳴の 死・溶け・熱い・息 も「残酷なセリフ」ON のときだけ */
 const LS_GDL_CRUEL = "oo_gdl_cruel";
 function gdlCruelOn() { try { return localStorage.getItem(LS_GDL_CRUEL) === "1"; } catch (e) { return false; } }
 /* 女神の性格（顔の名前から）：お嬢 わたくし・ですわ／やさしい わたし・ですね／幼い あたし・〜ね！／冷たい 私・言い切り／ふつう わたし */
 function gdlPersona(nm) { return /お嬢|女王|令嬢|縦ロール|姫/.test(nm) ? "ojou" : GDL_CRUEL.test(nm) ? "cold" : /童顔|無邪気|幼|ツインテール|天然/.test(nm) ? "child" : /やさし|聖|慈愛|善意|母|微笑/.test(nm) ? "kind" : "plain"; }
-function gdlSay(txt, per) { const I = { ojou: "わたくし", kind: "わたし", child: "あたし", cold: "私", plain: "わたし" }[per]; let t = txt.replace(/わたくし|ワタシ|あたし|私(?=の)/g, I);
+function gdlSay(txt, per) { const I = { ojou: "わたくし", kind: "わたし", child: "あたし", cold: "私", plain: "わたし" }[per]; let t = txt.replace(/わたくし|ワタシ|あたし(?=[のにの、])|私(?=[のに])|わたし(?=[のに])/g, I).replace(/あたしの/g, I + "の");
   const E = (re, m) => { if (!re.test(t)) return false; if (m[per] != null) t = t.replace(re, m[per]); return true; };
-  E(/さしあげますわ。$/, { kind: "さしあげますね。", child: "あげる！", cold: "あげる。", plain: "あげる。" }) || E(/あげますわ。$/, { kind: "あげますね。", child: "あげる！", cold: "あげる。", plain: "あげる。" }) ||
+  E(/なさいよ！$/, { ojou: "なさいな！", kind: "なさいね！", child: "なさいよー！", cold: "なさい。" }) || E(/さしあげますわ。$/, { kind: "さしあげますね。", child: "あげる！", cold: "あげる。", plain: "あげる。" }) || E(/あげますわ。$/, { kind: "あげますね。", child: "あげる！", cold: "あげる。", plain: "あげる。" }) ||
   E(/てあげるよ。$/, { ojou: "てさしあげますわ。", kind: "てあげますね。", child: "てあげる！", cold: "てあげる。" }) || E(/あげる。$/, { ojou: "あげますわ。", kind: "あげますね。", child: "あげる！" }) ||
   E(/なさいよね。$/, { ojou: "なさいな。", kind: "なさいね。", child: "なさいよね！" }) || E(/なさい。?$/, { kind: "なさいね。", child: "なさーい！" }) ||
   E(/だよ。?$/, { ojou: "ですわ。", kind: "ですよ。", child: "だよ！", cold: "だ。" }) || E(/わよ。$/, { kind: "よ。", child: "よ！", cold: "わ。" }) || E(/(?<![わだ])よ。$/, { ojou: "ですわ。", kind: "ですよ。", child: "だよ！" }) ||
-  E(/ぞー！$/, { ojou: "ですわよー！", kind: "よー！", cold: "。" }) || E(/かしら？$/, { child: "かな？" }) || E(/ちょうだい。$/, { ojou: "くださいな。", child: "ね！" }) || E(/ね。?$/, { ojou: "くださいね。", child: "ね！", cold: "。" });
-  if (per === "cold") t = t.replace(/♪$/, "").replace(/ー！$/, "。"); if (!/[。！？♪]$/.test(t)) t += "。"; return t; }
-function gdlPick(list, per, cruel) { const L = cruel ? list : list.filter((x) => !GDL_HARSH.test(x)); return gdlSay(L[Math.floor(Math.random() * L.length)], per); }
+  E(/ぞー！$/, { ojou: "ですわよー！", kind: "よー！", cold: "。" }) || E(/かしら？$/, { child: "かな？" }) || E(/ちょうだい。$/, { ojou: "くださいな。", child: "ね！" }) || E(/てね。?$/, { ojou: "てくださいね。", child: "てね！", cold: "て。" });
+  if (per === "cold") t = t.replace(/♪$/, "").replace(/ー！$/, "。"); if (!/[。！？♪♡]$/.test(t)) t += "。"; return t; }
+/* ③④⑤ の語尾（2026-12-23 Aki「人称と語尾をそろえて」）：中身は変えず、文の終わりだけ性格に合わせる */
+function gdlSayT(txt, per) { const I = { ojou: "わたくし", kind: "わたし", child: "あたし", cold: "私", plain: "わたし" }[per]; let t = txt.replace(/わたくし|ワタシ|あたし(?=[のに])|私(?=[のに])|わたし(?=[のに])/g, I);
+  const RU = [[/ごちそうさま。$/, { ojou: "ごちそうさまでした。", kind: "ごちそうさまでした。", child: "ごちそうさま！" }], [/ませんね。$/, { ojou: "ませんわね。", cold: "ません。" }], [/ちゃった。$/, { ojou: "てしまいましたわ。", kind: "ちゃいました。", child: "ちゃった！", cold: "た。" }],
+    [/じゃない。$/, { ojou: "ではありませんか。", kind: "じゃないですか。", child: "じゃん！", cold: "。" }], [/のね。$/, { ojou: "のですわね。", kind: "んですね。", child: "んだね！" }], [/ことね。$/, { ojou: "ことですわ。", kind: "ことですね。", child: "ことだね！", cold: "ことだ。" }],
+    [/でね。$/, { ojou: "でくださいまし。", kind: "でくださいね。", child: "でね！", cold: "で。" }], [/わね。$/, { ojou: "ですわね。", kind: "ですね。", child: "ね！", cold: "。" }], [/わ。$/, { ojou: "ですわ。", kind: "ね。", child: "よ！", cold: "。" }],
+    [/なさいよ！$/, { ojou: "なさいな！", kind: "なさいね！", child: "なさいよー！", cold: "なさい。" }], [/なさい。$/, { kind: "なさいね。", child: "なさーい！" }], [/の。$/, { ojou: "ですの。", child: "の！" }], [/のに。$/, { child: "のにー！" }], [/ね。$/, { ojou: "ですわね。", kind: "ですね。", child: "ね！", cold: "。" }]];
+  for (const [re, m] of RU) if (re.test(t)) { if (m[per] != null) t = t.replace(re, m[per]); break; }
+  if (per === "cold") t = t.replace(/♡$/, "").replace(/ー！$/, "。").replace(/！$/, "。"); if (!/[。！？♪♡]$/.test(t)) t += "。"; return t; }
+function gdlPick(list, per, cruel) { const L = cruel ? list : list.filter((x) => !GDL_HARSH.test(x)); if (!L.length) return null; const x = L[Math.floor(Math.random() * L.length)]; return list === GDL_SAY3 || list === GDL_SAY4 || list === GDL_SAY5 ? gdlSayT(x, per) : gdlSay(x, per); }
 /* 吹き出し（画面の座標。x＝まん中、y＝しっぽの先。長い文は折り返す） */
 function pfGdlBubble(g, txt, x, y, kx, ky, cw) { const fs = Math.round(21 * ky), lh = 28 * ky, maxC = 20, lines = []; for (let i = 0; i < txt.length; i += maxC) lines.push(txt.slice(i, i + maxC)); if (lines.length > 1 && lines[lines.length - 1].length <= 3) lines[lines.length - 2] += lines.pop(); /* 句点だけの行を作らない */ g.font = `bold ${fs}px sans-serif`;
-  const tw = Math.max(...lines.map((l) => g.measureText(l).width)), bw = tw + 30 * kx, bh = lines.length * lh + 16 * ky, cx = Math.max(bw / 2 + 8, Math.min(cw - bw / 2 - 8, x)), by = Math.max(8 * ky, y - 16 * ky - bh), bx = cx - bw / 2, rr = 18 * ky, tx = Math.max(bx + rr + 10 * kx, Math.min(bx + bw - rr - 10 * kx, x));
+  const tw = Math.max(...lines.map((l) => g.measureText(l).width)), bw = tw + 30 * kx, bh = lines.length * lh + 16 * ky, cx = Math.max(bw / 2 + 8, Math.min(cw - bw / 2 - 8, x)), by = Math.max(40 * ky, y - 16 * ky - bh) /* 上の帯にかからないように少し下げる */, bx = cx - bw / 2, rr = 18 * ky, tx = Math.max(bx + rr + 10 * kx, Math.min(bx + bw - rr - 10 * kx, x));
   const shp = () => { g.beginPath(); g.moveTo(bx + rr, by); g.lineTo(bx + bw - rr, by); g.arcTo(bx + bw, by, bx + bw, by + rr, rr); g.arcTo(bx + bw, by + bh, bx + bw - rr, by + bh, rr); g.lineTo(tx + 10 * kx, by + bh); g.lineTo(tx - 2 * kx, by + bh + 16 * ky); g.lineTo(tx - 10 * kx, by + bh); g.lineTo(bx + rr, by + bh); g.arcTo(bx, by + bh, bx, by + bh - rr, rr); g.arcTo(bx, by, bx + rr, by, rr); g.closePath(); };
   g.fillStyle = "rgba(255,255,255,0.96)"; shp(); g.fill(); g.strokeStyle = "#5A4A6A"; g.lineWidth = 2.4 * kx; shp(); g.stroke(); g.fillStyle = "#3A2A4A"; lines.forEach((l, i) => g.fillText(l, bx + 15 * kx, by + 8 * ky + (i + 0.78) * lh)); }
 const GDL = { WN: 0.9, INH: 1.6, RS: 1.8, R: 400, CR: 44, PULL: 250, GROW: 0.06, GMAX: 1.6, ART: 3.2, MY: 60 };
-function pfGdlMake(rng, mx, mh) { return { k: "gdl", mx, mh, x0: mx - 700, x1: mx + 700, R: GDL.R, cr: GDL.CR, pull: GDL.PULL, wn: GDL.WN, inh: GDL.INH, rs: GDL.RS, ph: rng(), fi: Math.floor(rng() * GDL_FACES.length), ci: Math.floor(rng() * 12), fol: rng() < 0.5, seed: Math.floor(rng() * 1e9) }; }
+function pfGdlMake(rng, mx, mh, pool) { return { k: "gdl", mx, mh, x0: mx - 700, x1: mx + 700, R: GDL.R, cr: GDL.CR, pull: GDL.PULL, wn: GDL.WN, inh: GDL.INH, rs: GDL.RS, ph: rng(), fi: pool ? pool[Math.floor(rng() * pool.length)] : Math.floor(rng() * GDL_FACES.length), ci: Math.floor(rng() * 12), fol: rng() < 0.5, seed: Math.floor(rng() * 1e9) }; }
 /* 今どの段か（0 予兆・1 吸う・2 休み）。g＝口の育ち（旗から何回吸ったか） */
 function pfGdlPh(o, t, s) { const per = o.wn + o.inh + o.rs, u = pfMod(t + o.ph * per, per), ph = u < o.wn ? 0 : u < o.wn + o.inh ? 1 : 2; let g = 1;
   if (s) { if (s.g0 == null) s.g0 = t; g = Math.min(GDL.GMAX, 1 + GDL.GROW * Math.max(0, Math.floor((t - s.g0) / per))); }
@@ -120628,32 +120750,43 @@ function pfGdlCatch(F, s) { const G = F.pf, P = G.P, L = F.ents[0], GD = P.gdl |
   const per = gdlPersona(f[1]), cru = gdlCruelOn(), line = pre && (pr || R() < 0.4) ? gdlPick(GDL_SAY1, per, cru) : null;
   const burp = pr || R() < 0.25, strug = pr || R() < 0.08, line2 = strug && (pr || R() < 0.6) ? gdlPick(GDL_SAY2, per, cru) : null, shy = burp && (pr || (inno && R() < 0.5)), rub = pr || R() < 0.02, ins = burp && (pr || R() < 0.015);
   const rpre = cruel ? (R() < 0.5 ? { eye: 58, mouth: "smirk" } : { eye: 61, mouth: "lick", look: [0, 0.6] }) : (R() < 0.5 ? { eye: 59, mouth: "smile" } : { eye: 60, mouth: "smirk", look: [0, 1] }); /* おなかをさする直前の顔 */
-  const stage = cruel ? Math.floor(R() * 2) : inno ? 3 + Math.floor(R() * 2) : 1 + Math.floor(R() * 3); /* 胃袋の中：純真そうな顔ほど骨が多い（0 すっかり消化〜4 満杯） */
+  const stage = cruel ? Math.floor(R() * 2) : inno ? (R() < 0.25 ? 5 : 3 + Math.floor(R() * 2)) : 1 + Math.floor(R() * 3); /* 2026-12-23 純真寄りは 25%（仮）で 5（定員オーバー）。満杯（4）はそのまま残す */ /* 胃袋の中：純真そうな顔ほど骨が多い（0 すっかり消化〜4 満杯） */
   const T = {}; let x = 0; const seg = (k, d) => { T[k] = [x, x + d]; x += d; };
   seg("close", 0.3); seg("taste", 1.0); seg("gulp", 0.6); seg("face", (pre ? 2.0 : 0.3) + (line ? 1.2 : 0)); /* この顔は数秒（セリフがあれば 3.2秒） */ if (!strug) seg("norm", 0.4); /* 2026-12-22 Aki「胃袋で暴れている前にはずっとどや顔（一瞬元の表情に戻って居て違和感）」→ 胃で暴れるなら、元の顔に戻さずそのまま */
-  if (strug) { seg("strug", line2 ? 4.2 : 2.6); seg("back1", 0.3); } if (burp) seg("burp", 1.3); if (shy) seg("shy", 2.4); /* 2026-12-22 Aki「手でさするのは暴れているときがよい」→ さするのは胃で暴れている間（セリフ②） */ if (ins) { seg("ins", 2.8); seg("back3", 0.3); } seg("tail", 0.2); T.end = x;
-  G.gsw = { o, t0: G.t, kind, pre, line, line2, burp, strug, shy, rub, ins, rpre, stage, fv: R() < 0.5 ? 0 : 1, seed: 1 + Math.floor(R() * 997), T, col: HA_COL[L.key] || "#9CC39A" }; G.dead = T.end; G.deadWhy = "gdl"; L.pfHide = true; L.inv = 0; MG_SND.bad(); }
+  const PR2 = GDL_PRINCESS.includes(o.fi) || /姫|お嬢|令嬢/.test(f[1]) ? 2 : 1; /* 2026-12-23 Aki「お姫様は胃袋で暴れているさすってる時間、胃袋の中の時間を２倍に」 */
+  if (strug) { seg("strug", (line2 ? 4.2 : 2.6) * PR2); seg("back1", 0.3); } if (burp) seg("burp", 1.3); const say3 = burp && (pr || R() < 0.5) ? gdlPick(GDL_SAY3, per, cru) : null; if (shy) seg("shy", say3 ? 4.2 : 2.4); /* 2026-12-23 Aki「セリフはげっぷして口を隠し完了してから表示」→ 手が口をおおい終わってから（恥じらいの 47% から）出す。読めるように恥じらいを 4.2秒に */ /* 2026-12-23 Aki「げっぷのセリフは口を押さえているときに表示」→ 恥じらいがあるときは、口を押さえている間にセリフ（恥じらいを少し長く） */ /* 2026-12-22 Aki「手でさするのは暴れているときがよい」→ さするのは胃で暴れている間（セリフ②） */ if (say3 && !shy) seg("say3", 2.4); /* 恥じらいがないときは、げっぷの直後に勝ち誇った顔で */
+  const say5 = ins && (pr || R() < 0.15) ? gdlPick(GDL_SAY5, per, cru) || null : null; if (ins) { seg("ins", Math.max(2.8 * PR2, say5 ? 4.6 : 0)); /* 隠しセリフは長いので、出るときは胃袋の中を 4.6秒以上に（仮） */ seg("back3", 0.3); }
+  const say4 = ins && (pr || R() < 0.7) ? gdlPick(GDL_SAY4, per, cru) : null; if (say4) seg("say4", 3.6); /* 胃袋パートの直後のセリフ */ seg("tail", say4 ? 0.8 : 0.2); /* 2026-12-23 Aki「最後のセリフが一瞬で読めないままやりなおし」→ 最後のセリフは 3.6秒＋少し間をおいてから旗へ */ T.end = x;
+  G.gsw = { o, t0: G.t, say3, say4, say5, scr: gdlCruelOn(), gv: 0, sv: [0, 1, 1, 2, 3, 6][Math.floor(R() * 6)], bs: ((q) => (q < 0.25 ? 0.72 : q < 0.75 ? 1 : 1.4))(R()), /* 2026-12-23 Aki「今のげっぷの大きさが一番確率が大きいとして、大きさも３段階」：小 0.72倍 25%・今まで 50%・大 1.4倍 25%（仮） */ /* 2026-12-23 Aki：ガスは もくもく だけ。どくろは 今まで・ゆるい手描き・劇画調・ちび・ポップ（ゆるい手描きだけ 2/6、ほか 1/6） */ kind, pre, line, line2, burp, strug, shy, rub, ins, rpre, stage, fv: stage === 5 ? 1 : R() < 0.5 ? 0 : 1, seed: stage === 5 ? 11 : 1 + Math.floor(R() * 997), /* 定員オーバーは Aki の選んだ「別の並び」 */ T, col: HA_COL[L.key] || "#9CC39A" }; G.dead = T.end; G.deadWhy = "gdl"; L.pfHide = true; L.inv = 0; MG_SND.bad(); }
 /* 女神の顔の描き方（今の場面で） */
 function pfGdlFaceOpt(o, G, s, sw, e, q) { const f = GDL_FACES[o.fi], ex = Object.assign({}, f[7] || {}), cl = (v) => Math.max(-1, Math.min(1, v));
-  let mouth = f[6], eye = f[3], gulp = 0, look = ex.look || (o.fol ? [cl((s.x - o.mx) / 320), cl((o.mh - (s.h + PF.BH / 2)) / 260)] : undefined), shy = 0, hm = 0;
+  let mouth = /^(open|o|tongue)$/.test(f[6]) ? "small" : f[6] /* 2026-12-23 Aki「口を最初からぽかーんと開けているのはやめたほうがいい（小さく開けているくらいなら許容）」→ ふだんは小さく開けるだけ */, eye = f[3], gulp = 0, look = ex.look || (o.fol ? [cl((s.x - o.mx) / 320), cl((o.mh - (s.h + PF.BH / 2)) / 260)] : undefined), shy = 0, hm = 0;
   let op = q.ph === 1 ? Math.min(1, (q.u - o.wn) / 0.22) * Math.min(1, (o.wn + o.inh - q.u) / 0.18) : 0;
-  if (sw) { const T = sw.T; op = Math.max(0, 1 - e / 0.3); if (/^(open|o|tongue)$/.test(mouth)) mouth = "smile"; /* 飲みこんでからは口を閉じている */
+  if (sw) { const T = sw.T; op = Math.max(0, 1 - e / 0.3); if (/^(open|o|tongue|small)$/.test(mouth)) mouth = "smile"; /* 飲みこんでからは口を閉じている */
     if (gdlIn(T, "gulp", e)) gulp = gdlK(T, "gulp", e);
     if (sw.pre && (gdlIn(T, "face", e) || gdlIn(T, "strug", e))) { eye = sw.pre.eye; mouth = sw.pre.mouth; if (sw.pre.look) look = sw.pre.look; }
     if (gdlIn(T, "burp", e)) mouth = "small";
-    if (gdlIn(T, "shy", e)) { const k = gdlK(T, "shy", e); shy = Math.min(1, k * 2.5); hm = Math.max(0, Math.min(1, (k - 0.2) / 0.25)); if (k > 0.62) eye = 4; } /* はっ… → 口を押さえる → てれ… */
+    if (gdlIn(T, "say3", e) || gdlIn(T, "say4", e)) { eye = sw.rpre.eye; mouth = sw.rpre.mouth; if (sw.rpre.look) look = sw.rpre.look; } /* セリフの間は勝ち誇った顔 */
+    if (gdlIn(T, "shy", e)) { const k = gdlK(T, "shy", e); shy = Math.min(1, k * 2.5); hm = Math.max(0, Math.min(1, (k - 0.2) / 0.25)); if (k >= GDL_SHY_ON) eye = 4; } /* はっ… → 口を押さえる → てれ…（2026-12-23 Aki「目が変わるのとセリフがずれている」→ 手が口をおおい終わった瞬間に目とセリフを同時に） */
     }
-  return Object.assign({ pal: pfGoddessPal(HA_COL[TR_SIGNS[o.ci]] || "#B48AFF", false), t: G.t, hair: f[2], cover: f[4], acc: f[5] }, ex, { eye, mouth, op, sq: 0, gulp, look, ms: (ex.ms || 1) * q.g, shy, handMouth: hm }); }
+  return Object.assign({ pal: pfGoddessPal(HA_COL[TR_SIGNS[o.ci]] || "#B48AFF", false), t: G.t, hair: f[2], cover: f[4], acc: f[5] }, ex, { eye, mouth, op, sq: 0, gulp, look, ms: (ex.ms || 1) * q.g, shy, handMouth: hm, lickV: (o.seed || 0) % 3, keepEye: f[3] /* 表情を変えてもまつげの本数は同じ */ /* 2026-12-23 舌なめずりの舌：小・中・大（女神ごとに決まる） */ }); }
 /* おなかへ寄る場面（胃で暴れる・さする・胃袋の中）：画面いっぱいに上から描く */
 function pfDrawGdlTop(C) { const { g, G, s } = C, sw = G.gsw; if (!sw) return; const e = G.t - sw.t0, T = sw.T, k = gdlIn(T, "strug", e) ? "strug" : gdlIn(T, "ins", e) ? "ins" : null; if (!k) return;
   const d = T[k][1] - T[k][0], u = e - T[k][0], a = Math.min(1, u / 0.25, (d - u) / 0.25), cw = g.canvas.width, ch = g.canvas.height, o = sw.o, q = pfGdlPh(o, s.t, null), FO = pfGdlFaceOpt(o, G, s, sw, e, q);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = Math.max(0, a); const sk = g.createLinearGradient(0, 0, 0, ch); sk.addColorStop(0, "#3A3050"); sk.addColorStop(1, "#7A6A90"); g.fillStyle = sk; g.fillRect(0, 0, cw, ch);
   const S = Math.min(cw / 250, ch / 215); g.translate(cw / 2 - 4 * S, ch * 0.56 + 116 * S); g.scale(S, S);
   try { g.save(); g.translate(0, -640); pfGoddess(g, Object.assign({}, FO, { noBody: 1, handMouth: 0 })); g.restore();
-    const B = { pal: FO.pal, t: G.t }; const kk = u / d, xr = Math.min(1, kk / 0.15, (1 - kk) / 0.15);
-    if (k === "strug") Object.assign(B, { xray: Math.max(0, xr), bump: u, col: sw.col, rub: u, hand: Math.min(1, u / 0.6) }); else Object.assign(B, { xray: Math.max(0, Math.min(1, u / 0.35)), inside: sw.stage, seed: sw.seed, fullVar: sw.fv });
+    const B = sw.bB = { pal: FO.pal, t: G.t }; const kk = u / d, xr = Math.min(1, kk / 0.15, (1 - kk) / 0.15);
+    if (k === "strug") Object.assign(B, { bumpTxt: null, xray: Math.max(0, xr), bump: u, col: sw.col, rub: u, hand: Math.min(1, u / 0.6) }); else Object.assign(B, { xray: Math.max(0, Math.min(1, u / 0.35)), inside: sw.stage, seed: sw.seed, fullVar: sw.fv });
     pfGoddessBelly(g, B); } catch (er) {}
-  g.restore(); if (k === "strug" && sw.line2 && u > 0.5 && u < d - 0.2) { g.save(); g.globalAlpha = Math.max(0, a); pfGdlBubble(g, sw.line2, cw * 0.72, ch * 0.42, cw / AX.W, ch / AX.H, cw); g.restore(); } }
+  g.restore();
+  if (k === "strug" && sw.bB && sw.bB.bumpTxt) { /* ぼこっ／じたばた：胃袋の外、画面の下端の中央（2026-12-23 Aki） */ const kx3 = Math.min(cw / 250, ch / 215); /* 2026-12-23 Aki「じたばたは前の大きさで（胃袋にかかってもよい）」→ 胃の絵と同じ倍率 */ g.save(); g.textAlign = "center"; g.textBaseline = "bottom"; g.lineJoin = "round"; g.font = `bold ${Math.round(30 * kx3)}px sans-serif`; g.lineWidth = 6 * kx3; g.strokeStyle = "rgba(60,40,80,0.9)"; g.strokeText(sw.bB.bumpTxt, cw / 2, ch - 8 * kx3); g.fillStyle = "#FFFFFF"; g.fillText(sw.bB.bumpTxt, cw / 2, ch - 8 * kx3); g.restore(); }
+  if (k === "strug") { /* ⑥ 呑まれた人の悲鳴：吹き出しなしで胃のあちこちに。0.55秒ごとに1つ、1.2秒で消える（2026-12-23 Aki） */
+    const SL = sw.scr ? GDL_SCREAM : GDL_SCREAM.filter((x) => !GDL_HARSH.test(x)), kx2 = cw / AX.W, h2 = (q) => { const v = Math.sin(q * 127.1 + sw.seed * 3.7) * 43758.5453; return v - Math.floor(v); };
+    g.save(); g.textAlign = "center"; g.lineJoin = "round"; for (let j = Math.max(0, Math.floor((u - 1.2) / 0.55)); j <= Math.floor(u / 0.55); j++) { const t0 = j * 0.55 + 0.3, lt = u - t0; if (lt < 0 || lt > 1.2) continue; const al = Math.min(1, lt / 0.15, (1.2 - lt) / 0.3) * Math.max(0, a), txt = SL[Math.floor(h2(j) * SL.length)], x = cw * (0.5 + (h2(j + 0.3) - 0.5) * 0.4) + Math.sin(lt * 40) * 1.5 * kx2, y = ch * (0.52 + (h2(j + 0.7) - 0.5) * 0.12) - lt * 10 * kx2; /* 2026-12-23 じたばた・ぼこっ を胃の下中央に置いたので、悲鳴は胃の上半分へ（重ならないように） */
+      g.globalAlpha = al; g.font = `bold ${Math.round((22 + h2(j + 0.9) * 8) * kx2)}px sans-serif`; g.strokeStyle = "rgba(60,20,40,0.85)"; g.lineWidth = 4 * kx2; g.strokeText(txt, x, y); g.fillStyle = "#FFFFFF"; g.fillText(txt, x, y); } g.restore(); }
+  if (k === "ins" && sw.say5 && u > 0.6 && u < d - 0.2) { g.save(); g.globalAlpha = Math.max(0, a); pfGdlBubble(g, sw.say5, cw * 0.74, ch * 0.24, cw / AX.W, ch / AX.H, cw); g.restore(); } /* ⑤ 胃袋の中で、まれに */
+  if (k === "strug" && sw.line2 && u > 0.5 && u < d - 0.2) { g.save(); g.globalAlpha = Math.max(0, a); pfGdlBubble(g, sw.line2, cw * 0.76, ch * 0.24, cw / AX.W, ch / AX.H, cw); g.restore(); } }
 /* 女神を描く（奥。足場より先） */
 function pfDrawGdl(C, ja) { const { g, X, Y, kx, ky, t, G, s } = C, P = G.P, GD = P.gdl || (P.gdl = P.haz.filter((z) => z.k === "gdl")); if (!GD.length) return;
   const cl = (v) => Math.max(-1, Math.min(1, v));
@@ -120667,17 +120800,20 @@ function pfDrawGdl(C, ja) { const { g, X, Y, kx, ky, t, G, s } = C, P = G.P, GD 
       g.globalAlpha = 0.75 * k0 * Math.min(1, fr * 4) * Math.min(1, (1 - fr) * 3); g.fillStyle = i % 3 ? "#FFE6F0" : "#FFFFFF"; g.beginPath(); g.ellipse(px, py, 5 * kx, 3 * ky, a, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
     if (!sw) return; const T = sw.T, mS = S0 * Math.min(kx, ky);
     if (gdlIn(T, "taste", e) || (gdlIn(T, "gulp", e) && e < T.gulp[0] + 0.4)) pfTasteMark(g, sw.kind, sx + 150 * kx, Math.max(70 * ky, sy - 230 * ky), 0.9 * Math.min(kx, ky) * Math.min(1, (e - T.taste[0]) / 0.15));
-    if (sw.line && e >= T.face[0] + 0.3 && e < T.face[1]) pfGdlBubble(g, sw.line, sx + 30 * kx, sy - 210 * ky, kx, ky, AX.W * kx);
-    if (gdlIn(T, "burp", e)) pfBurpSkull(g, sx + 40 * mS, sy - 4 * mS, 0.97 * mS, gdlK(T, "burp", e), sw.col); }); }
+    if (sw.say3 && gdlIn(T, "shy", e) && gdlK(T, "shy", e) >= GDL_SHY_ON) pfGdlBubble(g, sw.say3, sx + 10 * kx, sy - 26 * ky, kx, ky, AX.W * kx); /* 口を押さえている間。2026-12-23 Aki「げっぷのセリフは手（口が隠れている場所）に表示」→ しっぽの先を口（手）に */
+    for (const kk of ["say3", "say4"]) if (sw[kk] && gdlIn(T, kk, e) && e > T[kk][0] + 0.2) pfGdlBubble(g, sw[kk], sx + 150 * kx, sy - 34 * ky, kx, ky, AX.W * kx); /* 口の右上（目にかからない） */
+    if (sw.line && e >= T.face[0] + 0.3 && e < T.face[1]) pfGdlBubble(g, sw.line, sx + 150 * kx, sy - 34 * ky, kx, ky, AX.W * kx); /* 2026-12-23 Aki「一番最初のセリフを口の付近に（目が隠れちゃう）」 */
+    if (gdlIn(T, "burp", e)) pfBurpSkull(g, sx + 40 * mS, sy - 4 * mS, 0.97 * mS * (sw.bs || 1), gdlK(T, "burp", e), sw.col, sw.gv, sw.sv);  }); }
 /* 足場練習の部品：すごく狭い柱を跳んでいく。女神は柱の間（または柱の上）に口がある */
 /* 足場練習の部品。2026-12-22 Aki「足場練習MAPは穴に落ちないように全部平面にして女神は４人配置」→ 穴なし、1区間に1人ずつ4人（区間の間に中間旗） */
 const PF_GDL = {
-  fl: (b) => { const x0 = b.x; b.ground(1300); const mx = x0 + 700, mh = b.h + PF.BH / 2; b.coinsL(x0 + 80, x0 + 420, b.h + 50, 4); b.coinsL(x0 + 980, x0 + 1240, b.h + 50, 3); b.haz.push(pfGdlMake(b.rng, mx, mh)); return 3; },
+  fl: (b) => { const x0 = b.x; b.ground(1300); const mx = x0 + 700, mh = b.h + PF.BH / 2; b.coinsL(x0 + 80, x0 + 420, b.h + 50, 4); b.coinsL(x0 + 980, x0 + 1240, b.h + 50, 3); b.haz.push(pfGdlMake(b.rng, mx, mh, b.gdlPool)); return 3; },
+  flp: (b) => { b.gdlPool = GDL_PRINCESS; const r = PF_GDL.fl(b); b.gdlPool = null; return r; }, /* お姫様限定 */
 };
-const PF_GDL_PLAN = [[["q", "fl", 0]], [["q", "fl", 0]], [["q", "fl", 0]], [["q", "fl", 0]]];
+const PF_GDL_PLAN = [[["q", "fl", 0]], [["q", "fl", 0]], [["q", "fl", 0]], [["q", "fl", 0]]], PF_GDL_PLAN_P = [[["q", "flp", 0]], [["q", "flp", 0]], [["q", "flp", 0]], [["q", "flp", 0]]];
 /* 足場練習の世界（保存しない。出口に着くと次の女神へ） */
-function pfPracWorld(F0) { const area = F0.pf ? F0.pf.from : F0.area, c = { id: "prac:" + Date.now().toString(36) + ":" + Math.floor(Math.random() * 1e6), idx: 2, n: 2, sg: "gdl", prac: 1, plan: PF_GDL_PLAN, from: area, to: area };
-  const N = pfWorld(F0, c, 150, "l"); N.pf.prac = true; return N; }
+function pfPracWorld(F0, pri) { if (pri == null) pri = !!(F0.pf && F0.pf.princess); const area = F0.pf ? F0.pf.from : F0.area, c = { id: "prac:" + Date.now().toString(36) + ":" + Math.floor(Math.random() * 1e6), idx: 2, n: 2, sg: "gdl", prac: 1, plan: pri ? PF_GDL_PLAN_P : PF_GDL_PLAN, from: area, to: area, pri };
+  const N = pfWorld(F0, c, 150, "l"); N.pf.prac = true; N.pf.princess = !!pri; return N; }
 function pfPracNext(F) { const N = pfPracWorld(F); Object.assign(F, N); }
 const pfPart = (kind, key) => (kind === "q" ? PF_GDL : kind === "a" ? PF_ARIES : kind === "t" ? PF_TAURUS : kind === "g" ? PF_GEMINI : kind === "k" ? PF_CANCER : kind === "l" ? PF_LEO : kind === "v" ? PF_VIRGO : kind === "z" ? PF_LIBRA : kind === "x" ? PF_SCORPIO : kind === "y" ? PF_SAGITTARIUS : kind === "u" ? PF_CAPRICORN : kind === "n" ? PF_AQUARIUS : kind === "p" ? PF_PISCES : PF_COMMON)[key];
 
@@ -122743,14 +122879,14 @@ function ActionMode({ lang }) {
     });
   };
   /* 足場練習モード（2026-12-22）：旅の記録を写したもので遊ぶ（S.prac の間は fdSave しない） */
-  const practice = () => {
+  const practice = (pri) => { /* pri＝お姫様限定モード（2026-12-23 Aki「実物見たいからアクションの下にお姫様限定モード作って」） */
     const S0 = fdLoad(); const S = S0 ? JSON.parse(JSON.stringify(S0)) : fdNewSave(party.keys.length ? party.keys : ["aries", "leo", "libra", "pisces"], party.look); S.prac = 1; S.area = "town1"; S.x = 200;
     setScr("load"); const keys = S.keys, look = S.look, lk = (k) => (S.looks && S.looks[k]) || look, frs = keys.map(() => ({})), jobs = [];
     axSetActive(keys.map((k) => k + "@" + lk(k)), (id) => FRK.current[id]);
     ["i", "w", "s", "m", "hit", "jump", "run"].forEach((z) => keys.forEach((k) => jobs.push([k, z])));
     let done = 0; setProg([0, jobs.length]);
     const run = (i) => (i >= jobs.length ? Promise.resolve() : axFrames(jobs[i][0], lk(jobs[i][0]), jobs[i][1]).then((f) => { if (f) frs[keys.indexOf(jobs[i][0])][jobs[i][1]] = f; done += 1; setProg([done, jobs.length]); return run(i + 1); }));
-    run(0).then(() => { FRS.current = frs; keys.forEach((k, i) => { FRK.current[k + "@" + lk(k)] = frs[i]; }); const F0 = fdWorld(S, frs); Wr.current = pfPracWorld(F0); Fr.current = null; setScr("field"); });
+    run(0).then(() => { FRS.current = frs; keys.forEach((k, i) => { FRK.current[k + "@" + lk(k)] = frs[i]; }); const F0 = fdWorld(S, frs); Wr.current = pfPracWorld(F0, !!pri); Fr.current = null; setScr("field"); });
   };
   const fdKeep = (F) => { const S = F.S; F.ents.forEach((h) => { S.hp[h.key] = h.hp; S.tp[h.key] = h.tp; }); S.x = F.ents[F.lead].x; S.bag = F.bag; };
   /* 戦いに出せる＝技の絵が全部そろっている（そろっていない技は見えない・出ないため。2026-12-05 Aki「技のアニメが表示されていない場合がある」） */
@@ -122862,7 +122998,7 @@ function ActionMode({ lang }) {
     const pfOnly = () => { if (G.prac) return; S.btlOnly = !S.btlOnly; fdSave(S); if (S.btlOnly) leave(); else { G.msg = { text: ja ? "足場ステージを遊びます" : "Playing platform stages", t: G.t }; } tick((v) => v + 1); };
     return (
       <div className={"ax" + phCls} style={phSt}>
-        <div className="pf-hud"><b>{G.prac ? (ja ? "足場練習（試作）" : "Practice (prototype)") : ja ? `足場 ${G.c.idx}/${G.c.n}` : `Platform ${G.c.idx}/${G.c.n}`}</b><span className="pf-way">{L2(FD_AREAS[G.from].name)} → {L2(FD_AREAS[G.to].name)}</span><span className="pf-coin"><i />{nGot}</span><span className="pf-sh">{[0, 1, 2].map((i) => <i key={i} className={G.sh[i] ? "on" : sv.sh[i] ? "had" : ""} />)}</span><span className="pf-fl">{ja ? "旗" : "Flag"} {s.flag + 1}/{P.flags.length}</span>
+        <div className="pf-hud" style={G.gsw ? { opacity: 0, transition: "opacity .25s" } : { transition: "opacity .25s" }}><b>{G.prac ? (ja ? "足場練習（試作）" : "Practice (prototype)") : ja ? `足場 ${G.c.idx}/${G.c.n}` : `Platform ${G.c.idx}/${G.c.n}`}</b><span className="pf-way">{L2(FD_AREAS[G.from].name)} → {L2(FD_AREAS[G.to].name)}</span><span className="pf-coin"><i />{nGot}</span><span className="pf-sh">{[0, 1, 2].map((i) => <i key={i} className={G.sh[i] ? "on" : sv.sh[i] ? "had" : ""} />)}</span><span className="pf-fl">{ja ? "旗" : "Flag"} {s.flag + 1}/{P.flags.length}</span>
           {/* ⚠️ 2026-12-07 Aki「見守りの端を出す　この区間を飛ばす（コインなし）の文字がでかいし位置が邪魔すぎる」→ 遊ぶ画面の上から、上の帯（HUD）の中の小さな札へ */}
           {((fd >= 5 && sec && sec.help && !G.help[s.flag]) || fd >= 10) && !G.dead && <span className="pf-helps">{fd >= 5 && sec && sec.help && !G.help[s.flag] && <button type="button" className="pf-helpb" onClick={() => { pfHelp(F); tick((v) => v + 1); }}>{ja ? "橋を出す" : "Bridge"}</button>}{fd >= 10 && <button type="button" className="pf-helpb b" onClick={() => { pfSkipSec(F); tick((v) => v + 1); }}>{ja ? "飛ばす（コインなし）" : "Skip (no coins)"}</button>}</span>}</div>
         <div className="train-stage ax-stage pf-stage">
@@ -122875,7 +123011,7 @@ function ActionMode({ lang }) {
           {bu > 0 && <div className="pf-beat" style={{ opacity: bu }} />}
           {G.dead > 0 && !(G.gsw && G.dead > 0.45) && <div className="pf-dead">{L2(PF_WHY[G.deadWhy] || ["やりなおし", "Try again"])}　{ja ? "旗からやりなおし" : "Back to the flag"}</div>}
           {G.msg && G.t - G.msg.t < 2.6 && <div className={`fd-msg${G.msg.big ? " pf-big" : ""}`}>{G.msg.text}</div>}
-          {G.t < 2.4 && !G.menu && <div className="ax-banner" style={{ opacity: Math.min(1, (2.4 - G.t) / 0.4) }}>{pfTitle(G.c, ja)}</div>}
+          {G.t < 2.4 && !G.menu && !G.gsw && <div className="ax-banner" style={{ opacity: Math.min(1, (2.4 - G.t) / 0.4) }}>{pfTitle(G.c, ja)}</div>}
           {G.menu === "short" && <div className="ax-menu pf-menu"><div className="ax-menu-h">{ja ? "クリアしたつなぎ" : "Cleared path"}</div><div className="ax-note">{ja ? `星のかけら ${sv.sh.reduce((a, b) => a + b, 0)}/3。まだ拾っていないコインは、門に着いたときにお金になる。` : `Star shards ${sv.sh.reduce((a, b) => a + b, 0)}/3. Coins you haven't taken yet pay out at the gate.`}</div>
             <button type="button" className="ax-go sm" onClick={() => { F.go = [G.to, G.toX]; F.pfPass = true; G.menu = null; }}>{ja ? "近道（すぐ次のMAPへ）" : "Shortcut (next map)"}</button>
             <button type="button" className="ax-go sm alt" onClick={() => { G.menu = null; tick((v) => v + 1); }}>{ja ? "もう一度遊ぶ" : "Play again"}</button></div>}
@@ -122931,7 +123067,8 @@ function ActionMode({ lang }) {
         {/* 2026-12-22 Aki「とりあえず暫定でこっそりアクションの一番下にすごい狭い足場ステージ（足場練習モード）にランダム女神を実装して」。保存は変えない */}
         <div className="ax-sub">{ja ? "足場練習（試作）" : "Platform practice (prototype)"}</div>
         <div className="ax-note">{ja ? "すごく狭い足場と、吸いこむ女神（毎回ランダム）。旅の記録は変わりません。" : "Very narrow platforms and an inhaling goddess (random each time). Your journey save is not changed."}</div>
-        <button type="button" className="ax-go sm alt" onClick={practice}>{ja ? "足場練習モード" : "Platform practice"}</button>
+        <button type="button" className="ax-go sm alt" onClick={() => practice(false)}>{ja ? "足場練習モード" : "Platform practice"}</button>
+        <button type="button" className="ax-go sm alt" onClick={() => practice(true)}>{ja ? "お姫様限定モード" : "Princess-only practice"}</button>
         <label className="ax-row"><input type="checkbox" defaultChecked={gdlCruelOn()} onChange={(e) => { try { localStorage.setItem(LS_GDL_CRUEL, e.target.checked ? "1" : "0"); } catch (er) {} }} /><span>{ja ? "残酷なセリフ（女神のセリフを強くする）" : "Cruel lines (harsher goddess lines)"}</span></label>
       </div>
     );
